@@ -34,23 +34,26 @@ class ModelWrapper:
         print(f"Model loaded. {num_layers} layers hooked.")
     
     def _register_hooks(self):
-        """Register forward hooks on all attention layers."""
+        """Register forward hooks on attention layers."""
         # 1. Clear any existing hooks
         for h in self.attn_store._hooks:
             h.remove()
         self.attn_store._hooks.clear()
         
+        num_layers = getattr(self.model.config, "num_hidden_layers", getattr(self.model.config, "n_layer", 0))
+        target_layer = num_layers // 2 if num_layers > 0 else 0
+        
         # 2. Iterate through the model layers and register hooks
         if hasattr(self.model, "transformer") and hasattr(self.model.transformer, "h"):
             # GPT-2 pattern
             for i, layer in enumerate(self.model.transformer.h):
-                if hasattr(layer, "attn"):
+                if i == target_layer and hasattr(layer, "attn"):
                     hook = layer.attn.register_forward_hook(self._make_hook(i))
                     self.attn_store._hooks.append(hook)
         elif hasattr(self.model, "model") and hasattr(self.model.model, "layers"):
             # Llama pattern
             for i, layer in enumerate(self.model.model.layers):
-                if hasattr(layer, "self_attn"):
+                if i == target_layer and hasattr(layer, "self_attn"):
                     hook = layer.self_attn.register_forward_hook(self._make_hook(i))
                     self.attn_store._hooks.append(hook)
         else:
@@ -59,8 +62,9 @@ class ModelWrapper:
             for name, module in self.model.named_modules():
                 # Matches typical attention module names
                 if name.endswith(".self_attn") or name.endswith(".attn"):
-                    hook = module.register_forward_hook(self._make_hook(idx))
-                    self.attn_store._hooks.append(hook)
+                    if idx == target_layer:
+                        hook = module.register_forward_hook(self._make_hook(idx))
+                        self.attn_store._hooks.append(hook)
                     idx += 1
     
     def _make_hook(self, layer_idx: int):
