@@ -10,7 +10,7 @@ def main():
     )
     
     print("Loading ModelWrapper with Qwen/Qwen2.5-7B-Instruct...")
-    wrapper = ModelWrapper("Qwen/Qwen2.5-7B-Instruct", device="cuda")
+    wrapper = ModelWrapper("Qwen/Qwen2.5-7B-Instruct", device="cuda:4")
     
     print(f"Running forward pass on text: '{text}'")
     result = wrapper.forward(text)

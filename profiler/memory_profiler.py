@@ -57,7 +57,7 @@ class MemoryProfiler:
         )
 
 
-def run_profiling(model_id: str = "Qwen/Qwen2.5-7B-Instruct", device: str = "cuda"):
+def run_profiling(model_id: str = "Qwen/Qwen2.5-7B-Instruct", device: str = "cuda:4"):
     """Run profiling on all eviction policies."""
     from engine.model_wrapper import ModelWrapper
     from eviction.h2o import H2OEviction

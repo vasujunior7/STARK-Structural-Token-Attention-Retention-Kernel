@@ -9,7 +9,7 @@ from engine.model_wrapper import ModelWrapper
 # Using 'Qwen/Qwen2.5-7B-Instruct'
 model_id = "Qwen/Qwen2.5-7B-Instruct"
 
-wrapper = ModelWrapper(model_id, device="cuda")
+wrapper = ModelWrapper(model_id, device="cuda:4")
 
 result = wrapper.forward(
     "The Eiffel Tower is in Paris. Paris is the capital of France. "

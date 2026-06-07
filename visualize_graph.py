@@ -12,7 +12,7 @@ from memory.centrality import CentralityComputer
 
 def main():
     print("Loading model for visualization...")
-    wrapper = ModelWrapper("Qwen/Qwen2.5-7B-Instruct", device="cuda")
+    wrapper = ModelWrapper("Qwen/Qwen2.5-7B-Instruct", device="cuda:4")
     
     text = "The quick brown fox jumps over the lazy dog. " * 8
     result = wrapper.forward(text)

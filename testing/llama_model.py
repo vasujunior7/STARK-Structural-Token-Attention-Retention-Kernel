@@ -7,9 +7,9 @@ from kv_cache_calculator import compute_kv_cache_size
 model_id = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"  
 
 tokenizer = AutoTokenizer.from_pretrained(model_id)
-model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.float16, output_attentions=True).to('cuda') 
+model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.float16, output_attentions=True).to('cuda:4') 
 text = "Ronaldo is the best footballer in the world. But Messi is also a very good footballer."
-inputs = tokenizer(text,return_tensors='pt').to('cuda')
+inputs = tokenizer(text,return_tensors='pt').to('cuda:4')
 
 with torch.no_grad():
     outputs = model(**inputs)
