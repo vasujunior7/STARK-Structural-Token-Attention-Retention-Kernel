@@ -11,6 +11,7 @@ from engine.model_wrapper import ModelWrapper
 from eviction.h2o import H2OEviction
 from eviction.random_evict import RandomEviction
 from eviction.graph_evict import GraphEviction
+from subkv.evict import SubKVEviction
 
 def run_policy_on_example(
     wrapper: ModelWrapper,
@@ -159,6 +160,7 @@ def main():
         "Random (50% budget)":   RandomEviction(seed=42),
         "H2O (50% budget)":      H2OEviction(recent_window=16),
         "GraphEviction (50%)":   GraphEviction(alpha=0.4, beta=0.6, chunk_size=16, edge_threshold=0.02),
+        "SubKVEviction (50%)":   SubKVEviction(chunk_size=16, edge_threshold=0.02, resolution=1.0),
     }
     
     results = {name: [] for name in policies}
