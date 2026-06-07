@@ -1,7 +1,7 @@
 """
 STARK Benchmark: Compare eviction policies on multi-hop QA.
 Produces a comparison table: Full KV | H2O | Random | GraphEviction
-Uses gpt2 for local CPU testing.
+Uses Qwen/Qwen2.5-7B-Instruct for testing.
 """
 
 import torch
@@ -151,8 +151,8 @@ def main():
     num_examples = len(MULTI_HOP_EXAMPLES)
     print(f"\nUsing {num_examples} built-in multi-hop QA examples")
     
-    print("Loading model (gpt2 on CPU)...")
-    wrapper = ModelWrapper("gpt2", device="cpu")
+    print("Loading model (Qwen/Qwen2.5-7B-Instruct on CUDA)...")
+    wrapper = ModelWrapper("Qwen/Qwen2.5-7B-Instruct", device="cuda")
     
     # Use smaller chunk_size for gpt2 since sequences are shorter
     policies = {

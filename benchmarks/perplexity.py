@@ -81,7 +81,7 @@ def compute_perplexity_with_eviction(
     return math.exp(mean_loss)
 
 
-def run_perplexity_benchmark(model_id: str = "gpt2", device: str = "cpu"):
+def run_perplexity_benchmark(model_id: str = "Qwen/Qwen2.5-7B-Instruct", device: str = "cuda"):
     """Run perplexity benchmark on sample texts."""
     from eviction.h2o import H2OEviction
     from eviction.random_evict import RandomEviction

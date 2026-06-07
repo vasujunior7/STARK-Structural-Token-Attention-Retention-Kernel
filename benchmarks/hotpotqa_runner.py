@@ -59,14 +59,17 @@ def run_policy_on_example(
 
 def main():
     parser = argparse.ArgumentParser(description="STARK HotpotQA Benchmark Runner")
-    parser.add_argument("--model", type=str, default="gpt2", help="HF model name to use")
-    parser.add_argument("--num_examples", type=int, default=50, help="Number of validation examples")
-    parser.add_argument("--device", type=str, default="cpu", help="Device to run model on")
+    parser.add_argument("--model", type=str, default="Qwen/Qwen2.5-7B-Instruct", help="HF model name to use")
+    parser.add_argument("--num_examples", type=int, default=-1, help="Number of validation examples. -1 for all.")
+    parser.add_argument("--device", type=str, default="cuda", help="Device to run model on")
     parser.add_argument("--budget", type=float, default=0.5, help="KV Cache budget ratio")
     args = parser.parse_args()
 
-    print(f"Loading HotpotQA validation[:{args.num_examples}]...")
-    dataset = load_dataset("hotpot_qa", "distractor", split=f"validation[:{args.num_examples}]")
+    print(f"Loading HotpotQA validation...")
+    if args.num_examples > 0:
+        dataset = load_dataset("hotpot_qa", "distractor", split=f"validation[:{args.num_examples}]")
+    else:
+        dataset = load_dataset("hotpot_qa", "distractor", split="validation")
     
     print(f"Loading model '{args.model}' on {args.device}...")
     wrapper = ModelWrapper(args.model, device=args.device)
@@ -110,13 +113,14 @@ def main():
                     results[policy_name].append(False)
                     
     # Print results table
+    actual_examples = len(dataset)
     print("\n" + "="*60)
-    print(f"STARK HOTPOTQA RESULTS ({args.num_examples} examples, {int(args.budget*100)}% KV budget)")
+    print(f"STARK HOTPOTQA RESULTS ({actual_examples} examples, {int(args.budget*100)}% KV budget)")
     print("="*60)
     print(f"{'Policy':<30} {'Accuracy':>10} {'vs Full KV':>12}")
     print("-"*60)
     
-    full_kv_acc = sum(results["Full KV (no eviction)"]) / args.num_examples
+    full_kv_acc = sum(results["Full KV (no eviction)"]) / actual_examples if actual_examples > 0 else 0
     
     for name, correct_list in results.items():
         acc = sum(correct_list) / len(correct_list) if correct_list else 0.0

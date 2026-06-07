@@ -1,9 +1,9 @@
 $env:PYTHONPATH='.'
-Write-Host "Running Evaluations on LongBench (hotpotqa) with 20 samples..."
+Write-Host "Running Evaluations on LongBench (hotpotqa)..."
 
-python benchmarks/longbench_runner.py --model Qwen/Qwen2.5-0.5B-Instruct --samples 20 --policy full
-python benchmarks/longbench_runner.py --model Qwen/Qwen2.5-0.5B-Instruct --samples 20 --policy h2o --budget 0.5
-python benchmarks/longbench_runner.py --model Qwen/Qwen2.5-0.5B-Instruct --samples 20 --policy snapkv --budget 0.5
-python benchmarks/longbench_runner.py --model Qwen/Qwen2.5-0.5B-Instruct --samples 20 --policy subkv --budget 0.5
+python benchmarks/longbench_runner.py --model Qwen/Qwen2.5-7B-Instruct --policy full
+python benchmarks/longbench_runner.py --model Qwen/Qwen2.5-7B-Instruct --policy h2o --budget 0.5
+python benchmarks/longbench_runner.py --model Qwen/Qwen2.5-7B-Instruct --policy snapkv --budget 0.5
+python benchmarks/longbench_runner.py --model Qwen/Qwen2.5-7B-Instruct --policy subkv --budget 0.5
 
 Write-Host "Evaluations Complete."

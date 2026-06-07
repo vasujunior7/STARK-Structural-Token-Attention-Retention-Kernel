@@ -31,7 +31,7 @@ class AttentionStore:
         """
         self.layer_data[layer_idx] = LayerAttentionData(
             layer_idx=layer_idx,
-            weights=attn_weights.detach().cpu()
+            weights=attn_weights.detach()
         )
     
     def compute_entropy(self, layer_idx: int) -> float:

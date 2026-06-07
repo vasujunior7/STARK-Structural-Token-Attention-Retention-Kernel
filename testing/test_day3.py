@@ -6,10 +6,10 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from engine.model_wrapper import ModelWrapper
 
-# Using 'gpt2' due to low local disk space (Cached locally)
-model_id = "gpt2"
+# Using 'Qwen/Qwen2.5-7B-Instruct'
+model_id = "Qwen/Qwen2.5-7B-Instruct"
 
-wrapper = ModelWrapper(model_id, device="cpu")
+wrapper = ModelWrapper(model_id, device="cuda")
 
 result = wrapper.forward(
     "The Eiffel Tower is in Paris. Paris is the capital of France. "

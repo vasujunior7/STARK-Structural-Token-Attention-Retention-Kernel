@@ -9,8 +9,8 @@ def main():
         "Who built the Eiffel Tower? Gustave Eiffel built it."
     )
     
-    print("Loading ModelWrapper with gpt2...")
-    wrapper = ModelWrapper("gpt2", device="cpu")
+    print("Loading ModelWrapper with Qwen/Qwen2.5-7B-Instruct...")
+    wrapper = ModelWrapper("Qwen/Qwen2.5-7B-Instruct", device="cuda")
     
     print(f"Running forward pass on text: '{text}'")
     result = wrapper.forward(text)

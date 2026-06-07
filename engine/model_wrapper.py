@@ -9,7 +9,7 @@ class ModelWrapper:
     This is STARK's inference engine — sits on top of HF model.
     """
     
-    def __init__(self, model_id: str, device: str = "cpu"):
+    def __init__(self, model_id: str, device: str = "cuda"):
         self.model_id = model_id
         self.device = device
         

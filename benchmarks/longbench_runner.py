@@ -42,8 +42,9 @@ def evaluate_longbench(model_id: str, dataset_name: str, policy_name: str, budge
     # Take a subset if requested
     if offset > 0:
         dataset = dataset[offset:]
-    if num_samples < len(dataset):
+    if num_samples > 0 and num_samples < len(dataset):
         dataset = dataset[:num_samples]
+
         
     wrapper = ModelWrapper(model_id, device="cuda" if torch.cuda.is_available() else "cpu")
     policy = setup_policy(policy_name)
@@ -57,10 +58,10 @@ def evaluate_longbench(model_id: str, dataset_name: str, policy_name: str, budge
         question = item["input"]
         answers = item["answers"] # List of acceptable answers
         
-        # Truncate context to fit in memory (approx 3500 tokens max)
+        # Truncation logic removed as V100 GPU handles larger context.
         context_tokens = wrapper.tokenizer.encode(context)
-        if len(context_tokens) > 3500:
-            context = wrapper.tokenizer.decode(context_tokens[:3500])
+        # if len(context_tokens) > 3500:
+        #     context = wrapper.tokenizer.decode(context_tokens[:3500])
             
         prompt = f"Context:\n{context}\n\nQuestion: {question}\nAnswer:"
         
@@ -102,11 +103,12 @@ def evaluate_longbench(model_id: str, dataset_name: str, policy_name: str, budge
             print(f"Failed on sample due to: {e}")
             continue
             
-    acc = correct_count / num_samples
+    actual_samples = len(dataset)
+    acc = correct_count / actual_samples if actual_samples > 0 else 0
     print("="*40)
     print(f"LongBench ({dataset_name}) - {model_id}")
     print(f"Policy: {policy_name} (Budget {budget_ratio})")
-    print(f"Accuracy: {acc:.1%} ({correct_count}/{num_samples})")
+    print(f"Accuracy: {acc:.1%} ({correct_count}/{actual_samples})")
     print("="*40)
 
 if __name__ == "__main__":
@@ -115,7 +117,7 @@ if __name__ == "__main__":
     parser.add_argument("--task", type=str, default="hotpotqa")
     parser.add_argument("--policy", type=str, default="subkv", choices=["full", "h2o", "snapkv", "subkv"])
     parser.add_argument("--budget", type=float, default=0.5)
-    parser.add_argument("--samples", type=int, default=5)
+    parser.add_argument("--samples", type=int, default=-1)
     parser.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
     

@@ -7,15 +7,15 @@ from kv_cache_calculator import compute_kv_cache_size
 model_id = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"  
 
 tokenizer = AutoTokenizer.from_pretrained(model_id)
-model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.float32, output_attentions=True).to('cpu') 
+model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.float16, output_attentions=True).to('cuda') 
 text = "Ronaldo is the best footballer in the world. But Messi is also a very good footballer."
-inputs = tokenizer(text,return_tensors='pt').to('cpu')
+inputs = tokenizer(text,return_tensors='pt').to('cuda')
 
 with torch.no_grad():
     outputs = model(**inputs)
 
 attn_layer_0 = outputs.attentions[0][0] 
-avg_attn = attn_layer_0.mean(dim=0).cpu()  
+avg_attn = attn_layer_0.mean(dim=0).cpu()  # Kept cpu here for matplotlib which needs cpu tensors
 
 num_layers = getattr(model.config, "num_hidden_layers", getattr(model.config, "n_layer", 0))
 num_q_heads = getattr(model.config, "num_attention_heads", getattr(model.config, "n_head", 0))
