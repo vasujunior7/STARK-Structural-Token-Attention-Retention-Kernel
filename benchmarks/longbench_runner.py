@@ -8,6 +8,7 @@ from engine.model_wrapper import ModelWrapper
 from eviction.h2o import H2OEviction
 from eviction.snapkv import SnapKVEviction
 from eviction.pyramidkv import PyramidKVEviction
+from eviction.graph_evict import GraphEviction
 from subkv.evict import SubKVEviction
 
 def setup_policy(policy_name: str, **kwargs):
@@ -19,6 +20,8 @@ def setup_policy(policy_name: str, **kwargs):
         return SnapKVEviction(obs_window_size=32, recent_window=32)
     elif policy_name == "subkv":
         return SubKVEviction(chunk_size=32, edge_threshold=0.02, resolution=1.0)
+    elif policy_name == "graph":
+        return GraphEviction(alpha=0.4, beta=0.6, chunk_size=32, edge_threshold=0.02)
     else:
         raise ValueError(f"Unknown policy: {policy_name}")
 
@@ -115,7 +118,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", type=str, default="Qwen/Qwen2.5-1.5B-Instruct")
     parser.add_argument("--task", type=str, default="hotpotqa")
-    parser.add_argument("--policy", type=str, default="subkv", choices=["full", "h2o", "snapkv", "subkv"])
+    parser.add_argument("--policy", type=str, default="subkv", choices=["full", "h2o", "snapkv", "subkv", "graph"])
     parser.add_argument("--budget", type=float, default=0.5)
     parser.add_argument("--samples", type=int, default=-1)
     parser.add_argument("--offset", type=int, default=0)
