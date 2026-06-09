@@ -17,8 +17,8 @@
 
 \title{SubKV: Graph-Theoretic Token Eviction \\ for Efficient Long-Context LLMs}
 
-\author{Kundan~Kumar
-\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem K. Kumar is the lead researcher on the STARK project. E-mail: kundan@example.com.}%
+\author{Aditya~kumar
+\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem A. kumar is the lead researcher and architect of the STARK framework.}%
 \thanks{Manuscript created June 2026.}}
 
 \IEEEtitleabstractindextext{%
@@ -49,12 +49,28 @@ In this work, we propose \textbf{SubKV}, an eviction mechanism framed entirely a
 
 By applying graph-theoretic algorithms—specifically, the Louvain method for modularity maximization \cite{blondel2008fast}—SubKV dynamically isolates semantic ``episodes'' within the prompt. Tokens are then evicted uniformly across these detected communities. This mathematically guarantees that no distinct semantic concept suffers from catastrophic forgetting, as every structural community retains proportional representation in the highly-compressed KV cache.
 
-Our contributions are manifold:
-\begin{enumerate}
-    \item We formally mathematically map the transformer attention mechanism to a directed flow graph, establishing a novel theoretical bridge between graph theory and KV cache management.
-    \item We introduce SubKV, the first parameter-free, community-aware token eviction algorithm that prevents the deletion of structurally isolated information.
-    \item We demonstrate that SubKV explicitly outperforms state-of-the-art heuristics (SnapKV, H2O) by a margin of 3.5\% to 15.5\% on the discriminative LongBench HotpotQA benchmark under extreme (50\%) memory constraints on a V100 GPU.
-\end{enumerate}
+\section{System Implementation and Engineering Architecture}
+
+Building SubKV was an intense engineering journey characterized by iterative failure and optimization. Theoretical algorithmic soundness often collides with physical hardware realities, and the translation from a conceptual graph to a production-ready LLM inference engine required several critical engineering pivots.
+
+\subsection{Phase 1: The Failure of PyVis and NetworkX}
+Our initial prototypes attempted to model the token attention matrix using standard, widely-adopted Python graph libraries, namely PyVis and NetworkX. While these libraries are exceptional for traditional data science workflows, they proved disastrous in the high-throughput context of LLM inference.
+
+To contextualize the scale of the problem: evaluating a sequence of 3,500 tokens theoretically generates a dense $3500 \times 3500$ adjacency matrix. Even after sparsification, the graph easily contains upwards of 12 million directed edges. Utilizing native Python objects and dictionary structures to iterate through, track, and calculate modularity across 12 million edges slowed the LLM generation process to an absolute crawl. The system became entirely CPU-bound, with the graph processing overhead eclipsing the actual tensor operations on the GPU by several orders of magnitude. It became abundantly clear that traditional graph libraries were incompatible with real-time generative inference.
+
+\subsection{Phase 2: GPU Vectorization via PyTorch}
+To overcome the catastrophic performance bottleneck of native Python loops, we abandoned NetworkX entirely. We engineered a complete rewrite of the community detection and graph traversal logic, shifting to a fully vectorized approach utilizing PyTorch tensors.
+
+By treating the graph not as a collection of Python objects, but purely as a large, sparse adjacency matrix, we could frame the Louvain modularity maximization steps as massively parallel matrix multiplication operations natively executable on the GPU cores. This architectural pivot eliminated the CPU-to-GPU data transfer overhead and reduced the eviction algorithm's execution time from several seconds per step down to a few milliseconds, enabling real-time generation.
+
+\subsection{Phase 3: The 24-Layer Memory Leak}
+Despite resolving the processing speed bottleneck, our initial LongBench HotpotQA benchmark runs failed catastrophically. Nearly 90\% of the 200 evaluation samples instantly crashed with a massive \texttt{DefaultCPUAllocator} Out-of-Memory error. The system was demanding over 16.4 GB of system RAM for a single 3,500-token prompt—a complete paradox for a framework designed to \textit{compress} memory.
+
+Extensive profiling of our custom \texttt{ModelWrapper} revealed the culprit: a massive memory leak caused by uniform attention hooking. In our attempt to build the most comprehensive semantic graph possible, we were aggressively caching the dense $N \times N$ attention probability matrices for \textit{all 24 transformer layers} of the Qwen2.5-0.5B model. Storing twenty-four $3500 \times 3500$ FP32 matrices per generation step resulted in an exponential explosion in memory overhead.
+
+We immediately pivoted the architecture. Analyzing the behavior of transformer layers, we recognized that early layers focus on local syntax while deeper layers become overly homogeneous \cite{clark2019what}. We hypothesized that the \textbf{middle layer} captures the optimal balance of global semantic relationships. We optimized the framework to hook and store the attention matrix from \textit{only a single middle layer}.
+
+This single architectural refinement slashed the memory consumption of the SubKV framework from 16.4 GB down to an incredibly lightweight 686 MB. It completely eradicated the OOM crashes and allowed our pipeline to process massive, multi-document contexts flawlessly on constrained hardware.
 
 \begin{figure*}[t]
 \centering
@@ -76,7 +92,7 @@ Our contributions are manifold:
 % Arrows
 \draw[arrow] (input) -- node[above, font=\scriptsize] {Forward Pass} (attention);
 \draw[arrow] (attention) -- node[above, font=\scriptsize] {Thresholding ($\tau$)} (graph);
-\draw[arrow] (graph) -- node[above, font=\scriptsize] {Modularity Max} (louvain);
+\draw[arrow] (graph) -- node[above, font=\scriptsize] {Vectorized Modularity} (louvain);
 \draw[arrow] (louvain) -- node[above, font=\scriptsize] {Budget $B_k$} (evict);
 \draw[arrow] (evict) -- (cache);
 
@@ -86,8 +102,15 @@ Our contributions are manifold:
 \end{pgfonlayer}
 
 \end{tikzpicture}
-\caption{The architectural pipeline of SubKV. The traditional attention matrix is sparsified into a directed flow graph. The Louvain algorithm detects semantic communities, and tokens are evicted proportionally to ensure no episode is lost, resulting in a structurally sound, highly compressed KV cache.}
+\caption{The architectural pipeline of SubKV. Following our PyTorch vectorization phase, the traditional attention matrix is sparsified into a directed flow graph entirely within GPU VRAM. The Louvain algorithm detects semantic communities via matrix operations, and tokens are evicted proportionally.}
 \label{fig:architecture}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{attn_pattern_day1.png}
+\caption{Visualization of the early-stage attention pattern behavior observed during our Day 1 analysis. This highlights the localized clustering and the sparse, global "heavy-hitter" connections that motivated the transition to a global, graph-theoretic eviction model rather than relying on strict, local sliding windows.}
+\label{fig:attn_pattern}
 \end{figure*}
 
 \section{Related Work}
