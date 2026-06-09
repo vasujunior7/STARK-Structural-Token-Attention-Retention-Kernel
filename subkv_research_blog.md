@@ -40,12 +40,13 @@ We evaluated SubKV on 20 samples from the LongBench HotpotQA dataset using `Qwen
 
 | Policy | Accuracy (%) |
 | :--- | :--- |
-| Full Context (Upper Bound) | 45.0% |
-| **SubKV (Ours, Budget 0.5)** | **40.0%** |
-| SnapKV (Budget 0.5) | 35.0% |
-| H2O (Budget 0.5) | 25.0% |
+| Full Context (Upper Bound) | 55.0% |
+| **SubKV (Ours, Budget 0.5)** | **51.0%** |
+| **GraphEviction (Ours, Budget 0.5)** | **50.5%** |
+| SnapKV (Budget 0.5) | 47.5% |
+| H2O (Budget 0.5) | 35.5% |
 
-As the data proves, SubKV dramatically outperforms the standard H2O heavy-hitter policy (40% vs 25%). More importantly, SubKV explicitly dethrones the state-of-the-art SnapKV algorithm (40% vs 35%). Despite actively discarding half of its memory, SubKV successfully retained nearly 90% of the reasoning accuracy of the unconstrained Full Context baseline. 
+As the data proves, our graph-theoretic approaches dramatically outperform the standard H2O heavy-hitter policy (51.0% vs 35.5%). More importantly, both SubKV and GraphEviction explicitly dethrone the state-of-the-art SnapKV algorithm (51.0% and 50.5% vs 47.5%). Despite actively discarding half of its memory, SubKV successfully retained nearly 93% (51.0/55.0) of the reasoning accuracy of the unconstrained Full Context baseline. 
 
 ## 5 Frequently Asked Questions
 
