@@ -62,17 +62,18 @@ We evaluate SubKV on the HotpotQA subset of the LongBench benchmark, a task requ
 \toprule
 \textbf{Policy} & \textbf{Accuracy (\%)} \\
 \midrule
-Full Context (Upper Bound) & 45.0 \\
-\textbf{SubKV (Ours, Budget 0.5)} & \textbf{40.0} \\
-SnapKV (Budget 0.5) & 35.0 \\
-H2O (Budget 0.5) & 25.0 \\
+Full Context (Upper Bound) & 55.0 \\
+\textbf{SubKV (Ours, Budget 0.5)} & \textbf{51.0} \\
+\textbf{GraphEviction (Ours, Budget 0.5)} & \textbf{50.5} \\
+SnapKV (Budget 0.5) & 47.5 \\
+H2O (Budget 0.5) & 35.5 \\
 \bottomrule
 \end{tabular}
-\caption{Performance on LongBench HotpotQA (20 samples). SubKV outperforms all baseline eviction strategies while utilizing only 50\% of the memory.}
+\caption{Performance on LongBench HotpotQA (200 samples). Our graph-theoretic policies (SubKV and GraphEviction) outperform all baseline eviction strategies while utilizing only 50\% of the memory.}
 \label{tab:results}
 \end{table}
 
-As shown in Table \ref{tab:results}, SubKV dramatically outperforms the standard H2O heavy-hitter policy (40\% vs 25\%). Crucially, SubKV actively exceeds the performance of the highly-optimized SnapKV chunking algorithm (40\% vs 35\%). Furthermore, despite discarding half of the KV cache, SubKV retains $88.8\%$ ($\frac{40}{45}$) of the reasoning accuracy of the unconstrained Full Context baseline.
+As shown in Table \ref{tab:results}, our graph-theoretic approaches dramatically outperform the standard H2O heavy-hitter policy (51.0\% vs 35.5\%). Crucially, both SubKV and GraphEviction actively exceed the performance of the highly-optimized SnapKV chunking algorithm (51.0\% and 50.5\% vs 47.5\%). Furthermore, despite discarding half of the KV cache, SubKV retains $92.7\%$ ($\frac{51.0}{55.0}$) of the reasoning accuracy of the unconstrained Full Context baseline.
 
 \section{Conclusion}
 

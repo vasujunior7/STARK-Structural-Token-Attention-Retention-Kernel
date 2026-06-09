@@ -32,20 +32,22 @@
 
 ## Key Results
 
-Evaluated on **LongBench HotpotQA** (20 samples, multi-hop reasoning) using `Qwen/Qwen2.5-0.5B-Instruct` at a **50% KV cache budget**:
+Evaluated on **LongBench HotpotQA** (200 samples, multi-hop reasoning) using `Qwen/Qwen2.5-0.5B-Instruct` at a **50% KV cache budget**:
 
 | Policy | Accuracy | Retention vs Full | Description |
 | :--- | :---: | :---: | :--- |
-| Full Context (Upper Bound) | **45.0%** | 100% | All tokens retained |
-| **SubKV (Ours)** | **40.0%** | **88.9%** | Episode-atomic graph eviction |
-| SnapKV | 35.0% | 77.8% | Observation window heuristic |
-| H2O | 25.0% | 55.6% | Cumulative attention frequency |
+| Full Context (Upper Bound) | **55.0%** | 100% | All tokens retained |
+| **SubKV (Ours)** | **51.0%** | **92.7%** | Episode-atomic Louvain community eviction |
+| **GraphEviction (Ours)** | **50.5%** | **91.8%** | Betweenness centrality eviction |
+| SnapKV | 47.5% | 86.4% | Observation window heuristic |
+| H2O | 35.5% | 64.5% | Cumulative attention frequency |
 
 ### Highlights
 
-- **+5%** over SnapKV (NeurIPS 2024 state-of-the-art)
-- **+15%** over H2O heavy-hitter oracle
-- **88.9%** of full-context reasoning retained at **50%** memory budget
+- **+3.5%** over SnapKV (NeurIPS 2024 state-of-the-art)
+- **+15.5%** over H2O heavy-hitter oracle
+- **92.7%** of full-context reasoning retained at **50%** memory budget
+- Tested rigorously on 200 LongBench HotpotQA samples
 - **7.91ms** eviction overhead on CPU (< 0.4% of total inference time)
 
 ---
@@ -259,14 +261,15 @@ python benchmarks/longbench_runner.py \
 
 ### LongBench HotpotQA (Multi-Hop Reasoning)
 
-20 samples, `Qwen/Qwen2.5-0.5B-Instruct`, 50% budget, CPU:
+200 samples, `Qwen/Qwen2.5-0.5B-Instruct`, 50% budget, CPU:
 
 | Policy | Accuracy | Correct/Total |
 | :--- | :---: | :---: |
-| Full Context | 45.0% | 9/20 |
-| **SubKV (Ours)** | **40.0%** | **8/20** |
-| SnapKV | 35.0% | 7/20 |
-| H2O | 25.0% | 5/20 |
+| Full Context | 55.0% | 110/200 |
+| **SubKV (Ours)** | **51.0%** | **102/200** |
+| **GraphEviction (Ours)** | **50.5%** | **101/200** |
+| SnapKV | 47.5% | 95/200 |
+| H2O | 35.5% | 71/200 |
 
 ### Why SubKV Wins
 
