@@ -164,7 +164,7 @@ def analyze_custom_prompt(prompt: str, budget_ratio: float):
             if policy is None:
                 kept_text = prompt
             else:
-                if attn_matrix is not None and hasattr(policy, "select_tokens_to_keep"):
+                if attn_matrix is not None and name in ["SubKV (Ours)", "GraphEvict (Ours)"]:
                     kept_indices = policy.select_tokens_to_keep(
                         importance, budget, attn_matrix=attn_matrix
                     )
@@ -269,7 +269,7 @@ def run_benchmark(num_samples: int, budget_ratio: float, progress=gr.Progress(tr
                     # Full context — always "correct" if answer in prompt
                     kept_text = prompt
                 else:
-                    if attn_matrix is not None and hasattr(policy, "select_tokens_to_keep"):
+                    if attn_matrix is not None and name in ["SubKV (Ours)", "GraphEvict (Ours)"]:
                         kept_indices = policy.select_tokens_to_keep(
                             importance, budget, attn_matrix=attn_matrix
                         )
