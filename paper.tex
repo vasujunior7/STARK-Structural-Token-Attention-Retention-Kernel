@@ -51,13 +51,16 @@ Given a strict memory budget $B$, our objective is to select a subset of tokens 
 
 \section{Experiments}
 
-\subsection{Setup}
-We evaluate SubKV on the HotpotQA subset of the LongBench benchmark, a task requiring complex, multi-hop reasoning across long contexts. We utilize the \texttt{Qwen/Qwen2.5-0.5B-Instruct} model, restricting contexts to 3,500 tokens to simulate extreme resource constraints. We enforce a stringent 50\% KV cache eviction budget ($B = 0.5N$). 
+\subsection{Experimental Setup}
+We systematically evaluate SubKV on the LongBench HotpotQA benchmark, a highly discriminative task requiring complex, multi-hop reasoning across synthesized multi-document contexts. We utilize the \texttt{Qwen/Qwen2.5-0.5B-Instruct} base model to conduct exhaustive benchmarking. 
+
+To simulate extreme resource constraints while ensuring rigorous evaluation, sequences are truncated to 3,500 tokens, fully saturating the compute footprint of a single NVIDIA V100 GPU (32GB VRAM). We enforce a strict 50\% KV cache eviction budget ($B = 0.5N$) uniformly across all baselines and evaluate over a robust subset of $n=200$ samples.
 
 \subsection{Results}
 
 \begin{table}[h]
 \centering
+\caption{Performance on LongBench HotpotQA ($n=200$ samples) executed on NVIDIA V100 GPU hardware. Our graph-theoretic policies (SubKV and GraphEviction) explicitly outperform all baseline eviction strategies while strictly bounded to a 50\% memory budget.}
 \begin{tabular}{lc}
 \toprule
 \textbf{Policy} & \textbf{Accuracy (\%)} \\
@@ -69,7 +72,6 @@ SnapKV (Budget 0.5) & 47.5 \\
 H2O (Budget 0.5) & 35.5 \\
 \bottomrule
 \end{tabular}
-\caption{Performance on LongBench HotpotQA (200 samples). Our graph-theoretic policies (SubKV and GraphEviction) outperform all baseline eviction strategies while utilizing only 50\% of the memory.}
 \label{tab:results}
 \end{table}
 
