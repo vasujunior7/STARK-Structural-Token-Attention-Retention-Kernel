@@ -78,7 +78,7 @@ class GraphEviction(EvictionPolicy):
         )
         
         # ── Step 3: Map chunk scores back to token scores ───────
-        token_hybrid_scores = torch.zeros(seq_len)
+        token_hybrid_scores = torch.zeros(seq_len, dtype=importance_scores.dtype, device=importance_scores.device)
         for node_id, score in hybrid_scores.items():
             node = graph.nodes[node_id]
             token_hybrid_scores[node.start_token:node.end_token] = score

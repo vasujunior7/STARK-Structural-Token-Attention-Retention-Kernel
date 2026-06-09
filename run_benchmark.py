@@ -12,6 +12,7 @@ from eviction.h2o import H2OEviction
 from eviction.random_evict import RandomEviction
 from eviction.graph_evict import GraphEviction
 from subkv.evict import SubKVEviction
+from eviction.snapkv import SnapKVEviction
 
 def run_policy_on_example(
     wrapper: ModelWrapper,
@@ -34,9 +35,9 @@ def run_policy_on_example(
     budget = int(seq_len * budget_ratio)
     
     # get attn matrix for graph-based policies and invoke select_tokens_to_keep accordingly
-    if hasattr(policy, 'alpha'):  # GraphEviction
-        mid_layer = len(wrapper.attn_store.layer_data) // 2
-        attn_matrix = wrapper.attn_store.layer_data[mid_layer].weights[0].mean(0)
+    if isinstance(policy, (GraphEviction, SubKVEviction, SnapKVEviction)):
+        layer_idx = list(wrapper.attn_store.layer_data.keys())[0]
+        attn_matrix = wrapper.attn_store.layer_data[layer_idx].weights[0].mean(0)
         kept_indices = policy.select_tokens_to_keep(
             importance, budget, attn_matrix=attn_matrix
         )
@@ -159,6 +160,7 @@ def main():
         "Full KV (no eviction)": None,
         "Random (50% budget)":   RandomEviction(seed=42),
         "H2O (50% budget)":      H2OEviction(recent_window=16),
+        "SnapKV (50% budget)":   SnapKVEviction(obs_window_size=16, recent_window=16),
         "GraphEviction (50%)":   GraphEviction(alpha=0.4, beta=0.6, chunk_size=16, edge_threshold=0.02),
         "SubKVEviction (50%)":   SubKVEviction(chunk_size=16, edge_threshold=0.02, resolution=1.0),
     }
