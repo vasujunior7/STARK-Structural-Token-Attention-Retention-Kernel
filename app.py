@@ -133,6 +133,54 @@ def build_table(scores: dict):
     return rows
 
 
+# ── Custom Prompt Analyzer ───────────────────────────────────────────────────
+def analyze_custom_prompt(prompt: str, budget_ratio: float):
+    if not prompt.strip():
+        return ["Please enter a prompt."] * len(POLICY_NAMES)
+
+    wrapper = get_model()
+    policies = make_policies()
+
+    try:
+        result = wrapper.forward(prompt)
+    except Exception as e:
+        return [f"Error: {e}"] * len(POLICY_NAMES)
+
+    importance = result["importance"]
+    tokens = result["tokens"]
+    seq_len = len(tokens)
+    budget = int(seq_len * budget_ratio)
+
+    attn_matrix = None
+    if wrapper.attn_store.layer_data:
+        first_layer = list(wrapper.attn_store.layer_data.keys())[0]
+        raw = wrapper.attn_store.layer_data[first_layer].weights[0]
+        attn_matrix = raw.float().mean(0)
+
+    outputs = []
+    for name in POLICY_NAMES:
+        policy = policies[name]
+        try:
+            if policy is None:
+                kept_text = prompt
+            else:
+                if attn_matrix is not None and hasattr(policy, "select_tokens_to_keep"):
+                    kept_indices = policy.select_tokens_to_keep(
+                        importance, budget, attn_matrix=attn_matrix
+                    )
+                else:
+                    kept_indices = policy.select_tokens_to_keep(importance, budget)
+                
+                kept_indices_sorted = sorted(kept_indices.tolist())
+                kept_tokens_list = [tokens[i] for i in kept_indices_sorted]
+                kept_text = wrapper.tokenizer.convert_tokens_to_string(kept_tokens_list)
+            outputs.append(kept_text)
+        except Exception as e:
+            outputs.append(f"Error evaluating policy: {e}")
+
+    return outputs
+
+
 # ── Main benchmark generator ──────────────────────────────────────────────────
 def run_benchmark(num_samples: int, budget_ratio: float, progress=gr.Progress(track_tqdm=True)):
     """
@@ -227,7 +275,9 @@ def run_benchmark(num_samples: int, budget_ratio: float, progress=gr.Progress(tr
                         )
                     else:
                         kept_indices = policy.select_tokens_to_keep(importance, budget)
-                    kept_tokens_list = [tokens[i] for i in kept_indices.tolist()]
+                    
+                    kept_indices_sorted = sorted(kept_indices.tolist())
+                    kept_tokens_list = [tokens[i] for i in kept_indices_sorted]
                     kept_text = wrapper.tokenizer.convert_tokens_to_string(kept_tokens_list)
 
                 correct = any(ans.lower().strip() in kept_text.lower() for ans in answers)
@@ -403,91 +453,135 @@ with gr.Blocks(
     css=CUSTOM_CSS,
     title="STARK — Live KV Cache Eviction Benchmark",
 ) as demo:
+    with gr.Tabs():
+        with gr.Tab("Live Benchmark"):
+            # ── Header ─────────────────────────────────────────────────────────────────
+            with gr.Group(elem_classes="header-card"):
+                gr.Markdown(
+                    """
+                    # 🧠 STARK — Live KV Cache Eviction Benchmark
 
-    # ── Header ─────────────────────────────────────────────────────────────────
-    with gr.Group(elem_classes="header-card"):
-        gr.Markdown(
-            """
-            # 🧠 STARK — Live KV Cache Eviction Benchmark
+                    **S**tructural **T**oken **A**ttention **R**etention **K**ernel
 
-            **S**tructural **T**oken **A**ttention **R**etention **K**ernel
+                    Watch in real-time as our graph-theoretic eviction policies (SubKV & GraphEviction)
+                    outperform state-of-the-art baselines on multi-hop reasoning tasks.
 
-            Watch in real-time as our graph-theoretic eviction policies (SubKV & GraphEviction)
-            outperform state-of-the-art baselines on multi-hop reasoning tasks.
+                    <span class="badge">Qwen/Qwen2.5-0.5B-Instruct</span>
+                    <span class="badge">NVIDIA V100 GPU</span>
+                    <span class="badge">LongBench HotpotQA</span>
+                    <span class="badge">3,500 Token Limit</span>
+                    """
+                )
 
-            <span class="badge">Qwen/Qwen2.5-0.5B-Instruct</span>
-            <span class="badge">NVIDIA V100 GPU</span>
-            <span class="badge">LongBench HotpotQA</span>
-            <span class="badge">3,500 Token Limit</span>
-            """
-        )
+            gr.Markdown("---")
 
-    gr.Markdown("---")
+            # ── Controls ───────────────────────────────────────────────────────────────
+            with gr.Row():
+                with gr.Column(scale=2):
+                    num_samples = gr.Slider(
+                        minimum=1,
+                        maximum=50,
+                        value=10,
+                        step=1,
+                        label="Number of Samples",
+                        info="How many LongBench HotpotQA samples to evaluate",
+                    )
+                with gr.Column(scale=2):
+                    budget_slider = gr.Slider(
+                        minimum=0.1,
+                        maximum=0.9,
+                        value=0.5,
+                        step=0.05,
+                        label="Token Budget (retention ratio)",
+                        info="Fraction of KV cache tokens to retain (0.5 = 50%)",
+                    )
+                with gr.Column(scale=1, min_width=200):
+                    run_btn = gr.Button(
+                        "▶  Run Live Benchmark",
+                        variant="primary",
+                        size="lg",
+                        elem_classes="run-btn",
+                    )
 
-    # ── Controls ───────────────────────────────────────────────────────────────
-    with gr.Row():
-        with gr.Column(scale=2):
-            num_samples = gr.Slider(
-                minimum=1,
-                maximum=50,
-                value=10,
-                step=1,
-                label="Number of Samples",
-                info="How many LongBench HotpotQA samples to evaluate",
+            gr.Markdown("---")
+
+            # ── Results Dashboard ──────────────────────────────────────────────────────
+            gr.Markdown("## 📊 Live Results Dashboard")
+
+            with gr.Row():
+                # Left: Table
+                with gr.Column(scale=1):
+                    results_table = gr.Dataframe(
+                        headers=["Policy", "Correct", "Total", "Accuracy"],
+                        datatype=["str", "number", "number", "str"],
+                        value=[[name, 0, 0, "—"] for name in POLICY_NAMES],
+                        label="Accuracy Leaderboard",
+                        elem_classes="results-table",
+                        interactive=False,
+                    )
+
+                # Right: Chart
+                with gr.Column(scale=2):
+                    results_chart = gr.Plot(
+                        label="Live Accuracy Comparison",
+                        value=build_chart(
+                            {n: {"correct": 0, "total": 0} for n in POLICY_NAMES}, 0, 0
+                        ),
+                    )
+
+            # ── Live Log ───────────────────────────────────────────────────────────────
+            with gr.Accordion("📝 Live Evaluation Log", open=True):
+                live_log = gr.Textbox(
+                    value="Ready. Click ▶ Run Live Benchmark to start.\\n",
+                    label="",
+                    lines=12,
+                    max_lines=20,
+                    interactive=False,
+                    elem_classes="log-area",
+                )
+            
+            # Wire benchmark events
+            run_btn.click(
+                fn=run_benchmark,
+                inputs=[num_samples, budget_slider],
+                outputs=[results_table, results_chart, live_log],
             )
-        with gr.Column(scale=2):
-            budget_slider = gr.Slider(
-                minimum=0.1,
-                maximum=0.9,
-                value=0.5,
-                step=0.05,
-                label="Token Budget (retention ratio)",
-                info="Fraction of KV cache tokens to retain (0.5 = 50%)",
+
+        with gr.Tab("Custom Prompt Analysis"):
+            gr.Markdown("""
+            ### 🔍 Custom Prompt Retention Analyzer
+            Paste a long document and question below. See exactly which tokens **SubKV** keeps vs. **SnapKV** vs. **H2O**.
+            *Set a low budget (e.g. 0.2) to really see the difference!*
+            """)
+            with gr.Row():
+                with gr.Column(scale=3):
+                    custom_prompt = gr.Textbox(
+                        label="Input Context + Question", 
+                        lines=12, 
+                        placeholder="Paste a long document here..."
+                    )
+                with gr.Column(scale=1):
+                    custom_budget = gr.Slider(
+                        minimum=0.05, maximum=0.95, value=0.2, step=0.05, 
+                        label="Retention Budget", 
+                        info="Fraction of tokens to retain"
+                    )
+                    analyze_btn = gr.Button("🔍 Analyze Retention", variant="primary", elem_classes="run-btn")
+            
+            gr.Markdown("### Retained Text Comparison")
+            custom_outputs = []
+            
+            with gr.Row():
+                for name in POLICY_NAMES:
+                    with gr.Column():
+                        out_box = gr.Textbox(label=name, lines=15, interactive=False)
+                        custom_outputs.append(out_box)
+            
+            analyze_btn.click(
+                fn=analyze_custom_prompt,
+                inputs=[custom_prompt, custom_budget],
+                outputs=custom_outputs
             )
-        with gr.Column(scale=1, min_width=200):
-            run_btn = gr.Button(
-                "▶  Run Live Benchmark",
-                variant="primary",
-                size="lg",
-                elem_classes="run-btn",
-            )
-
-    gr.Markdown("---")
-
-    # ── Results Dashboard ──────────────────────────────────────────────────────
-    gr.Markdown("## 📊 Live Results Dashboard")
-
-    with gr.Row():
-        # Left: Table
-        with gr.Column(scale=1):
-            results_table = gr.Dataframe(
-                headers=["Policy", "Correct", "Total", "Accuracy"],
-                datatype=["str", "number", "number", "str"],
-                value=[[name, 0, 0, "—"] for name in POLICY_NAMES],
-                label="Accuracy Leaderboard",
-                elem_classes="results-table",
-                interactive=False,
-            )
-
-        # Right: Chart
-        with gr.Column(scale=2):
-            results_chart = gr.Plot(
-                label="Live Accuracy Comparison",
-                value=build_chart(
-                    {n: {"correct": 0, "total": 0} for n in POLICY_NAMES}, 0, 0
-                ),
-            )
-
-    # ── Live Log ───────────────────────────────────────────────────────────────
-    with gr.Accordion("📝 Live Evaluation Log", open=True):
-        live_log = gr.Textbox(
-            value="Ready. Click ▶ Run Live Benchmark to start.\n",
-            label="",
-            lines=12,
-            max_lines=20,
-            interactive=False,
-            elem_classes="log-area",
-        )
 
     # ── Footer ─────────────────────────────────────────────────────────────────
     gr.Markdown(
@@ -501,13 +595,6 @@ with gr.Blocks(
         </small>
         </center>
         """
-    )
-
-    # ── Wire events ────────────────────────────────────────────────────────────
-    run_btn.click(
-        fn=run_benchmark,
-        inputs=[num_samples, budget_slider],
-        outputs=[results_table, results_chart, live_log],
     )
 
 
