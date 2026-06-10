@@ -115,6 +115,8 @@ def evaluate_longbench(model_id: str, dataset_name: str, policy_name: str, budge
     print(f"Policy: {policy_name} (Budget {budget_ratio})")
     print(f"Accuracy: {acc:.1%} ({correct_count}/{actual_samples})")
     print("="*40)
+    
+    return acc
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
