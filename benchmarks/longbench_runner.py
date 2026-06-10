@@ -49,7 +49,7 @@ def evaluate_longbench(model_id: str, dataset_name: str, policy_name: str, budge
         dataset = dataset[:num_samples]
 
         
-    wrapper = ModelWrapper(model_id, device="cuda:4" if torch.cuda.is_available() else "cpu")
+    wrapper = ModelWrapper(model_id, device="cuda" if torch.cuda.is_available() else "cpu")
     policy = setup_policy(policy_name)
     
     correct_count = 0
