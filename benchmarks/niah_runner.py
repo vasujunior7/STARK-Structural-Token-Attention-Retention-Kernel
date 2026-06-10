@@ -52,8 +52,9 @@ def evaluate_niah(model_id: str, haystack_size: int, depth_percent: float, polic
             
             attn_matrix = None
             if hasattr(policy, 'community_detector') or hasattr(policy, 'obs_window_size'):
-                mid_layer = len(wrapper.attn_store.layer_data) // 2
-                attn_matrix = wrapper.attn_store.layer_data[mid_layer].weights[0].mean(0)
+                # model_wrapper only hooks a single layer, so we grab the first/only key
+                target_layer = list(wrapper.attn_store.layer_data.keys())[0]
+                attn_matrix = wrapper.attn_store.layer_data[target_layer].weights[0].mean(0)
                 
             kept = policy.select_tokens_to_keep(importance, target_budget, attn_matrix=attn_matrix)
             print(f"Kept {len(kept)} / {seq_len} tokens.")
