@@ -18,8 +18,14 @@ def run_all_evals():
     print(f"Starting Comprehensive Evaluation Suite")
     print(f"Model: {args.model}")
     print(f"Budget: {args.budget}")
-    print(f"Samples per task: {args.samples}")
+    print(f"Samples per task: {'ALL' if args.samples <= 0 else args.samples}")
     print("-" * 50)
+
+    # Load model ONCE
+    print(f"Loading {args.model} into GPU 5 once...")
+    from engine.model_wrapper import ModelWrapper
+    import torch
+    wrapper = ModelWrapper(args.model, device="cuda:5" if torch.cuda.is_available() else "cpu")
 
     # Run the evaluations
     for ds in datasets:
@@ -31,7 +37,8 @@ def run_all_evals():
                 policy_name=policy,
                 budget_ratio=args.budget,
                 num_samples=args.samples,
-                offset=0
+                offset=0,
+                wrapper=wrapper
             )
             results[ds][policy] = acc
 

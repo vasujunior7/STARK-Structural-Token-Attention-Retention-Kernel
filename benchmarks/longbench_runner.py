@@ -25,7 +25,7 @@ def setup_policy(policy_name: str, **kwargs):
     else:
         raise ValueError(f"Unknown policy: {policy_name}")
 
-def evaluate_longbench(model_id: str, dataset_name: str, policy_name: str, budget_ratio: float, num_samples: int = 100, offset: int = 0):
+def evaluate_longbench(model_id: str, dataset_name: str, policy_name: str, budget_ratio: float, num_samples: int = 100, offset: int = 0, wrapper=None):
     print(f"Loading LongBench dataset: {dataset_name}...")
     
     data_file = f"data/{dataset_name}.jsonl"
@@ -48,7 +48,8 @@ def evaluate_longbench(model_id: str, dataset_name: str, policy_name: str, budge
     if num_samples > 0 and num_samples < len(dataset):
         dataset = dataset[:num_samples]
         
-    wrapper = ModelWrapper(model_id, device="cuda:5" if torch.cuda.is_available() else "cpu")
+    if wrapper is None:
+        wrapper = ModelWrapper(model_id, device="cuda:5" if torch.cuda.is_available() else "cpu")
     policy = setup_policy(policy_name)
     
     correct_count = 0
