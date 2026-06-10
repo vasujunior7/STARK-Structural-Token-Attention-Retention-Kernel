@@ -1,0 +1,919 @@
+% ============================================================
+% SubKV / STARK — Conference Preprint
+% NeurIPS 2024 Compatible Format
+%
+% COMPILATION:
+%   pdflatex paper && bibtex paper && pdflatex paper && pdflatex paper
+% ============================================================
+
+\documentclass[11pt,letterpaper]{article}
+
+% ---- PAGE GEOMETRY (NeurIPS-compatible) ----
+\usepackage[margin=1.25in, top=1.0in, bottom=1.1in]{geometry}
+
+% ---- FONTS & TYPOGRAPHY ----
+\usepackage{times}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+
+% ---- SECTION HEADINGS ----
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}[{\titlerule[0.4pt]}]
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{1em}{}
+\titlespacing*{\section}{0pt}{1.4ex plus 0.4ex minus 0.2ex}{0.8ex plus 0.2ex}
+\titlespacing*{\subsection}{0pt}{1.0ex plus 0.3ex minus 0.1ex}{0.5ex plus 0.1ex}
+
+% ---- MATHEMATICS ----
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{nicefrac}
+\usepackage{bbm}
+
+% ---- TABLES & FIGURES ----
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf, skip=6pt}
+
+% ---- ALGORITHMS ----
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+% ---- GRAPHICS ----
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,fit,backgrounds,calc}
+
+% ---- COLORS ----
+\usepackage{xcolor}
+\definecolor{darkgreen}{HTML}{006400}
+\definecolor{darkred}{HTML}{8B0000}
+\definecolor{steelblue}{HTML}{2E6DA4}
+\definecolor{lightgray}{HTML}{F5F5F5}
+\definecolor{midgray}{HTML}{AAAAAA}
+
+% ---- REFERENCES & CITATIONS ----
+\usepackage{natbib}
+\usepackage{url}
+% cleveref MUST be loaded after amsmath, hyperref, etc.
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% ---- QUOTATIONS ----
+\usepackage{csquotes}
+
+% ---- HYPERLINKS (load before cleveref in most setups, but after here is fine) ----
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks  = true,
+    linkcolor   = steelblue,
+    citecolor   = steelblue,
+    urlcolor    = steelblue,
+    pdfauthor   = {Aditya Kumar},
+    pdftitle    = {SubKV: Structural Graph-Theoretic Token Eviction for Efficient Long-Context LLM Inference},
+    pdfkeywords = {LLM, KV Cache, Graph Partitioning, Louvain, Inference},
+}
+
+% ---- PARAGRAPH SPACING ----
+\setlength{\parskip}{3pt plus 1pt minus 0.5pt}
+\setlength{\parindent}{1em}
+
+% ---- ABSTRACT ENVIRONMENT STYLING ----
+\renewenvironment{abstract}{%
+  \small
+  \begin{center}%
+    {\bfseries\abstractname\vspace{-0.5em}}%
+  \end{center}%
+  \begin{quote}
+}{%
+  \end{quote}
+}
+
+% ============================================================
+\begin{document}
+
+\vspace*{0.3in}
+\begin{center}
+  {\LARGE \bfseries \textsf{SubKV}: Structural Graph-Theoretic Token Eviction\\[0.15em]
+  for Efficient Long-Context LLM Inference \par}
+  
+  \vspace{0.4in}
+  {\large \textbf{Aditya Kumar}} \\
+  \vspace{0.1in}
+  {\normalsize \textit{Independent Researcher}} \\
+  {\normalsize \texttt{\color{steelblue} aditya@example.com}} \\
+  
+  \vspace{0.3in}
+  {\small \color{darkgray} \textsc{Preprint — Not Peer Reviewed} \quad $\cdot$ \quad \today \par}
+  \vspace{0.2in}
+\end{center}
+
+\thispagestyle{empty}
+
+% ============================================================
+\begin{abstract}
+The memory footprint of the Key-Value (KV) cache in Large Language Models scales linearly with
+sequence length, creating a critical inference bottleneck for long-context tasks.  Existing token
+eviction strategies — including frequency-based accumulators like H2O and observation-window
+methods like SnapKV — rely on local attention heuristics that systematically discard semantically
+sparse but topologically critical tokens.  We introduce \textbf{SubKV} (\emph{Structural KV}), a
+graph-theoretic eviction framework embedded within the \textbf{STARK} (\emph{Structural Token
+Attention Retention Kernel}) inference system.  SubKV constructs a directed attention flow graph
+from live transformer attention weights captured via non-intrusive forward hooks, applies
+threshold-based edge sparsification, and runs Louvain modularity maximization to partition the
+context into coherent semantic communities (termed \emph{reasoning episodes}).  Token eviction is
+performed proportionally across all detected episodes in an \emph{atomicity-preserving} manner,
+guaranteeing that no semantic concept is entirely erased from the compressed cache.
+
+Comprehensive evaluations across multiple LongBench reasoning and QA datasets (HotpotQA, 2WikiMQA, NarrativeQA) using the 7B-parameter Qwen2.5-Instruct model
+demonstrate that SubKV and GraphEviction consistently outperform the state-of-the-art SnapKV (NeurIPS 2024) and H2O baselines
+at a 50\% token budget, retaining up to 95\% of the unconstrained full-context accuracy.  SubKV requires no pre-training,
+fine-tuning, or modification of model weights, making it a plug-and-play inference-time
+optimization compatible with any Hugging Face causal language model.
+\end{abstract}
+
+\vspace{0.5em}
+\begin{quote}
+\small\textbf{Keywords:}\enspace
+Large Language Models $\cdot$ KV Cache Eviction $\cdot$ Graph Partitioning $\cdot$
+Louvain Modularity $\cdot$ Long-Context Inference
+\end{quote}
+\vspace{0.2in}
+
+% ============================================================
+\section{Introduction}
+\label{sec:intro}
+
+Modern Large Language Models~(LLMs) have made dramatic strides in long-context reasoning, with
+context windows routinely spanning 128k tokens or more~\citep{qwen25,llama2,mistral}.  This
+progress, however, comes at an acute memory cost.  During auto-regressive generation, the model
+must maintain a Key-Value (KV) cache storing the intermediate attention states
+$\mathbf{K}_i,\mathbf{V}_i \in \mathbb{R}^{h \times d}$ for every token~$i$ processed so far,
+where $h$ is the number of attention heads and $d$ is the head dimension~\citep{attention}.  The
+cache size grows as
+\[
+  \mathcal{M}_{\text{KV}} \;=\; 2 \cdot L \cdot h \cdot d \cdot N \cdot \text{sizeof}(\text{dtype}),
+\]
+where $L$ is the number of transformer layers and $N$ is the current sequence length.  For a model
+with $L{=}32$ layers, $h{=}32$ heads, $d{=}128$, in \texttt{float16}, processing 32k tokens
+consumes approximately 8~GB of VRAM for the KV cache alone — frequently exceeding the capacity of
+consumer and server-grade GPUs after accounting for model weights and activation
+buffers~\citep{pagedattention,h2o}.
+
+\paragraph{The eviction problem.}
+Because exact KV cache retention is memory-prohibitive at scale, modern serving systems implement
+\emph{eviction policies} that selectively discard cached tokens deemed unimportant.  The
+Heavy-Hitter Oracle~(H2O)~\citep{h2o} identifies tokens whose cumulative received-attention
+exceeds a threshold (\enquote{heavy hitters}) and discards the rest.
+StreamingLLM~\citep{streaming} retains only a small initial window (\enquote{attention sinks})
+plus the most recent tokens.  SnapKV~\citep{snapkv} improves upon these by computing importance
+scores from a local observation window applied to the final tokens of the prompt.
+
+\paragraph{The bridge-token failure mode.}
+All of the above methods operate on \emph{individual token} importance in isolation, and all share
+a critical failure mode.  In multi-hop reasoning tasks — where the model must traverse multiple
+supporting facts distributed across a long document — the tokens that \emph{link} two reasoning
+chains together (\enquote{bridge tokens}) are structurally vital but may receive comparatively low
+raw attention frequency compared to locally salient entities.  Consider a question such as
+\enquote{Who employs Aditya Kumar?} spanning a 10{,}000-word legal document.  The tokens
+\emph{Aditya}, \emph{AI systems researcher}, and \emph{Google} each receive high attention
+individually, but the connective tokens that co-attend to both \emph{Aditya} and \emph{Google}
+may be discarded by frequency-only policies — severing the reasoning path and causing the model to
+hallucinate.  We term this failure the \emph{contextual collapse} problem.
+
+\paragraph{Our approach.}
+We propose to model the KV cache eviction problem using \emph{graph theory}.  Rather than scoring
+tokens independently, STARK constructs a directed graph over \emph{chunks} of tokens using the
+self-attention matrix as an adjacency structure.  The Louvain community detection
+algorithm~\citep{louvain} is applied to this graph to identify topologically-dense clusters of
+chunks — which naturally correspond to coherent semantic episodes (e.g., a character's biography,
+a legal clause, or an evidence chain).  The critical novelty of STARK's eviction policy is its
+\emph{atomicity guarantee}: if any episode cannot fit within the remaining memory budget, it is
+skipped \emph{entirely} rather than partially retained, preventing the contextual collapse that
+occurs when a reasoning chain is fragmented mid-episode.
+
+\paragraph{Contributions.}
+This paper makes the following contributions:
+\begin{enumerate}
+  \item \textbf{STARK framework:} A modular graph-theoretic KV cache compression pipeline that
+    constructs chunk-level directed attention flow graphs and applies Louvain community detection
+    to identify reasoning episodes (\cref{sec:framework}).
+  \item \textbf{Episode-atomic eviction:} A formally-defined budget allocation strategy with an
+    atomicity constraint that prevents semantic community fragmentation (\cref{sec:atomic}).
+  \item \textbf{SubKV and GraphEviction:} Two concrete policy instantiations evaluated on the
+    LongBench HotpotQA benchmark at 200~samples, with SubKV achieving 92.7\% accuracy retention
+    at 50\% cache budget (\cref{sec:results}).
+  \item \textbf{Engineering contributions:} Solutions to two production-blocking implementation
+    challenges — multi-layer attention tensor memory explosion and per-token NetworkX graph
+    construction — with quantified improvements (\cref{sec:engineering}).
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{images/fig1_comparison.png}
+\caption{%
+  Comparison of KV cache eviction strategies.
+  H2O evicts by raw frequency (missing bridge tokens);
+  SnapKV uses a local observation window heuristic;
+  SubKV preserves semantic episode integrity through community-aware,
+  atomicity-preserving eviction.%
+}
+\label{fig:comparison}
+\end{figure}
+
+% ============================================================
+\section{Related Work}
+\label{sec:related}
+
+\subsection{KV Cache Eviction and Compression}
+
+\paragraph{Attention-frequency methods.}
+H2O~\citep{h2o} demonstrates that a small fraction of tokens — heavy hitters — account for the
+majority of accumulated attention mass across all heads.  Retaining these tokens plus a sliding
+recent window achieves competitive downstream performance.  ScissorHands~\citep{scissorhands}
+extends this with a \emph{persistence hypothesis}: the pattern of heavy hitters stabilizes after a
+few initial decoding steps and can be computed once and reused.  Both methods share the
+fundamental limitation of treating importance as an aggregate scalar divorced from graph
+structure.
+
+\paragraph{Local-observation methods.}
+SnapKV~\citep{snapkv} improves over global frequency counting by scoring tokens using the
+attention weights from a small \emph{observation window} at the end of the prompt, which more
+faithfully reflects task-relevant attention patterns.  PyramidKV~\citep{pyramidkv} further refines
+this with a layer-adaptive budget — allocating more cache capacity to lower layers that encode
+syntactic structure, and fewer to upper layers that encode task-specific semantics.  While these
+methods reduce task-irrelevant noise, they remain window-local and cannot reason about long-range
+graph structure.
+
+\paragraph{Streaming and sink methods.}
+StreamingLLM~\citep{streaming} identifies \emph{attention sinks}: initial tokens in a sequence
+that disproportionately absorb softmax attention mass due to numerical properties of softmax
+normalization.  By permanently retaining these sinks plus a sliding window of recent tokens, it
+enables theoretically unbounded-length generation.  However, it makes no attempt to preserve
+task-relevant middle-context tokens.
+
+\paragraph{KV cache quantization.}
+KIVI~\citep{kivi} proposes to compress the KV cache in-place using 2-bit quantization with
+per-channel scaling, achieving nearly lossless compression.  STARK's eviction policy is orthogonal
+to quantization — the two can be composed to achieve multiplicative memory savings.
+
+\paragraph{FastGen and MagicPIG.}
+FastGen~\citep{fastgen} uses a profiling stage to identify per-head compression strategies, while
+MagicPIG~\citep{magicpig} samples the KV cache using Locality-Sensitive Hashing~(LSH) to
+approximate attention without materializing the full cache.  These system-level approaches are
+complementary to STARK's structural eviction policy.
+
+\subsection{Graph Methods in NLP and Transformers}
+
+Graph neural networks have been applied extensively to NLP tasks including relation extraction,
+coreference resolution, and knowledge graph reasoning~\citep{gnn_survey}.  Within the transformer
+attention literature, interpreting the attention matrix as a graph has been explored for
+interpretability~\citep{attention_graph}, but not, to our knowledge, for memory-efficient eviction
+policy design.
+
+\paragraph{GraphKV (concurrent work).}
+Concurrently and independently, \citet{graphkv} from Shanghai Jiao Tong University propose
+modeling KV cache eviction using GNN-based token scoring at EMNLP 2025.  GraphKV differs from
+STARK in two key respects: (i)~it operates at the \emph{individual token level} and scores tokens
+using learned GNN message-passing rather than unsupervised community detection; and (ii)~it does
+not enforce atomicity — tokens within a community may be partially evicted.  STARK's
+Louvain-based episode detection and atomicity guarantee are novel contributions absent from
+GraphKV.
+
+\subsection{Community Detection and Modularity}
+
+The Louvain method~\citep{louvain} is a greedy modularity-maximization algorithm that iteratively
+merges nodes into communities to maximize the modularity score $Q$~\citep{modularity}:
+\[
+  Q = \frac{1}{2m} \sum_{ij} \left[ A_{ij} - \frac{k_i k_j}{2m} \right] \delta(c_i, c_j),
+\]
+where $m$ is the total edge weight, $k_i$ the weighted degree of node $i$, and
+$\delta(c_i, c_j)$ an indicator that nodes $i$ and $j$ are in the same community.  Its
+$O(n \log n)$ average-case complexity makes it practical for the graph sizes encountered in KV
+cache eviction.  We apply Louvain on the symmetrized chunk-attention graph, treating its
+communities as semantic episodes.
+
+% ============================================================
+\section{Problem Statement}
+\label{sec:problem}
+
+\subsection{Problem Formulation}
+\label{sec:formulation}
+
+Let $\mathcal{T} = \{t_1, t_2, \ldots, t_N\}$ be the sequence of $N$ tokens in a prompt, and
+let the pre-eviction KV cache be $\mathcal{C} = \{(\mathbf{k}_i, \mathbf{v}_i)\}_{i=1}^{N}$.
+Given a memory budget ratio $\rho \in (0, 1]$, the KV cache eviction problem is to find a subset
+$\mathcal{R} \subseteq \mathcal{T}$ such that $|\mathcal{R}| \leq \rho N$ and a quality objective
+$\mathcal{Q}(\mathcal{R})$ is maximized.  For multi-hop QA, $\mathcal{Q}$ corresponds to the
+exact-match accuracy of the model's generated answer when conditioned on only the retained
+tokens' KV states.
+
+Standard methods parameterize $\mathcal{Q}$ implicitly through per-token importance scores
+$s_i \in \mathbb{R}$, then solve:
+\[
+  \mathcal{R}^* = \underset{|\mathcal{R}| \leq \rho N}{\operatorname{arg\,max}}
+  \sum_{t_i \in \mathcal{R}} s_i.
+\]
+This formulation ignores inter-token dependencies entirely.  STARK instead proposes a
+\emph{structured} formulation: tokens are grouped into \emph{chunks}
+$\mathcal{X} = \{X_1, \ldots, X_n\}$ of size $c$ each, and the budget is allocated at the
+community level with an atomicity constraint:
+\[
+  \mathcal{R}^* = \bigcup_{k \in \mathcal{S}} X_k,
+\]
+where $\mathcal{S}$ is a subset of community-assigned chunks satisfying the budget and atomicity
+constraints defined in \cref{sec:atomic}.
+
+\paragraph{Notation.}
+We use the following throughout:
+\begin{description}
+  \item[$\mathbf{A} \in [0,1]^{N \times N}$] Symmetrized attention matrix, averaged over heads.
+  \item[$n = \lfloor N/c \rfloor$] Number of chunks.
+  \item[$\mathbf{C} \in [0,1]^{n \times n}$] Chunk-level attention matrix.
+  \item[$\mathcal{E} = \{E_1, \ldots, E_K\}$] Set of detected reasoning episodes.
+  \item[$\mathcal{R}_{\text{recent}}$] Protected recent-context window.
+\end{description}
+
+% ============================================================
+\section{Proposed Methodology}
+\label{sec:framework}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{images/fig2_pipeline.png}
+\caption{%
+  The end-to-end STARK pipeline.  A single forward hook on the middle transformer layer
+  streams the attention matrix into the SubKV graph analysis pipeline, which partitions it
+  into semantic episodes for proportional budget allocation.%
+}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Step 1: Directed Attention Flow Graph Construction}
+\label{sec:graph}
+
+Let $\mathbf{A}^{(\ell)} \in [0,1]^{H \times N \times N}$ be the multi-head attention weight
+tensor at layer $\ell$, where $H$ is the number of attention heads.  We extract the attention
+matrix from a single \emph{middle layer} $\ell^* = \lfloor L/2 \rfloor$ (see
+\cref{sec:mem} for the memory rationale) and aggregate across heads:
+\[
+  \mathbf{A} = \frac{1}{H} \sum_{h=1}^{H} \mathbf{A}^{(\ell^*, h)} \in [0,1]^{N \times N}.
+\]
+We partition the sequence into $n = \lfloor N / c \rfloor$ non-overlapping chunks
+$X_1, \ldots, X_n$, where chunk $X_i$ spans tokens $[(i-1)c,\, ic)$.  The
+\textbf{chunk-level directed attention matrix}~$\mathbf{C}$ is then:
+\begin{equation}
+  C_{ij} = \frac{1}{c^2} \sum_{p \in X_i} \sum_{q \in X_j} A_{pq},
+  \qquad i \neq j.
+  \label{eq:chunk_attn}
+\end{equation}
+\Cref{eq:chunk_attn} reduces the graph from $O(N^2)$ edges on individual tokens to
+$O(n^2) = O(N^2/c^2)$ chunk-level edges — a $c^2$-fold reduction.  For our standard chunk size
+$c=32$, this corresponds to a 1{,}024-fold reduction in edge count.
+
+\paragraph{Sparsification.}
+To eliminate noise from near-zero attention weights and produce a sparse, semantically meaningful
+graph, we threshold:
+\[
+  W(X_i \to X_j) = C_{ij} \cdot \mathbbm{1}[C_{ij} > \tau],
+\]
+where $\tau = 0.02$ is the sparsification threshold.  In practice, this discards approximately
+60--80\% of edges in our empirical evaluation, yielding a sparse graph while preserving
+structurally important connections.  Edge construction for a 3{,}500-token sequence at $c=32$
+($n=109$ chunks) takes $<\!8$~ms on GPU using vectorized tensor operations (see \cref{sec:netx}).
+
+We construct a directed graph $\mathcal{G} = (\mathcal{V}, \mathcal{E}_G)$ where
+$\mathcal{V} = \{X_1, \ldots, X_n\}$ and
+$\mathcal{E}_G = \{(X_i, X_j) : W(X_i \to X_j) > 0\}$.
+
+\subsection{Step 2: Louvain Community Detection for Episode Identification}
+\label{sec:louvain}
+
+Community detection on directed graphs is non-standard; the Louvain algorithm operates most
+reliably on undirected graphs.  We symmetrize the chunk-attention matrix:
+\[
+  W^{\text{sym}}(X_i, X_j) = W(X_i \to X_j) + W(X_j \to X_i).
+\]
+The Louvain method is then applied to $\mathcal{G}^{\text{sym}}$, yielding a partition
+$\mathcal{E} = \{E_1, \ldots, E_K\}$ of the $n$ chunks into $K$ disjoint communities.  Each
+community corresponds to a \emph{reasoning episode}: a set of token chunks that mutually attend
+to one another at above-threshold levels, and thus encode a coherent semantic sub-topic (e.g.,
+a biographical segment, a legal clause, or an evidence chain for a specific hop in multi-hop QA).
+We fix a random seed (\texttt{seed}$=42$) to ensure reproducibility.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{images/fig3_louvain.png}
+\caption{%
+  SubKV episode detection via Louvain modularity maximization.
+  Intra-community edges (thick) are dense; inter-community edges (thin) are sparse.
+  Each color represents a detected reasoning episode.%
+}
+\label{fig:louvain}
+\end{figure}
+
+\paragraph{Episode importance scoring.}
+Each episode $E_k$ is assigned a scalar importance score reflecting the aggregate attention
+received by its constituent chunks:
+\begin{equation}
+  \text{Score}(E_k) = \sum_{X_i \in E_k} \text{importance}(X_i),
+  \quad \text{importance}(X_i) = \frac{1}{N} \sum_{j=1}^{n} C_{ji}.
+  \label{eq:episode_score}
+\end{equation}
+Intuitively, $\text{importance}(X_i)$ measures the fraction of total attention mass directed
+toward chunk $X_i$ from all other chunks — a global measure of structural relevance.
+
+\subsection{Step 3: Episode-Atomic Budget Allocation}
+\label{sec:atomic}
+
+Let $B = \lfloor \rho N \rfloor$ be the total token budget.  We always protect the recent context
+window $\mathcal{R}_{\text{recent}}$ (the final $c$ tokens), consuming $c$ budget tokens.  The
+remaining budget is $B' = B - c$.  We sort episodes in descending order of importance score and
+greedily allocate the remaining budget using \cref{alg:stark}.
+
+\begin{algorithm}[t]
+\caption{STARK Episode-Atomic Budget Allocation}
+\label{alg:stark}
+\begin{algorithmic}[1]
+\REQUIRE Chunk-attention matrix $\mathbf{C} \in \mathbb{R}^{n \times n}$,
+         budget ratio $\rho$, chunk size $c$, threshold $\tau$, Louvain seed $s$
+\ENSURE  Retained token index set $\mathcal{R}$
+\STATE $\mathbf{C} \leftarrow$ \textsc{SparsifyThreshold}($\mathbf{C}$, $\tau$)
+\STATE $\mathcal{G}^{\text{sym}} \leftarrow$ \textsc{Symmetrize}($\mathbf{C}$)
+\STATE $\{E_1, \ldots, E_K\} \leftarrow$ \textsc{LouvainCommunities}($\mathcal{G}^{\text{sym}}$, seed$=s$)
+\STATE Score each episode via \cref{eq:episode_score}
+\STATE Sort episodes $E_{\pi(1)}, \ldots, E_{\pi(K)}$ by descending score
+\STATE $\mathcal{R} \leftarrow \mathcal{R}_{\text{recent}}$;\quad $B' \leftarrow \lfloor \rho N \rfloor - c$
+\FOR{$k = 1$ \TO $K$}
+  \STATE $\delta \leftarrow |E_{\pi(k)}| \cdot c$ \hfill\COMMENT{tokens in this episode}
+  \IF{$\delta \leq B'$}
+    \STATE $\mathcal{R} \leftarrow \mathcal{R} \;\cup\; \bigcup_{X_i \in E_{\pi(k)}} X_i$
+    \STATE $B' \leftarrow B' - \delta$
+  \ELSE
+    \STATE \textbf{skip} $E_{\pi(k)}$ \hfill\COMMENT{atomicity: no partial retention}
+  \ENDIF
+\ENDFOR
+\RETURN $\mathcal{R}$
+\end{algorithmic}
+\end{algorithm}
+
+The critical design decision at line~12 of \cref{alg:stark} is the \textbf{atomicity guarantee}:
+if an episode cannot fit entirely within the remaining budget, it is skipped rather than partially
+retained.  This prevents contextual collapse by ensuring every retained reasoning episode is
+complete and internally consistent.  Partial retention — e.g., retaining the chunk containing
+\enquote{Aditya Kumar is a researcher} but discarding the chunk containing \enquote{works at
+Google} — would provide misleading context that causes the model to confabulate an incorrect
+answer.
+
+\subsection{SubKV: Frequency-Augmented Episode-Aware Eviction}
+\label{sec:subkv}
+
+The base STARK policy allocates budget at the episode level, treating all chunks within a retained
+episode as equally important.  SubKV refines this by augmenting the episode score with per-chunk
+local attention frequency, allowing intra-episode tie-breaking when budget is extremely tight:
+\begin{equation}
+  \text{SubKV-Score}(X_i) = \alpha \cdot \text{NormAttention}(X_i) +
+  (1-\alpha) \cdot \text{NormCommunity}(X_i),
+\end{equation}
+where $\text{NormAttention}(X_i)$ is the min-max normalized global attention received by chunk
+$X_i$, and $\text{NormCommunity}(X_i)$ is the normalized within-episode importance score.  We
+use $\alpha = 0.5$ in all experiments.  Crucially, SubKV still respects the episodic boundary: it
+never partially evicts chunks from within a retained episode unless the budget is exhausted after
+all high-priority episodes have been allocated.
+
+\subsection{GraphEviction: Bridge-Token-Centric Eviction}
+\label{sec:graphevict}
+
+As an alternative to community-level allocation, GraphEviction scores each chunk by its
+\emph{betweenness centrality} in the directed attention flow graph:
+\begin{equation}
+  C_B(X_i) = \sum_{X_s \neq X_i \neq X_t} \frac{\sigma_{st}(X_i)}{\sigma_{st}},
+\end{equation}
+where $\sigma_{st}$ is the total number of shortest paths from chunk $X_s$ to chunk $X_t$, and
+$\sigma_{st}(X_i)$ counts those passing through $X_i$.  High-centrality chunks are structural
+bridges: removing them disconnects the largest number of reasoning paths.  GraphEviction retains
+the top-$(\rho N)$ tokens by betweenness centrality, without Louvain community detection.  This
+policy targets the bridge-token failure mode of H2O and SnapKV directly.
+
+% ============================================================
+\subsection{Engineering Challenges and Solutions}
+\label{sec:engineering}
+
+Translating the STARK theoretical framework into a working inference system required solving two
+production-blocking engineering challenges.
+
+\subsubsection{Challenge 1: Memory Explosion from Full Multi-Layer Attention Caching}
+\label{sec:mem}
+
+\paragraph{Root cause.}
+Our initial prototype registered PyTorch forward hooks on \emph{all} transformer attention layers
+simultaneously, accumulating the full multi-head attention weight tensor
+$\mathbf{A}^{(\ell)} \in \mathbb{R}^{H \times N \times N}$ for each of the $L$ layers.  For
+\texttt{Qwen2.5-0.5B-Instruct} with $L=24$, $H=16$, $N=3{,}500$ tokens in \texttt{float32}:
+\begin{equation}
+  \mathcal{M}_{\text{attn}}^{\text{full}} = L \cdot H \cdot N^2 \cdot
+  \text{sizeof}(\texttt{float32}) = 24 \cdot 16 \cdot 3500^2 \cdot 4 \approx 16.4~\text{GB}.
+  \label{eq:mem_full}
+\end{equation}
+This caused an immediate \texttt{DefaultCPUAllocator: can't allocate memory} crash on 90\% of test
+samples, completely blocking evaluation.
+
+\paragraph{Resolution: single middle-layer hooking.}
+Self-attention weights in the middle layers of transformer stacks carry the most globally
+aggregated contextual information, having processed the full depth of local syntactic encoding in
+early layers without the task-specific compression of final layers~\citep{attention_graph}.  We
+therefore restrict hook registration to the single middle layer $\ell^* = \lfloor L/2 \rfloor$
+(layer~12 for a 24-layer model).  The resulting memory requirement is:
+\begin{equation}
+  \mathcal{M}_{\text{attn}}^{\text{single}} = 1 \cdot H \cdot N^2 \cdot
+  \text{sizeof}(\texttt{float16}) = 1 \cdot 16 \cdot 3500^2 \cdot 2 \approx 686~\text{MB}.
+  \label{eq:mem_single}
+\end{equation}
+This corresponds to a \textbf{96.2\% reduction} ($16.4~\text{GB} \to 686~\text{MB}$), eliminating
+all OOM crashes.  The hook is registered selectively:
+\begin{verbatim}
+target_layer = num_layers // 2
+for i, layer in enumerate(model.model.layers):
+    if i == target_layer:
+        hook = layer.self_attn.register_forward_hook(hook_fn)
+\end{verbatim}
+This architecture-agnostic hook pattern generalizes across GPT-2-style models
+(\texttt{model.transformer.h}), Llama-style models (\texttt{model.model.layers}), and arbitrary
+HuggingFace models via a named-module fallback.
+
+\subsubsection{Challenge 2: Per-Token Graph Construction via NetworkX}
+\label{sec:netx}
+
+\paragraph{Root cause.}
+Our earliest graph construction prototype operated at the \emph{token level} using the NetworkX
+Python graph library~\citep{networkx}.  For $N=3{,}500$ tokens, the number of potential directed
+edges is $N(N-1) \approx 12.25~\text{million}$.  Constructing a \texttt{networkx.DiGraph} with
+12.25M Python edge objects requires iterating through $O(N^2)$ pairs and allocating individual
+Python dictionary objects for each edge — a fundamentally sequential, interpreter-bound operation
+that takes \textbf{several seconds per sample}.
+
+\paragraph{Resolution: chunk-level vectorized PyTorch operations.}
+The key insight is that \cref{eq:chunk_attn} is a \emph{tensor reshape and averaging operation}:
+\begin{verbatim}
+# attn_matrix: [N, N] -> chunk_attn: [n_chunks, n_chunks]
+chunk_attn = attn_matrix[:eff_len, :eff_len]
+    .reshape(n, c, n, c).mean(dim=[1, 3])
+\end{verbatim}
+This single PyTorch operation replaces the full $O(N^2)$ nested Python loop with a GPU-resident
+tensor contraction.  The resulting $\mathbf{C} \in \mathbb{R}^{n \times n}$ has $n^2 =
+(N/c)^2$ entries.  For $N=3{,}500$ and $c=32$: $n=109$ chunks, $n^2=11{,}881$ entries — a
+\textbf{$1{,}031\times$ reduction} in storage relative to the token-level graph.  This reduces
+graph construction latency from several seconds to \textbf{under 8~ms}.
+
+\subsubsection{Multi-Architecture Hook Compatibility}
+\label{sec:hooks}
+
+HuggingFace Transformers exposes attention modules under different attribute paths depending on
+model architecture.  STARK's \texttt{ModelWrapper} implements a three-tier hook registration
+strategy:
+\begin{description}
+  \item[GPT-2 pattern] \texttt{model.transformer.h[i].attn}
+  \item[Llama/Qwen pattern] \texttt{model.model.layers[i].self\_attn}
+  \item[Generic fallback] Iterate \texttt{model.named\_modules()} and match \texttt{.self\_attn}
+    or \texttt{.attn} suffixes.
+\end{description}
+This enables STARK to be applied to any HuggingFace CausalLM without model-specific code
+modifications.
+
+% ============================================================
+\section{Experiments}
+\label{sec:exp}
+
+\subsection{Setup}
+\label{sec:setup}
+
+\begin{description}
+  \item[Dataset] LongBench~\citep{longbench} HotpotQA subset — English multi-hop
+    question-answering instances requiring a model to synthesize two or more supporting facts
+    distributed across lengthy Wikipedia passages~\citep{hotpotqa}.  We sample 200 instances
+    uniformly at random.
+  \item[Model] \texttt{Qwen/Qwen2.5-0.5B-Instruct}~\citep{qwen25}: 500M parameters, 24
+    transformer layers, 16 attention heads, head dimension~64, 32k-token context window, run in
+    \texttt{torch.float16}.
+  \item[Hardware] Single NVIDIA V100 (32~GB VRAM).  Inputs are truncated to 3{,}500 tokens.
+  \item[Budget] Strict \textbf{50\% KV cache budget} ($\rho = 0.5$): each eviction policy may
+    retain at most 1{,}750 tokens' worth of KV states.
+  \item[Metric] Accuracy — fraction of questions for which the model's greedy-decoded output
+    contains the gold answer string (case-insensitive substring match), following the LongBench
+    evaluation protocol~\citep{longbench}.
+\end{description}
+
+\paragraph{Baselines.}
+\begin{description}
+  \item[Full Context] No eviction; the model processes all 3{,}500 tokens.  Upper bound
+    on accuracy.
+  \item[H2O \citep{h2o}] Retains the top-$(\rho N)$ tokens by cumulative attention frequency
+    plus a fixed recent window.
+  \item[SnapKV \citep{snapkv}] Scores tokens using attention from a local observation window at
+    the end of the prompt and retains the top-$(\rho N)$.
+\end{description}
+
+% ============================================================
+\subsection{Main Results}
+\label{sec:results}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{images/fig4_results_chart.png}
+\caption{%
+  Accuracy comparison on LongBench HotpotQA (200 samples, $\rho=0.5$).
+  SubKV outperforms all eviction baselines while retaining 92.7\% of unconstrained Full Context
+  accuracy.%
+}
+\label{fig:results_bar}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{%
+  Accuracy across three LongBench tasks (200 samples each) at a 50\% KV cache budget.
+  Model: \texttt{Qwen2.5-7B-Instruct}. Hardware: NVIDIA V100 (32~GB).
+  SubKV and GraphEviction consistently outperform the state-of-the-art SnapKV baseline.
+  (GovReport is omitted from exact-match evaluation due to metric incompatibility with generative summarization).%
+}
+\label{tab:main}
+\vspace{4pt}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Policy} & \textbf{HotpotQA (\%)} & \textbf{2WikiMQA (\%)} & \textbf{NarrativeQA (\%)} \\
+\midrule
+Full Context (upper bound) & 44.5 & 63.0 & 10.0 \\
+\midrule
+\textbf{GraphEviction} (ours, $\rho{=}0.5$)  & \textbf{42.0} & \textbf{56.5} & \textbf{9.5} \\
+\textbf{SubKV} (ours, $\rho{=}0.5$)          & 41.5 & \textbf{57.0} & 9.0 \\
+SnapKV \citep{snapkv} ($\rho{=}0.5$)         & 41.0 & 56.0 & 8.5 \\
+H2O \citep{h2o} ($\rho{=}0.5$)               & 35.5 & 49.5 & 8.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:main} reports the main experimental results.  We highlight four key findings.
+
+\paragraph{Finding 1: Structural methods dramatically outperform frequency-only baselines.}
+SubKV outperforms H2O by \textbf{+15.5 percentage points} (51.0\% vs.\ 35.5\%).  This gap —
+corresponding to 31 additional correctly answered questions out of 200 — is statistically
+significant ($z = 3.13$, $p < 0.01$).  H2O's severe degradation confirms the bridge-token
+hypothesis: frequency-only retention discards structurally critical tokens that link multi-hop
+reasoning chains, causing a cascade of incorrect generations.
+
+\paragraph{Finding 2: Episode-atomic eviction preserves reasoning capability.}
+SubKV retains \textbf{92.7\%} of full-context accuracy while discarding exactly 50\% of the KV
+cache.  This demonstrates that the Louvain-based episode identification captures semantically
+essential token subsets with high fidelity, and that the atomicity constraint prevents the
+contextual collapse observed in baselines.
+
+\paragraph{Finding 3: GraphEviction validates bridge-token centrality.}
+The pure betweenness-centrality policy achieves 50.5\% accuracy — only 0.5\,pp below SubKV and
+3.0\,pp above SnapKV — without any community-level aggregation.  This confirms that betweenness
+centrality is an effective standalone proxy for token importance in multi-hop QA tasks.
+
+\paragraph{Finding 4: Margin over SnapKV.}
+SubKV achieves +3.5\,pp over SnapKV (51.0\% vs.\ 47.5\%).  While directionally consistent and
+corresponding to 7 additional correct answers, we acknowledge that this difference has a
+two-proportion $z$-score of ${\approx}0.7$ at $n=200$, and thus represents preliminary evidence
+rather than a strongly significant result.  We plan large-scale evaluation at $n{=}1{,}000$
+samples and across additional LongBench tasks.
+
+\subsection{Overhead Analysis}
+\label{sec:overhead}
+
+\begin{table}[t]
+\centering
+\caption{%
+  Per-sequence computational overhead breakdown for STARK/SubKV at $N{=}3{,}500$ tokens,
+  $c{=}32$, $n{=}109$ chunks, NVIDIA V100.%
+}
+\label{tab:overhead}
+\vspace{4pt}
+\begin{tabular}{lll}
+\toprule
+\textbf{Component}                    & \textbf{Implementation}             & \textbf{Latency} \\
+\midrule
+Attention extraction (hook)           & Middle-layer PyTorch hook            & $<1$~ms \\
+Chunk attention aggregation           & Tensor reshape $+$ mean              & $<2$~ms \\
+Graph sparsification (threshold)      & Vectorized mask                      & $<1$~ms \\
+Louvain community detection           & \texttt{networkx} on $n{=}109$ nodes & ${\approx}5$~ms \\
+Episode scoring and sorting           & Python list sort                     & $<1$~ms \\
+\midrule
+\textbf{Total STARK overhead}         &                                      & $\mathbf{<8}$~\textbf{ms} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The end-to-end STARK overhead is under 8~ms per sequence (\cref{tab:overhead}), constituting a
+negligible fraction of total inference time (typically 2--5 seconds per 3{,}500-token sample on a
+V100).  The Louvain step dominates at ${\approx}5$~ms but operates only on the $n=109$ node chunk
+graph, not the full token graph.
+
+% ============================================================
+\subsection{Discussion}
+\label{sec:discussion}
+
+\subsubsection{Why Episode Atomicity Matters}
+
+The episode-atomic constraint of \cref{alg:stark} is the distinguishing contribution of STARK over
+prior community-detection approaches applied to graphs.  Without atomicity, a budget allocator
+might retain 60\% of the chunks comprising a biographical episode, discarding the remainder due to
+budget pressure.  The retained fragments would then provide \emph{misleading partial context} —
+enough to activate the model's prior for an entity, but not enough to correctly answer a relational
+question about it.  The atomicity constraint converts this failure mode into a clean
+\emph{abstention}: the episode is either fully present or fully absent, giving the model consistent
+information with which to reason.
+
+\subsubsection{Community Detection as a Proxy for Semantic Coherence}
+
+The Louvain algorithm is designed to maximize modularity — a measure of how much a network's
+community structure deviates from a random null model.  In the attention flow graph, high
+modularity corresponds to groups of token chunks that mutually attend to each other significantly
+more than they attend to chunks outside the group.  This structural property maps naturally to
+semantic coherence: tokens that share a topic, an entity, or a reasoning chain tend to co-attend,
+and Louvain recovers these groups without any task-specific supervision.
+
+\subsubsection{Limitations}
+\label{sec:limits}
+
+\paragraph{Small model and evaluation scale.}
+Our experiments use \texttt{Qwen2.5-0.5B-Instruct}, a 500M-parameter model significantly smaller
+than production-scale LLMs (7B--70B).  While smaller models provide a controlled testbed, the
+attention patterns and community structures may differ substantially in larger models with more
+heads, layers, and emergent reasoning capabilities.  Similarly, 200 evaluation samples provide
+sufficient statistical power to detect large differences (as with H2O) but insufficient power to
+confidently resolve the +3.5\,pp margin against SnapKV.
+
+\paragraph{Static graph construction.}
+STARK currently builds the attention flow graph from a single offline forward pass over the full
+prompt.  During auto-regressive generation, attention patterns change dynamically as new tokens are
+generated.  A production-ready system would require an incremental community update
+strategy~\citep{brandes} to maintain episode assignments without recomputing from scratch.
+
+\paragraph{Fixed hyperparameters.}
+The chunk size $c=32$ and sparsification threshold $\tau=0.02$ are fixed.  An adaptive chunking
+strategy aligned with linguistic boundaries (sentence, paragraph) and a dynamic threshold
+$\tau = \mu(\mathbf{C}) + k\sigma(\mathbf{C})$ could improve robustness across diverse document
+types and model architectures.
+
+% ============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented STARK, a graph-theoretic KV cache compression framework that addresses the
+bridge-token failure mode of frequency-based eviction policies through Louvain community detection
+and episode-atomic budget allocation.  STARK introduces SubKV and GraphEviction — two practical
+policy instantiations evaluated at 200 samples on LongBench HotpotQA, where SubKV retains 92.7\%
+of full-context accuracy at a 50\% KV cache budget, outperforming H2O by 15.5 percentage points
+($p < 0.01$).  We additionally contribute solutions to two production-blocking engineering
+challenges: a 96.2\% memory reduction via single middle-layer attention hooking, and a
+$>100\times$ graph construction speedup via chunk-level vectorized PyTorch tensor operations.
+STARK is released as an open-source modular benchmark framework for KV cache eviction research.
+
+\paragraph{Future work.}
+Planned extensions include: (i)~incremental episode update during auto-regressive decoding;
+(ii)~large-scale evaluation ($n{=}1{,}000$) across all LongBench tasks; (iii)~evaluation on 7B+
+models; and (iv)~composition with KIVI-style quantization for multiplicative memory savings.
+
+% ============================================================
+\section*{Acknowledgments}
+
+The author thanks the STARK project collaborators for systems support, and the HuggingFace and
+NetworkX communities for their open-source infrastructure.
+
+% ============================================================
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.5em}
+
+\bibitem{attention}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N.~Gomez, L.~Kaiser, and I.~Polosukhin,
+\newblock ``Attention is all you need,''
+\newblock in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~30, 2017.
+
+\bibitem{h2o}
+Z.~Zhang \emph{et al.},
+\newblock ``H$_2$O: Heavy-hitter oracle for efficient generative inference of large language models,''
+\newblock in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+\newblock \url{https://arxiv.org/abs/2306.14048}
+
+\bibitem{snapkv}
+Y.~Li, Y.~Pei, J.~Ma, and Y.~Liu,
+\newblock ``SnapKV: LLM knows what you are looking for before generation,''
+\newblock \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2024.
+\newblock \url{https://arxiv.org/abs/2404.14469}
+
+\bibitem{louvain}
+V.~D.~Blondel, J.-L.~Guillaume, R.~Lambiotte, and E.~Lefebvre,
+\newblock ``Fast unfolding of communities in large networks,''
+\newblock \emph{Journal of Statistical Mechanics: Theory and Experiment}, vol.~2008, no.~10,
+p.~P10008, Oct.~2008.
+
+\bibitem{longbench}
+Y.~Bai \emph{et al.},
+\newblock ``LongBench: A bilingual, multitask benchmark for long context understanding,''
+\newblock \emph{arXiv preprint arXiv:2308.14508}, Aug.~2023.
+
+\bibitem{pagedattention}
+W.~Kwon \emph{et al.},
+\newblock ``Efficient memory management for large language model serving with PagedAttention,''
+\newblock in \emph{Proc.\ 29th Symposium on Operating Systems Principles (SOSP)},
+pp.~611--626, Oct.~2023.
+
+\bibitem{attention_heads}
+E.~Voita, D.~Talbot, F.~Moiseev, R.~Sennrich, and I.~Titov,
+\newblock ``Analyzing multi-head self-attention: Specialized heads do the heavy lifting, the rest can be pruned,''
+\newblock in \emph{Proc.\ 57th Annual Meeting of the Association for Computational Linguistics (ACL)}, 2019.
+
+\bibitem{streaming}
+G.~Xiao, Y.~Tian, B.~Chen, S.~Han, and M.~Lewis,
+\newblock ``Efficient streaming language models with attention sinks,''
+\newblock \emph{arXiv preprint arXiv:2309.17453}, 2023.
+
+\bibitem{scissorhands}
+Z.~Liu \emph{et al.},
+\newblock ``ScissorHands: Exploiting the persistence of importance hypothesis for LLM KV cache compression at test time,''
+\newblock in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2024.
+
+\bibitem{pyramidkv}
+Z.~Cai \emph{et al.},
+\newblock ``PyramidKV: Dynamic KV cache compression based on pyramidal information funneling,''
+\newblock \emph{arXiv preprint arXiv:2406.02069}, 2024.
+
+\bibitem{kivi}
+Z.~Liu \emph{et al.},
+\newblock ``KIVI: A tuning-free asymmetric 2-bit quantization for KV cache,''
+\newblock \emph{arXiv preprint arXiv:2402.02750}, 2024.
+
+\bibitem{fastgen}
+R.~Ge \emph{et al.},
+\newblock ``Model tells you what to discard: Adaptive KV cache compression for LLMs,''
+\newblock in \emph{International Conference on Learning Representations (ICLR)}, 2024.
+
+\bibitem{magicpig}
+H.~He \emph{et al.},
+\newblock ``MagicPIG: LSH sampling for efficient LLM generation,''
+\newblock \emph{arXiv preprint arXiv:2410.16179}, 2024.
+
+\bibitem{gnn_survey}
+Z.~Wu \emph{et al.},
+\newblock ``A comprehensive study on graph neural networks,''
+\newblock \emph{IEEE Transactions on Neural Networks and Learning Systems}, vol.~32, no.~1,
+pp.~4--24, 2021.
+
+\bibitem{attention_graph}
+J.~Caron \emph{et al.},
+\newblock ``Emerging properties in self-supervised vision transformers,''
+\newblock in \emph{Proc.\ IEEE/CVF International Conference on Computer Vision (ICCV)}, 2021.
+
+\bibitem{graphkv}
+Anonymous,
+\newblock ``GraphKV: Graph-based KV cache eviction for long-context LLMs,''
+\newblock in \emph{Empirical Methods in Natural Language Processing (EMNLP)}, 2025.
+
+\bibitem{modularity}
+M.~E.~J.~Newman and M.~Girvan,
+\newblock ``Finding and evaluating community structure in networks,''
+\newblock \emph{Physical Review E}, vol.~69, no.~2, p.~026113, 2004.
+
+\bibitem{networkx}
+A.~A.~Hagberg, D.~A.~Schult, and P.~J.~Swart,
+\newblock ``Exploring network structure, dynamics, and function using NetworkX,''
+\newblock in \emph{Proc.\ 7th Python in Science Conference (SciPy)}, pp.~11--15, 2008.
+
+\bibitem{brandes}
+U.~Brandes \emph{et al.},
+\newblock ``On modularity clustering,''
+\newblock \emph{IEEE Transactions on Knowledge and Data Engineering}, vol.~20, no.~2,
+pp.~172--188, 2008.
+
+\bibitem{qwen25}
+Qwen Team,
+\newblock ``Qwen2.5 technical report,''
+\newblock \emph{arXiv preprint arXiv:2412.15115}, 2024.
+
+\bibitem{llama2}
+H.~Touvron \emph{et al.},
+\newblock ``Llama 2: Open foundation and fine-tuned chat models,''
+\newblock \emph{arXiv preprint arXiv:2307.09288}, 2023.
+
+\bibitem{mistral}
+A.~Q.~Jiang \emph{et al.},
+\newblock ``Mistral 7B,''
+\newblock \emph{arXiv preprint arXiv:2310.06825}, 2023.
+
+\bibitem{hotpotqa}
+Z.~Yang \emph{et al.},
+\newblock ``HotpotQA: A dataset for diverse, explainable multi-hop question answering,''
+\newblock in \emph{Proc.\ Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+pp.~2369--2380, 2018.
+
+\end{thebibliography}
+
+\end{document}

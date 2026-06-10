@@ -18,7 +18,7 @@ def evaluate_niah(model_id: str, haystack_size: int, depth_percent: float, polic
     print(f"Running Needle In A Haystack (NIAH)")
     print(f"Model: {model_id} | Policy: {policy_name} | Budget: {budget}")
     
-    wrapper = ModelWrapper(model_id, device="cuda:4" if torch.cuda.is_available() else "cpu")
+    wrapper = ModelWrapper(model_id, device="cuda:5" if torch.cuda.is_available() else "cpu")
     
     # 1. Generate Haystack
     background = generate_haystack(haystack_size)

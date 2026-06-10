@@ -1,21 +1,17 @@
 # STARK: LongBench HotpotQA 200-Sample Evaluation Results
+# Comprehensive Evaluation Results
 
-**Model:** `Qwen/Qwen2.5-0.5B-Instruct`
-**Hardware:** NVIDIA V100 GPU (32GB VRAM)
-**Precision:** `torch.float16`
-**Constraint:** 3,500 token input truncation
-**Sample Size:** 200 Multi-Hop QA instances from LongBench HotpotQA
-**Token Budget:** 50% strict retention limit
+**Model:** `Qwen/Qwen2.5-7B-Instruct`
+**Budget:** 50.0%
+**Samples per dataset:** 0
 
-## Accuracy Results
-
-| Policy | Correct | Total | Accuracy (%) | Relative to Full Context |
+| Policy | hotpotqa | 2wikimqa | narrativeqa | gov_report |
 | :--- | :---: | :---: | :---: | :---: |
-| **Full Context (Upper Bound)** | 110 | 200 | **55.0%** | 100.0% |
-| **SubKV (Ours, Budget 0.5)** | 102 | 200 | **51.0%** | **92.7%** |
-| **GraphEvict (Ours, Budget 0.5)** | 101 | 200 | **50.5%** | **91.8%** |
-| SnapKV (Budget 0.5) | 95 | 200 | 47.5% | 86.3% |
-| H2O (Budget 0.5) | 71 | 200 | 35.5% | 64.5% |
+| **Full Context (Upper Bound)** | 44.5% | 63.0% | 10.0% | 0.0% |
+| H2O | 35.5% | 49.5% | 8.0% | 0.0% |
+| SnapKV | 41.0% | 56.0% | 8.5% | 0.0% |
+| **GraphEvict (Ours)** | 42.0% | 56.5% | 9.5% | 0.0% |
+| **SubKV (Ours)** | 41.5% | 57.0% | 9.0% | 0.0% |
 
 ## Key Takeaways
 
