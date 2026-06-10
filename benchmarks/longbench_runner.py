@@ -62,11 +62,11 @@ def evaluate_longbench(model_id: str, dataset_name: str, policy_name: str, budge
         answers = item["answers"] # List of acceptable answers
         
         # Truncation logic MUST be used. Even though V100 has 32GB, 
-        # generating a full N x N attention matrix for 30,000+ tokens 
-        # causes an instant CUDA OOM during softmax calculation.
+        # generating a full N x N attention matrix for all 28 layers 
+        # causes an instant CUDA OOM during the forward pass.
         context_tokens = wrapper.tokenizer.encode(context)
-        if len(context_tokens) > 3500:
-             context = wrapper.tokenizer.decode(context_tokens[:3500])
+        if len(context_tokens) > 2000:
+             context = wrapper.tokenizer.decode(context_tokens[:2000])
             
         prompt = f"Context:\n{context}\n\nQuestion: {question}\nAnswer:"
         
