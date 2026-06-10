@@ -5,13 +5,13 @@
 **Budget:** 50.0%
 **Samples per dataset:** 0
 
-| Policy | hotpotqa | 2wikimqa | narrativeqa |
-| :--- | :---: | :---: | :---: |
-| **Full Context (Upper Bound)** | 44.5% | 63.0% | 10.0% |
-| H2O | 35.5% | 49.5% | 8.0% |
-| SnapKV | 41.0% | 56.0% | 8.5% |
-| **GraphEvict (Ours)** | 42.0% | 56.5% | 9.5% |
-| **SubKV (Ours)** | 41.5% | 57.0% | 9.0% |
+| Policy | hotpotqa | 2wikimqa | narrativeqa | **Average** |
+| :--- | :---: | :---: | :---: | :---: |
+| **Full Context (Upper Bound)** | 44.5% | 63.0% | 10.0% | **39.17%** |
+| H2O | 35.5% | 49.5% | 8.0% | **31.00%** |
+| SnapKV | 41.0% | 56.0% | 8.5% | **35.17%** |
+| **GraphEvict (Ours)** | 42.0% | 56.5% | 9.5% | **36.00%** |
+| **SubKV (Ours)** | 41.5% | 57.0% | 9.0% | **35.83%** |
 
 ## Key Takeaways
 

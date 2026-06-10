@@ -644,16 +644,16 @@ modifications.
 }
 \label{tab:main}
 \vspace{4pt}
-\begin{tabular}{lccc}
+\begin{tabular}{lcccc}
 \toprule
-\textbf{Policy} & \textbf{HotpotQA (\%)} & \textbf{2WikiMQA (\%)} & \textbf{NarrativeQA (\%)} \\
+\textbf{Policy} & \textbf{HotpotQA (\%)} & \textbf{2WikiMQA (\%)} & \textbf{NarrativeQA (\%)} & \textbf{Average (\%)} \\
 \midrule
-Full Context (upper bound) & 44.5 & 63.0 & 10.0 \\
+Full Context (upper bound) & 44.5 & 63.0 & 10.0 & 39.17 \\
 \midrule
-\textbf{GraphEviction} (ours, $\rho{=}0.5$)  & \textbf{42.0} & \textbf{56.5} & \textbf{9.5} \\
-\textbf{SubKV} (ours, $\rho{=}0.5$)          & 41.5 & \textbf{57.0} & 9.0 \\
-SnapKV \citep{snapkv} ($\rho{=}0.5$)         & 41.0 & 56.0 & 8.5 \\
-H2O \citep{h2o} ($\rho{=}0.5$)               & 35.5 & 49.5 & 8.0 \\
+\textbf{GraphEviction} (ours, $\rho{=}0.5$)  & \textbf{42.0} & 56.5 & \textbf{9.5} & \textbf{36.00} \\
+\textbf{SubKV} (ours, $\rho{=}0.5$)          & 41.5 & \textbf{57.0} & 9.0 & \textbf{35.83} \\
+SnapKV \citep{snapkv} ($\rho{=}0.5$)         & 41.0 & 56.0 & 8.5 & 35.17 \\
+H2O \citep{h2o} ($\rho{=}0.5$)               & 35.5 & 49.5 & 8.0 & 31.00 \\
 \bottomrule
 \end{tabular}
 \end{table}
