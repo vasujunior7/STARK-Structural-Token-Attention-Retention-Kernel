@@ -88,11 +88,20 @@ class ModelWrapper:
         with torch.no_grad():
             outputs = self.model(**inputs)
         
-        # Get token importance dynamically
+        # Get token importance dynamically from our single hooked layer
         importance = self.attn_store.get_token_importance(aggregation="mean")
         
+        # Detach logits so we can delete the massive outputs object
+        logits = outputs.logits.detach().cpu()
+        
+        # CRITICAL FIX: output_attentions=True returns 28 layers of dense N x N matrices.
+        # This takes ~17GB of VRAM for 3500 tokens. We must delete it immediately.
+        del outputs
+        del inputs
+        torch.cuda.empty_cache()
+        
         return {
-            "logits": outputs.logits,
+            "logits": logits,
             "tokens": tokens,
             "importance": importance,
             "num_layers_captured": len(self.attn_store.layer_data),

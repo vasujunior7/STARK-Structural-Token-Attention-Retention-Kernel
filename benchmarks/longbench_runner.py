@@ -107,6 +107,10 @@ def evaluate_longbench(model_id: str, dataset_name: str, policy_name: str, budge
         except Exception as e:
             print(f"Failed on sample due to: {e}")
             continue
+        finally:
+            import gc
+            gc.collect()
+            torch.cuda.empty_cache()
             
     actual_samples = len(dataset)
     acc = correct_count / actual_samples if actual_samples > 0 else 0
