@@ -64,7 +64,7 @@ def evaluate_niah(model_id: str, haystack_size: int, depth_percent: float, polic
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", type=str, default="Qwen/Qwen2.5-1.5B-Instruct")
-    parser.add_argument("--haystack", type=int, default=500, help="Number of sentences in haystack")
+    parser.add_argument("--haystack", type=int, default=150, help="Number of sentences in haystack")
     parser.add_argument("--depth", type=float, default=0.5, help="0.0 = start, 1.0 = end")
     parser.add_argument("--policy", type=str, default="subkv")
     parser.add_argument("--budget", type=float, default=0.25)
