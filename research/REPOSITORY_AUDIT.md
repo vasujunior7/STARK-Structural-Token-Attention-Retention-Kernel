@@ -339,3 +339,42 @@ Not read, or headings only:
 
 None of these is on the evaluation path, so the conclusions in §5–§8 do not depend on them. A
 visualisation or planning file could still contain a claim this audit has not checked.
+
+## 13. Cleanup after this audit (2026-11-20)
+
+At the owner's request, files with no relevance to the project were moved into `trash/` at the
+repo root. `trash/` is listed in `.gitignore`: its contents stay on the local disk but are no
+longer tracked, and remain recoverable from git history (commit `5448ca5` and earlier).
+
+| Moved | To | Why |
+|---|---|---|
+| `kv_cache/` and `tests/test_block_manager.py` | `trash/kv_cache/` | block manager never connected to inference (§3) |
+| `profiler/` | `trash/profiler/` | not used by any runner |
+| `testing/` | `trash/testing/` | day-by-day learning scripts (TinyLlama, KV-size calculator) |
+| `eviction_demo.py`, `patch_graphs.py`, `tail.txt` | `trash/scripts/` | demo of the old wrapper; one-off rewrite of `app.py`; a fragment of `app.py` |
+| `update_paper.py`, `reformat.py` (untracked) | `trash/scripts/` | one-off regex rewrites of `paper.tex`, already applied |
+| `eval_3b_75.ps1`, `eval_all.ps1`, `eval_next_10.ps1`, `run_comprehensive_eval.ps1` | `trash/legacy_eval/` | launchers for the retention-proxy evaluation (§5) |
+| `notebooks/visualize_graph.ipynb` | `trash/notebooks/` | empty file (0 bytes) |
+| `attn_pattern_day1.png`, an untracked AI-generated pipeline diagram (`77d8c9f6-….jpg`) | `trash/images/` | not referenced by the paper or README |
+| `MD_FILES/resume_section.md`, `MD_FILES/social_media_post.md`, two personal PDFs | `trash/personal/` | unrelated to the research |
+| `data.zip` | `trash/` | duplicate of the extracted `data/` |
+| `.gitmodules` | `trash/gitmodules_stale` | declared a `nanogpt` submodule that was never registered in the index |
+
+Also: the tracked `subkv/__pycache__/*.pyc` files were untracked (they were already covered by
+`*.pyc` in `.gitignore`), and regenerable `__pycache__/` and `.pytest_cache/` folders were
+deleted.
+
+Kept: everything on the evaluation path (`engine/`, `eviction/`, `memory/`, `subkv/`,
+`benchmarks/`, `run_benchmark.py`), the remaining tests, `app.py`, the manuscript and its figure
+scripts (`paper.tex`, `generate_paper_pdf.py`, `plot_results.py`, `visualize_graph.py`,
+`images/`), `data/`, `MD_FILES/` planning notes, `venv/`, and the SnapKV paper PDF.
+
+Not moved: `nanoGPT/` (git-ignored learning copy of Karpathy's repo). Windows refused the move
+("insufficient access rights"), most likely because a program holds a handle inside it. It does
+not affect the repository.
+
+Effect: `pytest tests` → 17 passed (the 5 block-manager tests left with `kv_cache/`); all
+remaining modules import and all remaining scripts compile. `README.md` still links to
+`eval_all.ps1`, `eval_next_10.ps1`, `profiler/` and `kv_cache/`; it needs rewriting anyway
+(§11). File:line citations in §2–§9 refer to files that were kept, except those for `kv_cache/`
+and `eval_3b_75.ps1`, now under `trash/`.

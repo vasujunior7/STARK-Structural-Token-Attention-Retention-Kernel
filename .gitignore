@@ -6,3 +6,6 @@ __pycache__/
 *.pdf
 *.pyc
 
+
+# Local holding area for files with no relevance to the project (not versioned)
+trash/
