@@ -11,6 +11,7 @@ Date: 2026-11-20. Consolidates the eight documents in this directory. Read this 
 | `NOVELTY_AUDIT.md` | Closest prior work, comparison table, reviewer objections |
 | `RECOMMENDED_DIRECTION.md` | Thesis, exact method, Phase 0 gates |
 | `EXPERIMENTAL_PLAN.md` | Models, data, baselines, metrics, ablations, compute, criteria |
+| `ARCHITECTURE.md` | Block-by-block implementation design (B0–B7), diagrams, interfaces, build order |
 | `PUBLICATION_STRATEGY.md` | Venues and deadlines |
 | `NOTES.md` | Running log: what was checked, by whom, against which source |
 
