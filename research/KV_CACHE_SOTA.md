@@ -174,15 +174,32 @@ KVzap (trained surrogate, threshold-based): Llama, linear: 95.19 at 0.78 removed
 | Expected Attention, 0.875 | 45.66 | **0.0** | **0.2** | — | — |
 | SnapKV, 0.50, Q-hidden | 98.26 | 5.4 | 19.8 | — | — |
 | SnapKV, 0.50, Q-visible | 97.72 | 37.2 | 85.0 | — | — |
+| SnapKV, 0.75, Q-hidden | 84.4 | 2.4 | 1.6 | 56.2 / 37.6 | 59.8 |
+| **SnapKV, 0.75, Q-visible** | 81.8 | **5.2** | **27.8** | 88.0 / 62.4 | 88.4 |
+| AdaKV + SnapKV, 0.75, Q-visible | 94.8 | 5.8 | 47.0 | 87.8 / 61.6 | 94.8 |
+| SnapKV, 0.875, Q-visible | 47.7 | 2.4 | 2.2 | 82.2 / 60.2 | 66.2 |
+| KVzip, 0.75 | 98.7 | 99.8 | 100.0 | 84.4 / 61.0 | 99.8 |
 | KeyDiff, 0.75 | 56.90 | 100.0 | 0.0 | 45.0 / 31.6 | 99.60 |
 
-(Expected Attention and SnapKV rows recomputed by me; others agent-reported.)
+(Expected Attention, SnapKV, AdaKV + SnapKV and KVzip-0.75 rows recomputed by me from
+`metrics.json`; others agent-reported.)
+
+Other sub-tasks at 0.75 removed, for the same recomputed runs: `niah_single_1` and `niah_single_2`
+stay at 99–100 for Expected Attention and for question-visible SnapKV; only `niah_single_3` and
+`niah_multikey_3` collapse.
 
 Readings **[our inference]**:
 - Reconstruction scorers lose *aggregation* first; retrieval holds.
-- Cheap future-attention estimators lose *specific retrieval* first while aggregation holds. With
-  25% of the cache left, Expected Attention retrieves 11% of single needles that KVzip retrieves
-  perfectly with 12.5%.
+- Attention-based estimators lose two *specific* retrieval sub-tasks while the other needle tasks
+  hold. With 25% of the cache left, Expected Attention retrieves 11% of `niah_single_3` needles
+  that KVzip retrieves at 99.8%.
+- **Seeing the question does not fix this.** Question-visible SnapKV scores 5.2 on `niah_single_3`
+  at 0.75 removed, and 2.4 at 0.875. So this failure is *not* explained by the question being
+  hidden, nor simply by averaging over local queries. A reading consistent with all rows: these
+  sub-tasks need many tokens of the needle while the answer is being *generated*, and neither
+  prompt-end attention nor a marginal query model predicts those decode-step reads, whereas
+  reconstruction exercises exactly that kind of read. This is a hypothesis; the leaderboard does
+  not test it.
 - Multi-hop tracing is not the weak point for the leading family at this length.
 
 ---
@@ -220,6 +237,15 @@ removed.
 
 **Behavior-Preserving KV, Table 1 (arXiv:2610.06479; verified from source).** ρ = fraction
 evicted; cells at ρ = 0.50 / 0.75 / 0.90.
+
+*Setting caveats.* (i) The paper does not say in so many words whether the question is visible. It
+scores at "prompt-end positions for prefill-time compression", and RULER and LongBench prompts end
+with the question, so question-visible is **inferred**. (ii) Its budget accounting differs from
+the KVPress leaderboard: "protected entries always count toward the retained budget", baselines
+use uniform layer budgets, its own mask is per layer-token and "counted after expansion" to KV
+heads. (iii) Its KVzip rows are far below the leaderboard's (61.2 of 80.2 at ρ = 0.75 on RULER 8K
+here, versus 95.2 of 95.7 on RULER 4k there). Treat this table as internally consistent only; do
+not set its numbers beside leaderboard numbers.
 
 | Model | Benchmark (full) | SnapKV | KVzip | CAOTE | Behavior-Preserving |
 |---|---|---|---|---|---|
@@ -301,9 +327,12 @@ the eight candidate failures in the project brief.
    simulate one kind of future use — verbatim reconstruction (KVzip ≈2× prefill; EchoPress, a
    cheaper approximation) — or back-propagate (KVgrad, 3–4×), or are trained. They lose
    *aggregation* first (§3). The analytic alternative, Expected Attention, models all future
-   queries in a head as one Gaussian fitted to the prompt's own queries, and loses *needle
-   retrieval* almost completely at 75% removed (§3). Each estimator therefore protects the reads
-   of some kinds of future computation and not others, and no paper characterises which.
+   queries in a head as one Gaussian fitted to the prompt's own queries, and loses two specific
+   needle sub-tasks almost completely at 75% removed — as does SnapKV even when it sees the
+   question (§3). Each estimator therefore protects the reads of some kinds of future computation
+   and not others, and no paper characterises which. The question-visible failure matters: it
+   says the missing information is about reads made *while generating*, not only about the
+   question.
    Related: decode-time methods already model future queries as clusters or a phase mixture
    (BeaconKV, arXiv:2609.04971; AgentKV, arXiv:2609.14872), with components defined by query
    similarity or a chat-template parser — not by what the model is computing. LORE-KV

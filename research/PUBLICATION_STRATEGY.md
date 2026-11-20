@@ -137,7 +137,33 @@ The current repo meets none of these. `EXPERIMENTAL_PLAN.md` is built to this fl
 
 ---
 
-## 6. Not checked
+## 6. Relevant accepted papers, by venue
+
+Agent-reported; venues taken from OpenReview venue fields, official proceedings or ACL Anthology
+IDs unless marked. Use these to judge fit and expected depth.
+
+| Venue | KV-cache eviction / compression papers accepted there | What it says about fit |
+|---|---|---|
+| **NeurIPS** | 2023: H2O, Scissorhands, Dynamic Context Pruning. 2024: SnapKV, ArkVale, KVQuant, ZipCache, MInference. 2025: KVzip (oral), KeyDiff, Ada-KV. 2026: at least 20 posters, including "The risk of KV cache compression" and "Global Importance Estimation for KV Cache Eviction" (PRKV) | The centre of this literature; method and theory papers both land. Crowded. |
+| **ICML** | 2024: KIVI, CaM, Quest. 2025: LaCache, RocketKV, "Dialogue Without Limits: Constant-Sized KV Caches…". 2026: "Which Heads Matter for Reasoning? RL-Guided KV Cache Compression", EntroKV and STAR-KV (spotlights), CriticalKV, HARD-KV | Strong; next deadline too early for us. |
+| **ICLR** | 2024: "Model Tells You What to Discard" (oral), StreamingLLM. 2025: DuoAttention, HeadKV, CAKE, SqueezeAttention, Palu, and **"Retrieval Head Mechanistically Explains Long-Context Factuality" (oral)**. 2026: FreeKV, "Cache What Lasts" | The clearest precedent for an interpretability-led paper about long-context memory being rated highly. |
+| **COLM** | 2025: PyramidKV, SQuat, SentenceKV, KVSink, and **"Task-Circuit Quantization: Leveraging Knowledge Localization and Interpretability for Compression"**. 2026: MomentKV, SideQuest | Explicit scope match; has accepted interpretability-guided compression. |
+| **ACL** | 2024: NACL; PyramidInfer (Findings). 2025: SCOPE, MadaKV, RefreshKV, SpindleKV; MiniKV (Findings) | Good; typically two models, fewer benchmarks. |
+| **EMNLP** | 2024: L2-norm strategy, CItruS, InfiniPot. 2025: a Lookahead Q-Cache paper; LAVa and DynamicKV (Findings). 2026: Behavior-Preserving KV (per arXiv journal-ref, unverified) | Good; has an "Interpretability and Analysis" track for the analysis framing. |
+| **NAACL** | 2025: MEDA (multimodal) only | Thin record. |
+| **MLSys** | 2024: Keyformer. 2025: LServe. 2026: FlexiCache, Kitty, OPKV, SkipKV | Expects serving-system integration (FlexiCache reports results inside vLLM). |
+| **TMLR** | Locret; CentroidKV; **"What Survives Eviction? Information Recall Locality in Transformer KV Caches"** (analysis-style); a KV-cache survey. Several KV-cache submissions also show as rejected | Suits the analysis paper; not automatic. |
+| **AAAI** | KeepKV (year inferred from the volume number) | Thin record. |
+| **ISCA / MICRO** | ALISA (ISCA 2024), Kelle (MICRO 2025) — both from secondary sources | Hardware co-design only. |
+| **ASPLOS / HPCA** | none verified | — |
+
+Expected depth, by venue family: NeurIPS / ICML / ICLR papers evaluate 3–5 models over LongBench
+plus RULER or SCBench at 3–5 budgets with efficiency measurements; *ACL papers typically use two
+models; MLSys expects end-to-end serving numbers.
+
+---
+
+## 7. Not checked
 
 NAACL 2028, EACL 2028, AACL 2027, COLING; 2027 editions of BlackboxNLP and efficiency workshops
 (none announced). OpenReview pages were blocked for the agent, so ICLR 2027 submissions on this

@@ -103,17 +103,29 @@ Publishable whether or not a method wins.
 
 **Compute (estimates).** Attribution: one replay per (context, target) keeping only the target
 positions' attention rows — memory $O(H\!\cdot\!N)$ per layer, not $O(N^2)$. Discovery on
-context-necessary prompts: 1–2M prompts first (≈20–60 GPU-hours on 80 GB GPUs, estimated from the
-structure of the pipeline, to be measured on a 1% pilot); 10M if warranted.
+context-necessary prompts: 1–2M prompts first, ≈50–300 GPU-hours on 80 GB GPUs; 10M if warranted.
+The range is wide because the causal-test stage dominates and was not costed by the source paper
+(see `EXPERIMENTAL_PLAN.md` §9); it must be measured on a 1% pilot.
 
-**Closest work.** Goodfire Neuron Communities (final position only); Anthropic, *Tracing Attention
-Computation Through Feature Interactions* (QK attribution at transcoder-feature level); retrieval
-heads (Wu et al.), DuoAttention, HeadKV (head roles, no functional units); "Binding Breaks First",
-"Pitfalls", KVDiagnosis, "How Active Readout Paths Shape KV-Cache Sensitivity" (analyses of
-eviction failures without functional decomposition; the last three read as abstracts only).
+**Closest work.**
+- *The attribution technique is established.* Arora et al., *Language Model Circuits Are Sparse in
+  the Neuron Basis* (arXiv:2601.22594, verified): neuron circuits on Llama-3.1-8B-Instruct in which
+  "the same unit at different token positions" are distinct nodes and the attention pattern is
+  treated "as a constant elementwise multiplier … on the value activations" — i.e. cross-position
+  neuron-to-neuron attribution through frozen attention. Anthropic's attribution graphs do the
+  same for transcoder features, and *Tracing Attention Computation Through Feature Interactions*
+  adds QK attribution. Neither mentions caches.
+- *The units and the question are not.* Goodfire Neuron Communities are final-position only.
+  Retrieval heads (Wu et al.), DuoAttention, HeadKV study head roles without functional units.
+  "Binding Breaks First", "Pitfalls", KVDiagnosis, "How Active Readout Paths Shape KV-Cache
+  Sensitivity" analyse eviction failures without functional decomposition (last three: abstracts
+  only).
 
-**Novelty risk.** Low-medium. No work found decomposes eviction damage over causally validated
-neuron groups or extends communities across positions. Risk: the source paper is days old and
+**Novelty risk.** Medium. What is new is the *application*: treating cache entries as the source
+nodes, communities as the functional units, and eviction damage as the quantity decomposed. The
+path-attribution machinery itself is prior work and must be credited as such. Within KV-cache
+work nothing similar was found; the interpretability literature was searched only narrowly, so a
+community-across-positions result there cannot be excluded. The source paper is days old and
 others may be doing the same.
 
 **Failure modes.** Context reading is carried by neurons outside any discoverable community;
@@ -183,15 +195,25 @@ all positions?
 
 **Motivation.** Theory locates the hard limit in not knowing future queries (arXiv:2607.01520).
 Expected Attention fits one Gaussian per head to the prompt's own queries; most positions perform
-local computation, so the average is dominated by queries that never read distant context. It
-loses needle retrieval almost entirely at 75% removed while aggregation holds. KVzip instead
-simulates one particular function — verbatim reconstruction — everywhere, and loses aggregation
-first. BeaconKV makes the same dilution argument for reasoning traces and fixes it with query
-clusters at decode time. No method defines the components by what the model is computing.
+local computation, so the average may be dominated by queries that never read distant context.
+KVzip instead simulates one particular function — verbatim reconstruction — everywhere, and loses
+aggregation first. BeaconKV makes the dilution argument for reasoning traces and fixes it with
+query clusters at decode time. No method defines the components by what the model is computing.
+
+*A confound in the motivating evidence.* On the leaderboard, Expected Attention collapses on two
+needle sub-tasks at 75% removed (`niah_single_3` 11.4, `niah_multikey_3` 28.2) while other needle
+tasks hold. But SnapKV **with the question visible** collapses on the same two (5.2 and 27.8),
+and KVzip does not (99.8, 100.0). So "one Gaussian is diluted by local queries" is not the only
+reading, and cannot be the whole story: prompt-end queries, even from the real question, do not
+predict these reads either. The reading that fits all three rows is that the reads happen at
+*decode steps* — while the answer is being written — and reconstruction is the only estimator
+that exercises them. Fork A must therefore model decode-step queries of context-reading
+functions, not prompt-end queries, and Phase 0 must separate the two (gate G4).
 
 **Method.** For each context-reading function $f$ from H1 and each head, estimate offline the
 mean and covariance $(\mu^{\ell h}_f,\Sigma^{\ell h}_f)$ of pre-RoPE queries at positions where
-$f$ is active, and a prior $\pi_f$. With $\bar R$ the RoPE matrix averaged over the next $T$
+$f$ is active — collected at *generation* positions of context-dependent continuations, not at
+prompt-end positions — and a prior $\pi_f$. With $\bar R$ the RoPE matrix averaged over the next $T$
 positions (as in Expected Attention):
 $$\hat z^{f}_i=\exp\!\Big(\frac{(\bar R\mu_f)^{\!\top}k_i}{\sqrt{d_h}}+\frac{k_i^{\top}\bar R\Sigma_f\bar R^{\top}k_i}{2d_h}\Big),\qquad \hat\alpha^{f}_i=\frac{\hat z^f_i}{\sum_j\hat z^f_j}\tag{3.1}$$
 $$s(e)=\max\Big(s_{\text{host}}(e),\ \lambda\max_{f}\ \pi_f\,B_{(\ell h),f}\ \hat\alpha^{f,\ell h}_i\ \rho_f(v_i)\Big)\tag{3.2}$$
@@ -231,8 +253,9 @@ proxies.
 3. Realised future attention already leaves little to gain (routing ceiling is low).
 4. EchoPress already closes the gap, leaving only the failure-specific slices.
 
-**Experiments (Phase 0, decisive).** (a) Routing ceiling from H2. (b) Does (3.1) predict realised
-answer-position attention better than Expected Attention, per head? (c) Controls: the three
+**Experiments (Phase 0, decisive).** (a) Routing ceiling from H2, computed separately for
+realised *prompt-end* attention and realised *decode-step* attention. (b) Does (3.1) predict
+realised decode-step attention better than Expected Attention, per head? (c) Controls: the three
 proxies in failure mode 2, size-matched. (d) Key discrimination within head versus head selection
 only. Then end-task: RULER sub-tasks and LongBench at 75 / 87.5 / 90% removed with the question
 hidden, against KVzip, EchoPress and Expected Attention.
@@ -435,18 +458,38 @@ both pass and fork A holds.
 **Core question.** How well can a small model predict oracle damage from write-time features, and
 do interpretable features carry as much as raw hidden states?
 
-**Method.** Per-layer MLP on (a) hidden state, (b) per-function features from H3/H4, (c) both;
-target = log oracle damage.
+**Motivation.** Gives the ceiling for any score computable when an entry is written, and tests
+whether the interpretable features of H3/H4 are sufficient statistics for it.
+
+**Method.** Per-layer MLP on (a) the hidden state at the entry's position, (b) per-function
+features from H3/H4, (c) both.
+
+**Mathematical formulation.** $\hat y_e=g_\theta(\phi(e))$, minimising
+$\sum_e(\hat y_e-\log(D_T(e)+\epsilon))^2$ over oracle-labelled entries, with contexts split into
+train and test; report rank correlation and keep-set sufficiency on held-out contexts.
+
+**Required signals.** Hidden states and values at write time; oracle labels from H2.
+
+**Implementation.** Small supervised probes; no change to the model.
+
+**Expected advantage.** None as a method. Diagnostic value only.
+
+**Compute.** A few GPU-hours on H2's labels (estimate).
 
 **Closest work.** KVzap, Fast KVzip, KVgrad's distilled predictor, TRIM-KV, "Make Each Token
-Count", IndexMem++, ForesightKV, LookaheadKV, Locret; the gating paper argues against regressing
-per-key labels.
+Count", IndexMem++, ForesightKV, LookaheadKV, Locret; the gating paper (arXiv:2611.07605) argues
+against regressing per-key labels.
 
-**Novelty risk.** Very high. **Verdict:** not a contribution; (a) is the ceiling, and (b) vs (a)
-measures how much learnable signal the interpretable features hold.
+**Novelty risk.** Very high.
 
-(Motivation, signals, implementation, compute, failure modes and experiments as for a standard
-supervised probe; ≈ a few GPU-hours on H2's labels.)
+**Failure modes.** Labels dominated by near-zero damage; probes overfit to task type; the
+hidden-state probe far exceeds the feature probe, meaning the interpretable features miss most of
+the learnable signal — itself a result to report.
+
+**Experiments.** (a) vs (b) vs (c) on held-out contexts and held-out task types.
+
+**Verdict.** Not a contribution. (a) is the ceiling; (b) versus (a) measures how much learnable
+signal the interpretable features hold.
 
 ---
 
@@ -457,6 +500,23 @@ selection under real eviction and generation?
 
 **Status.** Implemented; never validated (`REPOSITORY_AUDIT.md`).
 
+**Motivation (original).** Tokens that attend to each other form "reasoning episodes"; keeping an
+episode whole avoids misleading partial context.
+
+**Method.** Chunk the sequence, average one layer's head-mean attention between chunks, threshold,
+run Louvain, keep whole communities by summed attention until the budget is exhausted.
+
+**Mathematical formulation.** `REPOSITORY_AUDIT.md` §4.
+
+**Required signals.** A full $N\times N$ attention matrix from one layer.
+
+**Implementation.** Exists (`subkv/`); must be ported to act on real caches per layer.
+
+**Expected advantage.** Claimed for multi-hop QA; unsupported by any generation-based result.
+
+**Compute.** $O(HN^2)$ memory for the attention matrix — more than the cache it compresses — plus
+Louvain on $N/c$ nodes.
+
 **Closest work.** CommunityKV (Leiden on a token attention graph, 30 Sep 2026); PRKV (PageRank on
 attention graphs, 16 Nov 2026); ChunkKV (chunk-atomic eviction, NeurIPS 2025); EpiCache; ClusterKV;
 SentenceKV; PagedEviction.
@@ -465,10 +525,16 @@ SentenceKV; PagedEviction.
 +67.2 RULER points to the scorer and ≈0.1 to chunk structure (arXiv:2608.14555, one cell, authors'
 own baseline); fixed chunking shows phase sensitivity (arXiv:2609.36322, abstract).
 
-**Other issues.** Needs $O(HN^2)$ attention memory — more than the cache it compresses.
+**Failure modes.** Causal attention makes the chunk graph mostly local, so communities may be
+contiguous position bands; score is a sum, biased to large communities; unstable under Louvain
+seed; single layer, head-averaged.
 
-**Verdict.** Re-run once in the new harness as an internal baseline ("structure from attention" vs
-"structure from neuron function") and report the result honestly.
+**Experiments.** One run in the new harness: atomic versus token-level top-k with the *same*
+scorer, question hidden and visible, $R$ = 0.5 / 0.75; and versus CommunityKV if its code is
+available.
+
+**Verdict.** Internal baseline ("structure from attention" versus "structure from neuron
+function"). Report the result honestly, whichever way it goes.
 
 ---
 

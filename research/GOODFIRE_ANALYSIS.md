@@ -206,6 +206,11 @@ eviction signal, and it is the gap.
 | Suggested, not shown | Neurons as a privileged basis in general; transfer to dense models at this depth of study. |
 | Unexplored | Cross-position structure; attention; weak activations. |
 
+**Layer-wise behaviour.** No systematic layer-wise result for the Atlas was found in the parts of
+the post that were read — only scattered remarks (the last layer "is largely used to suppress
+single tokens"; layer 39 has no downstream routed readers; the explorer defaults to layers 9–36).
+The layer-wise findings in §2.2 are for Llama-3.1-8B communities, not for the Atlas model.
+
 **Relevance to us.** Low as a data source — it is a 35B MoE model outside our target class, with no
 released per-position data. Useful for two methods: (a) the *exact linear decomposition of a
 neuron's pre-activation into upstream contributions with frozen normalisation*; (b) poles — a
@@ -297,6 +302,9 @@ Two limits on what can be claimed for it:
   isotropic norm, is already published (unembedding readers, gradient norms). The part with no
   precedent found is the *decomposition of eviction damage over functional neuron groups* and the
   *extension of communities across positions*. That is where the Goodfire connection is strongest.
+- The decompositions themselves are established technique: neuron circuits across token positions
+  through frozen attention (Arora et al., arXiv:2601.22594, which I checked) and attribution
+  graphs over features. Their application to communities and to cache entries is what is new.
 - The second interface also runs through weights: community neurons at the querying position write
   into the residual stream that forms later heads' queries, so a head's attention score to a key
   decomposes exactly over upstream neuron writes, just as a neuron's input decomposes over head

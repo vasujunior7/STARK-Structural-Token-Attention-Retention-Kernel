@@ -262,3 +262,36 @@ Final structure (see `RECOMMENDED_DIRECTION.md`):
 
 Deliverables written: all nine, plus this log. Open items are listed in
 `MASTER_RESEARCH_PLAN.md` §7.
+
+## 2026-11-20 — Final review and corrections
+
+A final independent review found three claims that outran the evidence. Each was checked against
+a primary source and the documents were corrected.
+
+1. **C1 novelty was tested against the wrong literature.** Opened arXiv:2601.22594 (Arora et al.,
+   *Language Model Circuits Are Sparse in the Neuron Basis*): its circuits treat "the same unit at
+   different token positions" as distinct nodes and treat the attention pattern "as a constant
+   elementwise multiplier … on the value activations". So cross-position neuron attribution
+   through frozen attention is prior work; the paper has no mention of caches. C1 is now described
+   as a new application of existing machinery, with its confidence scoped to KV-cache work.
+2. **Fork A's motivation had a confound.** Recomputed from leaderboard `metrics.json`
+   (Llama-3.1-8B-Instruct, RULER-4k, 0.75 removed): SnapKV *question visible* scores 5.2 on
+   `niah_single_3` and 27.8 on `niah_multikey_3`; AdaKV + SnapKV visible 5.8 / 47.0; Expected
+   Attention (hidden) 11.4 / 28.2; KVzip 99.8 / 100.0; SnapKV visible at 0.875: 2.4 / 2.2. Seeing
+   the question does not fix these sub-tasks. Hypothesis now stated as decode-step reads; gate G4
+   split into prompt-end and decode-step realised attention.
+3. **Behavior-Preserving KV's regime is inferred.** Its source says scoring uses "prompt-end
+   positions for prefill-time compression" and "protected entries always count toward the retained
+   budget"; nothing states question visibility. Its KVzip rows are far below the leaderboard's.
+   Labelled as inferred and not comparable.
+
+Also fixed: line-number citations in the repository audit (re-derived with `grep -n`); README and
+the manuscript's related work read and added; list of unread repo files added; per-venue accepted
+papers restored; Atlas layer-wise gap stated; discovery compute broken out by stage and widened to
+50–2,000 GPU-hours; H9 and H10 given all twelve fields.
+
+Side observation: the always-on neurons that Arora et al. filter on the Instruct model overlap
+Goodfire's hub list for the base model (L23/N306, L20/N3972, L18/N7417, L16/N1241, L13/N4208).
+
+Not done: a dedicated search of the mechanistic-interpretability literature for prior
+community-across-positions work. Listed as the first item to do before any "first" claim.

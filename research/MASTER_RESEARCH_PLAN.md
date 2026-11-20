@@ -67,9 +67,12 @@ Date: 2026-11-20. Consolidates the eight documents in this directory. Read this 
 - The existing SubKV idea has concurrent near-neighbours (CommunityKV, PRKV, ChunkKV).
 - "Downstream-aware payload", "mixture of future queries", "knockout oracle", "functional head
   budgets" and "learned predictor" are each already published in some form.
-- Apparently unexplored: decomposing eviction damage over causally validated neuron groups;
-  extending communities across positions; conditioning a future-query estimate on interpretable
-  functional units; the MLP-neuron path in output-aware scoring.
+- Not found in KV-cache work: decomposing eviction damage over causally validated neuron groups;
+  linking communities to cache entries across positions; conditioning a future-query estimate on
+  interpretable functional units; the MLP-neuron path in output-aware scoring.
+- Caveat: the attribution technique behind the first two is established in interpretability
+  (neuron circuits across positions; attribution graphs). The novelty is the application, and the
+  interpretability literature was searched only narrowly.
 
 ---
 
@@ -178,7 +181,8 @@ Optional earlier output: a short analysis paper from Phase 1 to an interpretabil
 
 ## 5. Resources
 
-- **Compute:** ≈3,000–3,500 GPU-hours on 80 GB-class GPUs in total; Phase 0 ≈100–150. No training.
+- **Compute:** ≈3,300–5,500 GPU-hours on 80 GB-class GPUs in total, depending mainly on how
+  large the community-discovery runs are; Phase 0 ≈100–150. No training.
   All estimates; each is replaced by a 1% pilot measurement before its phase.
 - **Storage:** < 200 GB including model weights.
 - **Software:** KVPress (NVIDIA), Goodfire `neuron-communities` (MIT), `leidenalg`, Hugging Face
@@ -225,6 +229,23 @@ Optional earlier output: a short analysis paper from Phase 1 to an interpretabil
 - LongBench truncation lengths, which most papers do not state.
 - Whether a full community dictionary (beyond 1,941) can be downloaded.
 - How hub neurons are computed for a new model in the released code.
+
+**Claims corrected late that still rest on thin evidence**
+- *Novelty of C1.* All three literature searches targeted KV-cache papers. The path-attribution
+  technique C1 uses is prior work in interpretability (neuron circuits across positions;
+  attribution graphs). That nobody has applied it to communities and cache entries holds within
+  KV-cache work; the interpretability literature was not searched systematically. Do that before
+  writing "first".
+- *Motivation for fork A.* The leaderboard shows attention methods failing two needle sub-tasks
+  even when they see the question, so "averaging over local queries" is not established as the
+  cause. The decode-step-read explanation is a hypothesis that gate G4 tests.
+- *Regime of Behavior-Preserving KV.* Question-visible is inferred from its use of prompt-end
+  scoring positions, not stated. Its budget accounting differs from the leaderboard's and its
+  KVzip numbers are far lower, so its table is not comparable with other sources.
+- *Discovery compute.* The source paper reports no cost. Our estimate spans 50–2,000 GPU-hours
+  depending on scale, dominated by a stage costed only from the code layout.
+- *Repository audit coverage.* The demo app, most planning notes, the tests' source and several
+  scripts were not read (`REPOSITORY_AUDIT.md` §12).
 
 **Unresolved conflicts between sources**
 - SnapKV on Llama-3.1-8B RULER-4k: Expected Attention's Table 1 versus the leaderboard files.

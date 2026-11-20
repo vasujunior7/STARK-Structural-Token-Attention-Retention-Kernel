@@ -13,7 +13,7 @@ Evidence labels: **[V]** I opened the primary source; **[FT]** an agent read the
 
 | Proposed contribution | Status | Confidence |
 |---|---|---|
-| **C1.** Decompose eviction damage over causally validated neuron communities; identify context-reading communities and their head interfaces by exact neuron-level QK/OV path attribution (H1) | **Apparently unexplored** | ≈75–80% |
+| **C1.** Decompose eviction damage over causally validated neuron communities; identify context-reading communities and their head interfaces by neuron-level QK/OV path attribution (H1) | **Application apparently unexplored; the attribution technique is prior work** (neuron circuits across positions, attribution graphs) | ≈75–80% *within KV-cache work*; the interpretability literature was searched only narrowly |
 | **C2.** Large-scale causal knockout benchmark of eviction scores with set-level necessity/sufficiency tests (H2) | **Exists in kind at small scale**; ours adds scale, granularity, protocol | ≈85% that the idea is not new |
 | **C3.** Future-attention estimate conditioned on interpretable functional units (H3) | Mixture/cluster future-query models: **already done** (decode-time, empirical). Conditioning on functional units: **apparently unexplored**. Closed form: trivial. | high / ≈75% / — |
 | **C4.** MLP-neuron-mediated path term in output-aware scoring (H4) | Downstream-aware payload: **already done**. MLP-neuron reader term: **not found**; a variation of Behavior-Preserving KV. | ≈85–90% / ≈65–75% |
@@ -67,6 +67,14 @@ across multiple positions"; interaction with attention heads untested. No applic
 pruning or compression; no citing papers yet.
 
 ### Also close (cited, not in the top five)
+- **Arora, Wu, Steinhardt, Schwettmann, *Language Model Circuits Are Sparse in the Neuron Basis*
+  — arXiv:2601.22594 [V]**: gradient-based circuit tracing on raw MLP neurons of
+  Llama-3.1-8B-Instruct; "the same unit at different token positions" are distinct nodes, and the
+  attention pattern is treated "as a constant elementwise multiplier … on the value activations".
+  This is cross-position neuron-to-neuron attribution through frozen attention — the machinery
+  behind our value-side decomposition. No mention of caches. Its list of always-on neurons
+  overlaps Goodfire's hub list (e.g. L23/N306, L20/N3972, L18/N7417, L16/N1241, L13/N4208), a
+  small sign that such units carry over between the base and Instruct models.
 - **Anthropic, *Tracing Attention Computation Through Feature Interactions* (2025)** [FT]: attention
   scores as a bilinear function of transcoder-feature activations at query and key positions — the
   precedent for our query-side attribution, at feature rather than raw-neuron level.
@@ -92,7 +100,7 @@ pruning or compression; no citing papers yet.
 | Research aspect | Closest prior work | Our proposed approach | Actual difference |
 |---|---|---|---|
 | Unit of functional analysis | Head roles (retrieval heads, DuoAttention, HeadKV); neuron communities at the final position only (Goodfire) | Neuron communities **linked across positions** to cache entries | We connect a causally validated functional unit to the specific keys it requests and values it consumes. Goodfire stops at the predicting position; head-role work has no functional units. |
-| How a community is tied to the cache | Goodfire: not studied ("we have not tested that interaction"). Anthropic: QK attribution over transcoder features | Exact linear decomposition of attention logits over upstream **MLP-neuron** writes (query side) and of neuron inputs over **cache entries** (value side) | Same linear-algebra principle as feature-level QK attribution; new at raw-neuron level, new for the value side split by source position, new as a tool for eviction. |
+| How a community is tied to the cache | Goodfire: not studied ("we have not tested that interaction"). Arora et al.: neuron circuits across token positions through frozen attention. Anthropic: attribution graphs across positions, and QK attribution over transcoder features | The same decompositions, with **cache entries** as the source nodes and **communities** as the units: attention logits over upstream neuron writes (query side), neuron inputs over cached values (value side) | **The technique is not new.** Cross-position attribution through frozen attention exists for neurons and features; QK attribution exists for features. New: applying it to causally validated communities, treating individual cache entries as sources, and using it to explain eviction. |
 | Explaining eviction failures | Behavioural (Pitfalls), probing (Binding Breaks First, ABS), sensitivity analysis (Active Readout Paths, ABS), diagnostic benchmark (KVDiagnosis, ABS) | Damage decomposed by function: restore one community's activations under the evicted cache and measure recovered KL | Prior analyses say *that* and *where* methods fail; none attributes the failure to named internal functions. Three of the four were read as abstracts only — residual risk. |
 | Causal ground truth | AvoKV-E (≤5,440 positions, one model); Behavior-Preserving (mask-level, for validation); SWIFT (1,792 interventions, ABS) | Per-(layer, group, position) knockouts at 10⁶ scale, set-level necessity / sufficiency / context-necessity tests, ≥12 published scores | Scale, granularity and protocol. **Not a new idea.** |
 | Future-query model | One Gaussian per head (Expected Attention, GVote); query clusters at decode time (BeaconKV); parser-defined phase mixture (AgentKV); Monte-Carlo rollouts (LORE-KV); reconstruction (KVzip, EchoPress) | Components conditioned on **which context-reading function is active**, statistics estimated offline, applied at prefill with the question hidden | The mixture idea exists. New: the conditioning variable (interpretable, causally validated units), the prefill/query-agnostic regime, and the claim that existing estimators each cover a subset of functions. |
@@ -106,12 +114,17 @@ pruning or compression; no citing papers yet.
 
 ## 4. Is each contribution already implemented, a minor variation, a combination, or unexplored?
 
-**C1 — functional read paths.** *Unexplored*, on current evidence. Searches for neuron-, SAE-,
+**C1 — functional read paths.** *A new application of existing attribution machinery.* The
+path-attribution technique is prior work (Arora et al.; Anthropic). What was not found is its use
+to link communities to cache entries or to decompose eviction damage. On that narrower claim:
+*unexplored*, on current evidence. Searches for neuron-, SAE-,
 circuit- or interpretability-guided analyses of KV eviction returned no work that decomposes
 damage by functional unit (47 arXiv abstracts read under "KV cache" × interpretability terms; 690
 ICLR 2027 submissions mentioning KV cache filtered to 20, none matching). The Goodfire paper has no
 citing papers. Limits: OpenReview full texts were inaccessible; four nearby analysis papers were
-read as abstracts.
+read as abstracts; **all three searches were aimed at KV-cache papers**, so work in the
+interpretability literature that extends neuron communities or neuron circuits across positions
+for other purposes may exist and was not systematically searched.
 
 **C2 — knockout benchmark.** *Combination and scale-up.* Present it as an instrument, cite
 AvoKV-E, Behavior-Preserving, SWIFT, ForesightKV's Golden Eviction, AT2, ContextCite.
@@ -149,6 +162,8 @@ it is a new principle.
 | 13 | "Random eviction with the prompt kept matches everything on reasoning" (arXiv:2609.03430). | We do not claim the decode-time regime unless H8's prerequisites pass; that baseline is included. | — |
 | 14 | "Labels of communities come from an LLM and may be wrong." | No claim depends on label text; classes are re-derived from measured context dependence. | H1. |
 | 15 | "The earlier STARK/SubKV manuscript reports different results." | Those were a retention proxy and are withdrawn (`REPOSITORY_AUDIT.md`). | — |
+| 16 | "Your path attribution is standard circuit tracing in the neuron basis." | Yes, and it is credited. The contribution is what it is applied to and what it shows about eviction. | The C1 findings themselves. |
+| 17 | "Attention methods fail the same needle sub-tasks even when they see the question, so your 'unseen query' story is wrong." | Stated in our own motivation. The hypothesis is about decode-step reads, tested by splitting the routing ceiling into prompt-end and decode-step attention. | Gate G4. |
 
 ---
 
@@ -164,8 +179,9 @@ it is a new principle.
 
 ## 7. Claims that are available if the experiments support them
 
-- First extension of neuron communities across positions; first identification of
-  context-reading communities and their head interfaces.
+- First identification of context-reading neuron communities and their head interfaces (no prior
+  instance found; the interpretability literature must be searched properly before this is
+  written as "first").
 - First decomposition of eviction damage over causally validated functional units, with an
   account of why each family of methods fails where it does.
 - A training-free, single-pass score whose components are interpretable functions, evaluated
@@ -183,5 +199,8 @@ it is a new principle.
   available later.
 - arXiv searches matched abstracts and, for broad queries, only the top results were read.
 - Roughly half of the 2025–26 eviction literature was looked at.
+- The mechanistic-interpretability literature was not surveyed beyond the Goodfire-related
+  works, one neuron-circuits paper and Anthropic's attribution work. **Run a dedicated search
+  there before making any "first" claim for C1.**
 - The field moves weekly: four of the papers cited here are less than seven weeks old. **Repeat
   the three searches before submission.**

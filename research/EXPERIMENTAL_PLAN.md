@@ -153,7 +153,7 @@ Defined with thresholds in `RECOMMENDED_DIRECTION.md` §6 (G0–G8).
 
 ### 8.2 C2 — causal fidelity benchmark
 For ≥12 published scores: rank agreement with the oracle by layer band, KV group, task type and
-budget; sufficiency of each method's keep-set; the routing ceiling (realised vs. predicted
+budget; sufficiency of each method's keep-set; the routing ceiling, split into prompt-end and decode-step attention (realised vs. predicted
 attention).
 
 ### 8.3 C1 — functional read paths
@@ -222,15 +222,30 @@ Hardware assumed: 80 GB-class GPUs (A100 / H100), bf16.
 | **Phase 0** | **≈100–150 GPU-h** | six reproduction cells; 300-context oracle; gates |
 | Oracle, 1M single-entry knockouts | ≈3 GPU-h | ≈100 variants/s, 16 target tokens |
 | C1 analysis, 2,000 contexts, 20 baselines | ≈100–200 GPU-h | replay + restoration runs |
-| Discovery, 1–2M prompts, one model | ≈20–60 GPU-h | structure of the source pipeline |
-| Discovery, 10M prompts, one model | ≈100–300 GPU-h | — |
+| Discovery, 1–2M prompts, one model | ≈50–300 GPU-h | broken out by stage below |
+| Discovery, 10M prompts, one model | ≈300–2,000 GPU-h | broken out by stage below |
 | Main matrix, question hidden | ≈1,000 GPU-h | 12 methods × 2 models × (5 budgets on RULER-4k + 3 on RULER-16k and LongBench) |
 | Main matrix, question visible | ≈900 GPU-h | 9 methods × 2 models, same pattern |
 | Third and larger model, top methods | ≈600 GPU-h | — |
 | Ablations | ≈150 GPU-h | ≈40 configs on subsets |
 | Extra benchmarks | ≈300 GPU-h | — |
-| **Total** | **≈3,000–3,500 GPU-h** | — |
+| **Total** | **≈3,300–5,500 GPU-h**, depending mainly on discovery scale | — |
 | Training | none | methods are training-free |
+
+**Community discovery, by stage** (per model). The source paper reports no compute cost, so every
+figure is our estimate; the last row is the least certain.
+
+| Stage | What it does | At 1–2M prompts | At 10M prompts |
+|---|---|---|---|
+| Attribution harvest | prefix forward per document; forward + backward at each target position; keep top-5 neurons per layer | 5–15 GPU-h | 30–100 GPU-h |
+| Graph construction | co-occurrence counts over 465 layer-pair tiles (dense 14,336 × 14,336 blocks), plus 20 popularity-preserving null replicates and z-scores | 2–10 GPU-h; ≈50–100 GB host RAM | 10–40 GPU-h |
+| Community detection | CPM-Leiden at 6 resolutions on at most 4.3 × 10⁵ nodes | under an hour, CPU | 1–3 CPU-h |
+| Causal tests | necessity prefilter, then sufficiency and layer-necessity on every contiguous layer sub-span, per (community, prompt) pair, with per-community prompt caps | 40–250 GPU-h | 250–1,800 GPU-h |
+
+Graph construction and Leiden are not the bottleneck; the causal tests are. The source repository
+defaults to 512 shards on 80 GB GPUs, which points to the upper part of these ranges for a full
+run. A 1% pilot (about one GPU-day) replaces this table before any full run is scheduled.
+Storage: attribution incidence ≈ 1–9 GB; edge lists ≈ 1–10 GB.
 
 | Storage | Estimate |
 |---|---|
@@ -282,7 +297,7 @@ paper.
 | Proxy controls match function conditioning | medium-high | the proxy becomes the method; analysis still explains it |
 | EchoPress closes the gap first | medium | use it as host; target its failure slices |
 | Concurrent work on communities × caches | medium (source is days old) | move Phase 0 fast; post analysis results early (workshop) |
-| Discovery cost higher than estimated | medium | 1M-prompt scale first; the source reports usable coverage at 1M |
+| Discovery cost higher than estimated | medium-high (the estimate spans a 6× range) | 1% pilot first; 1M prompts before 10M; the source reports usable coverage at 1M; cap prompts per community |
 | Non-uniform budgets not physically realisable | known | report uniform physical budgets |
 | Behavior-Preserving KV re-implementation differs from the paper | medium | validate on its own table; contact authors; report differences |
 | Field moves before submission | high | repeat novelty searches in Phase 4 |

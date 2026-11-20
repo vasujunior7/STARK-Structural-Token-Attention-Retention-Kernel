@@ -88,6 +88,12 @@ So "function $f$ reads entry $e$ at step $t$" is a measurable quantity with two 
 of the attention to $e$ is requested by $f$'s neurons, and how much of $e$'s value $f$'s neurons
 consume.
 
+**This machinery is prior work.** Cross-position attribution through frozen attention exists for
+raw MLP neurons (Arora et al., arXiv:2601.22594, on Llama-3.1-8B-Instruct) and for transcoder
+features (Anthropic's attribution graphs); attention-score attribution exists for features. What
+is proposed here is its application: cache entries as the sources, causally validated communities
+as the units, and eviction damage as the thing explained.
+
 **What is exact and what is approximate.**
 - Exact: the decomposition of an attention *logit* over upstream writes, and of a neuron
   *pre-activation* over upstream sources, given the normalisation scales and attention pattern of
@@ -173,6 +179,12 @@ with tildes denoting per-layer rank normalisation, host ∈ {Expected Attention,
 $\rho_f(v)=\lVert W_Ov\rVert$ by default, and document adaptation
 $\mu_{f\mid doc}=\mu_{doc}+(\mu_f-\mu_0)$.
 
+Which queries the statistics come from: on the public leaderboard, SnapKV fails two needle
+sub-tasks at 75% removed even with the question visible (5.2 and 27.8), while KVzip does not
+(`KV_CACHE_SOTA.md` §3). Prompt-end queries therefore do not predict those reads. The statistics
+are estimated from queries at *generation* positions of context-dependent continuations. That this
+is the cause is a hypothesis; gate G4 tests it.
+
 Design choices and their reasons:
 - *max over functions and heads* — a key needed by one function must survive even if every other
   function ignores it (the same reason KVzip and DefensiveKV use max over queries).
@@ -186,7 +198,8 @@ All fixed on a held-out split disjoint from every reported benchmark.
 
 ### 4.4 Fork B — neuron-mediated path (C4)
 
-Question visible. Behavior-Preserving KV estimates the logit change of the top-$K$ tokens as
+Question visible — the regime inferred for Behavior-Preserving KV, which scores at prompt-end
+positions. That method estimates the logit change of the top-$K$ tokens as
 $\Delta z\approx W_KJ_t\sum_\ell\Delta u_\ell$. Because the neuron hop is linear in $\Delta u_\ell$,
 it folds into the per-head readout matrix at no extra per-candidate cost:
 $$\Gamma^{\ell h}_t=W_KJ_t\Big[I+\!\!\sum_{n\in\mathcal N_t,\ \ell'(n)\ge\ell}\!\!w^{out}_n\big(\kappa^g_n\tilde w^g_n+\kappa^u_n\tilde w^u_n\big)^{\!\top}\Big]W_O^{\ell h}\in\mathbb R^{K\times d_h},$$
@@ -209,7 +222,7 @@ are protected and counted inside the budget for every method, including baseline
 
 | Step | Cost | When |
 |---|---|---|
-| Community discovery (new model) | ≈20–60 GPU-h at 1–2M prompts; ≈100–300 GPU-h at 10M (estimates) | offline, once per model |
+| Community discovery (new model) | ≈50–300 GPU-h at 1–2M prompts; ≈300–2,000 GPU-h at 10M. Wide ranges: the causal-test stage dominates and the source paper reports no cost (`EXPERIMENTAL_PLAN.md` §9) | offline, once per model |
 | Function statistics $(\mu_f,\Sigma_f)$, $B$, $\pi$ | one pass over a calibration corpus | offline, once per model |
 | Storage for fork A | $|F|\cdot m$ pairs × (128 + 128²) floats: 32 functions × 8 heads ≈ 17 MB at fp32 | — |
 | Fork A scoring | $|F|\cdot m$ quadratic forms per key vs. $LH$ for Expected Attention: ≈ +25% of Expected Attention's scoring cost at $|F|{=}32,m{=}8$ | per prompt, single pass |
@@ -251,7 +264,7 @@ is seen.
 | **G1** oracle | Mask-aware replay vs. naive recomputation; first-order map vs. sampled exact knockouts | KL difference < 1e-3; Spearman ≥ 0.7 | use sampled exact knockouts only |
 | **G2** transfer | Released communities re-tested on the Instruct model with their own example prompts | ≥ 60% pass necessity on ≥ half their prompts | < 30%: rerun discovery on Instruct before any community claim |
 | **G3** concentration | Share of long-range input attribution carried by the top 10% of communities; KL recovered by restoring context-reading communities on a baseline's failures | ≥ 50%; ≥ 30% recovered on average | **programme falsified** → C2 only |
-| **G4** routing ceiling | Keep-set from *realised* answer-position attention vs. Expected Attention's, question hidden, 75% removed | oracle damage ≤ half; closes ≥ 50% of the gap to KVzip on the subset | drop fork A |
+| **G4** routing ceiling | Keep-sets built from (a) *realised prompt-end* attention and (b) *realised decode-step* attention, each vs. Expected Attention's keep-set, question hidden, 75% removed, reported per RULER sub-task | (b) gives oracle damage ≤ half of Expected Attention's and closes ≥ 50% of the gap to KVzip on the subset | (b) fails: drop fork A. If (a) alone already closes the gap, the effect is question visibility, not decode-step reads, and fork A's premise is wrong |
 | **G5** function conditioning | Predicted vs. realised attention per head; precision@k on needle keys within a head | ≥ +0.10 Spearman over Expected Attention on context-reading heads; ≥ +0.03 over each proxy control; ≥ +10 points precision@k | proxies match → the proxy is the method, communities only explain it; head-selection only → collapses to head-role methods, drop |
 | **G6** MLP path | Oracle agreement along the reader ladder | R2 − R1 ≥ 0.05 Spearman overall or ≥ 0.10 in layers 0–15; for a *community* claim R5 − R3 ≥ 0.03 and R5 ≥ R4 − 0.01 | drop fork B, or keep the term without the word "community" |
 | **G7** writer side (H6) | Added AUROC of community signatures for position-level damage | ≥ 0.02 | stop H6, report the negative |

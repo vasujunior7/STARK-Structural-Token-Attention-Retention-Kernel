@@ -16,7 +16,7 @@ treated as the truth about what was run.
    per layer or per head.
 2. **The reported LongBench numbers are not model accuracy.** A sample counts as correct when the
    gold answer string is still present in the text of the kept tokens
-   (`benchmarks/longbench_runner.py:98-102`). The model's only role is to supply one attention
+   (`benchmarks/longbench_runner.py:98-103`). The model's only role is to supply one attention
    matrix. "Full Context" is the fraction of samples whose answer appears in the first 2,000 context
    tokens.
 3. **No neuron-level or interpretability code exists.** The graph is over 32-token chunks with
@@ -35,16 +35,16 @@ treated as the truth about what was run.
 
 ```
 prompt text
-  └─ ModelWrapper.forward()                         engine/model_wrapper.py:79
+  └─ ModelWrapper.forward()                         engine/model_wrapper.py:78
        ├─ tokenizer (truncation to max_position_embeddings)
        ├─ one full forward pass, output_attentions=True
-       ├─ ONE forward hook on layer L//2 self_attn   engine/model_wrapper.py:44,54
+       ├─ ONE forward hook on layer L//2 self_attn   engine/model_wrapper.py:44,56
        │     stores A ∈ R^{1×H×N×N}                  engine/attention_store.py:27
        └─ importance = column-sum of head-mean A     engine/attention_store.py:89-95
-  └─ attn_matrix = A[0].mean(heads)  → N×N           benchmarks/longbench_runner.py:89-91
+  └─ attn_matrix = A[0].mean(heads)  → N×N           benchmarks/longbench_runner.py:88-90
   └─ policy.select_tokens_to_keep(importance, budget, attn_matrix) → kept indices
-  └─ kept_text = detokenize(tokens[kept])            benchmarks/longbench_runner.py:98-99
-  └─ correct = any(answer.lower() in kept_text.lower())   :102
+  └─ kept_text = detokenize(tokens[kept])            benchmarks/longbench_runner.py:97-98
+  └─ correct = any(answer.lower() in kept_text.lower())   :103
 ```
 
 There is no second pass. The model never generates from, or attends over, the reduced set in the
@@ -67,17 +67,17 @@ measures the claimed property.
 | Component | Status | Evidence | Validated? |
 |---|---|---|---|
 | Attention capture (single middle layer, head-averaged) | Impl | `engine/model_wrapper.py:36-77`, `engine/attention_store.py`; `tests/test_attention_store.py` | Unit-tested only |
-| Multi-layer / per-head attention use | Not present | Hook registered only where `i == target_layer` (`model_wrapper.py:54`) | — |
+| Multi-layer / per-head attention use | Not present | Hook registered only where `i == target_layer` (`model_wrapper.py:50,56`) | — |
 | MLP / neuron / residual activation extraction | **Not present** | No hooks other than `self_attn`; grep for `neuron`, `mlp`, `hidden_states` finds nothing relevant | — |
 | Neuron graph, neuron communities | **Not present** | — | — |
-| Chunk-level attention graph | Impl | `subkv/graph.py:44-92` (duplicate of `memory/token_graph.py:47-109`) | Unit-tested (`tests/test_subkv.py`, `tests/test_token_graph.py`) |
-| Edge weighting | Impl | Mean attention between chunks, hard threshold τ (`subkv/graph.py:59-90`); τ=0.02, c=32 in evals (`longbench_runner.py:22`) | No ablation of τ or c |
-| Louvain community detection | Impl | `nx.algorithms.community.louvain_communities`, undirected copy, seed 42 (`subkv/community.py:31-39`) | Unit-tested; no quality measurement |
+| Chunk-level attention graph | Impl | `subkv/graph.py:41-92` (duplicate of `memory/token_graph.py:47-109`) | Unit-tested (`tests/test_subkv.py`, `tests/test_token_graph.py`) |
+| Edge weighting | Impl | Mean attention between chunks, hard threshold τ (`subkv/graph.py:57-90`); τ=0.02, c=32 in evals (`longbench_runner.py:22`) | No ablation of τ or c |
+| Louvain community detection | Impl | `nx.algorithms.community.louvain_communities`, undirected copy, seed 42 (`subkv/community.py:30-38`) | Unit-tested; no quality measurement |
 | Leiden / SCAN / spectral alternatives | Idea | `MD_FILES/v2_arch.md`, `MD_FILES/stark_research_proposal.md` §4 | — |
-| Episode scoring | Impl | Sum of chunk importance over community (`subkv/community.py:43-60`) | — |
-| Episode-atomic selection | Impl | Greedy by score, skip if it doesn't fit, then top-k token fill (`subkv/evict.py:85-121`) | Not isolated by any ablation |
-| "SubKV-Score" α-blend (paper §4.4) | **Idea** | Formula in `paper.tex:480`; no such code in `subkv/` | — |
-| Proportional allocation across episodes (abstract, Fig. 2 caption) | **Idea / contradicted** | `paper.tex:129-131, 350`; code is all-or-nothing | — |
+| Episode scoring | Impl | Sum of chunk importance over community (`subkv/community.py:42-60`) | — |
+| Episode-atomic selection | Impl | Greedy by score, skip if it doesn't fit, then top-k token fill (`subkv/evict.py:91-122`) | Not isolated by any ablation |
+| "SubKV-Score" α-blend (paper §4.4) | **Idea** | Formula in `paper.tex:481`; no such code in `subkv/` | — |
+| Proportional allocation across episodes (abstract, Fig. 2 caption) | **Idea / contradicted** | `paper.tex:131, 350`; code is all-or-nothing | — |
 | GraphEviction (betweenness + attention hybrid) | Impl | `eviction/graph_evict.py`, `memory/centrality.py` | Unit-tested |
 | H2O baseline | Partial | `eviction/h2o.py`: top-k of one-layer head-mean column sums + recent window. Not per-layer, not accumulated during decode | — |
 | SnapKV baseline | Partial | `eviction/snapkv.py`: mean attention from last 32 rows, top-k. No per-head selection, no pooling/clustering kernel | — |
@@ -86,7 +86,7 @@ measures the claimed property.
 | Real KV-cache eviction (editing `past_key_values`) | **Not present** | grep for `past_key_values` / `use_cache` returns nothing outside `venv` | — |
 | Paged KV block manager | Partial, disconnected | `kv_cache/*`; imported only by `tests/test_block_manager.py`. Pure bookkeeping, holds no tensors | Unit-tested |
 | LongBench runner | Impl (proxy metric) | `benchmarks/longbench_runner.py` | Measures answer-string retention only |
-| HotpotQA runner | Impl (proxy metric) | `benchmarks/hotpotqa_runner.py:49-52` same substring test | Same |
+| HotpotQA runner | Impl (proxy metric) | `benchmarks/hotpotqa_runner.py:52` and `run_benchmark.py:56`, same substring test | Same |
 | Perplexity benchmark | Impl but does not measure eviction | `benchmarks/perplexity.py:64-81` averages full-context token losses over kept positions | No |
 | NIAH runner | Partial, uncommitted | One hard-coded needle, prompt re-feed, prints result | No stored results |
 | Latency / overhead measurement | **Not present** | No `time.perf_counter`/timing in any benchmark; paper Table 2 (`paper.tex:691`) has no generating code | No |
@@ -288,3 +288,54 @@ These must be corrected before any submission; several would be treated as misre
 - The existing chunk-graph method should be re-evaluated in that harness. It then serves as an
   honest internal baseline ("structure from attention") against which "structure from neuron
   function" can be compared.
+
+---
+
+## 11. README and the manuscript's related work
+
+**`README.md`** (read in part: lines 1–70 and the section headings)
+- Headline: "SubKV outperforms SnapKV (NeurIPS 2024) and H2O at 50% memory budget".
+- Its results table is the older Qwen2.5-0.5B run (Full 55.0, SubKV 51.0, GraphEviction 50.5,
+  SnapKV 47.5, H2O 35.5), described as accuracy. It is the same retention proxy (§5).
+- Claims "< 8ms overhead" and "7.91ms eviction overhead on CPU (< 0.4% of total inference time)".
+  No timing code exists in the repo (§3).
+- Claims "works with any Hugging Face `AutoModelForCausalLM`". The hook logic handles GPT-2-style
+  and Llama-style module layouts plus a name-based fallback (`engine/model_wrapper.py:46-68`).
+
+The README is public-facing and repeats the claims that §5 and §6 show to be unsupported. It
+should be corrected first.
+
+**Related work in `paper.tex`** (lines 232–300, read in full)
+- Covers H2O, Scissorhands, SnapKV, PyramidKV, StreamingLLM, KIVI, FastGen, MagicPIG, one
+  graph-interpretability citation, GraphKV, Louvain. About 22 distinct citation keys in the paper.
+- **Missing:** every method that now defines the state of the art or neighbours this idea —
+  Ada-KV, CAKE, HeadKV, DuoAttention, KVzip, Expected Attention, KeyDiff, ChunkKV, CommunityKV,
+  PRKV, EpiCache, the KVPress library, RULER.
+- **GraphKV appears to be mis-described.** The manuscript says it uses "GNN-based token scoring"
+  with "learned GNN message-passing". The paper as read by a research agent (arXiv:2509.00388,
+  method section) builds a key-cosine-similarity graph and propagates a decay signal from
+  high-importance tokens; no learned GNN was reported. Re-read the paper before citing it again.
+- The claim that attention-as-graph has not been explored "for memory-efficient eviction policy
+  design" is no longer true (`NOVELTY_AUDIT.md`).
+
+## 12. What this audit did not read
+
+Read in full: `subkv/*`, `eviction/*`, `memory/*`, `engine/*`, `kv_cache/block_manager.py`,
+`benchmarks/*`, `run_benchmark.py` (first 65 lines), `evaluation_results_200_samples.md`, the eval
+scripts, `requirements.txt`, `MD_FILES/v2_arch.md`, `MD_FILES/stark_research_proposal.md`, and
+`paper.tex` abstract, introduction, problem statement, method, experiments, related work.
+
+Not read, or headings only:
+- `app.py` (706 lines, Gradio demo), `visualize_graph.py`, `patch_graphs.py`, `plot_results.py`,
+  `eviction_demo.py`, `notebooks/visualize_graph.ipynb`.
+- `tests/*` — executed (22 passed) but not read line by line.
+- `testing/*`, `profiler/memory_profiler.py`, `kv_cache/block.py`, `kv_cache/block_table.py`.
+- `MD_FILES/`: `building_plan.md`, `framewrok_plan.md`, `inference_backend_analysis.md` (headings
+  only); `professor_meeting_guide.md`, `project_overview.md`, `stark_architecture_diagram.md`,
+  `subkv_code_explanation.md`, `resume_section.md`, `social_media_post.md` (not read).
+- `subkv_explained.md`, `subkv_research_blog.md`, `generate_paper_pdf.py`, `update_paper.py`,
+  `reformat.py`; the paper's "Engineering Challenges", conclusion and appendix.
+- `nanoGPT/` (third-party submodule), `venv/`, the PDFs and image files.
+
+None of these is on the evaluation path, so the conclusions in §5–§8 do not depend on them. A
+visualisation or planning file could still contain a claim this audit has not checked.
