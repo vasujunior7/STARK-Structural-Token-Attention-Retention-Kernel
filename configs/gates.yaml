@@ -1,0 +1,113 @@
+# Pre-registered go/no-go gates for Phase 0, and success criteria for the method.
+#
+# Transcribed VERBATIM from research/RECOMMENDED_DIRECTION.md §6 and research/EXPERIMENTAL_PLAN.md §10
+# as of 2026-11-20 (commit after e3b3fd5/24abeba). No threshold here has been changed from those documents.
+# Status: DRAFT — the project owner has not yet confirmed these thresholds (MASTER_RESEARCH_PLAN.md §6, decision 4).
+# Rule: thresholds are fixed BEFORE any gated result is computed. Any later change is a separate, flagged commit
+# that states the change, the reason, and that it was made before the affected result was seen.
+
+version: 1
+status: draft-unconfirmed
+model: meta-llama/Llama-3.1-8B-Instruct
+oracle_contexts: 300          # Phase 0 oracle set size (RULER-4k/16k subsets, LongBench subset, plain documents)
+
+gates:
+  G0_harness:
+    test: >
+      fp16-vs-fp32 check on 50 samples (V100 has no bf16); then reproduce six KVPress leaderboard cells:
+      full cache; SnapKV 0.5 question-hidden and question-visible; Expected Attention 0.75; KVzip 0.875; KeyDiff 0.75.
+    reference_cells:            # RULER-4k, Llama-3.1-8B-Instruct, fraction removed; leaderboard metrics.json
+      no_press: 95.69           # recomputed from metrics.json
+      snapkv_0.50_hidden: 69.66 # recomputed
+      snapkv_0.50_visible: 88.90 # recomputed
+      expected_attention_0.75: 75.94 # recomputed
+      kvzip_0.88: 92.80         # recomputed
+      keydiff_0.75: 72.90       # agent-reported, not recomputed
+    pass: "each cell within ±1.0 point, or within the fp16-vs-fp32 difference plus 1.0 if that is larger"
+    on_fail: "fix the harness; nothing else proceeds"
+
+  G1_oracle:
+    test: "mask-aware replay vs naive recomputation; first-order map vs sampled exact knockouts; KL in fp32"
+    pass:
+      replay_kl_abs_diff_max: 1.0e-3
+      first_order_vs_exact_spearman_min: 0.7
+    on_fail: "use sampled exact knockouts only"
+
+  G2a_precision:
+    test: "released communities re-tested on the BASE model in fp16 with their own example prompts"
+    pass:
+      share_reproducing_source_necessity_min: 0.80
+    on_fail: "fp16 unsafe for attribution and tests: use fp32 for the target-position tail"
+
+  G2b_transfer:
+    test: "same tests on the INSTRUCT model"
+    pass:
+      share_passing_necessity_on_half_their_prompts_min: 0.60
+    on_fail_below: 0.30
+    on_fail: "targeted discovery on Instruct before any community claim"
+
+  G3_concentration:
+    test: >
+      share of long-range input attribution carried by the top 10% of communities;
+      KL recovered by restoring context-reading communities on a baseline's failures
+    pass:
+      top10pct_share_of_longrange_attribution_min: 0.50
+      mean_kl_recovered_by_restoration_min: 0.30
+    on_fail: "programme falsified -> C2 (benchmark) only"
+
+  G4_routing_ceiling:
+    test: >
+      keep-sets built from (a) realised prompt-end attention and (b) realised decode-step attention, each vs
+      Expected Attention's keep-set; question hidden; 0.75 removed; reported per RULER sub-task
+    pass: "(b) gives oracle damage <= 0.5x Expected Attention's AND closes >= 50% of the gap to KVzip on the subset"
+    on_fail: "(b) fails: drop fork A. If (a) alone closes the gap, the effect is question visibility and fork A's premise is wrong"
+
+  G5_function_conditioning:
+    test: "predicted vs realised attention per head; precision@k on needle keys within a head"
+    pass:
+      spearman_gain_over_expected_attention_on_context_reading_heads_min: 0.10
+      spearman_gain_over_each_proxy_control_min: 0.03
+      precision_at_k_gain_points_min: 10
+    proxy_controls: [offline_single_gaussian, longrange_gaussian, query_clusters_kmeans_or_fps, head_weights_only]
+    on_fail: "proxies match -> the proxy is the method, communities only explain it; head selection only -> drop"
+
+  G6_mlp_path:
+    test: "oracle agreement along the reader ladder R0-R7"
+    pass:
+      r2_minus_r1_spearman_overall_min: 0.05      # OR the layers 0-15 criterion below
+      r2_minus_r1_spearman_layers_0_15_min: 0.10
+      community_claim:
+        r5_minus_r3_min: 0.03
+        r5_minus_r4_min: -0.01
+    on_fail: "drop fork B, or keep the term without the word 'community'"
+
+  G7_writer_side:
+    test: "added AUROC of community signatures for position-level damage"
+    pass:
+      added_auroc_min: 0.02
+    on_fail: "stop H6, report the negative"
+
+  G8_decode_state:
+    test: "forward detectability of certified community activity; persistence"
+    pass:
+      detection_auroc_min: 0.8
+      lag64_autocorrelation_min: 0.3
+      lag64_autocorrelation_vs_shuffled_ratio_min: 2.0
+    on_fail: "do not build H8"
+
+success_criteria:                # EXPERIMENTAL_PLAN.md §10, full-size runs only, paired bootstrap 95%
+  fork_A:
+    regime: question_hidden
+    budgets_removed: [0.75, 0.875]
+    min_gain_ruler_points_on_subtasks_host_fails: 3
+    max_loss_elsewhere_points: 0.5
+    models: [llama, second_model]
+    must_beat: all_proxy_controls_on_llama
+    must_hold_under: uniform_physical_budget
+  fork_B:
+    regime: question_visible
+    budgets_removed: [0.75, 0.90]
+    min_gain_over_behavior_preserving_ruler8k_points: 1.5
+    longbench: not_worse
+    models: [llama, second_model]
+  community_word_in_claim: "only if community neurons beat random and unclustered controls"
