@@ -153,8 +153,10 @@ Two regimes, never mixed in one table:
 
 ### 4.2 Functional read-path analysis (C1)
 
-1. **Units.** Start from the 1,941 released communities for Llama-3.1-8B. Test transfer to the
-   Instruct model. Run discovery on context-necessary prompts to enrich for context readers.
+1. **Units.** Start from the 1,941 released communities for Llama-3.1-8B. Test them in fp16 on the
+   base model, then on the Instruct model. Run *targeted* discovery on context-necessary prompts to
+   enrich for context readers, certifying only communities that attribution flags as
+   context-reading.
 2. **Activity.** Community $C$ is active at $t$ if it passes necessity there.
 3. **Attribution.** Compute (1.1) and (1.2) for active communities on replayed target positions.
 4. **Context-reading set** $F$: communities whose long-range share of input attribution is high
@@ -222,7 +224,7 @@ are protected and counted inside the budget for every method, including baseline
 
 | Step | Cost | When |
 |---|---|---|
-| Community discovery (new model) | ≈50–300 GPU-h at 1–2M prompts; ≈300–2,000 GPU-h at 10M. Wide ranges: the causal-test stage dominates and the source paper reports no cost (`EXPERIMENTAL_PLAN.md` §9) | offline, once per model |
+| Community discovery (new model) | targeted variant on context-necessary prompts, causal tests only on flagged context readers: ≈50–200 V100-hours per model. A full replication of the source pipeline is out of reach on this hardware (`EXPERIMENTAL_PLAN.md` §9.4) | offline, once per model |
 | Function statistics $(\mu_f,\Sigma_f)$, $B$, $\pi$ | one pass over a calibration corpus | offline, once per model |
 | Storage for fork A | $|F|\cdot m$ pairs × (128 + 128²) floats: 32 functions × 8 heads ≈ 17 MB at fp32 | — |
 | Fork A scoring | $|F|\cdot m$ quadratic forms per key vs. $LH$ for Expected Attention: ≈ +25% of Expected Attention's scoring cost at $|F|{=}32,m{=}8$ | per prompt, single pass |
@@ -235,20 +237,30 @@ are protected and counted inside the budget for every method, including baseline
 
 ## 5. Model choice — a departure from the brief
 
-The brief names Qwen2.5 7B/14B first. I recommend this order instead:
+The brief names Qwen2.5 7B/14B first. Available hardware is 3–4 V100 32 GB cards (fp16 only, no
+FlashAttention; `EXPERIMENTAL_PLAN.md` §0). I recommend this order instead:
 
-1. **Llama-3.1-8B-Instruct** — the only model with released communities (base variant), and one of
-   the two KVPress leaderboard models, so baselines can be checked cell by cell.
-2. **Qwen3-8B** — the other leaderboard model; appears in the Expected Attention, KVzap and
-   Behavior-Preserving tables. Needs a discovery run.
-3. **Qwen2.5-7B-Instruct** — the model the repo used; appears in CAKE, LAVa, LagKV. Discovery at
-   reduced scale.
-4. One larger model (Qwen2.5-14B-Instruct or Llama-3.1-70B) for end-task results of whichever fork
-   survives; discovery only if the fork needs it.
+1. **Llama-3.1-8B-Instruct** — primary for everything. The only model with released communities
+   (base variant), so it needs no discovery run; one of the two KVPress leaderboard models, so
+   baselines can be checked cell by cell; fits on one card.
+2. **One second model** for end-task results and a reduced C1 replication with targeted discovery:
+   **Qwen3-8B** if the smoke test shows fp16 is safe for it (it is the other leaderboard model and
+   appears in the Expected Attention, KVzap and Behavior-Preserving tables), otherwise
+   **Qwen2.5-7B-Instruct** (already run in fp16 on these cards by the old repo; cheapest cache).
+3. **Optional:** Qwen2.5-14B-Instruct on two cards, end-task only, three methods, if capacity
+   remains. 70B models and 128k contexts are out of reach on this hardware.
 
-Reason: starting on Qwen2.5-7B would put a multi-day discovery run ahead of the go/no-go pilot,
-and method rankings are known to flip between Llama and Qwen, so two families are needed anyway.
-This is a recommendation, not a decision already taken.
+Reason: starting on Qwen2.5-7B would put a discovery run ahead of the go/no-go pilot, and method
+rankings are known to flip between Llama and Qwen, so two families are needed anyway. With V100s
+the cost argument is stronger: discovery is the most expensive single item in the plan. This is a
+recommendation, not a decision already taken.
+
+**Consequence for the paper.** Main-track KV-cache papers usually evaluate 3–5 models, often one
+at 70B, and contexts of 32k–128k (`PUBLICATION_STRATEGY.md` §4). This plan reaches two families at
+7–8B, contexts up to 16k (32k if the smoke test allows), and possibly a 14B model. That is enough
+for the analysis contribution and comparable to some accepted papers (HeadKV, ICLR 2025, used two
+7–8B models), but a reviewer can fairly ask for scale on a method claim. The decision about venue
+in light of this belongs to the project owner (`MASTER_RESEARCH_PLAN.md` §6).
 
 ---
 
@@ -260,9 +272,10 @@ is seen.
 
 | Gate | Test | Pass | If it fails |
 |---|---|---|---|
-| **G0** harness | Reproduce six KVPress leaderboard cells (full cache; SnapKV 0.5 hidden and visible; Expected Attention 0.75; KVzip 0.875; KeyDiff 0.75) | each within ±1.0 point | fix the harness; nothing else proceeds |
-| **G1** oracle | Mask-aware replay vs. naive recomputation; first-order map vs. sampled exact knockouts | KL difference < 1e-3; Spearman ≥ 0.7 | use sampled exact knockouts only |
-| **G2** transfer | Released communities re-tested on the Instruct model with their own example prompts | ≥ 60% pass necessity on ≥ half their prompts | < 30%: rerun discovery on Instruct before any community claim |
+| **G0** harness | First an fp16-vs-fp32 check on 50 samples (V100 has no bf16). Then reproduce six KVPress leaderboard cells (full cache; SnapKV 0.5 hidden and visible; Expected Attention 0.75; KVzip 0.875; KeyDiff 0.75) | each within ±1.0 point, or within the fp16-vs-fp32 difference plus 1.0 if that is larger | fix the harness; nothing else proceeds |
+| **G1** oracle | Mask-aware replay vs. naive recomputation; first-order map vs. sampled exact knockouts; KL in fp32 | KL difference < 1e-3; Spearman ≥ 0.7 | use sampled exact knockouts only |
+| **G2a** precision | Released communities re-tested on the **base** model in fp16 with their own example prompts | ≥ 80% reproduce the source's necessity result | fp16 is unsafe for the attribution and test passes: use fp32 for the target-position tail |
+| **G2b** transfer | Same tests on the **Instruct** model | ≥ 60% pass necessity on ≥ half their prompts | < 30%: targeted discovery on Instruct before any community claim |
 | **G3** concentration | Share of long-range input attribution carried by the top 10% of communities; KL recovered by restoring context-reading communities on a baseline's failures | ≥ 50%; ≥ 30% recovered on average | **programme falsified** → C2 only |
 | **G4** routing ceiling | Keep-sets built from (a) *realised prompt-end* attention and (b) *realised decode-step* attention, each vs. Expected Attention's keep-set, question hidden, 75% removed, reported per RULER sub-task | (b) gives oracle damage ≤ half of Expected Attention's and closes ≥ 50% of the gap to KVzip on the subset | (b) fails: drop fork A. If (a) alone already closes the gap, the effect is question visibility, not decode-step reads, and fork A's premise is wrong |
 | **G5** function conditioning | Predicted vs. realised attention per head; precision@k on needle keys within a head | ≥ +0.10 Spearman over Expected Attention on context-reading heads; ≥ +0.03 over each proxy control; ≥ +10 points precision@k | proxies match → the proxy is the method, communities only explain it; head-selection only → collapses to head-role methods, drop |

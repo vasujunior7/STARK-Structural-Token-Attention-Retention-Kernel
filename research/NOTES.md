@@ -295,3 +295,35 @@ Goodfire's hub list for the base model (L23/N306, L20/N3972, L18/N7417, L16/N124
 
 Not done: a dedicated search of the mechanistic-interpretability literature for prior
 community-across-positions work. Listed as the first item to do before any "first" claim.
+
+## 2026-11-20 — Hardware: 3–4 × V100 32 GB
+
+The project owner clarified that the available compute is 3–4 NVIDIA V100 32 GB cards (the brief's
+"good GPU infrastructure" referred to these). Plans were re-scoped.
+
+Checked against primary sources:
+- FlashAttention-2 README: supports "Ampere, Ada, or Hopper GPUs"; bf16 "requires Ampere, Ada, or
+  Hopper". V100 (compute capability 7.0) is neither.
+- PyTorch `torch/cuda/__init__.py`: `is_bf16_supported` returns true natively only for major ≥ 8;
+  otherwise via emulation.
+- KVPress source (main branch): no custom CUDA kernels; non-uniform budgets via an attention patch;
+  presses assert `!= "eager"` and run under `sdpa`; only `ObservedAttentionPress` requires `eager`
+  (full N×N), `KVComposePress` switches to `eager` temporarily; the attention patch guards an fp16
+  overflow case.
+- Official KVzip README installs `flash-attn==2.7.4.post1` and adapts an AdaKV CUDA kernel → use
+  the KVPress port instead.
+
+Changes made:
+- `EXPERIMENTAL_PLAN.md`: new §0 (hardware, consequences, step 0.0 smoke test); compute priority
+  list; models table with cards needed; second model conditional on an fp16 check; benchmarks
+  capped at 16k (InfiniteBench dropped); 1,300-sample sweeps; §9 rewritten in V100-hours
+  (≈ 1,650–3,700 planned vs. ≈ 4,500 available on 3 dedicated cards at 50%); targeted community
+  discovery (≈ 50–200 V100-h per model); new hardware risks.
+- `RECOMMENDED_DIRECTION.md`: model order adjusted (one second model; optional 14B on two cards; no
+  70B); consequence for the paper stated; G0 tolerance tied to fp16-vs-fp32; G2 split into G2a
+  (precision, base) and G2b (transfer, Instruct).
+- `MASTER_RESEARCH_PLAN.md`, `RESEARCH_HYPOTHESES.md`, `NOVELTY_AUDIT.md`,
+  `PUBLICATION_STRATEGY.md`: matching edits; two new owner decisions (are the cards dedicated;
+  venue given the hardware).
+
+The V100/A100 speed ratio (2.5–3.5×) and all unit costs are estimates; none has been measured.

@@ -103,9 +103,11 @@ Publishable whether or not a method wins.
 
 **Compute (estimates).** Attribution: one replay per (context, target) keeping only the target
 positions' attention rows — memory $O(H\!\cdot\!N)$ per layer, not $O(N^2)$. Discovery on
-context-necessary prompts: 1–2M prompts first, ≈50–300 GPU-hours on 80 GB GPUs; 10M if warranted.
-The range is wide because the causal-test stage dominates and was not costed by the source paper
-(see `EXPERIMENTAL_PLAN.md` §9); it must be measured on a 1% pilot.
+context-necessary prompts on the available V100 32 GB cards: a *targeted* variant (200k–500k
+prompts; causal tests only on communities flagged as context-reading), ≈50–200 V100-hours per
+model. A full replication of the source pipeline is out of reach on this hardware; the causal-test
+stage dominates and was not costed by the source paper (`EXPERIMENTAL_PLAN.md` §9.4). Whether the
+attribution backward pass fits in 32 GB in fp16 is checked in the smoke test.
 
 **Closest work.**
 - *The attribution technique is established.* Arora et al., *Language Model Circuits Are Sparse in
@@ -167,7 +169,8 @@ Largest single engineering item.
 **Expected advantage.** A reusable causal-fidelity benchmark; the labels for H3–H9.
 
 **Compute (estimates).** One 8k-token context: prefill once, then each variant replays ≈16 target
-tokens. At ≈100 variants/s on one 80 GB GPU, 1M single-entry knockouts ≈ 3 GPU-hours. Dense
+tokens. At ≈25–50 variants/s on one V100 32 GB in fp16 (to be measured), 1M single-entry
+knockouts ≈ 6–12 V100-hours; contexts are capped at 8k for the oracle. Dense
 first-order maps at fp16 ≈ 4 MB per context (8k × 32 × 8); 2,000 contexts ≈ 8 GB.
 
 **Closest work.** AvoKV-E; Behavior-Preserving KV (validation appendix); SWIFT (ICLR 2027

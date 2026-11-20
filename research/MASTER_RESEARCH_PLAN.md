@@ -116,18 +116,19 @@ that could remove it from the claim.
 
 Start: 23 Nov 2026. Each step lists its deliverable and what blocks the next step.
 
-### Phase 0 — Harness, oracle, gates (weeks 1–5)
+### Phase 0 — Smoke test, harness, oracle, gates (weeks 1–5)
 
 | # | Step | Deliverable | Blocks |
 |---|---|---|---|
+| 0.0 | **V100 smoke test** (half a day): peak memory at 4k–32k with `sdpa`; seconds per sample; fp16 vs. fp32; whether Goodfire's replay and attribution pass fit in 32 GB; knockout throughput (`EXPERIMENTAL_PLAN.md` §0) | measured unit costs; choice of second model | every compute estimate |
 | 0.1 | Correct the record: mark the old results as a retention proxy in `README.md` and the results file; do not circulate the old PDF | cleaned repo text | — |
 | 0.2 | Install KVPress at a pinned commit; set up `results/` logging | reproducible environment | everything |
-| 0.3 | Reproduce six leaderboard cells on Llama-3.1-8B-Instruct | **G0** | everything |
+| 0.3 | fp16-vs-fp32 check, then reproduce six leaderboard cells on Llama-3.1-8B-Instruct | **G0** | everything |
 | 0.4 | Port SubKV and GraphEviction to KVPress presses with real eviction; run once | honest internal baseline | — |
 | 0.5 | Re-implement Behavior-Preserving KV; validate on two cells of its table | question-visible bar | G6 |
 | 0.6 | Mask-aware cached-prefix replay; correctness tests | **G1** | G3–G8 |
 | 0.7 | Build the 300-context oracle set; exact and first-order knockouts | labels | G3–G8 |
-| 0.8 | Load released communities; base → Instruct transfer | **G2** | G3 |
+| 0.8 | Load released communities; re-test on the base model in fp16, then on Instruct | **G2a, G2b** | G3 |
 | 0.9 | Read-path attribution; context dependence; restoration tests | **G3** | forks |
 | 0.10 | Routing ceiling; function-conditioned vs. proxies | **G4, G5** | fork A |
 | 0.11 | Reader ladder against the oracle | **G6** | fork B |
@@ -138,12 +139,11 @@ Start: 23 Nov 2026. Each step lists its deliverable and what blocks the next ste
 
 | # | Step | Deliverable |
 |---|---|---|
-| 1.1 | Discovery on context-necessary prompts, Llama-3.1-8B-Instruct (1–2M prompts) | enriched dictionary |
-| 1.2 | Scale oracle set to ≈2,000 contexts | benchmark data |
+| 1.1 | Targeted discovery on context-necessary prompts, Llama-3.1-8B-Instruct (200k–500k prompts; certify flagged context readers only) | context-reading dictionary |
+| 1.2 | Scale oracle set to ≈1,000 contexts (≤ 8k tokens) | benchmark data |
 | 1.3 | Full read-path analysis; head → community map; causal checks | C1 figures |
 | 1.4 | Damage decomposition for all baselines at two budgets | C1 tables |
 | 1.5 | Causal-fidelity ranking of ≥12 scores | C2 tables |
-| 1.6 | Discovery and replication on Qwen3-8B | cross-model evidence |
 | 1.7 | Missing measurements: kept-set redundancy and coverage; cross-layer propagation | two short results |
 
 ### Phase 2 — Method (weeks 8–14)
@@ -152,16 +152,17 @@ Start: 23 Nov 2026. Each step lists its deliverable and what blocks the next ste
 |---|---|---|
 | 2.1 | Implement surviving fork(s) as KVPress presses | code |
 | 2.2 | Fix hyperparameters on the development split | frozen configs |
-| 2.3 | Main matrix on two models | main tables |
+| 2.3 | Main matrix on Llama: 1,300-sample sweeps, full-size cells at two budgets | main tables |
 | 2.4 | Proxy and ladder controls at full scale | control tables |
 
 ### Phase 3 — Breadth and ablations (weeks 14–18)
 
 | # | Step | Deliverable |
 |---|---|---|
-| 3.1 | Qwen2.5-7B-Instruct and one larger model | breadth tables |
+| 3.1 | Second model (Qwen3-8B, or Qwen2.5-7B-Instruct if fp16 is unsafe): six methods, full-size cells; targeted discovery and reduced C1 replication | cross-model evidence |
+| 3.1b | Optional: Qwen2.5-14B-Instruct on two cards, three methods, RULER-4k | scale check |
 | 3.2 | Ablations (`EXPERIMENTAL_PLAN.md` §8.5) | ablation tables |
-| 3.3 | Efficiency: peak memory, prefill, selection, decode latency, throughput | efficiency table |
+| 3.3 | Efficiency: peak memory (comparable), and prefill / selection / decode latency relative to SnapKV and full cache (V100, no FlashAttention) | efficiency table |
 | 3.4 | SCBench, multi-query SQuAD, LongBench-v2, IFEval, NeedleBench | extra tables |
 | 3.5 | Decode-time extension only if G8 passed | optional section |
 
@@ -181,9 +182,11 @@ Optional earlier output: a short analysis paper from Phase 1 to an interpretabil
 
 ## 5. Resources
 
-- **Compute:** ≈3,300–5,500 GPU-hours on 80 GB-class GPUs in total, depending mainly on how
-  large the community-discovery runs are; Phase 0 ≈100–150. No training.
-  All estimates; each is replaced by a 1% pilot measurement before its phase.
+- **Compute:** 3–4 × NVIDIA V100 32 GB (stated by the project owner). fp16 only, no
+  FlashAttention; 8B models on one card, 14B on two, 70B not possible; contexts up to 16k
+  (32k if the smoke test allows). Planned use ≈ 1,650–3,700 V100-hours over 18 weeks against
+  ≈ 4,500 available on 3 dedicated cards at 50% utilisation. Phase 0 ≈ 150–300. No training.
+  All estimates until the smoke test (`EXPERIMENTAL_PLAN.md` §0, §9).
 - **Storage:** < 200 GB including model weights.
 - **Software:** KVPress (NVIDIA), Goodfire `neuron-communities` (MIT), `leidenalg`, Hugging Face
   Transformers.
@@ -201,6 +204,15 @@ Optional earlier output: a short analysis paper from Phase 1 to an interpretabil
    new harness reproduces or replaces them.
 3. **Venue.** NeurIPS 2027 as primary, with the analysis-paper fallback accepted in advance.
 4. **Gate thresholds.** Confirm or change the proposed thresholds before any gated result is seen.
+5. **Are the 3–4 V100s dedicated to this project?** The old scripts pin `cuda:4` and `cuda:5`,
+   which suggests a shared machine. At half availability the plan fits only at the low end of its
+   estimates, and the priority list in `EXPERIMENTAL_PLAN.md` §2 starts cutting.
+6. **Venue given the hardware.** Two 7–8B model families and contexts ≤ 16k fall below the usual
+   main-track depth for a *method* claim (3–5 models, often 70B, 32k–128k). Options: (a) keep
+   NeurIPS 2027, lead with the analysis, accept the scale objection; (b) target ICLR 2028 (late
+   September 2027, estimated) and seek larger-GPU time for the scale experiments only; (c) aim the
+   analysis at TMLR or the EMNLP interpretability track. My recommendation is (a), deciding
+   between (a) and (b) at the Phase 0 decision meeting once real costs are known.
 
 ---
 
@@ -242,8 +254,11 @@ Optional earlier output: a short analysis paper from Phase 1 to an interpretabil
 - *Regime of Behavior-Preserving KV.* Question-visible is inferred from its use of prompt-end
   scoring positions, not stated. Its budget accounting differs from the leaderboard's and its
   KVzip numbers are far lower, so its table is not comparable with other sources.
-- *Discovery compute.* The source paper reports no cost. Our estimate spans 50–2,000 GPU-hours
-  depending on scale, dominated by a stage costed only from the code layout.
+- *Discovery compute.* The source paper reports no cost. On V100s only a targeted variant is
+  planned (≈50–200 V100-hours per model), costed from the code layout, not measured.
+- *Hardware.* Every compute, memory and context-length figure assumes V100 behaviour that has not
+  been measured; the smoke test (step 0.0) replaces them. Whether fp16 is safe for the chosen
+  models, and whether the leaderboard can be reproduced in fp16, is unknown.
 - *Repository audit coverage.* The demo app, most planning notes, the tests' source and several
   scripts were not read (`REPOSITORY_AUDIT.md` §12).
 

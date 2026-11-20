@@ -157,12 +157,13 @@ it is a new principle.
 | 8 | "EchoPress already gives KVzip quality cheaply." | Then it is a host and a baseline. Our target is the reads the reconstruction family under-protects (aggregation; ≤6% kept; decode-time). | Function-level damage tables for KVzip and EchoPress. |
 | 9 | "Your non-uniform budgets are masks, not memory savings." | Report both non-uniform and physically enforced uniform per-head budgets, and measured peak memory. | Harness support. |
 | 10 | "Question-visible results flatter attention methods." | Question hidden is the default; question visible reported separately. | — |
-| 11 | "Only one model has communities." | Run discovery on Qwen3-8B (and Qwen2.5-7B at reduced scale); report which findings replicate. | Discovery runs. |
+| 11 | "Only one model has communities." | Targeted discovery (context-reading communities only) on one second model — Qwen3-8B, or Qwen2.5-7B-Instruct if fp16 is unsafe for Qwen3 on our V100s; report which findings replicate. A full second dictionary is out of reach on the available hardware, and this is stated. | Targeted discovery run. |
 | 12 | "Zero-ablation and next-token KL are artificial." | Same conventions as the source work; add mean-ablation and multi-token targets; show oracle-optimal keep-sets also win end-to-end. | H2 validation. |
 | 13 | "Random eviction with the prompt kept matches everything on reasoning" (arXiv:2609.03430). | We do not claim the decode-time regime unless H8's prerequisites pass; that baseline is included. | — |
 | 14 | "Labels of communities come from an LLM and may be wrong." | No claim depends on label text; classes are re-derived from measured context dependence. | H1. |
 | 15 | "The earlier STARK/SubKV manuscript reports different results." | Those were a retention proxy and are withdrawn (`REPOSITORY_AUDIT.md`). | — |
 | 16 | "Your path attribution is standard circuit tracing in the neuron basis." | Yes, and it is credited. The contribution is what it is applied to and what it shows about eviction. | The C1 findings themselves. |
+| 18 | "Two 7–8B models and ≤ 16k contexts are not enough; where are 70B and 128k?" | Hardware limit (V100 32 GB). Lead with the analysis, which needs depth more than scale; optional 14B on two cards. | Cannot be fully answered on this hardware. |
 | 17 | "Attention methods fail the same needle sub-tasks even when they see the question, so your 'unseen query' story is wrong." | Stated in our own motivation. The hypothesis is about decode-step reads, tested by splitting the routing ceiling into prompt-end and decode-step attention. | Gate G4. |
 
 ---

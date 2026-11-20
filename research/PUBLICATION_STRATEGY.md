@@ -24,7 +24,10 @@ pages, so quoted lines there are agent-reported.
 Reasoning:
 
 - **No experiment in the plan has been run.** The repo audit shows the evaluation harness itself
-  must be rebuilt first. A realistic path to a complete paper is 4–5 months (see
+  must be rebuilt first.
+- **Hardware is 3–4 V100 32 GB.** Two 7–8B model families and contexts up to 16k are within
+  reach; 70B and 128k are not (§4). That weakens a pure method paper at NeurIPS more than it
+  weakens an analysis-led one. A realistic path to a complete paper is 4–5 months (see
   `MASTER_RESEARCH_PLAN.md`), which lands in April 2027.
 - **ICML 2027 (22 Jan 2027, CONFIRMED) is nine weeks away and not realistic.** Submitting a thin
   paper there would also burn the idea in a crowded area.
@@ -113,7 +116,23 @@ The floor for a main-track submission:
 - **Efficiency:** measured peak memory and decode latency on a named GPU.
 - **Ablations** for each component.
 
-The current repo meets none of these. `EXPERIMENTAL_PLAN.md` is built to this floor.
+The current repo meets none of these. `EXPERIMENTAL_PLAN.md` is built toward this floor, but the
+available hardware (3–4 V100 32 GB) caps what it can reach:
+
+| Floor item | Reachable on V100s? |
+|---|---|
+| 3+ models, two families | Two families at 7–8B; a 14B model on two cards, end-task only, if capacity remains |
+| One larger (≈70B) model | **No** |
+| Full LongBench + RULER/SCBench + needle | Yes, with contexts ≤ 16k (32k if the smoke test allows); no 128k |
+| 3–5 budgets | Yes (sweeps on subsets, reported cells at full size) |
+| Baselines | Yes; all KVPress presses run with `sdpa`. Official KVzip code needs FlashAttention, so its KVPress port is used |
+| Efficiency | Peak memory: yes. Latency and throughput: only on V100 without FlashAttention, so relative numbers only |
+| Ablations | Yes, on subsets and on one model |
+
+Consequence: a *method* paper will meet the scale objection at a main-track venue. The *analysis*
+contribution (C1, C2) depends less on scale. This is why §1's recommendation holds only if the
+paper leads with the analysis; the decision is listed for the project owner in
+`MASTER_RESEARCH_PLAN.md` §6.
 
 ---
 
