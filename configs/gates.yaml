@@ -1,5 +1,7 @@
 # Pre-registered go/no-go gates for Phase 0, and success criteria.
 #
+# VERSION 2.1 — FLAGGED CHANGE COMMIT (2026-11-21). v2.1 adds named nulls / planted faults and on-fail
+# actions that v2 lacked, renames one key and sets events for unset values (see `changes:`, v2.1 entries).
 # VERSION 2 — FLAGGED CHANGE COMMIT (2026-11-21).
 # Version 1 (commit 7a17be4) was a verbatim transcription of RECOMMENDED_DIRECTION.md §6 and
 # EXPERIMENTAL_PLAN.md §10. Version 2 applies research/review/S5_CHANGE_SPEC.md §3 (Stage 2 referee
@@ -13,9 +15,9 @@
 # flagged commit that states the change, the reason, and that it was made before the affected
 # result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
 
-version: 2
+version: "2.1"
 status: draft-unconfirmed
-supersedes: "version 1, commit 7a17be4"
+supersedes: "version 2, commit 3019959 (version 1: commit 7a17be4)"
 model: meta-llama/Llama-3.1-8B-Instruct
 pools: configs/data_pools.yaml   # E / G / D / P; gates use pool G only (G0 carve-out below)
 oracle_contexts: 300   # unchanged size; now drawn from pool G (v1 listed a LongBench subset, which is report-only pool P)
@@ -29,6 +31,7 @@ global_rules:          # S5 §3.1; apply to every gate unless the gate says othe
   planted_faults: "recorded with the gate result"
   pool: "pool G only, never P (exception: G0_harness carve-out)"
   zones: [pass, fail, inconclusive]
+  inconclusive_in_G3_mediation: "'fail' means no claim in either direction; results reported descriptively, as declared in advance"
   unset: "a gate with an unset value cannot be evaluated"
 
 gates:
@@ -49,7 +52,7 @@ gates:
       expected_attention_0.875: 45.13   # NEW in v2; recomputed by the lead
       lukv_ea_0.75: 95.06               # NEW in v2; recomputed by the lead
       lukv_ea_0.875: 91.83              # NEW in v2; recomputed by the lead; LU-KV's 0.875 row removes 0.880
-      kvzip_0.88: 92.80                 # recomputed by the lead
+      kvzip_0.875: 92.80                # recomputed by the lead (key was kvzip_0.88 in v1/v2; value unchanged)
       kvzip_plus_0.875: 93.35           # NEW in v2; verified by the council judge (Space commit e81fc403a5); cross-run vs KVzip
     subtask_floors:                     # NEW in v2 (S2 M14, Referee A)
       lukv_ea_0.75:  {niah_single_3: 95, niah_multikey_3: 95}
@@ -59,6 +62,7 @@ gates:
       CAPPED AT 2.0 points; and the LU-KV + EA sub-task floors met
     ci_rule_note: "G0 compares full-set scores with published full-set scores; the CI-bound rule does not apply"
     provenance_note: "every leaderboard cell ran with flash_attention_2 and dtype auto; V100 runs SDPA in fp16 (S3 §1 fix)"
+    planted_faults_must_fail: ["one cell run with the question left visible must be flagged out of tolerance (S2 M22)"]
     on_fail: "fix the harness; nothing else proceeds"
 
   G1_oracle:
@@ -111,6 +115,7 @@ gates:
       scoped to prompts of <= 121 tokens
     pass:
       share_reproducing_source_necessity_min: 0.80  # unchanged
+    nulls_must_fail: ["Goodfire's shuffled dictionary must fail the necessity test in both precisions (lead addition, v2.1)"]
     on_fail: "fp16 unsafe for attribution and tests: use fp32 for the target-position tail"
 
   G2_coverage:                          # NEW in v2; replaces G2b_transfer as the community gate (S4 Change 3)
@@ -124,6 +129,7 @@ gates:
     positive_control: "community 180900 on planted title-term copies, chat format, increasing distance (must pass)"
     pass:
       coverage_floor: unset             # set WITH OWNER SIGN-OFF in a flagged commit BEFORE any G2 result
+    on_fail: "see branches.fail"
     branches:
       pass: "certified communities enter G3_mediation as arm (c), secondary"
       fail: >
@@ -140,9 +146,11 @@ gates:
     rule:
       answer_read_path_claims_allowed_if_phi_dir_share_lower95_min: 0.5
       q_position_analysis_required_if_phi_rel_share_min: 0.2
+    on_fail: "any validation circuit misclassified -> G3b void: no answer-read-path claims until fixed; otherwise the rule above limits the claims"
 
   G3_mediation:                         # NEW in v2: the G3 DECISION (two-sided, dimension-matched; S4 Change 2)
     depends_on: [G1b_oracle_equals_harness, G3b_relay, G4_residual]
+    on_fail: "see phase0_pilot.outcomes (void / descriptive) and phase1_decisive.decision"
     phase0_pilot:                       # pool G; this is all of G3 that runs in Phase 0
       tests:
         - "organisms: O1 head-sparse -> 'heads suffice'; O2 cross-head integrator -> 'neurons beyond heads'; O3 diffuse -> 'not sparse'"
@@ -205,6 +213,7 @@ gates:
     test: "nested, cross-validated incremental R^2 of the neuron profile given the head profile, on held-out contexts"
     margin: 0.02
     nulls_must_fail: [head_anchored_readout_dictionary, goodfire_shuffled_dictionary]
+    on_fail: "reported only; never decisive"
 
   G4_residual:                          # NEW in v2; replaces G4_routing_ceiling (retired with fork A); S4 Change 1
     pilot:
@@ -224,7 +233,7 @@ gates:
     afterglow_wrapper:
       regime: question_visible_only
       planted_fault: "at gamma = 1e-3, keep-sets near-identical to the unwrapped press within a pre-declared overlap tolerance"
-      overlap_tolerance: unset
+      overlap_tolerance: unset          # set before the Afterglow wrapper runs (Phase 1)
     comparability:
       - "same retained fraction across arms (LU-KV's 0.875 row removes 0.880)"
       - "DuoAttention reported by fraction of entries removed, not of heads"
@@ -232,6 +241,10 @@ gates:
     best_rival: "fixed per sub-task x budget on pool G; measured once on pool P in Phase 1"
     multiplicity: "Holm across the hypothesis hierarchy"
     pre_declared_move: "if no 4k residual exceeds the measured fp16 floor: 0.9375 removal, or 16k / LongBench"
+    axis1_b_vs_c_margin: unset          # QA 2x2 contrasts; set before pool P opens
+    on_fail:
+      step0_positive_control: "search broken: fix it before Axis 2"
+      venue_trigger: "fallback venues: TMLR; ICLR 2028 with 16k / LongBench and a second model family; ICML 2027 workshop"
     venue_trigger:                      # evaluated at the Phase 0 decision meeting
       residual_above_noise_floor_task_families_min: 2
       residual_margin_over_noise_floor: unset
@@ -247,12 +260,14 @@ gates:
       community_claim:
         r5_minus_r3_min: 0.03                             # unchanged; judged on the CI lower bound
         r5_minus_r4_lower95_greater_than: 0.0             # was r5_minus_r4_min: -0.01
+    nulls_must_fail: ["R3 drawn with a different random seed per rung must not pass R5's criterion in any of 20 draws (S2 M27)"]
     on_fail: "drop fork B, or keep the term without the word 'community'"
 
   G7_writer_side:                       # moved OUT of Phase 0; thresholds unchanged
     test: "added AUROC of community signatures for position-level damage"
     pass:
       added_auroc_min: 0.02
+    null: unset                         # named before G7 runs
     on_fail: "stop H6, report the negative"
 
   G8_decode_state:                      # moved OUT of Phase 0; thresholds unchanged
@@ -261,6 +276,7 @@ gates:
       detection_auroc_min: 0.8
       lag64_autocorrelation_min: 0.3
       lag64_autocorrelation_vs_shuffled_ratio_min: 2.0
+    null: "time-shuffled activity (the ratio criterion above)"
     on_fail: "do not build H8"
 
 success_criteria:                       # full-size runs only, paired bootstrap 95%
@@ -343,3 +359,15 @@ changes:                                # every v1 -> v2 change; source ids refe
   - {gate: success_criteria.fork_B, change: "re-implementation must reproduce >= 4 cells within ±1.0 incl. the full-cache anchor; margin = re-implementation error + 1.5 (was 1.5)", source: "S2 M32"}
   - {gate: success_criteria.community_word_in_claim, change: "requires G2_coverage pass, G3_mediation arm (c) rule and G3_concentration_secondary", source: "S2 M27; S4 Change 3"}
   - {gate: success_criteria.C1_two_axis_audit, change: "new", source: "S4 central claim"}
+  # ---- v2.1 (flagged; still before any gated result) ----
+  - {gate: all, change: "v2.1: inconclusive in G3_mediation = no claim, reported descriptively", source: "S5 §10 R3"}
+  - {gate: G0_harness, change: "v2.1: key kvzip_0.88 renamed kvzip_0.875 (value 92.80 unchanged); planted fault added (question-visible cell must be flagged)", source: "S5 §10 R6; S2 M22"}
+  - {gate: G2_precision, change: "v2.1: null added (shuffled dictionary must fail necessity in both precisions)", source: "S5 §10 R4 (lead addition)"}
+  - {gate: G2_coverage, change: "v2.1: on_fail points to branches.fail", source: "S5 §10 R4"}
+  - {gate: G3b_relay, change: "v2.1: on_fail added (misclassified validation circuit -> void)", source: "S5 §10 R4"}
+  - {gate: G3_mediation, change: "v2.1: on_fail points to the pilot outcomes and the decision rule", source: "S5 §10 R4"}
+  - {gate: G3_heads_secondary, change: "v2.1: on_fail 'reported only'", source: "S5 §10 R4"}
+  - {gate: G4_residual, change: "v2.1: on_fail actions; Afterglow tolerance event; Axis-1 (b)/(c) margin unset", source: "S5 §10 R4, R5, R11"}
+  - {gate: G6_mlp_path, change: "v2.1: seeded-R3 null added", source: "S2 M27"}
+  - {gate: G7_writer_side, change: "v2.1: null unset (named before G7 runs)", source: "S5 §10 R4"}
+  - {gate: G8_decode_state, change: "v2.1: null named (time-shuffled ratio criterion, already in v1)", source: "S5 §10 R4"}
