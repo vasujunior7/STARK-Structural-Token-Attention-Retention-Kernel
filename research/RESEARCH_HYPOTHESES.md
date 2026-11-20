@@ -1,428 +1,474 @@
 # Research Hypotheses
 
-Date: 2026-11-20. Nine hypotheses. Each is labelled **[H]** (untested) throughout: none has been
-tested by us. "Closest work" entries come from `NOVELTY_AUDIT.md`; where a field depends on a
-search still in progress it says so.
+Date: 2026-11-20 (revised after three novelty searches; see `NOVELTY_AUDIT.md`).
 
-Verdict key: **Pursue** (in the main plan), **Test cheaply first** (one experiment decides),
-**Use as control/baseline**, **Do not pursue**.
+Ten hypotheses. **None has been tested by us; every statement of expected benefit is a
+hypothesis.** "Closest work" and "novelty risk" reflect the searches recorded in `NOTES.md`.
 
-| # | Hypothesis | Maps to brief | Verdict |
+Verdicts: **Pursue** · **Test cheaply first** (one experiment decides) · **Control / baseline** ·
+**Do not lead with**.
+
+| # | Hypothesis | Brief | Verdict |
 |---|---|---|---|
-| H1 | Functional payload: score an entry by what it feeds to causally validated neurons | C, G | **Pursue — primary**, gated by Phase 0 |
-| H2 | Functional redundancy and coverage | B | **Pursue** as the set-selection layer on H1 |
-| H3 | Writer-side community signatures of tokens | A | **Test cheaply first**; low prior |
-| H4 | One functional currency for global layer/head budgets | D, F | **Pursue** as an ablation-level component |
-| H5 | Causal knockout oracle and community-mediated damage decomposition | E | **Pursue — instrument and analysis contribution** |
-| H6 | Context-reading communities and a head → community map | D | **Pursue — analysis contribution** |
-| H7 | Demand-conditioned eviction during decoding | new | **Test cheaply first**; high risk |
-| H8 | Oracle-distilled learned predictor | E | **Use as control** (ceiling) |
-| H9 | Attention-chunk communities (the existing SubKV) | existing | **Use as baseline**; do not lead with it |
+| H1 | Functional read paths: which neuron communities read the cache, through which heads, and which of them eviction breaks | D, E | **Pursue — lead contribution** (analysis) |
+| H2 | Causal knockout oracle with set-level tests | E | **Pursue — instrument** for everything else |
+| H3 | Function-conditioned demand: estimate future attention per context-reading function, not as one average | C, G | **Pursue, gated** — method fork A (question hidden / unseen queries) |
+| H4 | Neuron-mediated path term added to output-aware scoring | C, G | **Pursue, gated** — method fork B (question visible) |
+| H5 | Functional redundancy and coverage | B | Test cheaply first |
+| H6 | Writer-side community signatures of tokens | A | Test cheaply first; low prior |
+| H7 | One functional currency for global layer/head budgets | F | Consequence of H3/H4; ablation only |
+| H8 | Demand state during decoding | new | Test cheaply first; strong headwinds |
+| H9 | Oracle-distilled learned predictor | E | Control (ceiling) |
+| H10 | Attention-chunk communities (existing SubKV) | existing | Baseline; do not lead with |
 
 ---
 
 ## 0. Notation
 
-- Model: $L$ layers, residual width $d$, MLP width $m$. Llama-3.1-8B: $L{=}32, d{=}4096,
-  m{=}14336$, 32 query heads, **8 key/value heads**, head dim 128. Qwen2.5-7B-Instruct:
-  $L{=}28, d{=}3584, m{=}18944$, 28 query heads, **4 key/value heads**, head dim 128.
-  (Verified from the Hugging Face `config.json` files; Llama via a public mirror of the gated repo.)
-- **Grouped-query attention.** A cache entry is $e=(i,\ell,g)$: position $i$, layer $\ell$, KV
-  group $g$, holding $k_i^{\ell g},v_i^{\ell g}\in\mathbb R^{128}$. Each group serves several query
-  heads $h\in\mathcal H(g)$ (4 in Llama-3.1-8B, 7 in Qwen2.5-7B), each with its own attention
-  weights $\alpha^{\ell h}_{t i}$ and its own output map $W_O^{\ell h}\in\mathbb R^{d\times128}$.
-- Head mean $\bar v^{\ell h}_t=\sum_j\alpha^{\ell h}_{tj}v_j^{\ell g(h)}$; layer attention output
-  $o_t^\ell=\sum_h W_O^{\ell h}\bar v^{\ell h}_t$.
+- Llama-3.1-8B (base and Instruct): $L{=}32$ layers, width $d{=}4096$, MLP width $m{=}14336$,
+  32 query heads, **8 key/value groups**, head dim $d_h{=}128$. Qwen3-8B: $L{=}36$, $d{=}4096$,
+  $m{=}12288$, 32 query heads, 8 groups. Qwen2.5-7B-Instruct: $L{=}28$, $d{=}3584$, $m{=}18944$,
+  28 query heads, **4 groups**. (Read from the Hugging Face `config.json` files; Llama via a public
+  mirror of the gated repo.)
+- A cache entry is $e=(i,\ell,g)$: position, layer, key/value group. Group $g$ serves query heads
+  $h\in\mathcal H(g)$ (4 per group in Llama-3.1-8B, 7 in Qwen2.5-7B).
+- Normalised residual $\tilde x=\gamma\odot x/r$, $r=\mathrm{rms}(x)$. With RoPE rotation $R$:
+  $q^{\ell h}_t=R_tW_Q^{\ell h}\tilde x_t$, $k^{\ell g}_i=R_iW_K^{\ell g}\tilde x_i$,
+  $v^{\ell g}_i=W_V^{\ell g}\tilde x_i$; attention $\alpha^{\ell h}_{ti}=\mathrm{softmax}_i(q_t\!\cdot\!k_i/\sqrt{d_h})$;
+  head mean $\bar v^{\ell h}_t=\sum_j\alpha_{tj}v_j$; layer output $o^\ell_t=\sum_hW_O^{\ell h}\bar v^{\ell h}_t$.
 - **Exact effect of evicting one entry** (attention renormalises over what remains):
-  $$\Delta o^\ell_t(e)=\sum_{h\in\mathcal H(g)}\frac{\alpha^{\ell h}_{ti}}{1-\alpha^{\ell h}_{ti}}\;W_O^{\ell h}\big(\bar v^{\ell h}_t-v_i^{\ell g}\big).\tag{0.1}$$
-- Neuron $n=(\ell',j)$ with read vectors $w^{g}_n,w^{u}_n\in\mathbb R^d$ (rows of `gate_proj`,
-  `up_proj`), RMSNorm gain $\gamma^{\ell'}$ and scale $r_t$:
-  $z^{g}_n=w^{g}_n\!\cdot\!(\gamma\odot x_t/r_t)$, likewise $z^u_n$; activation
-  $a_n=\mathrm{SiLU}(z^g_n)\,z^u_n$.
-- Community dictionary $\mathscr C$ (sets of neurons), hubs $\mathcal N_{\text{hub}}$.
-- Keep-mask $M\in\{0,1\}^{N\times L\times G}$; budget $b$ = fraction of entries **kept**.
-- **Causal damage** over target positions $T$:
-  $$D_T(M)=\frac1{|T|}\sum_{t\in T}\mathrm{KL}\big(p(\cdot\mid x_{<t};\text{full})\,\big\|\,p(\cdot\mid x_{<t};M)\big).\tag{0.2}$$
-  Context K/V are computed with the full context and then masked, which is exactly the standard
-  post-prefill eviction setting.
+  $$\Delta o^\ell_t(e)=\sum_{h\in\mathcal H(g)}\frac{\alpha^{\ell h}_{ti}}{1-\alpha^{\ell h}_{ti}}\,W_O^{\ell h}\big(\bar v^{\ell h}_t-v^{\ell g}_i\big).\tag{0.1}$$
+- MLP neuron $n=(\ell',j)$: read vectors $w^g_n,w^u_n$ (rows of `gate_proj`, `up_proj`), write
+  vector $w^{out}_n$ (column of `down_proj`); $a_n=\mathrm{SiLU}(z^g_n)\,z^u_n$ with
+  $z^{g/u}_n=w^{g/u}_n\!\cdot\!\tilde x$. Local sensitivities $\kappa^g_n=\mathrm{SiLU}'(z^g_n)z^u_n$,
+  $\kappa^u_n=\mathrm{SiLU}(z^g_n)$.
+- Community dictionary $\mathscr C$ (sets of neurons); hubs $\mathcal N_{hub}$.
+- Keep-mask $M$; budget stated as fraction **removed** $R$ (kept = $1-R$).
+- **Causal damage** on target positions $T$, with context K/V computed under the full context and
+  then masked (the standard post-prefill setting):
+  $$D_T(M)=\frac1{|T|}\sum_{t\in T}\mathrm{KL}\big(p(\cdot\mid x_{<t};\text{full})\,\|\,p(\cdot\mid x_{<t};M)\big).\tag{0.2}$$
 
 ---
 
-## H1 — Functional payload
+## H1 — Functional read paths (lead contribution)
 
-**Core question.** Does measuring an evicted entry's output change along the read directions of
-causally validated neurons predict causal damage better than the isotropic norm used today?
+**Core question.** Which functional units of the model consume cached context, through which
+attention heads, and which of them lose their inputs under each eviction method?
 
-**Motivation.** Current output-aware scores multiply attention by $\lVert W_Ov\rVert$ or
-$\lVert\Delta o\rVert$, which treats every residual direction as equally important. A perturbation
-only matters if some downstream component reads it. Neuron communities are, by construction, sets
-of downstream readers shown to be necessary and sufficient for predictions.
+**Motivation.** Eviction research scores entries; it does not ask what the entries are *for*. The
+published record shows method-specific failure signatures with no explanation: reconstruction
+scorers lose aggregation, cheap attention estimators lose needle retrieval (`KV_CACHE_SOTA.md`
+§3), binding is reported to degrade before item access, some instructions get ignored. Goodfire's
+neuron communities give causally validated functional units, but only at the predicting position;
+its authors name the cross-position case as missing.
 
-**Method.** For neuron set $\mathcal N$ with non-negative weights $\pi_n$, define per query head a
-positive semi-definite matrix
-$$Q^{\ell h}_{\mathcal N}=W_O^{\ell h\top}\Big[\sum_{n\in\mathcal N,\ \ell'(n)\ge\ell}\pi_n\big(c^g_n\,\tilde w^g_n\tilde w^{g\top}_n+c^u_n\,\tilde w^u_n\tilde w^{u\top}_n\big)\Big]W_O^{\ell h}\in\mathbb R^{128\times128},\tag{1.1}$$
-with $\tilde w=w\odot\gamma^{\ell'}/\bar r^{\ell'}$ (gain and a corpus-mean scale folded in) and
-$c^g_n=\mathbb E[(\mathrm{SiLU}'(z^g_n)z^u_n)^2]$, $c^u_n=\mathbb E[\mathrm{SiLU}(z^g_n)^2]$ estimated
-once on a calibration corpus. The functional size of a value-space displacement $\delta$ at head
-$h$ is $\lVert\delta\rVert^2_{Q}=\delta^\top Q^{\ell h}_{\mathcal N}\delta$.
+**Method.** Two exact linear decompositions connect a community to the cache (exact given the
+attention pattern and normalisation scales of the full-cache run):
 
-Entry score, in two forms:
-$$s_{\text{exact}}(e;t)=\sum_{h\in\mathcal H(g)}\Big(\tfrac{\alpha^{\ell h}_{ti}}{1-\alpha^{\ell h}_{ti}}\Big)^{2}\big\lVert\bar v^{\ell h}_t-v_i^{\ell g}\big\rVert^2_{Q^{\ell h}_{\mathcal N}}\tag{1.2}$$
-$$s_{\text{write}}(e)=\sum_{h\in\mathcal H(g)}\hat\alpha^{\ell h}_{i}{}^{2}\,\big\lVert v_i^{\ell g}-\mu^{\ell g}\big\rVert^2_{Q^{\ell h}_{\mathcal N}}\tag{1.3}$$
-(1.2) is the first-order change in the selected neurons' activations caused by the exact
-single-entry eviction (0.1); it needs the query at $t$ and is used for analysis. (1.3) is the
-deployable score: $\hat\alpha$ is whatever attention estimate the host method already has
-(observation window, reconstruction pass, accumulated, or analytic expectation) and $\mu^{\ell g}$
-is the running mean value of the group, standing in for $\bar v_t$.
+*Value side — what a community's neurons consume.* For $\ell'(n)\ge\ell$,
+$$c_{e\to n}(t)=\sum_{h\in\mathcal H(g)}\alpha^{\ell h}_{ti}\,\big(\kappa^g_n\tilde w^{g}_n+\kappa^u_n\tilde w^{u}_n\big)^{\!\top}W_O^{\ell h}v^{\ell g}_i\tag{1.1}$$
+is the first-order contribution of entry $e$ to neuron $n$'s activation at $t$
+($\tilde w=\gamma^{\ell'}\!\odot w/r_t$).
 
-**Metric ladder** (the experiment is the comparison between rungs):
+*Query side — what a community's neurons ask for.* For $\ell'(n)<\ell$,
+$$b_{n\to(\ell h,i)}(t)=a_n(t)\,\big(R_tW_Q^{\ell h}(\gamma^{\ell}\!\odot w^{out}_n)/r_t\big)^{\!\top}k^{\ell g(h)}_i/\sqrt{d_h}\tag{1.2}$$
+is neuron $n$'s exact contribution to the attention logit on key $i$.
 
-| Rung | $\mathcal N$, weights | Tests |
-|---|---|---|
-| R0 | none: $Q=W_O^\top W_O$ | isotropic baseline (what existing scores use) |
-| R1 | all neurons in layers ≥ ℓ, uniform | does any reader weighting help? |
-| R2 | size-matched random neuron sets | is selection doing anything? |
-| R3 | attribution-selected neurons (top-k act×grad incidence), not clustered | is *causal* selection the active ingredient? |
-| R4 | community neurons, uniform over communities | does clustering add to R3? |
-| R5 | community neurons, class-weighted (retrieval/computation up) | does function type matter? |
-| R6 | empirical Fisher on the residual stream: $Q=W_O^\top\mathbb E[gg^\top]W_O$, $g=\partial\log p/\partial x^\ell$ | gradient-based reference |
-| R7 | $Q$ fitted per head to the oracle (ridge, held-out contexts) | ceiling for any static quadratic form |
+From these:
+- **Context dependence** of community $C$ at $t$: the share of its members' input attribution that
+  arrives through (1.1) from positions more than $\Delta$ tokens back.
+- **Head → community map** $B_{(\ell h),C}$: mean absolute attribution through each head.
+- **Function-level damage** of a keep-mask $M$: restore $C$'s activations to their full-cache
+  values while running under $M$ and measure the recovered share
+  $\mathrm{Rec}_C(M;t)=\big[\mathrm{KL}(M)-\mathrm{KL}(M,\ C\text{ restored})\big]/\mathrm{KL}(M)$.
+- **Causal validation**, after Goodfire: a community is *context-reading* if masking distant
+  context makes it fail its own necessity test and collapses its activation.
 
-**Required signals.** Model weights (`o_proj`, `gate_proj`, `up_proj`, RMSNorm gains); value vectors
-(already in the cache); an attention estimate from the host method; community membership
-(released for Llama-3.1-8B). No gradient at inference.
+Where the released dictionary is too sparse (it covers ≈10% of prompts, on the base model), run
+Goodfire's discovery pipeline on **context-necessary** predictions only — positions where removing
+distant context changes the next-token distribution by KL ≥ 0.7 — on the Instruct model.
 
-**Implementation.** Offline: build $Q$ per (layer, head) — 32 × 32 matrices of 128 × 128 floats
-(≈ 2 MB at fp32 for Llama-3.1-8B). Online: one quadratic form per entry per query head, as a
-KVPress-style scorer.
+**Mathematical formulation.** (1.1), (1.2), $\mathrm{Rec}_C$ above; community tests as in
+`GOODFIRE_ANALYSIS.md` §2.1.
 
-**Expected advantage.** Better agreement with causal damage at equal budget, largest where value
-norms mislead (high-norm entries nobody reads; low-norm entries feeding a retrieval function).
-Also yields per-community terms, so every eviction decision is attributable to named functions.
+**Required signals.** Attention weights and values at target positions; MLP activations and
+weights; logits. Gradients offline only (for discovery and first-order checks).
 
-**Compute.** Offline $Q$ construction: minutes on one GPU. Online overhead: ≈ $|\mathcal H(g)|\cdot128^2$
-multiply-adds per entry ≈ 0.5 M per (position, layer) — about 0.1% of a forward pass (estimate).
+**Implementation.** Mask-aware cached-prefix replay (from H2); linear-algebra attribution on cached
+tensors; Goodfire's open-source pipeline for discovery, with our prompt filter.
 
-**Closest work.** KVzip+/KVzap, LU-KV, PRKV, AvoKV-E (attention × value-output norm); DropKV and
-CAOTE (closed-form output perturbation, eq. 0.1 in isotropic norm); OBCache (second-order
-saliency); KVgrad (gradient of a hidden-norm objective). Exact formulas under verification — a
-targeted search is running; see `NOVELTY_AUDIT.md`.
+**Expected advantage.** A functional explanation of why each method family fails where it does; a
+measured list of context-reading functions and their heads; the weights that H3 and H4 need.
+Publishable whether or not a method wins.
 
-**Novelty risk.** Medium-high. If any output-perturbation method already uses a Hessian/Fisher
-metric, H1's contribution narrows to "an interpretable, training-free basis for that metric". R6
-is included so the paper states this relationship itself.
+**Compute (estimates).** Attribution: one replay per (context, target) keeping only the target
+positions' attention rows — memory $O(H\!\cdot\!N)$ per layer, not $O(N^2)$. Discovery on
+context-necessary prompts: 1–2M prompts first (≈20–60 GPU-hours on 80 GB GPUs, estimated from the
+structure of the pipeline, to be measured on a 1% pilot); 10M if warranted.
 
-**Failure modes.**
-1. The direct path into MLPs explains little of the damage (most effect travels through later
-   attention). Measured in Phase 0 as the fraction of knockout damage explained.
-2. R4 does not beat R2/R3 — community structure is irrelevant; selection alone, or nothing, matters.
-3. The released dictionary (≈10% prompt coverage, base model) is too sparse or does not transfer to
-   the Instruct model.
-4. $\mu$ is a poor stand-in for $\bar v_t$, so (1.3) loses what (1.2) gains.
-5. Fixed $c_n$ ignores gate state; neurons that are closed at $t$ are counted.
+**Closest work.** Goodfire Neuron Communities (final position only); Anthropic, *Tracing Attention
+Computation Through Feature Interactions* (QK attribution at transcoder-feature level); retrieval
+heads (Wu et al.), DuoAttention, HeadKV (head roles, no functional units); "Binding Breaks First",
+"Pitfalls", KVDiagnosis, "How Active Readout Paths Shape KV-Cache Sensitivity" (analyses of
+eviction failures without functional decomposition; the last three read as abstracts only).
 
-**Experiments.** Phase 0 (go/no-go): Spearman and top-k overlap between each rung and oracle
-single-entry damage on Llama-3.1-8B; then set-level $D_T$ at budgets 10/20/50%. Phase 2: end-task
-scores with H1 as the payload term inside SnapKV, Ada-KV, KVzip and Expected Attention.
+**Novelty risk.** Low-medium. No work found decomposes eviction damage over causally validated
+neuron groups or extends communities across positions. Risk: the source paper is days old and
+others may be doing the same.
+
+**Failure modes.** Context reading is carried by neurons outside any discoverable community;
+attribution is diffuse (no concentration by function); direct-path attribution misses most of the
+effect; base-model communities do not transfer to the Instruct model.
+
+**Experiments.** Distribution of context dependence by class and depth; head → community map
+versus published retrieval-head lists; $\mathrm{Rec}_C$ tables for ≥10 eviction methods at 75% and
+87.5% removed, by RULER sub-task; causal checks by distant-context masking.
 
 ---
 
-## H2 — Functional redundancy and coverage
+## H2 — Causal knockout oracle with set-level tests (instrument)
 
-**Core question.** Are entries that look different in key or value space redundant in what they
-feed downstream, and does selecting for functional coverage beat independent top-k?
+**Core question.** Which eviction scores track true causal damage, at what granularity, and where
+do they diverge?
 
-**Motivation.** Redundancy-aware methods (R-KV, KeyDiff, GraphKV, MixKV) use cosine similarity of
-keys. Two entries are truly redundant only if removing one leaves the downstream readers' inputs
-unchanged. Equation (0.1) already contains this: the effect depends on $\bar v_t-v_i$, not on
-$v_i$ alone.
+**Motivation.** Scores are validated by end-task metrics. Small knockout oracles exist (AvoKV-E:
+892 and 5,440 token-level candidates, one model; Behavior-Preserving: mask-level KL for
+validation), but none at per-(layer, group, position) granularity across many published scores.
+Every other hypothesis needs this ground truth.
 
-**Method.** Per community $C$, entry signature $\phi_C(e)=\sum_{h}\hat\alpha^{\ell h}_i\,R^{\ell h}_C\,(v_i^{\ell g}-\mu^{\ell g})$,
-where $Q^{\ell h}_C=R^{\ell h\top}_CR^{\ell h}_C$. Select the keep-set by greedy maximisation of the
-monotone submodular objective
-$$F(S)=\sum_{C\in\mathscr C}\pi_C\;\psi\Big(\sum_{e\in S}\lVert\phi_C(e)\rVert\Big),\qquad \psi\ \text{concave and increasing, e.g. }\sqrt{\cdot}\tag{2.1}$$
-under the budget. (A sum of non-negative terms inside a concave function keeps $F$ monotone
-submodular, so greedy selection has the usual $1-1/e$ guarantee. A variant that sums the vectors
-$\phi_C(e)$ before taking the norm also captures directional cancellation but loses that guarantee;
-it is an ablation, not the default.) Diminishing returns within a community penalise entries that feed the same
-function in the same direction; the sum over communities rewards coverage.
+**Method.** Cache full-context K/V; replay target tokens under a mask (Goodfire's `CachedTail`,
+extended to per-layer/per-group masks and multi-token targets). Measure (0.2) for: single entries
+(sampled, stratified by each baseline's score quantile); whole positions; each method's keep-set.
+A dense first-order map for all entries from one backward pass: gate $\beta_e\in[0,1]$ on each
+entry's attention probability, take $\partial\,\mathrm{NLL}/\partial\beta_e$ at $\beta{=}1$,
+validated against the sampled exact knockouts.
 
-**Signals / implementation.** Same as H1 plus a low-rank factor $R_C$ per community (rank ≤ number
-of member neurons × 2). Greedy selection with lazy evaluation, per layer.
+Set-level tests adapted from Goodfire: **sufficiency** $D_T(S)\le0.2$; **necessity**
+$D_T(\bar S)\ge0.7$; **context necessity** $D_T(\varnothing)\ge0.7$ — steps that do not need the
+context are excluded, so answers recoverable from recency do not inflate scores.
 
-**Expected advantage.** At tight budgets (10–20%) on aggregation and multi-hop tasks, where top-k
-keeps many copies of one salient fact.
+**Required signals.** Logits, cache masks; gradients offline.
 
-**Compute.** $O(N\cdot|\mathscr C_{\text{active}}|\cdot \text{rank})$ per layer; must be benchmarked.
-Risk of non-trivial overhead at long contexts.
+**Implementation.** Mask-aware replay on Hugging Face caches, tested against naive recomputation.
+Largest single engineering item.
 
-**Closest work.** R-KV ($\lambda I-(1-\lambda)R$ with key cosine redundancy); KeyDiff; GraphKV;
-"Beyond Mean Attention" (MMR on keys); MixKV; CapKV (leverage scores); in vision, SCTS (greedy
-maximum SAE-concept coverage, ACL 2026).
+**Expected advantage.** A reusable causal-fidelity benchmark; the labels for H3–H9.
 
-**Novelty risk.** High in form (MMR/coverage selection is well trodden; SCTS is the same template
-in another modality). The new element is only the space in which redundancy is measured.
+**Compute (estimates).** One 8k-token context: prefill once, then each variant replays ≈16 target
+tokens. At ≈100 variants/s on one 80 GB GPU, 1M single-entry knockouts ≈ 3 GPU-hours. Dense
+first-order maps at fp16 ≈ 4 MB per context (8k × 32 × 8); 2,000 contexts ≈ 8 GB.
 
-**Failure modes.** Key-space and function-space redundancy coincide (then R-KV suffices); greedy
-overhead outweighs gains; coverage over mostly-local communities wastes budget.
+**Closest work.** AvoKV-E; Behavior-Preserving KV (validation appendix); SWIFT (ICLR 2027
+submission, abstract only: 1,792 interventions); AT2 / ContextCite (source-level ablation
+attribution); ForesightKV "Golden Eviction".
 
-**Experiments.** (i) Rate of disagreement: pairs with high key cosine but low functional similarity
-and the reverse; knock out one of each pair and measure $D_T$ — which notion predicts the damage?
-(ii) Top-k vs. (2.1) at fixed budget on RULER aggregation and LongBench multi-doc tasks.
+**Novelty risk.** Medium-high as an idea; the additions are scale, granularity, the set-level
+protocol and public release. Position as an instrument.
 
----
-
-## H3 — Writer-side community signatures
-
-**Core question.** Does the pattern of communities whose neurons fire *at* a context token predict
-how much later positions will need that token's entries?
-
-**Motivation.** This is the most direct reading of "neuron-community-aware eviction" and the
-cheapest signal: it exists the moment the token is processed.
-
-**Method.** $\sigma_C(i)=\frac1{|C|}\sum_{n\in C}\mathbb 1[\,|a_n(i)|>\theta_n]$ (per-neuron tail
-threshold), signature $\sigma(i)\in[0,1]^{|\mathscr C|}$. (a) Regress oracle damage on $\sigma(i)$;
-(b) coverage selection over $\sigma$.
-
-**Signals.** MLP activations at context positions (one hook per layer on `down_proj` input).
-
-**Implementation.** Small; reuses the repo's hook pattern.
-
-**Expected advantage.** None claimed in advance.
-
-**Compute.** Negligible.
-
-**Closest work.** SCTS (SAE-concept coverage for visual tokens); S3-Attention (context tokens as
-SAE feature IDs for retrieval); NeuFS (FFN-neuron-set signatures for demonstration selection).
-
-**Novelty risk.** Medium (template exists in vision; basis differs).
-
-**Failure modes.** The source paper's Appendix B found activation-only scores no better than a
-shuffled control for identifying important neurons at the same position. A community firing at $i$
-explains the prediction at $i$, which is a different event from $i$ being read later. Most
-communities are local functions (grammar, formatting, token suppression).
-
-**Experiments — one decisive test.** Predict oracle position-level damage from (1) $\sigma(i)$,
-(2) attention × value norm, (3) both. If $\sigma$ adds < 0.02 AUROC over (2), stop.
-
-**Verdict.** Test in Phase 0; expect rejection. Reported either way.
-
----
-
-## H4 — One functional currency for global budgets
-
-**Core question.** If damage is measured as change in the same downstream neurons for every layer
-and head, are scores comparable across the whole cache, so that one global top-k replaces
-hand-designed layer/head budgets?
-
-**Motivation.** Per-layer budgets are hand-shaped (PyramidKV), heuristic (CAKE, Ada-KV), profiled
-(HeadKV, LU-KV) or learned (Make Each Token Count). H1's score is already in common units:
-activation change of a fixed neuron set.
-
-**Method.** Compute $s_{\text{write}}(e)$ for all entries; keep the global top $bNLG$ subject to a
-per-layer floor. Compare the induced layer/head profile with PyramidKV, Ada-KV and HeadKV profiles.
-
-**Cross-layer dependency.** Because $Q^{\ell h}_{\mathcal N}$ sums over neurons in layers
-$\ell'\ge\ell$, an early-layer entry is credited for every later function it feeds directly. Paths
-through intermediate attention are not captured; their size is measured in H5.
-
-**Signals / implementation / compute.** As H1; adds a global sort.
-
-**Expected advantage.** Removes a tuned component; gives an interpretable budget profile ("these
-heads get budget because they feed retrieval communities").
-
-**Closest work.** LaProx (model-wide comparable output-aware scores, NeurIPS 2026); Make Each Token
-Count and the gating paper (learned global competition); Ada-KV; HeadKV; LU-KV; DuoAttention.
-
-**Novelty risk.** High as a standalone claim. Present as a consequence of H1, not a contribution.
-
-**Failure modes.** Scale mismatch between layers despite common units (norm growth with depth);
-global top-k starves early layers.
-
-**Experiments.** Global vs. per-layer-uniform vs. published allocation rules at fixed total memory.
-
----
-
-## H5 — Causal knockout oracle and community-mediated decomposition
-
-**Core question.** (a) Which existing eviction scores track causal damage, and where do they fail?
-(b) When eviction hurts, which functional units lose their inputs?
-
-**Motivation.** Scores are validated almost only by end-task metrics. Recent papers argue attention
-mass is descriptive rather than causal (arXiv:2607.20524) and that uniform random eviction can
-match strong baselines on reasoning (arXiv:2609.03430). The one leave-one-out oracle found
-(AvoKV-E) covers at most a few thousand entries on math traces and is diagnostic only. A dense
-oracle is the missing instrument — and it is also the ground truth every other hypothesis needs.
-
-**Method.**
-1. *Oracle.* Cache the full-context K/V; replay target tokens under a mask (Goodfire's
-   `CachedTail`, extended to per-layer/per-group masks and multi-token targets). Record $D_T(M)$
-   for (i) single entries, sampled stratified by each baseline's score quantile, (ii) whole
-   positions, (iii) each method's keep-set at each budget.
-2. *First-order estimate for all entries at once.* Attach a scalar gate $\beta_e\in[0,1]$ to each
-   entry's attention probability and take $\partial\,\mathrm{NLL}/\partial\beta_e$ at $\beta=1$: one
-   backward pass over the target tokens gives a dense map, validated against (i).
-3. *Set-level tests, after Goodfire.* For a keep-set $S$: **sufficiency** $D_T(S)\le0.2$;
-   **necessity** $D_T(\bar S)\ge0.7$ (evicting $S$ alone hurts); **context necessity**
-   $D_T(\varnothing)\ge0.7$ (the step needs context at all — otherwise it is excluded, so that steps
-   answerable from recency do not inflate scores).
-4. *Decomposition.* For an eviction with damage, compute for each community $C$ the activation
-   change of its neurons at $t$ and the share of logit change mediated by $C$ (ablate-to-clean
-   patching of $C$'s activations).
-
-**Signals.** Logits; cache masks; MLP activations at target positions; gradients offline only.
-
-**Implementation.** Largest engineering item: mask-aware replay on Hugging Face caches, verified
-against naive re-computation.
-
-**Expected advantage.** A reusable benchmark ("causal fidelity of eviction scores") and mechanistic
-findings independent of whether our score wins.
-
-**Compute (estimates, to be measured in a pilot).** One 8k-token context: prefill once; each mask
-variant replays ≈16 target tokens. At ≈100 variants/s on one 80 GB GPU, 1 M single-entry knockouts
-≈ 3 GPU-hours; a 5 M-entry oracle ≈ 15–30 GPU-hours. Storage: dense first-order maps at fp16 ≈
-4 MB per context (8k × 32 × 8); 2,000 contexts ≈ 8 GB.
-
-**Closest work.** AvoKV-E (leave-one-out replay oracle, small, diagnostic); AT2 and ContextCite
-(ablation-supervised source attribution); "What Survives Eviction?" (TMLR) and "The risk of KV
-cache compression" (NeurIPS 2026) — to be read; Goodfire's protocol itself (for neurons).
-
-**Novelty risk.** Medium. The oracle idea exists in small form; scale, set-level protocol and the
-functional decomposition are the additions. Depends on what the two analysis papers above did.
-
-**Failure modes.** Single-entry damage is ≈0 almost everywhere (redundancy), making rank
-correlations noisy — mitigated by set-level and position-level tests. Next-token KL on a few target
-tokens may not reflect long-generation quality — mitigated by multi-token targets and by checking
-that oracle-optimal keep-sets do score well end-to-end.
+**Failure modes.** Single-entry damage ≈ 0 almost everywhere (redundancy) → use position- and
+set-level tests; next-token KL on a few tokens may not reflect long-generation quality → validate
+that oracle-optimal keep-sets also score well end-to-end.
 
 **Experiments.** Rank correlation and precision@k of ≥12 published scores against the oracle, by
-layer, head, task type and budget; decomposition tables by community class.
+layer, group, task type and budget. The **routing ceiling**: how much damage is explained by
+*realised* future attention (× value norm) versus each method's *predicted* attention.
 
 ---
 
-## H6 — Context-reading communities and a head → community map
+## H3 — Function-conditioned demand (method fork A)
 
-**Core question.** Which neuron communities depend on distant context, through which heads?
+**Core question.** When the future query is unseen, does estimating expected attention separately
+for each context-reading function predict which keys will be needed better than one average over
+all positions?
 
-**Motivation.** The source work stops at the final position and says so. Of 1,941 released
-communities only 34 are labelled retrieval/computation; the rest look local. If long-range
-dependence concentrates in a small subset, that subset defines what a cache must preserve, and the
-heads feeding it are the "retrieval heads" of earlier work — now with a functional explanation.
+**Motivation.** Theory locates the hard limit in not knowing future queries (arXiv:2607.01520).
+Expected Attention fits one Gaussian per head to the prompt's own queries; most positions perform
+local computation, so the average is dominated by queries that never read distant context. It
+loses needle retrieval almost entirely at 75% removed while aggregation holds. KVzip instead
+simulates one particular function — verbatim reconstruction — everywhere, and loses aggregation
+first. BeaconKV makes the same dilution argument for reasoning traces and fixes it with query
+clusters at decode time. No method defines the components by what the model is computing.
 
-**Method.** For community $C$ active at $t$ (passes necessity), decompose its members'
-pre-activations exactly into: same-position MLP outputs, embeddings, and attention-head outputs,
-the last split by source position via (0.1)'s summand. Define the **context-dependence** of $C$ as
-the share of input attribution arriving from positions more than $\Delta$ tokens back, and the
-**head → community weight** $B_{(\ell h),C}$ as the mean absolute attribution through head
-$(\ell,h)$. Validate causally: mask distant context and check that the community's activation and
-its necessity collapse. Optionally cluster the bipartite head–community graph with the same
-null-model + CPM-Leiden recipe.
+**Method.** For each context-reading function $f$ from H1 and each head, estimate offline the
+mean and covariance $(\mu^{\ell h}_f,\Sigma^{\ell h}_f)$ of pre-RoPE queries at positions where
+$f$ is active, and a prior $\pi_f$. With $\bar R$ the RoPE matrix averaged over the next $T$
+positions (as in Expected Attention):
+$$\hat z^{f}_i=\exp\!\Big(\frac{(\bar R\mu_f)^{\!\top}k_i}{\sqrt{d_h}}+\frac{k_i^{\top}\bar R\Sigma_f\bar R^{\top}k_i}{2d_h}\Big),\qquad \hat\alpha^{f}_i=\frac{\hat z^f_i}{\sum_j\hat z^f_j}\tag{3.1}$$
+$$s(e)=\max\Big(s_{\text{host}}(e),\ \lambda\max_{f}\ \pi_f\,B_{(\ell h),f}\ \hat\alpha^{f,\ell h}_i\ \rho_f(v_i)\Big)\tag{3.2}$$
+where $s_{\text{host}}$ is an existing score (Expected Attention, EchoPress or KVzip), $B$ the
+head → function weight, and $\rho_f$ a payload ($\lVert W_Ov\rVert$ by default; the functional
+payload of H4 as an ablation). Document adaptation:
+$\mu_{f\mid doc}=\mu_{doc}+(\mu_f-\mu_0)$ with $\mu_0$ the offline marginal mean.
 
-**Signals.** Attention weights and values at target positions (available in replay), MLP weights.
+**Required signals.** Keys and values (already cached); offline statistics per function and head
+(with the top 8 heads per function and full covariance: ≈ 0.5 MB per function at fp32).
 
-**Implementation.** Builds on H5's replay harness; attribution is linear algebra on cached tensors.
+**Implementation.** A KVPress `ScorerPress`, following `ExpectedAttentionStatsPress`, which already
+loads precomputed query statistics.
 
-**Expected advantage.** (i) Class weights $\pi_C$ for H1/H2 grounded in measurement instead of
-labels. (ii) A mechanistic account of head-level budgets. (iii) An extension of Neuron Communities
-across positions — a contribution to interpretability in its own right.
+**Expected advantage.** Restore the retrieval/binding/aggregation reads that the host under-protects
+at 75–90% removed, at single-pass cost, with each kept entry attributable to a named function.
 
-**Compute.** One replay per (context, target) with attention outputs retained for the target
-positions only: memory $O(H\cdot N)$ per layer per target, not $O(N^2)$.
+**Compute.** Offline statistics: one pass over a calibration corpus with community detection.
+Online: $|F|$ quadratic forms per key per selected head — a small multiple of Expected Attention's
+cost.
 
-**Closest work.** Retrieval heads (Wu et al., ICLR 2025 oral); QRHead; DuoAttention; HeadKV;
-CompressKV ("semantic retrieval heads"); Goodfire's Atlas input attribution (same position only);
-Geva et al., *Dissecting Recall*.
+**Closest work.** Expected Attention (one Gaussian); GVote (one diagonal Gaussian, sampled);
+BeaconKV (query clusters, decode-time); AgentKV (phase mixture from a chat-template parser);
+LORE-KV (Monte-Carlo rollouts); KVzip / EchoPress (reconstruction as implicit demand); Q-Filters
+(one principal query direction); HeadKV / DuoAttention (head roles).
 
-**Novelty risk.** Low-medium for the neuron-community side (source paper is three days old);
-medium for the head-importance side.
+**Novelty risk.** Medium-high for "mixture of future queries" (done at decode time, empirically);
+low for conditioning on interpretable functional units (not found). The closed form is trivial; the
+contribution must come from the conditioning variable and from evidence that it beats cheap
+proxies.
 
-**Failure modes.** Context dependence is diffuse across communities; important context use is
-carried by neurons outside the released dictionary (it covers ≈10% of prompts); labels are noisy.
+**Failure modes.**
+1. Retrieval queries are content-specific, so function-level statistics pick heads but do not
+   discriminate keys within a head → collapses to head-role methods.
+2. A cheap proxy does as well: Gaussian fitted only to positions with high distant-attention mass;
+   unsupervised query clusters; offline-calibrated single Gaussian.
+3. Realised future attention already leaves little to gain (routing ceiling is low).
+4. EchoPress already closes the gap, leaving only the failure-specific slices.
 
-**Experiments.** Distribution of context-dependence by class and depth; overlap between top heads
-by $B$ and published retrieval-head lists; causal check by distant-context masking.
-
----
-
-## H7 — Demand-conditioned eviction during decoding
-
-**Core question.** Does the set of currently active communities predict which entries will be
-needed in the next steps, enabling a state-dependent score?
-
-**Motivation.** Static metrics average over functions. During long generation (reasoning traces,
-the setting of R-KV, AvoKV-E, Random Attention) the model alternates between reading context and
-producing local continuations. Communities are discrete and reusable, so their activity could act
-as a cheap state variable that a static Fisher-type metric cannot provide.
-
-**Method.** Demand $d_C(t)=\mathrm{EMA}_\tau\big[\text{act}_C(t)\big]$ with
-$\text{act}_C(t)$ a forward-only detector (members' activations above their tail thresholds).
-Score $s_t(e)=\sum_C d_C(t)\,\hat\alpha^2\lVert v-\mu\rVert^2_{Q_C}$. Evict periodically during
-decoding with the current $d(t)$.
-
-**Signals.** MLP activations at the current position (already computed in the forward pass).
-
-**Prerequisites — two cheap tests.** (1) *Detectability:* does forward member activity predict
-certified community activity (necessity test) — AUROC ≥ 0.8? The source paper lists this as
-unexplored. (2) *Persistence:* autocorrelation of $d_C$ over 16–256 steps well above shuffled.
-
-**Expected advantage.** Largest on long generations at tight budgets.
-
-**Compute.** Detector is a gather + threshold over ≈10⁴ neurons per step; negligible.
-
-**Closest work.** Decode-time eviction: R-KV, AvoKV-E, SCOPE, LazyLLM, Random Attention; dynamic
-budgets: CAKE, DynamicKV. None uses a functional state variable (per current search).
-
-**Novelty risk.** Low. **Scientific risk: high.**
-
-**Failure modes.** Either prerequisite fails; active communities are local functions that say
-nothing about context needs; added complexity for small gain.
-
-**Verdict.** Run the two prerequisite tests in Phase 0. Build only if both pass and H1 holds.
+**Experiments (Phase 0, decisive).** (a) Routing ceiling from H2. (b) Does (3.1) predict realised
+answer-position attention better than Expected Attention, per head? (c) Controls: the three
+proxies in failure mode 2, size-matched. (d) Key discrimination within head versus head selection
+only. Then end-task: RULER sub-tasks and LongBench at 75 / 87.5 / 90% removed with the question
+hidden, against KVzip, EchoPress and Expected Attention.
 
 ---
 
-## H8 — Oracle-distilled learned predictor
+## H4 — Neuron-mediated path term (method fork B)
 
-**Core question.** How well can a small learned model predict oracle damage from write-time
-features, and do interpretable features (functional payload per community) match raw hidden states?
+**Core question.** Does adding the path through downstream MLP neurons to an output-aware score
+improve agreement with causal damage, especially for early and middle layers?
 
-**Motivation.** Establishes the ceiling for any write-time score and tests whether the
-interpretable features are sufficient statistics.
+**Motivation.** The strongest question-visible score (Behavior-Preserving KV) propagates the
+removed term along the direct residual path to the unembedding and states that it "treats the
+responses of later attention, MLP, and normalization layers as approximation error". Its singleton
+score alone is ≈9 RULER points above the isotropic version of the same term, so the metric
+matters. For early layers the direct path to the output is weak; their effect is mediated.
 
-**Method.** Per-layer MLP on (a) hidden state (as KVzap), (b) $\{\lVert v-\mu\rVert_{Q_C}\}_C$,
-(c) both; target = log oracle damage; or end-to-end KL distillation as in the gating papers.
+**Method.** *Query-time form.* With $J_t$ the final-norm Jacobian and $W$ the unembedding,
+Behavior-Preserving uses $\Delta z\approx WJ_t\sum_\ell\Delta u_\ell$. Add a single hop through a
+sparse neuron set $\mathcal N_t$ (community neurons active at $t$, or top-attributed neurons):
+$$\widehat{\Delta x}^L_t=\sum_{\ell}\Big[\Delta u_\ell+\!\!\sum_{n\in\mathcal N_t,\ \ell'(n)\ge\ell}\!\!w^{out}_n\big(\kappa^g_n\tilde w^{g}_n+\kappa^u_n\tilde w^{u}_n\big)^{\!\top}\Delta u_\ell\Big].\tag{4.1}$$
+*Write-time form.* A precomputed positive semi-definite matrix per query head,
+$$Q^{\ell h}_{\mathcal N}=W_O^{\ell h\top}\Big[\sum_{n\in\mathcal N,\ \ell'(n)\ge\ell}\pi_n\big(c^g_n\tilde w^g_n\tilde w^{g\top}_n+c^u_n\tilde w^u_n\tilde w^{u\top}_n\big)\Big]W_O^{\ell h},\tag{4.2}$$
+with $c^{g}_n=\mathbb E[(\kappa^g_n)^2]$, $c^u_n=\mathbb E[(\kappa^u_n)^2]$ from a calibration corpus,
+giving the payload $\lVert v_i-\mu\rVert^2_{Q}$ for use inside (3.2) or any attention-based host.
 
-**Closest work.** KVzap (surrogate of KVzip+), KVgrad (surrogate of gradient scores), the gating
-paper (arXiv:2611.07605, argues against label regression), TRIM-KV, Make Each Token Count,
-ForesightKV, Locret, LookaheadKV.
+**Reader ladder** (the experiment is the comparison between rungs):
 
-**Novelty risk.** Very high — this space is densely occupied.
+| Rung | Readers | Tests |
+|---|---|---|
+| R0 | none: $\lVert W_Ov\rVert$, $\lVert\bar v-v\rVert$ | isotropic baselines (CAOTE, DropKV, Expected Attention's payload) |
+| R1 | unembedding rows, direct path | Behavior-Preserving KV — the published bar |
+| R2 | R1 + all MLP neurons (full local Jacobian) | does the MLP path add anything? |
+| R3 | R1 + size-matched random neurons | is neuron selection doing work? |
+| R4 | R1 + attribution-selected neurons, not clustered | is causal selection the ingredient? |
+| R5 | R1 + community neurons | does community structure add to R4? |
+| R6 | empirical Fisher on the residual stream | gradient-based reference |
+| R7 | metric fitted per head to the oracle | ceiling for static quadratic forms |
 
-**Verdict.** Not a contribution. Use (a) as the ceiling control and (b) vs (a) as evidence about
-how much of the learnable signal the interpretable features carry.
+**Required signals.** Weights; values; attention rows at scoring positions (query-time form);
+neuron activations at $t$ for $\kappa$. No backward pass at inference.
+
+**Implementation.** Re-implement Behavior-Preserving KV (no official code found) as a KVPress
+press; (4.1) as an extension; (4.2) as a `ScorerPress` payload. $Q$ storage for Llama-3.1-8B:
+32 × 32 matrices of 128 × 128 ≈ 2 MB at fp32.
+
+**Expected advantage.** Better causal fidelity for early/middle layers; possibly equal quality at
+lower cost than mask refinement. Per-community terms make each decision attributable.
+
+**Compute.** (4.1): $|\mathcal N_t|$ dot products per candidate on top of Behavior-Preserving
+(itself ≈7× SnapKV's scoring time). (4.2): one 128-dim quadratic form per entry per query head —
+of order 0.1% of a forward pass (estimate).
+
+**Closest work.** Behavior-Preserving KV (unembedding readers, direct path); KVgrad (gradient
+norm, scalar); SWIFT (second-order, abstract only); CALFA-KV (diagonal Fisher, for quantisation);
+CAOTE appendix (writes the MLP path, does not use it); OBCache, LaProx, ReST-KV, DropKV
+(isotropic).
+
+**Novelty risk.** High for "downstream-aware payload" in general (done). Medium for the
+MLP-neuron reader term (not found). Honest positioning: an extension of Behavior-Preserving KV
+along the path it omits, with an interpretable basis.
+
+**Failure modes.** The MLP hop explains little beyond the direct path; R5 does not beat R3/R4;
+R6/R7 dominate (then the method is the gradient metric and communities only interpret it); the
+static form loses what the query-time form gains; adverse reports that the payload metric barely
+changes retention sets (LORE-KV ablation; arXiv:2609.03515).
+
+**Experiments.** Oracle agreement by rung and by layer band; share of single-entry damage
+explained by direct path, + MLP hop; end-task at 75 / 90% removed with the question visible against
+Behavior-Preserving, DropKV, CAOTE, Ada-KV.
 
 ---
 
-## H9 — Attention-chunk communities (existing SubKV)
+## H5 — Functional redundancy and coverage
+
+**Core question.** Are entries that differ in key space redundant in what they feed downstream,
+and does selecting for functional coverage beat independent top-k?
+
+**Motivation.** Redundancy is widely asserted and never measured (`KV_CACHE_SOTA.md` §5). Existing
+redundancy terms use key cosine similarity. Equation (0.1) says an entry is redundant when the
+remaining attended values produce the same output: the effect depends on $\bar v_t-v_i$.
+
+**Method.** Signature $\phi_f(e)=\sum_h\hat\alpha^{\ell h}_i\,R^{\ell h}_f(v_i-\mu)$ with
+$Q_f=R_f^\top R_f$ from (4.2). Greedy maximisation of the monotone submodular objective
+$$F(S)=\sum_f\pi_f\,\psi\Big(\sum_{e\in S}\lVert\phi_f(e)\rVert\Big),\quad\psi\text{ concave increasing},\tag{5.1}$$
+under the budget (greedy has the usual $1-1/e$ guarantee).
+
+**Required signals / implementation.** As H4 plus a low-rank factor per function; lazy greedy per
+layer.
+
+**Expected advantage.** Tight budgets on aggregation and multi-document tasks.
+
+**Compute.** $O(N\cdot|F|\cdot\text{rank})$ per layer; overhead must be measured.
+
+**Closest work.** R-KV, KeyDiff, GraphKV, MixKV, "Beyond Mean Attention" (key-space); CapKV
+(leverage scores); FidKV (per-query coverage, abstract only); SCTS (greedy SAE-concept coverage for
+visual tokens, ACL 2026); mask refinement in Behavior-Preserving KV (≈+1.9 points over singleton).
+
+**Novelty risk.** High in form; only the space in which redundancy is measured is new.
+
+**Failure modes.** Key-space and function-space redundancy coincide; greedy overhead outweighs
+gains; set effects are small (the +1.9 above suggests a modest ceiling).
+
+**Experiments — measure first.** (i) Near-duplicate rate and functional coverage of top-k kept
+sets for five methods (a measurement nobody has published). (ii) Pairs where the two notions
+disagree: knock out one of each pair; which notion predicts damage? Only if (ii) favours function
+space: (iii) top-k vs (5.1) at fixed budget.
+
+---
+
+## H6 — Writer-side community signatures
+
+**Core question.** Does the pattern of communities whose neurons fire *at* a context token predict
+how much later positions will need it?
+
+**Motivation.** The most literal reading of "neuron-community-aware eviction", and the cheapest
+signal.
+
+**Method.** $\sigma_C(i)=\frac1{|C|}\sum_{n\in C}\mathbb 1[|a_n(i)|>\theta_n]$; regress oracle
+position-level damage on $\sigma(i)$; coverage selection over $\sigma$.
+
+**Required signals.** MLP activations at context positions. **Implementation:** small.
+**Compute:** negligible. **Expected advantage:** none claimed.
+
+**Closest work.** SCTS; S3-Attention (context tokens as SAE feature IDs); NeuFS.
+
+**Novelty risk.** Medium (template published in vision).
+
+**Failure modes.** A community firing at $i$ explains the prediction at $i$, not whether $i$ is
+read later. The source paper found activation-only scores no better than a shuffled control for
+finding important neurons at the same position — a neighbouring negative result, not a test of
+this hypothesis.
+
+**Experiment — one decisive test.** Predict oracle position-level damage from $\sigma(i)$, from
+attention × value norm, and from both. If $\sigma$ adds < 0.02 AUROC, stop. Reported either way.
+
+---
+
+## H7 — One functional currency for global budgets
+
+**Core question.** If damage is expressed as change in the same downstream units for every layer
+and head, can one global top-k replace hand-designed layer/head budgets?
+
+**Motivation.** Budgets are hand-shaped (PyramidKV), heuristic (CAKE, Ada-KV), profiled (HeadKV,
+LU-KV) or learned. H3/H4 scores are in common units.
+
+**Method.** Global top-k on $s(e)$ with a per-layer floor; compare the induced profile with
+published allocation rules. Report under both a non-uniform budget and a physically enforced
+uniform per-head budget.
+
+**Required signals / implementation / compute.** As H3/H4 plus a global sort.
+
+**Expected advantage.** Removes a tuned component; gives an interpretable budget profile.
+
+**Closest work.** LaProx (model-wide comparable scores); LU-KV; Ada-KV; HeadKV; DuoAttention;
+"Make Each Token Count"; DefensiveKV (joint across layers).
+
+**Novelty risk.** High as a standalone claim. **Failure modes:** scale mismatch across depth;
+starving early layers; gains vanish under physical uniform budgets (reported to cost 14–62 points,
+arXiv:2608.25230).
+
+**Experiments.** Allocation ablation at fixed total memory. Not a headline.
+
+---
+
+## H8 — Demand state during decoding
+
+**Core question.** Do currently active functions predict which entries the next steps will need?
+
+**Motivation.** Long generations alternate between reading context and local continuation.
+Existing state variables are attention-sparsity regime (ThinKV), parsed phase (AgentKV), query
+clusters (BeaconKV). A functional state would be more specific.
+
+**Method.** Demand $d_f(t)=\mathrm{EMA}_\tau[\mathrm{act}_f(t)]$ from a forward-only detector;
+$\pi_f\leftarrow d_f(t)$ in (3.2); evict periodically.
+
+**Required signals.** MLP activations at the current position. **Compute:** negligible.
+
+**Prerequisites.** (1) Forward detectability of certified community activity, AUROC ≥ 0.8 (listed
+as unexplored by the source paper). (2) Persistence: autocorrelation of $d_f$ over 16–256 steps
+well above a shuffled control.
+
+**Expected advantage.** Long reasoning traces at tight budgets — if anything.
+
+**Closest work.** ThinKV, AgentKV, BeaconKV, WakeKV, EpiKV, R-KV, AvoKV-E.
+
+**Novelty risk.** Low for the state variable. **Scientific risk: high.** Reported headwinds: with
+the prompt protected, uniform random eviction matches the strongest baseline on reasoning
+(arXiv:2609.03430, abstract); adaptive triggers failed in arXiv:2609.03515.
+
+**Failure modes.** Either prerequisite fails; the regime rewards no scorer.
+
+**Verdict.** Run the two prerequisite tests in Phase 0 because they are nearly free. Build only if
+both pass and fork A holds.
+
+---
+
+## H9 — Oracle-distilled learned predictor (control)
+
+**Core question.** How well can a small model predict oracle damage from write-time features, and
+do interpretable features carry as much as raw hidden states?
+
+**Method.** Per-layer MLP on (a) hidden state, (b) per-function features from H3/H4, (c) both;
+target = log oracle damage.
+
+**Closest work.** KVzap, Fast KVzip, KVgrad's distilled predictor, TRIM-KV, "Make Each Token
+Count", IndexMem++, ForesightKV, LookaheadKV, Locret; the gating paper argues against regressing
+per-key labels.
+
+**Novelty risk.** Very high. **Verdict:** not a contribution; (a) is the ceiling, and (b) vs (a)
+measures how much learnable signal the interpretable features hold.
+
+(Motivation, signals, implementation, compute, failure modes and experiments as for a standard
+supervised probe; ≈ a few GPU-hours on H2's labels.)
+
+---
+
+## H10 — Attention-chunk communities (existing SubKV)
 
 **Core question.** Does keeping or dropping whole attention-graph communities beat token-level
-selection once evaluated with real eviction and generation?
+selection under real eviction and generation?
 
-**Status.** Implemented; never validated (see `REPOSITORY_AUDIT.md`).
+**Status.** Implemented; never validated (`REPOSITORY_AUDIT.md`).
 
 **Closest work.** CommunityKV (Leiden on a token attention graph, 30 Sep 2026); PRKV (PageRank on
 attention graphs, 16 Nov 2026); ChunkKV (chunk-atomic eviction, NeurIPS 2025); EpiCache; ClusterKV;
 SentenceKV; PagedEviction.
 
-**Novelty risk.** Very high. Each ingredient is published. Reported adverse evidence: a
-program-evolution study attributing nearly all gain to the scorer rather than chunk structure
-(arXiv:2608.14555, figure being verified), and phase sensitivity of fixed chunking
-(arXiv:2609.36322).
+**Novelty risk.** Very high; each ingredient is published. A program-evolution study attributes
++67.2 RULER points to the scorer and ≈0.1 to chunk structure (arXiv:2608.14555, one cell, authors'
+own baseline); fixed chunking shows phase sensitivity (arXiv:2609.36322, abstract).
 
-**Method needs.** $O(HN^2)$ attention memory, which is the opposite of the goal.
+**Other issues.** Needs $O(HN^2)$ attention memory — more than the cache it compresses.
 
-**Verdict.** Do not lead with it. Re-evaluate once in the new harness as an internal baseline
-("structure from attention" vs. "structure from neuron function"), and report honestly.
+**Verdict.** Re-run once in the new harness as an internal baseline ("structure from attention" vs
+"structure from neuron function") and report the result honestly.
 
 ---
 
@@ -430,23 +476,24 @@ program-evolution study attributing nearly all gain to the scorer rather than ch
 
 | Brief | Where | Outcome |
 |---|---|---|
-| A. Community-aware eviction | H3 (writer side), H1/H2 (reader side) | Writer side: test, likely reject. Reader side: pursue. |
-| B. Functional redundancy | H2 | Pursue as selection layer. |
-| C. Interpretability-guided importance | H1 | Primary. |
-| D. Cross-layer functional dependency | H4, H6 | Pursue as analysis and ablation. |
-| E. Causal attribution | H5, H8 | Oracle and decomposition: pursue. Learned predictor: control only. |
-| F. Adaptive allocation | H4 | Consequence of H1, not a claim. |
-| G. Hybrid SOTA | H1 delivered inside SnapKV / Ada-KV / KVzip / Expected Attention | Primary delivery route. |
-| (new) | H7 | Conditional on two prerequisite tests. |
-| (existing) | H9 | Baseline. |
+| A. Community-aware eviction | H6 (writer side); H1/H3 (reader side) | Writer side: test, expect rejection. Reader side: pursue. |
+| B. Functional redundancy | H5 | Measure first; build only if function space predicts damage better than key space. |
+| C. Interpretability-guided importance | H3, H4 | Two gated method forks. |
+| D. Cross-layer functional dependency | H1, H4, H7 | Analysis (head → community map; early-layer mediation). |
+| E. Causal attribution | H2, H1, H9 | Oracle and decomposition: pursue. Learned predictor: control. |
+| F. Adaptive allocation | H7 | Consequence, not a claim. |
+| G. Hybrid SOTA | H3 on Expected Attention / EchoPress / KVzip; H4 on Behavior-Preserving KV | The delivery route for both forks. |
 
 ## What would falsify the programme
 
-- Phase 0 shows the direct MLP path explains a negligible share of knockout damage → H1/H2/H4 lose
-  their basis; the project becomes the H5/H6 analysis paper.
-- R4 (communities) does not beat R2 (random) and R3 (unclustered) on oracle agreement → the word
-  "community" cannot appear in the method's claim; fall back to "causally selected neuron readers"
-  or to the Fisher metric with communities used only for explanation.
-- R6/R7 beat every neuron-based rung by a wide margin → the method contribution is the gradient
-  metric; communities serve interpretation only.
-- No rung beats R0 end-to-end at any budget → no method claim; analysis paper only.
+- **No concentration.** Context dependence is spread evenly over communities and neurons → no
+  functional story; the project reduces to the H2 benchmark.
+- **Routing ceiling is low.** Realised future attention explains little more damage than Expected
+  Attention already predicts → drop fork A.
+- **Cheap proxies match.** Long-range-conditioned or clustered query statistics equal the
+  function-conditioned ones → fork A's method is the proxy; communities only explain it.
+- **No MLP-path gain.** R2–R5 do not improve on R1 against the oracle → drop fork B.
+- **Structure adds nothing.** R5 does not beat R3 and R4 → the word "community" cannot appear in a
+  method claim.
+- **No end-task gain** for either fork over its host at any budget → no method claim; the paper is
+  the analysis (H1 + H2).

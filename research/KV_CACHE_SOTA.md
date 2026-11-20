@@ -32,8 +32,13 @@ across papers.
 3. **The cheap training-free methods collapse at tight budgets when the question is hidden.** At
    87.5% removed on Llama-3.1-8B-Instruct (RULER-4k, full 95.69): KVzip 92.80, Expected Attention
    45.13, SnapKV 27.21. On Qwen3-8B (full 95.32): 92.24 / 72.78 / 22.02.
-4. **The open slot:** no paper was found showing a *training-free, single-forward-pass* method with
-   a *physically enforced* budget that approaches KVzip with the question hidden at 10–50% kept.
+4. **The cheap-and-good slot is contested, not empty.** EchoPress (arXiv:2610.00412) claims to match
+   KVzip from 50% to 90% removed on LongBench and RULER, training-free, by approximating KVzip's
+   replay with prefill queries and reconstructing only the first chunk (1.7–19.6× lower overhead;
+   abstract verified, results not independently reproduced, not on the leaderboard). What no paper
+   was found to show is a method that fixes the *specific failures* of the reconstruction family —
+   aggregation, collapse below ≈6% kept, and no decode-time use — or that does all this under a
+   physically enforced uniform budget.
 5. **Best-documented weakness:** dependence on the query. **Asserted but unmeasured:** redundancy
    among kept entries, and cross-layer dependency.
 6. **Evaluation is unreliable across papers.** Non-uniform per-head budgets are often evaluated as
@@ -86,7 +91,12 @@ change. Every method is a choice along five axes:
 | KVzip+ / KVzap | arXiv:2601.07891 | $s^+_i=\max_j a_{ji}\lVert W_Ov_i\rVert/\lVert h_j\rVert$; KVzap: per-layer linear/MLP on hidden state predicts $\log s^+$ | replayed / learned | KVzap trained per model |
 | KVgrad | ICML 2026 workshop; code in KVPress | $\max_p A_{p,i}\lVert v_iW_O\rVert\lVert\nabla_{a_p}\Phi\rVert$, $\Phi=\sum_p\lVert h_p^L\rVert^2$ | replayed | 3–4× prefill; paper not read |
 | **Behavior-Preserving KV** | arXiv:2610.06479 | deletion + renormalisation → residual perturbation → **direct path through the unembedding** → KL to full-cache next-token distribution; greedy mask refinement | prompt end / recent generated | training-free; leaves MLP and later-attention paths as approximation error; ≈7× SnapKV's scoring time |
-| LORE-KV | arXiv:2610.07643 | $\lVert W^O\Delta o\rVert^2$ averaged over sampled future queries | Monte-Carlo | — |
+| LORE-KV | arXiv:2610.07643 | $\lVert W^O\Delta o\rVert^2$ averaged over sampled future queries | Monte-Carlo rollouts | reports prompt-side queries mismatch decode queries |
+| EchoPress | arXiv:2610.00412 | approximates KVzip's reconstruction attention from prefill queries and keys; reconstructs only the first chunk to calibrate | approximated replay | training-free; claims parity with KVzip at 50–90% removed |
+| GVote | arXiv:2509.03136 | samples synthetic queries from a diagonal Gaussian fitted to the input's hidden states; union of selected keys sets the budget | one Gaussian, sampled | adaptive budget |
+| BeaconKV | ICML 2026, arXiv:2609.04971 | max attention from recent queries plus "beacon" queries representing clusters of distant-reading queries | clustered queries (farthest-point sampling) | decode-time, reasoning models |
+| AgentKV | arXiv:2609.14872 | mean attention from per-phase query buffers (think / act / tool / other) | phase mixture from a chat-template parser | decode-time, agentic |
+| ThinKV | ICLR 2026 oral, arXiv:2510.01290 | thought type per 128-token segment from attention-sparsity thresholds; earlier segments shrink on transitions | state-dependent | decode-time, reasoning models |
 | TRIM-KV / IndexMem++ / "Make Each Token Count" | arXiv:2512.03324 / 2611.07605 / 2605.09649 | learned retention gates, distillation to full cache | learned | trained |
 | R-KV | arXiv:2505.24133 | $\lambda I-(1-\lambda)R$, $R$ = key cosine redundancy | decode-time | reasoning models |
 
@@ -287,12 +297,17 @@ the eight candidate failures in the project brief.
 
 **Supported by the evidence above**
 
-1. **A cheap, training-free estimator of future demand.** With the question hidden, the methods
-   that work re-read the context (KVzip, ≈2×) or back-propagate (KVgrad, 3–4×) or are trained. The
-   single-pass training-free option, Expected Attention, models all future queries in a head as
-   one Gaussian and loses needle retrieval almost completely at 75% removed (§3). Nearest
-   competitors for this slot: EchoPress (arXiv:2610.00412, approximates KVzip's replay with
-   RoPE-shifted prefill queries), NestedKV, KV².
+1. **What future demand looks like, by function.** With the question hidden, the methods that work
+   simulate one kind of future use — verbatim reconstruction (KVzip ≈2× prefill; EchoPress, a
+   cheaper approximation) — or back-propagate (KVgrad, 3–4×), or are trained. They lose
+   *aggregation* first (§3). The analytic alternative, Expected Attention, models all future
+   queries in a head as one Gaussian fitted to the prompt's own queries, and loses *needle
+   retrieval* almost completely at 75% removed (§3). Each estimator therefore protects the reads
+   of some kinds of future computation and not others, and no paper characterises which.
+   Related: decode-time methods already model future queries as clusters or a phase mixture
+   (BeaconKV, arXiv:2609.04971; AgentKV, arXiv:2609.14872), with components defined by query
+   similarity or a chat-template parser — not by what the model is computing. LORE-KV
+   (arXiv:2610.07643) reports that prompt-side queries mismatch decode-time queries.
 2. **No functional account of eviction damage.** Nobody has shown which internal functions break,
    or why a score under-protects them.
 3. **The MLP-mediated path is unused.** The strongest question-visible score follows only the
@@ -337,9 +352,9 @@ the eight candidate failures in the project brief.
 
 | Regime | Must have | Should have |
 |---|---|---|
-| Question hidden | KVzip / KVzip+, Expected Attention, KeyDiff, SnapKV, random, full cache | KVgrad, KVzap, Compactor, DefensiveKV or CriticalKV, EchoPress |
+| Question hidden | KVzip / KVzip+, **EchoPress**, Expected Attention, KeyDiff, SnapKV, random, full cache | KVgrad, KVzap, Compactor, DefensiveKV or CriticalKV, GVote |
 | Question visible | SnapKV, Ada-KV, CAKE or PyramidKV, DropKV or CAOTE, **Behavior-Preserving KV** | LaProx, HeadKV, DuoAttention, LookaheadKV/LAQ if learned methods are in scope |
-| Decode-time | R-KV, KVzap, StreamingLLM, TOVA | IndexMem++/TRIM-KV, AvoKV-E |
+| Decode-time | R-KV, KVzap, StreamingLLM, TOVA, random-with-prompt-kept (arXiv:2609.03430) | BeaconKV, ThinKV, AgentKV, IndexMem++/TRIM-KV, AvoKV-E |
 | Internal | the repo's attention-chunk community method (SubKV), re-run in the new harness | CommunityKV, ChunkKV |
 
 ---
@@ -385,6 +400,8 @@ the eight candidate failures in the project brief.
   2601.17668 · Compactor 2507.08143 · KeyDiff 2504.15364 · LagKV 2504.04704 · Q-Filters 2503.02812
   · DMS 2506.05345 · LU-KV 2602.08585 · CapKV 2604.25975 · RestoreKV 2608.01247 · KV² 2610.03198 ·
   Attic-KV 2610.12133 · EchoPress 2610.00412
+- Future-query models: GVote 2509.03136 · BeaconKV 2609.04971 · AgentKV 2609.14872 · ThinKV
+  2510.01290 · EchoPress 2610.00412 · LORE-KV 2610.07643
 - Output-aware: CAOTE 2504.14051 · OBCache 2510.07651 · DropKV 2610.22130 · LaProx 2605.07234 ·
   ReST-KV 2605.08840 · Behavior-Preserving KV 2610.06479 · LORE-KV 2610.07643
 - Learned: LookaheadKV 2603.10899 · TRIM-KV 2512.03324 · Make Each Token Count 2605.09649 ·
