@@ -203,7 +203,62 @@ factor is demoted **for novelty, not for effect**. Consequences:
   visible and Behavior-Preserving is the bar. A future-query model can only add value where the
   query is unseen: query-agnostic reuse, multi-query, decode-time.
 
-## Pending
+## 2026-11-20 — Stage 2b: KV-eviction SOTA
 
-- Stage 2b: KV-eviction SOTA (agent still running).
-- Rewrite `RESEARCH_HYPOTHESES.md` ranking to match the revised thesis.
+Agent report received (two deliveries; the second only added context lengths and citations — I
+diffed them). Written up in `KV_CACHE_SOTA.md`.
+
+Verified by me:
+- KVPress leaderboard, recomputed from raw `metrics.json` as the mean of 13 sub-task
+  `string_match` values, Llama-3.1-8B-Instruct, RULER-4k: no press 95.69; Expected Attention 0.75
+  → 75.94 and 0.875 → 45.13; KVzip 0.875 → 92.80; SnapKV 0.50 question hidden → 69.66, question
+  visible → 88.90. Sub-task values matched too (Expected Attention at 0.75: niah_single_3 11.4,
+  niah_multikey_3 28.2, cwe 95.86).
+- KVPress README: ≈45 presses, including Expected Attention, KVzip, KVzap, Fast KVzip, KVgrad,
+  DropKV, CriticalKV, AdaKV, LU-KV, ChunkKV, DuoAttention, decoding presses. Behavior-Preserving
+  KV, HeadKV, CAKE and DefensiveKV are not in it.
+- EchoPress abstract (arXiv:2610.00412): approximates KVzip's reconstruction attention from
+  prefill queries and keys, reconstructs only the first chunk, claims parity with KVzip at 50–90%
+  removed on LongBench and RULER with Qwen3-8B and Llama-3.1-8B-Instruct.
+
+What it changed:
+- The standard comparison models are Llama-3.1-8B-Instruct and Qwen3-8B, not Qwen2.5-7B.
+- Method families have opposite failure profiles (reconstruction loses aggregation; attention
+  estimators lose needle retrieval). Nobody explains this — it is the hook for the functional
+  analysis.
+- "A cheap training-free method that matches KVzip" is contested by EchoPress, so that cannot be
+  the pitch.
+
+## 2026-11-20 — Stage 2f: novelty check on future-query models
+
+Agent report received (41 tool uses; method sections read in full text for 18 papers).
+Existence verified by me (arXiv abs pages): 2609.04971 BeaconKV · 2609.14872 AgentKV ·
+2510.01290 ThinKV · 2509.03136 GVote · 2610.00412 EchoPress · 2608.25230 Trust the Mass ·
+2608.09412 KVDiagnosis · 2602.03203 ForesightKV.
+
+Findings:
+- Mixture / clustered future-query models already exist at decode time (BeaconKV: clusters of
+  distant-reading queries; AgentKV: parser-defined phase mixture). BeaconKV makes the same
+  "rare distant-reading queries are diluted by averaging" argument.
+- Not found: conditioning on interpretable functional units; a prefill / question-hidden mixture;
+  attribution of attention scores to raw MLP neurons (Anthropic does it for transcoder features).
+- Headwinds for decode-time ideas: random eviction with the prompt kept matches the strongest
+  baseline on reasoning (arXiv:2609.03430, abstract); adaptive triggers failed in arXiv:2609.03515.
+- Partial evidence on the routing ceiling: ForesightKV's future-attention "Golden Eviction" raises
+  loss to 1.02–1.07× versus 1.09–1.48× for R-KV / SnapKV / H2O.
+
+## 2026-11-20 — Final direction
+
+Second advisor review: demote the payload metric for novelty, not for effect; search the
+replacement bet before writing the audit; lead with what survived both searches; make the method a
+Phase 0 fork with decision rules. All four done.
+
+Final structure (see `RECOMMENDED_DIRECTION.md`):
+- C1 lead: functional read paths (context-reading communities, head interfaces, damage by
+  function). C2 instrument: knockout benchmark.
+- C3 fork A: function-conditioned demand for unseen queries. C4 fork B: neuron-mediated path
+  added to output-aware scoring.
+- Gates G0–G8 with thresholds; outcome map; proxy and ladder controls.
+
+Deliverables written: all nine, plus this log. Open items are listed in
+`MASTER_RESEARCH_PLAN.md` §7.

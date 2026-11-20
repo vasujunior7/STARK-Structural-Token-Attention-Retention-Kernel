@@ -32,7 +32,7 @@ Sources:
    score *discovers communities* for the same position's prediction. It is not a test of whether a
    token's neuron activity predicts its later usefulness, so it is absence of support for a
    "which communities does this token activate" score, not evidence against one. That question
-   needs its own cheap test (see `RESEARCH_HYPOTHESES.md`, H1–H3).
+   needs its own cheap test (see `RESEARCH_HYPOTHESES.md`, H6).
 3. **The released artefacts are enough to start on Llama-3.1-8B without rerunning discovery.**
    The public data holds 1,941 communities with full neuron membership, class labels, hub neurons
    and causal test statistics. [V: NC-data]
