@@ -1,0 +1,67 @@
+# Data pools for the STARK v2 audit, frozen by content hash before Phase 0.
+#
+# Source: research/review/S5_CHANGE_SPEC.md §2.6 (Stage 2 issues M05, M06, M21; Stage 4 council;
+# advisor review of the spec). Status: DRAFT. Every hash is null until the freeze commit; a pool
+# with a null hash cannot be used, and pool P cannot be read before its freeze commit.
+# Rules: every estimated object and every design decision maps to exactly one pool; report-pool (P)
+# runs happen only after a freeze commit; any ablation that picks a design runs on G or D.
+
+version: 1
+status: draft-unfrozen
+
+pools:
+  E_estimation:
+    contents: >
+      discovery and calibration web text (FineWeb-Edu / Wikipedia / FineMath mix); no synthetic retrieval
+      data; no item from any reported benchmark
+    used_for: [communities_targeted_discovery_if_run, F, B, top_heads, mu_f, Sigma_f, pi_f, c_n]
+    note: "the FunctionSet statistics (mu_f, Sigma_f, pi_f) are used only if fork B or a fork-A successor revives them"
+    content_hash: null
+
+  G_gates_and_design:
+    contents: "RULER regenerated with fresh seeds (same generator settings); LooGLE; NOT LongBench"
+    halves:                         # frozen by hash, stratified by sub-task x length
+      A: "fitting and design choices"
+      B: "held-out checks inside Phase 0"
+    used_for:
+      - "all gates in configs/gates.yaml (except the G0_harness carve-out)"
+      - "Delta, |F|, m, gamma pooling, payload, aggregation, prior, fork, host, target sub-tasks"
+      - "best rival per sub-task x budget (G4_residual)"
+      - "Step 0 search settings"
+      - "Axis-2 arm membership: attribution-selected neurons, PCA / PLS directions, head-output directions"
+      - "band placement, r*, proposals for delta and the recovery floor, strata, n and n_max (power pilot)"
+      - "G2_coverage KL-threshold recalibration (Instruct slice) and the resample-ablation donor rule"
+    content_hash: null
+    halves_hash: {A: null, B: null}
+
+  D_dev:
+    contents: "fresh-seed RULER, separate split"
+    used_for: [lambda, T]
+    content_hash: null
+
+  P_report:
+    contents: "the KVPress leaderboard RULER-4k set; reserved-seed RULER-16k; all of LongBench; SCBench etc."
+    used_for: "reported results only, after the freeze commit"
+    exception: >
+      G0_harness carve-out (configs/gates.yaml): published baselines only, read only for the harness verdict,
+      per-item outputs sealed (hash recorded); no design choice may read them
+    note: >
+      the public leaderboard aggregates on this set are already known to the authors; this is stated wherever
+      P results on those cells are reported
+    content_hash: null
+    freeze_commit: null
+
+external_calibration_data:          # outside our pools: recorded, not controlled
+  duoattention_gates: "BookSum plus passkeys, 1k-128k context (released config.json; verified by the council judge, S4 App. D)"
+  lukv_curves: >
+    model (base or Instruct) and data unknown; the LU-KV repository's default calibration file is one Chinese
+    novel (5,257 characters, 30 questions) (S4 App. D); the owner asks the authors
+  goodfire_communities: "found on Llama-3.1-8B (base), web text; release 2026-11-12-4c7e9dd (index.json 'model' field)"
+
+checks:                             # each must be able to fail
+  - >
+    pool overlap: no item (by normalised-text hash) appears in two pools; the check must fail on a planted
+    duplicate (lead addition in S5, not from the referees)
+  - >
+    format-prior holdout (only if the FunctionSet is revived): FunctionSet from E vs E + G, each evaluated
+    once on P on pre-registered target sub-tasks; the claimed gain must exceed the measured inflation (S2 M05/M06/M21)
