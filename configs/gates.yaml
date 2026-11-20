@@ -1,5 +1,8 @@
 # Pre-registered go/no-go gates for Phase 0, and success criteria.
 #
+# VERSION 2.2 — FLAGGED CHANGE COMMIT (2026-11-21). v2.2 closes loopholes found by the adversarial review of
+# the edited plan (S5 §10.1, R18–R37): trigger rules fixed before the pilots, P analysed once, G2 void rule,
+# a no-op Afterglow fault, unset selection rules, and the pool-rule wording. No threshold value changed.
 # VERSION 2.1 — FLAGGED CHANGE COMMIT (2026-11-21). v2.1 adds named nulls / planted faults and on-fail
 # actions that v2 lacked, renames one key and sets events for unset values (see `changes:`, v2.1 entries).
 # VERSION 2 — FLAGGED CHANGE COMMIT (2026-11-21).
@@ -15,21 +18,22 @@
 # flagged commit that states the change, the reason, and that it was made before the affected
 # result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
 
-version: "2.1"
+version: "2.2"
 status: draft-unconfirmed
-supersedes: "version 2, commit 3019959 (version 1: commit 7a17be4)"
+supersedes: "version 2.1, commit 18829d3 (v2: 3019959; v1: 7a17be4)"
 model: meta-llama/Llama-3.1-8B-Instruct
-pools: configs/data_pools.yaml   # E / G / D / P; gates use pool G only (G0 carve-out below)
+pools: configs/data_pools.yaml   # E / G / D / P; Phase 0 gate decisions use pool G only (exceptions in global_rules.pool)
 oracle_contexts: 300   # unchanged size; now drawn from pool G (v1 listed a LongBench subset, which is report-only pool P)
 
 global_rules:          # S5 §3.1; apply to every gate unless the gate says otherwise
   endpoint: "exactly one primary endpoint per gate"
-  sample_size: "n from a power calculation on pool G; resampling unit = context; inconclusive -> add data up to n_max, then fail"
+  sample_size: "n from a power calculation on pool G; resampling unit = context; inconclusive -> add data up to n_max, then fail (pool G only)"
+  pool_P_single_look: "pool P is analysed once, at the pre-declared n; no interim looks; on P, inconclusive -> no claim, reported descriptively (S5 R22)"
   decision: "on the 95% CI bound: lower bound for '>=' criteria, upper bound for '<=' criteria"
   multiplicity: "Holm within a gate"
   null_must_fail: "every gate names a null that must fail; its result is recorded with the gate result"
   planted_faults: "recorded with the gate result"
-  pool: "pool G only, never P (exception: G0_harness carve-out)"
+  pool: "Phase 0 gate decisions use pool G only, never P. Exceptions: the G0_harness carve-out; the Phase 1 decisive test (G3_mediation.phase1_decisive) and the residual table (G4_residual.best_rival), which run on pool P after the freeze commit (S5 R27)"
   zones: [pass, fail, inconclusive]
   inconclusive_in_G3_mediation: "'fail' means no claim in either direction; results reported descriptively, as declared in advance"
   unset: "a gate with an unset value cannot be evaluated"
@@ -129,6 +133,8 @@ gates:
     positive_control: "community 180900 on planted title-term copies, chat format, increasing distance (must pass)"
     pass:
       coverage_floor: unset             # set WITH OWNER SIGN-OFF in a flagged commit BEFORE any G2 result
+      primary_statistic: unset          # overall / by Goodfire class / share of damaged items; named with the floor (S5 R25)
+    void_rule: "a failed screen is a reportable finding ONLY if the positive control passes and the nulls fail; otherwise the screen is void: fix the instrument (S5 R25)"
     on_fail: "see branches.fail"
     branches:
       pass: "certified communities enter G3_mediation as arm (c), secondary"
@@ -159,6 +165,7 @@ gates:
         - "in-context-copy community zeroed, which the neuron arms must recover"
         - "power pilot: per-item damage on pool G -> n and n_max"
       wrong_context_restoration_max: 0.05
+      power_rule: unset                 # target power, alpha, effect size; fixed before the G3 pilot runs (week 4); the pilot supplies n_max (S5 R21)
       outcomes:
         proceed: "instrument valid and n_max reachable -> decisive test in Phase 1 on pool P"
         void: "any organism or planted case misclassified -> Axis 2 void (report Axis 1 only, or fix and re-run the pilot)"
@@ -182,7 +189,7 @@ gates:
       bands: unset                      # three bands of four layers each, within layers <= 25, placed on pool G
       strata: unset                     # proposal: QA vs aggregation (cwe/fwe); needles only if non-empty after the best rival
       n_source: unset                   # 4k QA with fresh seeds, 0.9375 removal, or 16k / LongBench
-      n_max: unset
+      n_max: unset                      # value from the power pilot under power_rule; same quantity as venue_trigger.reachable_n (S5 R21)
       item_margin_over_fp16_floor: unset  # council proposal: 3 x the floor at the m-row tail shape
       multiplicity: "Holm over bands x strata, at r* only"
       decision:
@@ -228,24 +235,32 @@ gates:
       labels: "B1-TF, per-item outputs"
     step0:
       search_procedure: unset           # specified before Phase 0 week 3 (flagged)
+      recoverable_share: unset          # share of an item's damage the search must recover; set with search_procedure (S5 R24)
+      split_b_vs_c: "QA cells only (the 2x2); non-QA cells report recovered / not recovered by the search (S5 R33)"
       positive_control: "on the same pool-G items the search recovers at least as much as LU-KV + EA's keep-set at the same budget (must pass)"
       reading: "'not recovered by the search' is a lower bound on recoverability, never 'unrecoverable'"
     afterglow_wrapper:
       regime: question_visible_only
       planted_fault: "at gamma = 1e-3, keep-sets near-identical to the unwrapped press within a pre-declared overlap tolerance"
+      noop_fault: "at the configured gamma, keep-sets must differ from the unwrapped press beyond the tolerance on at least one needle sub-task, else the wrapper is broken (S5 R26)"
       overlap_tolerance: unset          # set before the Afterglow wrapper runs (Phase 1)
     comparability:
       - "same retained fraction across arms (LU-KV's 0.875 row removes 0.880)"
       - "DuoAttention reported by fraction of entries removed, not of heads"
       - "kvpress commit pinned; model-id keys patched so one model load serves LU-KV and DuoAttention"
     best_rival: "fixed per sub-task x budget on pool G; measured once on pool P in Phase 1"
+    best_rival_selection_rule: unset    # endpoint (answer-token dNLL or task score) and tie rule; before the G4-residual pilot runs (S5 R23)
     multiplicity: "Holm across the hypothesis hierarchy"
     pre_declared_move: "if no 4k residual exceeds the measured fp16 floor: 0.9375 removal, or 16k / LongBench"
+    move_order: unset                   # declared with the trigger rules before week 3; lead proposal: 0.9375 first, then 16k / LongBench (S5 R20)
+    rivals_suffice_rule: "declared only after the move: no best-rival residual exceeds the fp16 floor (by the trigger margin) in any task family with reachable n, at 4k AND after the move (S5 R18)"
     axis1_b_vs_c_margin: unset          # QA 2x2 contrasts; set before pool P opens
     on_fail:
       step0_positive_control: "search broken: fix it before Axis 2"
       venue_trigger: "fallback venues: TMLR; ICLR 2028 with 16k / LongBench and a second model family; ICML 2027 workshop"
-    venue_trigger:                      # evaluated at the Phase 0 decision meeting
+    venue_trigger:                      # RULES fixed in a flagged commit BEFORE the G4-residual pilot runs (week 3); values from the pilots; applied at the decision meeting (S5 R19)
+      task_family_definition: unset     # proposal: RULER's own task categories (from memory; check against the RULER paper)
+      cell_aggregation_for_item_ii: unset
       residual_above_noise_floor_task_families_min: 2
       residual_margin_over_noise_floor: unset
       reachable_n: unset                # = n_max from the pool-G power pilot
@@ -267,7 +282,7 @@ gates:
     test: "added AUROC of community signatures for position-level damage"
     pass:
       added_auroc_min: 0.02
-    null: unset                         # named before G7 runs
+    named_null: unset                   # named before G7 runs (key renamed from bare `null`, S5 R37)
     on_fail: "stop H6, report the negative"
 
   G8_decode_state:                      # moved OUT of Phase 0; thresholds unchanged
@@ -276,7 +291,7 @@ gates:
       detection_auroc_min: 0.8
       lag64_autocorrelation_min: 0.3
       lag64_autocorrelation_vs_shuffled_ratio_min: 2.0
-    null: "time-shuffled activity (the ratio criterion above)"
+    named_null: "time-shuffled activity (the ratio criterion above)"   # key renamed from bare `null` (S5 R37)
     on_fail: "do not build H8"
 
 success_criteria:                       # full-size runs only, paired bootstrap 95%
@@ -290,6 +305,7 @@ success_criteria:                       # full-size runs only, paired bootstrap 
     min_gain_over_behavior_preserving_ruler8k_points: "re-implementation error + 1.5"   # was a flat 1.5
     longbench: not_worse
     models: [llama, second_model]
+  behavior_preserving_appendix_check: "fork B not run: at least two cells of the original table within 2 points; a failure is reported, not hidden (pre-edit EXPERIMENTAL_PLAN §5 rule; S5 R28)"
   community_word_in_claim: >
     only if G2_coverage passes, arm (c) meets the G3_mediation 'beyond heads and beyond PLS' rule, and
     G3_concentration_secondary passes with every null failing
@@ -371,3 +387,11 @@ changes:                                # every v1 -> v2 change; source ids refe
   - {gate: G6_mlp_path, change: "v2.1: seeded-R3 null added", source: "S2 M27"}
   - {gate: G7_writer_side, change: "v2.1: null unset (named before G7 runs)", source: "S5 §10 R4"}
   - {gate: G8_decode_state, change: "v2.1: null named (time-shuffled ratio criterion, already in v1)", source: "S5 §10 R4"}
+  # ---- v2.2 (flagged; still before any gated result; no threshold value changed) ----
+  - {gate: all, change: "v2.2: pool rule names the Phase 1 exceptions; pool P analysed once at the pre-declared n", source: "S5 R22, R27"}
+  - {gate: G2_coverage, change: "v2.2: void rule (failed screen reportable only if the positive control passes and nulls fail); primary_statistic unset", source: "S5 R25"}
+  - {gate: G3_mediation, change: "v2.2: power_rule unset (before the G3 pilot); n_max = reachable_n", source: "S5 R21"}
+  - {gate: G4_residual, change: "v2.2: trigger rules fixed before the G4-residual pilot (was: before the decision meeting); task_family_definition, cell_aggregation_for_item_ii, move_order, best_rival_selection_rule, recoverable_share unset; rivals_suffice_rule; Afterglow no-op fault; b/c split QA-only", source: "S5 R18-R20, R23, R24, R26, R33"}
+  - {gate: G7_writer_side, change: "v2.2: key null -> named_null", source: "S5 R37"}
+  - {gate: G8_decode_state, change: "v2.2: key null -> named_null", source: "S5 R37"}
+  - {gate: success_criteria, change: "v2.2: behavior_preserving_appendix_check added (pre-edit EXPERIMENTAL_PLAN §5 rule, unchanged)", source: "S5 R28"}

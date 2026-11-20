@@ -6,7 +6,7 @@
 # Rules: every estimated object and every design decision maps to exactly one pool; report-pool (P)
 # runs happen only after a freeze commit; any ablation that picks a design runs on G or D.
 
-version: "1.1"
+version: "1.2"
 status: draft-unfrozen
 
 pools:
@@ -15,7 +15,7 @@ pools:
       discovery and calibration web text (FineWeb-Edu / Wikipedia / FineMath mix); no synthetic retrieval
       data; no item from any reported benchmark
     used_for: [communities_targeted_discovery_if_run, B, top_heads, mu_f, Sigma_f, pi_f, c_n]   # F moved to pool G (S5 §10 R8)
-    note: "the FunctionSet statistics (mu_f, Sigma_f, pi_f) are used only if fork B or a fork-A successor revives them"
+    note: "the FunctionSet statistics (mu_f, Sigma_f, pi_f) are used only if fork B or a fork-A successor revives them; the head -> community map B is built only if G2_coverage passes or fork B runs (S5 R29)"
     content_hash: null
 
   G_gates_and_design:
@@ -40,7 +40,7 @@ pools:
     content_hash: null
 
   P_report:
-    contents: "the KVPress leaderboard RULER-4k set; reserved-seed RULER-16k; all of LongBench; SCBench etc."
+    contents: "the KVPress leaderboard RULER-4k set; reserved-seed RULER-16k; all of LongBench; SCBench; multi-query SQuAD (KVzip protocol) and IFEval reported runs (S5 R30); the Phase 1 oracle-set items for reported results"
     used_for: "reported results only, after the freeze commit"
     exception: >
       G0_harness carve-out (configs/gates.yaml): published baselines only, read only for the harness verdict,
