@@ -254,12 +254,15 @@ There are two physical interfaces between the two:
   It is measurable, it factorises into a query-dependent part ($\alpha$) and an entry-dependent
   part computable when the entry is written, and it ignores indirect paths through later attention
   layers — a limitation that must be quantified, not assumed away.
-- **Communities as a filter on which read directions matter. [H]** Existing scores weight an
-  entry's payload by $\lVert W_O v\rVert$, treating every residual direction alike. Communities
-  supply a causally validated set of neurons whose read directions could define a *functional*
-  metric on that payload. Whether that beats the isotropic norm, all neurons, or random neuron sets
-  of equal size is an empirical question with a clean control (Goodfire's own shuffled-dictionary
-  design).
+- **Communities as a filter on which read directions matter. [H]** Most existing scores weight an
+  entry's payload by $\lVert W_O v\rVert$ or $\lVert\Delta o\rVert$, treating every residual
+  direction alike. One does not: *Behavior-Preserving KV Cache Compression* (arXiv:2610.06479)
+  reads the removed term through the unembedding rows along the direct residual path, and
+  explicitly leaves the MLP-mediated path as approximation error. Communities supply a causally
+  validated set of MLP neurons whose read directions could cover that omitted path. Whether a
+  neuron-reader term adds to the unembedding read, and whether *community* neurons beat all
+  neurons, attribution-selected neurons, or random sets of equal size, is an empirical question
+  with a clean control (Goodfire's own shuffled-dictionary design). See `NOVELTY_AUDIT.md`.
 - **Which communities read from context at all is unknown. [H]** Most released communities are
   local (token suppression, common phrases, formatting, grammar: 1,859 of 1,941). Only 34 are
   labelled retrieval/computation. If long-range dependence concentrates in few communities, they
@@ -287,6 +290,18 @@ of *which downstream units are causally responsible for predictions*, and (ii) t
 causal claims at scale. The defensible bridge runs from a KV entry forward to those units, not from
 a token's own neuron activity to its importance. Whether that bridge improves eviction is an open
 empirical question; `RESEARCH_HYPOTHESES.md` states it in falsifiable form.
+
+Two limits on what can be claimed for it:
+
+- The general idea of scoring an evicted entry by its downstream effect, rather than by an
+  isotropic norm, is already published (unembedding readers, gradient norms). The part with no
+  precedent found is the *decomposition of eviction damage over functional neuron groups* and the
+  *extension of communities across positions*. That is where the Goodfire connection is strongest.
+- The second interface also runs through weights: community neurons at the querying position write
+  into the residual stream that forms later heads' queries, so a head's attention score to a key
+  decomposes exactly over upstream neuron writes, just as a neuron's input decomposes over head
+  outputs. A community's full interface with the cache is therefore *which keys its neurons ask
+  for* and *which values its neurons consume*. Neither work studies either half.
 
 ---
 

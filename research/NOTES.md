@@ -174,8 +174,34 @@ Verified by me:
 
 Revised organising thesis (to be pressure-tested, then written into
 `RECOMMENDED_DIRECTION.md`): expected damage of an entry factorises as
-**demand × routing × payload** over context-reading functions. Payload is the saturated factor;
-the bet moves to demand and routing, with the mechanistic analysis as the robust contribution.
+**demand × routing × payload** over context-reading functions.
+
+**Correction after reading Behavior-Preserving's tables myself (same day).** Point 2 above is
+one-sided. The payload metric is *crowded*, not *ineffective*:
+
+- Budget columns are ρ = fraction **evicted** ∈ {0.10, 0.25, 0.50, 0.75, 0.90}
+  (`Experiments_ver2.tex`: "ρ denotes the fraction of evicted KV entries").
+- RULER 8K, Llama-3.1-8B, full cache 80.2 (their efficiency table):
+  ρ=0.75 → SnapKV 56.8, CAOTE 63.1, theirs 73.8; ρ=0.90 → SnapKV 41.2, CAOTE 51.0, theirs 61.2.
+- Their ablation (RULER 8K, ρ=0.75): singleton top-B 71.9, pool-refine 73.8, all-candidate 74.1.
+  So the logit-space *singleton* score alone is ≈ +8.8 over CAOTE, which uses the same removal
+  term in an isotropic norm; mask-level refinement adds ≈ +1.9. (Caveat: the two also differ in
+  mask granularity and scoring positions, so this is not a clean single-factor comparison.)
+- Cost: 1.2–2.0 s per example compression time vs. 0.24–0.29 s for SnapKV in that table.
+
+So a directional, downstream-aware payload can matter a great deal at tight budgets. The payload
+factor is demoted **for novelty, not for effect**. Consequences:
+
+- Behavior-Preserving is a mandatory baseline, and a rung in the metric ladder
+  (unembedding readers → MLP-neuron readers → community readers).
+- Its stated approximation — "treats the responses of later attention, MLP, and normalization
+  layers as approximation error" — is the specific opening for a neuron-based term: the
+  MLP-mediated path, which should matter most for early and middle layers where the direct path
+  to the unembedding is weak. CAOTE's appendix writes this path down and does not use it
+  (agent-reported).
+- Regime matters. On query-aware prefill benchmarks (LongBench, RULER as usually run), the query is
+  visible and Behavior-Preserving is the bar. A future-query model can only add value where the
+  query is unseen: query-agnostic reuse, multi-query, decode-time.
 
 ## Pending
 
