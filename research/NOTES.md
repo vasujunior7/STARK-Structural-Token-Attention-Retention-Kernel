@@ -127,7 +127,57 @@ Review outcome — do not finalise yet:
 4. Appendix B of the communities paper is absence of support for writer-side signatures, not
    evidence against. Wording corrected in `GOODFIRE_ANALYSIS.md`.
 
+## 2026-11-20 — Stage 2e: targeted novelty check on the reader-side metric
+
+Agent report received (83 tool uses; read 14 method sections in full text).
+
+Verified by me:
+- Existence (arXiv abs pages): 2610.06479 Behavior-Preserving KV Cache Compression (Hwang, Jang, …;
+  5 Oct 2026) · 2510.00636 Expected Attention (Devoto, Jeblick, Jégou; 1 Oct 2025) · 2610.07643
+  Monte Carlo Estimation for KV Cache Eviction (LORE-KV) · 2611.10511 CALFA-KV · 2607.01520 The
+  risk of KV cache compression · 2609.03515 What Matters for Aggressive Decoding-Time KV Eviction?
+  · 2510.00231 The Pitfalls of KV Cache Compression · 2510.07651 OBCache · 2605.07234 LaProx ·
+  2610.22130 DropKV.
+- **Behavior-Preserving, from its LaTeX source** (`LATEX/Methods_ver2.tex`): deletion with
+  attention renormalisation → residual perturbation per layer → *direct residual path* to logits
+  through the LM head and final-norm Jacobian → KL to the full-cache distribution. Quote: "treats
+  the responses of later attention, MLP, and normalization layers as approximation error". Mask is
+  "shared across KV heads within each layer". Scoring positions are prompt-end (prefill) or recent
+  generated positions. Appendix validates against true masked-cache KL on Llama-3.1-8B/LongBench
+  (Spearman 0.45 / 0.53 / … for SnapKV / CAOTE / its own scores). Its results table covers
+  Qwen3-8B, Llama-3.1-8B, Gemma-3-12B on LongBench avg and RULER 8K/16K against SnapKV, KVzip,
+  CAOTE at five budgets.
+- **Expected Attention, from arXiv HTML:** hidden states modelled as one Gaussian
+  $h\sim\mathcal N(\mu,\Sigma)$; queries inherit it; closed form via the Gaussian
+  moment-generating function; score $(\hat a_i+\epsilon)\lVert W_ov_i\rVert$. One component per
+  head — no mixture, no conditioning on what the future position is doing.
+- Model geometry from `config.json` (see `RESEARCH_HYPOTHESES.md` §0).
+
+**Consequence: the direction is revised.**
+
+1. "Measure the evicted term in a downstream-aware metric" is **already done** in general
+   (Behavior-Preserving: unembedding rows; KVgrad: downstream gradient norm; SWIFT: second-order,
+   abstract only; CALFA-KV: diagonal Fisher for quantisation). My H1 as drafted is a variation of
+   Behavior-Preserving with a different reader set, made static.
+2. **Adverse evidence that the value-side metric matters little end-to-end:** LORE-KV reports that
+   swapping its error metric changes the LongBench average by ≤ 0.09; *What Matters for Aggressive
+   Decoding-Time KV Eviction?* reports value-norm variants give nearly unchanged retention sets; a
+   withdrawn ICLR 2027 analysis reports static vector magnitude has ≈ 0 rank correlation with
+   damage while reader routing reaches ≈ 0.75 (abstract only).
+3. **Where room remains:** (a) no work decomposes eviction damage over functional neuron groups or
+   extends neuron communities across positions (agent: ≈80% confident unexplored); (b) the theory
+   paper (2607.01520) locates the hard limit in *not knowing future queries*, and the cheap
+   future-query models are single-Gaussian (Expected Attention) or Monte-Carlo (LORE-KV) — none
+   conditions on what function the future position performs.
+4. A causal knockout oracle exists in small form in several papers; ours would add scale,
+   per-(layer, head-group, position) granularity, and the functional decomposition — not the idea.
+
+Revised organising thesis (to be pressure-tested, then written into
+`RECOMMENDED_DIRECTION.md`): expected damage of an entry factorises as
+**demand × routing × payload** over context-reading functions. Payload is the saturated factor;
+the bet moves to demand and routing, with the mechanistic analysis as the robust contribution.
+
 ## Pending
 
-- Stage 2b: KV-eviction SOTA (agent running).
-- Stage 2e: targeted novelty check on the reader-side metric (agent running).
+- Stage 2b: KV-eviction SOTA (agent still running).
+- Rewrite `RESEARCH_HYPOTHESES.md` ranking to match the revised thesis.
