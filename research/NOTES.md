@@ -1,0 +1,133 @@
+# Research notes — running log
+
+Working log for the investigation. Deliverables draw from this file. Entries are dated; each records
+what was done, what was found, and how it was checked.
+
+Conventions used in all `research/` documents:
+
+- **[P]** published fact, with source. **[O]** our own observation from this repo.
+  **[H]** hypothesis, untested. **[R]** recommendation.
+- "Verified" means I opened the primary source myself. "Agent-reported" means a research subagent
+  read it and I have not re-opened that specific passage.
+
+---
+
+## 2026-11-20 — Stage 1: repository audit
+
+Done. See `REPOSITORY_AUDIT.md`.
+
+- Read all source under `subkv/`, `eviction/`, `memory/`, `engine/`, `kv_cache/`, `benchmarks/`,
+  plus `paper.tex` (abstract, intro, method, experiments), results file, eval scripts.
+- `pytest tests` → 22 passed.
+- Branch check: `v2_arch`, `v3` are ancestors of `main`.
+- Owner confirmed: GPU-server run logs are not recoverable.
+
+Findings that constrain everything after:
+1. No real KV eviction and no generation-based scoring exist. Metric = answer substring in kept text.
+2. No neuron-level code. Goodfire direction starts from zero.
+3. Baselines are simplified; differences are within noise.
+4. Paper text contains claims with no backing code (decoding metric, SubKV-score formula, latency table).
+
+## 2026-11-20 — Stage 2a: Goodfire
+
+Agent report received; written up in `GOODFIRE_ANALYSIS.md`.
+
+Spot-checks I ran myself (curl of primary sources):
+
+| Claim | Source opened | Result |
+|---|---|---|
+| Paper exists: "Large-scale Neuron Community Discovery Reveals Neuron-Sparse Behaviors in Language Models", Shilov, Fel, Haklay, Bushnaq, Lewis, 2026-11-17 | https://arxiv.org/abs/2611.23112 | Confirmed (title, authors, date metadata) |
+| Attribution "only at the final token position" | https://arxiv.org/html/2611.23112v1 | Confirmed verbatim |
+| Ablation: act×grad 9.94%; gradient-only 6.31%; activation-only 2.72 / 2.74 / 2.53%; shuffled 2.91% | same, App. B | Confirmed verbatim |
+| Coverage 10.3% / 8.7% / 3.3% | same, abstract | Confirmed |
+| Leiden + Constant Potts Model; count ≥ 5, z ≥ 8; layers 0–29 | same | Confirmed |
+| "Always on" neurons: top-k for > 20% of prompts | same | Confirmed |
+| Limitations: final position only; sensitive to data and resolution | same, §7 | Confirmed verbatim |
+| In-context copy: removing L23:6134 raises mean KL 0.05 → 7.37 | same, §6 | Confirmed |
+| Repo has `tail.py` with `CachedTail`, `context_valid` mask, `step_logits` | https://github.com/goodfire-ai/neuron-communities (`neuron_communities/tail.py`) | Confirmed (lines 135–256) |
+| `MODEL_ID = "meta-llama/Llama-3.1-8B"`, `D_MLP = 14336`, `TOP_K = 5`, `Z_STORE = 6`, `CPM_EDGE_Z = 8` | `config.py` | Confirmed |
+| Score is `topk(h.abs() * grad.abs())` at `mlp.down_proj` input | `harvest/attribution.py:201` | Confirmed |
+| `leidenalg.CPMVertexPartition`, seed 0 | `graph/leiden.py:67` | Confirmed |
+
+Not re-checked by me (agent-reported): everything about the Neuron Atlas / "Neurons as an
+Interpretable Basis" (Qwen3.6-35B-A3B), the explorer JSON, and the list of other Goodfire work.
+
+Three facts from this stage that shape the method:
+
+1. **No per-past-position signal exists in either work.** Communities are defined and tested at the
+   prediction position only. Any mapping to KV entries is ours to build and prove.
+2. **Forward-only neuron activation did not identify important neurons** (≈ shuffled baseline). The
+   working signal needs a gradient. A naive "which communities does this token activate" score has
+   no support from the source work.
+3. **The repo's `tail.py` freezes context K/V and replays the target position under a per-position
+   validity mask.** That is a near-ready harness for measuring KL(clean ‖ evicted) — the causal
+   definition of KV-entry importance.
+
+Open items from this stage:
+- Is the full community dictionary released, or only the 1,941-community explorer subset? (Agent
+  found the explorer index; did not find a full dump.) Affects whether we must rerun discovery.
+- Communities were discovered on Llama-3.1-8B **base**. Transfer to the Instruct model, which KV
+  benchmarks use, is untested.
+- Qwen replication is a footnote only; no method or data.
+
+Later the same day, resolved: the released data **does** include neuron membership. I downloaded
+`index.json` and one `communities/<id>.json` (gzip-encoded; use `curl --compressed`). Index: model
+Llama-3.1-8B, 1,941 communities, γ ∈ {64, 256, 1024} = 716 / 944 / 281; classes: calibration 786,
+lexical 661, formatting 211, grammar 201, topic 48, retrieval 34. Each community file has
+`neurons: [{layer, idx}]`, `always_on` (hubs), `main_span`, `tests`, `tokens`, `prompts`.
+A pilot on Llama-3.1-8B needs no discovery rerun.
+
+## 2026-11-20 — Stage 2c: closest prior work
+
+Agent report received (141 tool uses). Used in `NOVELTY_AUDIT.md`.
+
+Existence check I ran (arXiv abs pages; title, first authors, date all matched):
+2610.00418 CommunityKV · 2611.24969 Global Importance Estimation for KV Cache Eviction (PRKV) ·
+2610.03007 AvoKV-E · 2611.07605 The Gating Mechanism of KV Cache Eviction · 2601.07891 KVzap ·
+2505.23416 KVzip · 2608.14555 Discovering KV Cache Eviction Policies via LLM-Guided Program
+Evolution · 2609.03430 Random Attention · 2505.24133 R-KV · 2602.08585 LU-KV · 2601.17702
+S3-Attention · 2410.19258 HeadKV · 2605.09649 Make Each Token Count · 2607.20524 Attention
+Degradation… · 2609.36322 Periodic Weak Spots · 2502.00299 ChunkKV · ACL Anthology
+2026.acl-long.1282 (SCTS).
+
+What changed because of this report:
+- **The existing prototype is no longer novel.** CommunityKV (30 Sep 2026) runs Leiden on a token
+  attention graph for KV management; PRKV (16 Nov 2026) runs PageRank on attention graphs;
+  ChunkKV (NeurIPS 2025) already evicts whole chunks.
+- **Adverse evidence for structure-first methods:** the program-evolution paper reportedly
+  attributes almost all gain to the scorer and ≈0.1 point to chunk structure (to be verified from
+  the paper).
+- **Original ideas (2), (3), (4) are largely anticipated** (R-KV/KeyDiff; KVgrad/KVzap/gating
+  papers; HeadKV/DuoAttention/Ada-KV). Idea (1) has a published template in vision (SCTS).
+- Unchecked by the agent: OpenReview (ICLR 2027 submissions), Semantic Scholar forward citations.
+
+## 2026-11-20 — Stage 2d: venues
+
+Agent report received. Written up in `PUBLICATION_STRATEGY.md`.
+Verified by me: ICML 2027 (abstract 14 Jan, paper 22 Jan 2027, final decisions 3 May 2027);
+ACL 2027 (ARR 4 Jan 2027, commitment TBA, Kyoto 17–22 Aug 2027).
+
+## 2026-11-20 — Direction check (advisor review)
+
+Leading candidate after Stages 2a/2c: a **reader-side bridge** — score a KV entry by projecting
+its attention-output contribution onto the read directions of causally validated downstream
+neurons (communities), instead of the isotropic value norm used by current scores.
+
+Review outcome — do not finalise yet:
+1. The novelty search targeted the *original* ideas, not this one. Targeted search launched on the
+   output-perturbation family (OBCache, LaProx, CriticalKV, CAOTE, DropKV, KVgrad, LAVa, ReST-KV,
+   KVzap, LU-KV) and ICLR 2027 submissions.
+2. Formulation must handle grouped-query attention (one cached K/V head serves several query
+   heads), must state whether it scores the removed contribution or the renormalised output change,
+   and must say what stands in for query-time quantities at write time.
+3. The recommendation must be conditional on a Phase 0 gate with kill criteria and controls
+   (isotropic norm, all neurons, size-matched random neurons, attribution-selected unclustered
+   neurons, gradient/Fisher metric, per-head fitted ceiling, fraction of knockout KL explained by
+   the direct path, base → Instruct transfer).
+4. Appendix B of the communities paper is absence of support for writer-side signatures, not
+   evidence against. Wording corrected in `GOODFIRE_ANALYSIS.md`.
+
+## Pending
+
+- Stage 2b: KV-eviction SOTA (agent running).
+- Stage 2e: targeted novelty check on the reader-side metric (agent running).
