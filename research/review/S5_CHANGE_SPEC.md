@@ -128,7 +128,9 @@ where φ_rel/D_both ≥ 0.2, the analysis must also run at Q positions.
 - **Residual table (Phase 1, ≈ 25–35 cells, est. 8–15 V100-h):** the best rival per sub-task is
   fixed on pool G and the residual is measured once on pool P. Afterglow runs only in the
   query-aware regime. A 2×2 on the QA cells: question used for scoring (yes / no) × question K/V
-  computed before or after compression.
+  computed before or after compression. Branch (b) "needs the question" vs (c) "missed for other
+  reasons" is read from this 2×2's contrasts with a pre-declared margin — **unset** (set before
+  pool P opens).
 - **Step 0 (before Axis 2):** an answer-aware subset keep-set search at the same budget splits
   damage into "recovered by the search" (recoverable) and "not recovered by the search" (a lower
   bound; possibly budget-limited). The search procedure is **unspecified** (flagged; to be fixed
@@ -217,7 +219,8 @@ where φ_rel/D_both ≥ 0.2, the analysis must also run at Q positions.
   The head-anchored readout dictionary and Goodfire's shuffled dictionary must fail it.
 - DuoAttention gates for Llama-3.1-8B-Instruct tie (57 KV groups exactly 1.0; 234 of 256 ≥ 0.5;
   verified by the council judge), so a small "retrieval head" set cannot be taken from them;
-  report DuoAttention by its head-fraction budget and use LU-KV's curve as the head-level rival.
+  report DuoAttention by the fraction of entries removed (its nominal head fraction stated alongside)
+  and use LU-KV's curve as the head-level rival.
 
 ### 2.4b Coverage screen G2 (S4 Change 3; replaces the truncated-prompt G2a/G2b as the community gate)
 - A unit covers an item only if it passes necessity AND sufficiency AND layer necessity at the
@@ -271,8 +274,8 @@ where φ_rel/D_both ≥ 0.2, the analysis must also run at Q positions.
 Four pools, frozen by content hash before Phase 0, recorded in `configs/data_pools.yaml`:
 | Pool | Contents | Used for |
 |---|---|---|
-| **E** estimation | discovery and calibration web text (FineWeb-Edu / Wikipedia / FineMath mix); no synthetic retrieval data; no item from any reported benchmark | communities, F, B, top_heads, μ_f, Σ_f, π_f, c_n |
-| **G** gates & design | RULER regenerated with fresh seeds (same generator settings), LooGLE; not LongBench | all gates; Δ, \|F\|, m, γ pooling, payload, aggregation, prior, fork, host, target sub-tasks |
+| **E** estimation | discovery and calibration web text (FineWeb-Edu / Wikipedia / FineMath mix); no synthetic retrieval data; no item from any reported benchmark | communities (targeted discovery, if run), B, top_heads, μ_f, Σ_f, π_f, c_n |
+| **G** gates & design | RULER regenerated with fresh seeds (same generator settings), LooGLE; not LongBench | all gates; F and Δ (fixed on half A, §2.5); \|F\|, m, γ pooling, payload, aggregation, prior, fork, host, target sub-tasks |
 | **D** dev | fresh-seed RULER, separate split | λ, T |
 | **P** report | the leaderboard RULER-4k set, reserved-seed RULER-16k, all LongBench, SCBench etc. | reported results only, after freezing |
 Objects estimated for the audit (added after the council; all on **pool G**, halves A/B where a
@@ -301,14 +304,16 @@ One endpoint; n from a power calculation on pool G; contexts as the resampling u
 the 95% CI bound (lower bound for "≥", upper for "≤"); Holm correction within a gate; a named null
 that must fail, with its result recorded; planted faults recorded; pool G only (never P), except
 G0 under the carve-out of §2.6; zones pass / fail / inconclusive (inconclusive → add data up to
-n_max, then fail); a gate with an unset threshold cannot be evaluated.
+n_max, then fail; for G3_mediation "fail" means no claim in either direction and the results are
+reported descriptively, as declared in advance); a gate with an unset threshold cannot be
+evaluated. Gates without a natural null get a planted fault instead (configs/gates.yaml v2.1).
 
 ### 3.2 Flagged threshold and rule changes
 | Gate | Change | Reason (source) |
 |---|---|---|
 | all | point estimates → 95% CI bounds | M19, M20 |
 | G0 | tolerance capped at 2.0 points; reference cells added: LU-KV+EA 0.75 (95.06), LU-KV+EA 0.875 (91.83), EA 0.875 (45.13), KVzip+ 0.875 (93.35; cross-run vs KVzip); KeyDiff 0.75 (72.90, agent-reported; no recomputation recorded) leaves G0 with KeyDiff's move to the appendix — nine gating cells; sub-task floors niah_single_3 / niah_multikey_3 ≥ 95 at 0.75 and ≥ 87 at 0.875 for LU-KV+EA | M22, M14, S4 Change 1 (LU-KV/EA values recomputed by the lead from `metrics.json`; KVzip+ verified by the council judge at Space commit e81fc403a5; every leaderboard cell ran with flash_attention_2, dtype auto) |
-| G2 floor; Axis-2 δ, floor, r*, bands, strata, n source, n_max; venue-trigger margin, "reachable n", "testable neuron arm"; Step 0 search procedure | **unset** in this commit; set in later flagged commits (G2: before any G2 result; Axis 2: before pool P opens; trigger: before the decision meeting; Step 0: before week 3); the harness refuses to evaluate a gate with an unset threshold | S4; advisor review of this spec |
+| G2 floor; Axis-2 δ, floor, r*, bands, strata, n source, n_max; Axis-1 (b)/(c) margin; venue-trigger margin, "reachable n", "testable neuron arm"; Step 0 search procedure; G1 top-1% margin; Afterglow overlap tolerance | **unset** in this commit; set in later flagged commits (G2: before any G2 result; Axis 2 and the Axis-1 (b)/(c) margin: before pool P opens; trigger: before the decision meeting; Step 0: before week 3; G1 margin: before G1 runs; Afterglow tolerance: before the Afterglow wrapper runs, Phase 1); the harness refuses to evaluate a gate with an unset threshold | S4; advisor review of this spec; editor pass |
 | G3 in Phase 0 (pilot) | three outcomes: instrument valid (O1–O3 and planted cases classified correctly; wrong-context restoration ≤ 0.05) and n_max reachable → proceed to the Phase 1 decisive test; any organism or planted case misclassified → Axis 2 void (report Axis 1 only, or fix and re-run the pilot); n_max unreachable → Axis 2 descriptive only and venue-trigger item (iii) fails | S4 Change 2; advisor review |
 | G1 | add precision@k and Spearman within the top 1% of entries by exact damage; the first-order map must beat attention × ‖W_O v‖ there by a margin (unset); planted fault: a sign-flipped map must fail. (An earlier draft of this row said "precision@k ≥ 0.5"; that number had no source and is withdrawn.) | M23 (Referees A and B) |
 | G1b | new | M01 |
@@ -319,7 +324,7 @@ n_max, then fail); a gate with an unset threshold cannot be evaluated.
 | G3-heads | new, secondary / descriptive (margin 0.02, flagged) | M13 |
 | G4 | the fork-A routing ceiling is **retired** with fork A; replaced by G4-residual: the rival-repair pilot and Step 0 (§2.3b), which also define the venue trigger | M12, M14, S4 Change 1 |
 | G5 | **retired** with fork A | M14 |
-| G6 | deferred with fork B (optional); if run, community claim requires R5 − R4 ≥ 0 (was ≥ −0.01); primary endpoint overall R2 − R1 ≥ 0.05 | M27 |
+| G6 | deferred with fork B (optional); if run, community claim requires the 95% CI lower bound of R5 − R4 > 0 (was point ≥ −0.01); primary endpoint overall R2 − R1 ≥ 0.05, layers 0–15 secondary (no "or") | M27 (Referee B's form) |
 | G7, G8 | moved out of Phase 0 | S3 cuts |
 | success: fork A | withdrawn as specified | M14 |
 | success: fork B | if run: the Behavior-Preserving re-implementation must reproduce ≥ 4 cells of the original table within ±1.0, including its full-cache anchor, or fork B's end-task claim is dropped; the margin becomes the re-implementation error + 1.5 (was a flat 1.5) | M32 (Referee A's fix and check, verbatim in substance; corrects an earlier draft of this row) |
@@ -334,30 +339,37 @@ References (not counted): full cache; random.
 | 2 | SnapKV | observation-window attention | question visible | KVPress |
 | 3 | Expected Attention (uniform budgets, ε 0.02, sink 4, window 1) | analytic future query | question hidden | KVPress |
 | 4 | **LU-KV + Expected Attention** | head-level allocation (mandatory rival) | question hidden | KVPress |
-| 5 | **DuoAttention** (released gates; reported by head-fraction budget) | head-level retrieval/streaming | both | KVPress |
+| 5 | **DuoAttention** (released gates, plus the on-the-fly-gates variant; reported by the fraction of entries removed, nominal head fraction stated) | head-level retrieval/streaming | both | KVPress |
 | 6 | KVzip | reconstruction | question hidden | KVPress |
 | 7 | **KVzip+** | reconstruction with output normalisation (rival repair for aggregation) | question hidden | KVPress |
 | 8 | Behavior-Preserving KV (**conditional**: main table only if fork B runs; otherwise the question-visible appendix table) | output-aware (direct path) | question visible | re-implemented |
-Rival-repair wrapper, not a standalone baseline: Afterglow, query-aware regime only, anchored on
-the leaderboard's `critical_adakv_snapkv_afterglow` cell.
+Rival-repair wrapper, not a standalone baseline: Afterglow, query-aware regime only, configured as
+KVPress's registry entry `critical_adakv_snapkv_afterglow` (the leaderboard snapshot has no
+Afterglow cell; S4 App. D).
 **Owner decision (flagged):** KVzip+ replaces KeyDiff in the 8 on the council's recommendation
 (KVzip+ cwe 93.94 vs KVzip 84.34 at 0.875, verified cells); KeyDiff moves to the appendix.
-Appendix only: SubKV (v1, re-run once in the new harness), KeyDiff. Dropped from main tables:
-EchoPress, KVgrad, KVzap, Compactor, CriticalKV, DropKV, PyramidKV, Ada-KV, HeadKV, CAKE, LaProx,
-TOVA, Knorm, ChunkKV, R-KV, BeaconKV, ThinKV. `ObservedAttentionPress` and `KVComposePress` are
-not used (memory, S3).
+Appendix only: SubKV and GraphEviction (v1 project code, ported and run once in the new harness),
+KeyDiff. Dropped from main tables: EchoPress, KVgrad, KVzap, Compactor, CriticalKV, DropKV,
+PyramidKV, Ada-KV, HeadKV, CAKE, LaProx, TOVA, Knorm, ChunkKV, R-KV, BeaconKV, ThinKV, CommunityKV,
+CAOTE, DefensiveKV, GVote, LookaheadKV / LAQ, AgentKV, TRIM-KV, and Expected Attention with offline
+statistics (a fork-A proxy control, withdrawn with fork A). "Random with the prompt kept" is a
+variant of the random reference. `ObservedAttentionPress` and `KVComposePress` are not used
+(memory, S3).
+C2's score set (the causal-fidelity benchmark of eviction scores) is the scoring rules of these 8
+plus the appendix entries; it replaces "≥ 12 published scores" (lead decision; the owner may widen
+it).
 
 ## 5. Phase 0 order (four places must agree) — G2/G3 right after G0/G1
 | Week | Card A | Card B | Card C | Decided |
 |---|---|---|---|---|
 | 1 | Smoke test; segment-aware oracle build | G2 coverage screen part 1 (Instruct recalibration slice; G2-precision paired fp16/fp32) | KVPress env; harness B1; G0 cells | gates commit (flagged) lands first; G2-precision |
 | 2 | G1 (replay vs naive) and fp16 noise floor | G2 coverage screen part 2 (nulls; branches) | G0: nine cells incl. LU-KV + EA 0.75/0.875, EA 0.875, KVzip, KVzip+ | **G0, G1, G2** |
-| 3 | G1b with planted faults F1–F6 | G3b relay split pilot (pool G) | G4-residual pilot (8 cells) + Step 0 pilot | **G1b, G3b** |
+| 3 | G1b with planted faults F1–F8 | G3b relay split pilot (pool G) | G4-residual pilot (8 cells) + Step 0 pilot | **G1b, G3b** |
 | 4 | G3 organisms O1–O3 and power pilot (pool G) | G3 secondary concentration checks with nulls (half B of pool G) | spare / reruns | **G3 (pilot), G4-residual** |
 | 5 | Buffer; decision meeting with the venue trigger | | | decision |
 Why G1b and G3b sit between G2 and G3: the G3 pilot depends on both (G1b certifies the oracle that
 G3's restoration uses; G3b fixes the row set). G4-residual (week 3) defines the residual cells
-that G3's primary test uses. Nothing else (no method work, no G5–G8) sits between G0/G1 and G2/G3.
+that G3's primary test uses. Nothing else (no method work, no G6–G8) sits between G0/G1 and G2/G3.
 **The decisive held-out G3 test is no longer in Phase 0**: Phase 0 runs only the G3 pilot
 (organisms, instrument validation, power), with three outcomes (§3.2); the decisive test runs on
 pool P in Phase 1.
@@ -375,7 +387,10 @@ construction (b) of the old G2, P3 GPU work; G6 (fork B) deferred; G7, G8 out. P
 - Goodfire loader: fp16 instead of bf16; cap/remove crosscheck; lower the 49k sub-batch.
 - Census: CPU-only, ≥ 128 GB Linux host (new owner decision); remove "V100-h" for graph build.
 - Compute: Phase 0 ≈ 90–240 V100-h; programme ≈ 1,750–4,070 (≈ 1,535–3,640 with the RULER-16k
-  cut); all estimates.
+  cut); all estimates, made by S3 before the Stage 4 changes and not re-derived (one Stage 4
+  proposer estimated ≈ 60–125 V100-h for all five proposals together).
+- Oracle contexts are capped at 8k in Phase 0; a 16k oracle subset is built only if the
+  pre-declared move to 16k is taken, with its cost re-estimated after the smoke test.
 
 ## 7. Literature and wording fixes (S1)
 - Priority sentences: apply `review/S1_LITERATURE_REPORT.md` §5 table verbatim (withdraw "first
@@ -391,7 +406,11 @@ construction (b) of the old G2, P3 GPU work; G6 (fork B) deferred; G7, G8 out. P
   2509.04479 described as neuron-influence and graph-based clustering analyses.
 - `KV_CACHE_SOTA.md`: LU-KV row ✓ with sub-task scores; DuoAttention on-the-fly row; §3
   "Readings" rewritten (needle failure is a head-budget effect); §6 bridge-token sentence replaced
-  (BridgeBench exists, abstract only).
+  (BridgeBench exists, abstract only). Cells (lead-recomputed, `review/S1_citation_check.md`,
+  niah_single_3 / niah_multikey_3 / cwe / mean): LU-KV + EA 0.75: 100.0 / 99.8 / 98.7 / 95.06;
+  0.875: 92.6 / 95.2 / 83.3 / 91.83; DuoAttention on-the-fly gates 0.75: 99.8 / 99.6 / 95.2 /
+  93.71. The released-gates DuoAttention cells (0.75 mean 73.20; 0.88 mean 26.50; S4 App. D) are a
+  different configuration; label both.
 - `GOODFIRE_ANALYSIS.md`: anchor paper is ICLR 2027 submission eU753ZhN5y; OpenReview abstract
   coverage 13.9 / 11.8 / 4.2% vs arXiv v1 10.3 / 8.7 / 3.3%; released prompts truncated (S3).
 - Unverified statements to relabel: H5 "nobody has published"; EXPERIMENTAL_PLAN multi-query
@@ -412,8 +431,11 @@ construction (b) of the old G2, P3 GPU work; G6 (fork B) deferred; G7, G8 out. P
 - GPU access (SSH pending) for the smoke test, the per-item fp16 noise floor and V100 reproduction
   of the anchor cells.
 - Fix the unset quantities (§3.2): the G2 coverage floor and branches; Axis-2 δ, floor, r*, band
-  placement, strata, source of n and n_max; the venue-trigger margin, "reachable n" and
-  "testable neuron arm"; the Step 0 search procedure.
+  placement, strata, source of n and n_max; the Axis-1 (b)/(c) margin; the venue-trigger margin,
+  "reachable n" and "testable neuron arm"; the Step 0 search procedure; the G1 top-1% margin; the
+  Afterglow overlap tolerance.
+- Confirm the lead resolutions of §10 (DuoAttention variants and reporting unit, GraphEviction in
+  the appendix, the C2 score set, F on pool G).
 
 ## 9. Wording correction carried from Stage 4
 - Wu et al. (2404.15574) **do** argue in their full text that compression methods fail by removing
@@ -422,3 +444,28 @@ construction (b) of the old G2, P3 GPU work; G6 (fork B) deferred; G7, G8 out. P
   on the abstract only and is overruled.
 - Afterglow (w2RJU9nP89, abstract only) already gives a span-by-head account of query-aware needle
   failures; cite it next to LU-KV wherever needle failures are explained.
+
+## 10. Lead resolutions after the editor pass (2026-11-21)
+
+The nine editors reported contradictions inside this spec. The lead resolved them as below; the
+spec text above is already corrected. Every document must follow these. Owner sign-off pending.
+
+| # | Issue the editors found | Resolution |
+|---|---|---|
+| R1 | DuoAttention: "head-fraction budget" (§4, §2.4a) vs "fraction of entries removed" (§2.3b, gates.yaml) | Report and compare by the fraction of **entries** removed, the nominal head fraction stated alongside (council: "not the fraction of heads"). Run the released gates and the on-the-fly-gates variant (verified cell 0.75: 93.71, `S1_citation_check.md`) |
+| R2 | G6: "R5 − R4 ≥ 0" vs gates.yaml "CI lower bound > 0" | CI lower bound of R5 − R4 > 0 (S2 M27, Referee B) |
+| R3 | G3 "inconclusive → descriptive" vs global "inconclusive → fail" | Global rule stands; for G3_mediation "fail" means no claim in either direction, reported descriptively, as declared in advance |
+| R4 | Several gates had no named null or on-fail action | gates.yaml v2.1 adds them (G0 planted question-visible cell, S2 M22; G2_precision shuffled-dictionary null; G6 seeded-R3 null, S2 M27; G7 null unset; G3b, G3_heads, G4_residual on-fail actions) |
+| R5 | Afterglow overlap tolerance had no event | Unset, set before the Afterglow wrapper runs (Phase 1) |
+| R6 | G0 key `kvzip_0.88` vs ratio 0.875 everywhere else | Key renamed `kvzip_0.875`; value 92.80 unchanged |
+| R7 | Old baseline entries not named in §4 (GraphEviction, CommunityKV, CAOTE, EA with offline statistics, DefensiveKV, GVote, LookaheadKV / LAQ, AgentKV, TRIM-KV, random with prompt kept) | GraphEviction joins SubKV in the appendix (v1 project code); the others are dropped from main tables; "random with prompt kept" is a variant of the random reference (§4) |
+| R8 | F on pool E (§2.6) vs F fixed on half A of pool G (§2.5) | F and Δ are fixed on half A of pool G; pool E keeps discovery statistics (communities, B, top_heads, μ_f, Σ_f, π_f, c_n) |
+| R9 | "the leaderboard's `critical_adakv_snapkv_afterglow` cell" — the snapshot has no Afterglow cell | It is a KVPress registry entry used as the configuration; no leaderboard anchor exists |
+| R10 | 8k oracle cap vs the pre-declared move to 16k | 8k cap in Phase 0; a 16k oracle subset only if the move is taken, cost re-estimated after the smoke test |
+| R11 | No rule separating Axis-1 branch (b) from (c) | The QA 2×2's contrasts with a pre-declared margin, unset (before pool P opens) |
+| R12 | §5 paragraph said "no G5–G8" (G5 is retired) | "no G6–G8"; the table's week-3 cell now reads "F1–F8" (G1b includes the anchor's common-mode faults F7, F8) |
+| R13 | "≥ 12 published scores" for C2 vs the cut to 8 | C2 scores = the scoring rules of the 8 plus the appendix entries |
+| R14 | Phase 0 compute predates Stage 4 | State: S3 estimate made before the Stage 4 changes, not re-derived |
+| R15 | LU-KV sub-task cells and the DuoAttention on-the-fly row were missing | Use the lead-recomputed cells in §7 |
+| R16 | MASTER header ("eight documents"; date) and "22 passing unit tests" | Count the documents actually listed; unit tests: 22 passed at audit time, 17 after the cleanup (REPOSITORY_AUDIT §13) |
+| R17 | Goodfire coverage 13.9% (OpenReview abstract) vs 10.3% (arXiv v1) | Use 10.3 / 8.7 / 3.3% (arXiv v1). One S1 checker read the OpenReview forum and quotes a signed author response (Official_Comment mbE9j8ija6, 2026-11-16): the 13.9% came from "a bug in our data processing pipeline" and the corrected headline is 10.3%; the abstract field was not updated. Another checker found the forum blocked; the lead has not re-read it (agent-read, `raw/S1_gapfill_full.json`) |
