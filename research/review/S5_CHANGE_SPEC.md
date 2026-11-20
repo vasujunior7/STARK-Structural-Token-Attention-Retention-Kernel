@@ -15,21 +15,63 @@ issue id) and verification status. Sections marked **[S4]** are filled from the 
 - Keep the documents' existing style: plain declarative sentences, tables, no hype.
 - Numeric thresholds in `configs/gates.yaml` stay as they are **unless this spec lists the
   change in §3 "Flagged threshold changes"**. The gates rewrite is a separate, flagged commit.
+- This spec overrides the Stage 4 council report wherever they differ (for example, the Wu et al.
+  verdict in S4 Appendix A/D is overruled, §9).
+- **Withdrawn material** (fork A: H3; RECOMMENDED_DIRECTION §4.3; `FunctionDemandPress` and the
+  fork-A uses of `FunctionSet`; the fork-A walk-through in ARCHITECTURE §5; the old G4 routing
+  ceiling; G5) is not deleted silently. Replace its body with a stub of at most five lines:
+  "Withdrawn (2026-11-21): <reason> — <source>", the one-sentence idea, and "full text in git
+  history before this commit". Fork B material (H4, §4.4, G6) stays, labelled "optional,
+  deferred; not in Phase 0". The old names G2a, G2b and "G4 routing ceiling" appear only in a
+  one-line rename note.
+- **Unset values** are written as "unset (set by the owner in a flagged commit before <event>)".
+  Never invent a number for them.
+- Gate names and keys must match `configs/gates.yaml` (version 2); pool names must match
+  `configs/data_pools.yaml`.
 
-## 1. Central claim and contributions **[S4]**
+## 1. Central claim and contributions **[S4 — council decision, adopted as default; owner sign-off pending]**
 
-(Filled after the Stage 4 council: the reframed thesis, the contribution table, what is
-withdrawn, and the venue recommendation.)
+**Thesis (replaces the old one everywhere):** *A two-axis audit of question-hidden KV-eviction
+damage on Llama-3.1-8B-Instruct.*
+- **Axis 1 — why selection fails.** After the strongest training-free repairs (token-level span
+  propagation; head-level offline budgets, LU-KV; KVzip+ scoring normalisation), is the remaining
+  damage (a) not recovered by an answer-aware subset keep-set search at that budget, (b)
+  recoverable only by a selection that knows the question, or (c) recoverable and missed for
+  other reasons? (Lead correction to the council wording "not recoverable by any subset": a search
+  gives a lower bound on recoverability. It can show that damage is recoverable, never that no
+  subset recovers it.)
+- **Axis 2 — where the recoverable remainder is mediated.** By head-output directions; by MLP
+  neurons beyond heads and beyond a learned same-space subspace at matched rank; or by none
+  (diffuse).
+- A pre-registered two-sided test with planted organisms and nulls decides; every outcome is
+  reportable. The word "community" appears only if the coverage screen (G2) passes.
+- Stated prior (from verified public cells, not V100 fp16): the most likely 4k answer is "rival
+  accounts suffice"; any neuron result likely needs 0.9375 removal or 16k / LongBench.
 
-Fixed regardless of Stage 4:
-- C1 is narrowed to: *does KV-eviction damage factor through causally validated neuron
-  communities beyond what attention heads explain, and which communities does each method family
-  starve?* The machinery (neuron-level QK/OV attribution) is cited as prior work.
-- C2 is an instrument: entry-granular causal benchmark with set-level tests, certified against the
-  physical-pruning harness. No "largest".
-- Fork A (C3) **as specified is withdrawn** (Stage 2 M14; LU-KV + EA removes its motivating
-  failure). Any successor must be a gain over LU-KV + EA under both budget modes.
-- Fork B (C4) is optional and secondary.
+**Contribution table (replaces RECOMMENDED_DIRECTION §1 table and MASTER §3 table):**
+| | Contribution | Status |
+|---|---|---|
+| **C1** (lead) | The two-axis audit above: rival-repair residual (Axis 1) and the two-sided, dimension-matched mediation test (Axis 2) | analysis; publishable on every branch |
+| **C2** (instrument) | Segment-aware oracle certified equal to the physical-pruning harness (G1b), and entry-granular causal labels with set-level tests | instrument; no "largest" |
+| **Rival-repair table** | Strongest training-free repairs of question-hidden eviction on one model family, with per-sub-task residuals | result; candidate for an early workshop paper |
+| C3 (fork A) | **Withdrawn as specified** (M14). A successor only if it beats LU-KV + EA under both budget modes | withdrawn |
+| C4 (fork B) | Neuron-mediated path in output-aware scoring | optional, deprioritised |
+
+**Venue (replaces the NeurIPS-unconditional wording):** NeurIPS 2027 main track only if the
+Phase 0 trigger holds: on fresh-seed pool G under V100 fp16, (i) the best-rival residual exceeds
+the measured noise floor in ≥ 2 task families with reachable n, (ii) Step 0 shows the residual is
+recoverable by a subset keep-set, (iii) a testable neuron arm remains. Otherwise TMLR (best fit),
+ICLR 2028 (late Sept 2027, estimated) with 16k / LongBench and a second model family, and an
+ICML 2027 workshop paper from the rival-repair table plus the coverage measurement. Novelty 4/10;
+main-track odds ≈ 10–20% overall (judgement, not data). The trigger's quantities (the margin
+above the noise floor, "reachable n" = n_max from the pool-G power pilot, and what counts as a
+"testable neuron arm") are **unset**; the owner fixes them in a flagged commit before the decision
+meeting.
+
+**Novelty wording (all files):** C1a and C1b_i are cited, not claimed. The one distinctive element
+is a restoration-based decomposition of KV-eviction damage over neuron units vs heads vs same-space
+subspaces — "not found within reach (moderate confidence); four close OpenReview papers and
+Afterglow's full text unread". No "first".
 
 ## 2. Oracle, relay, heads, nulls, data pools (Stage 2 kill-level fixes)
 
@@ -63,7 +105,11 @@ items in tier 2): F1 question/template/answer-prefix rows read full-prefill K/V;
 replays with earlier tail rows frozen; F3 tail starts at layer 1; F4 split_layer = 8 on a keep-set
 evicting only in layers 0–7; F5 position ids re-indexed in one pipeline only; F6 mask applied to
 the wrong query heads (h % 8 instead of h // 4). Anchor: B1-TF fed B1's own greedy tokens
-reproduces B1's generation-time logits row by row. Est. 5–10 V100-h.
+reproduces B1's generation-time logits row by row; the anchor must FAIL the common-mode faults
+F7 (a helper shared by B3 and B1-TF puts the answer prefix into the compressed segment) and F8
+(scored rows shifted by one). Power: the smallest F1 KL on needle-lost items must exceed τ by
+≥ 10×, otherwise tier 2 is redone in fp32. Strata are chosen with the harness, never with the
+replay under test. Est. 5–10 V100-h. (All from S2 M01, `raw/S2_verification_full.json`.)
 
 ### 2.3 New gate G3b — relay share (M02, M03)
 Before F, B, Δ or μ_f/Σ_f exist, on held-out half B: masks on answer positions only (D_ans), on
@@ -74,17 +120,134 @@ Q positions only (D_q), on both (D_both). Report the two-player Shapley split
 "read paths at the answer" are allowed only where the lower 95% bound of φ_dir/D_both ≥ 0.5;
 where φ_rel/D_both ≥ 0.2, the analysis must also run at Q positions.
 
-### 2.4 Head-level arm and gate G3-heads (M13, M14, M15)
+### 2.3b Axis 1 — rival-repair residual and Step 0 (S4 Change 1)
+- **Pilot (Phase 0, pool G, question hidden, 0.75 and 0.875 removed, per-item outputs, B1-TF
+  labels; est. 3–8 V100-h):** arms EA with uniform budgets as LU-KV's inner scorer (ε 0.02, sink 4,
+  window 1), LU-KV + EA, KVzip, KVzip+. The leaderboard AdaKV-EA row is an anchor only (different
+  scorer settings and allocation).
+- **Residual table (Phase 1, ≈ 25–35 cells, est. 8–15 V100-h):** the best rival per sub-task is
+  fixed on pool G and the residual is measured once on pool P. Afterglow runs only in the
+  query-aware regime. A 2×2 on the QA cells: question used for scoring (yes / no) × question K/V
+  computed before or after compression.
+- **Step 0 (before Axis 2):** an answer-aware subset keep-set search at the same budget splits
+  damage into "recovered by the search" (recoverable) and "not recovered by the search" (a lower
+  bound; possibly budget-limited). The search procedure is **unspecified** (flagged; to be fixed
+  before week 3). Positive control (must pass): on the same pool-G items, the search recovers at
+  least as much as LU-KV + EA's keep-set at the same budget; a search that loses to a fixed
+  published keep-set is broken. LU-KV's public 92.6 on niah_single_3 at 0.875 (leaderboard set,
+  pool P) only motivates this control; it is not its target.
+- Known engineering limits (verified by the council judge, KVPress main): `LUKVPress` keys curves
+  by press type, so `LUKVPress(AfterglowPress(...))` raises `KeyError`; `AfterglowPress` asserts
+  0 < γ < 1 and fails on negative scores (KeyDiff scores are negative).
+- Comparability rules (council): compare all arms at the same retained fraction (LU-KV's row for
+  0.875 actually removes 0.880); report DuoAttention by the fraction of **entries** removed, not of
+  heads; pin the kvpress commit and patch the model-id keys so one model load serves LU-KV and
+  DuoAttention (they key on different id strings); Holm across the hypothesis hierarchy.
+- Planted fault for the Afterglow wrapper: at γ = 1e-3 the keep-sets must be near-identical to
+  the unwrapped press within a pre-declared overlap tolerance (γ = 0 cannot run).
+- Pre-declared move: if no 4k residual exceeds the measured fp16 floor, go to 0.9375 removal
+  (verified cells: KVzip 74.37, KVzip+ 74.16) or to 16k / LongBench. The value-length arm (1 / 8 /
+  32 tokens) runs only if the pilot leaves a needle residual above the floor.
+- Secondary only: the retrieval-vs-readout taxonomy, with R defined by threshold (gate = 1.0: 57
+  groups) or by the continuous LU-KV curve or on half A; classes named "R-repairable /
+  non-R-repairable"; a size-matched random-complement null and a size-only null.
+- LU-KV curve regeneration is deferred; record which model and data built the shipped curves and
+  word any "rivals suffice" verdict conditionally on that.
+
+### 2.4 Axis 2 — two-sided, dimension-matched mediation test (S4 Change 2; replaces "G3-heads" as the primary)
+- **Space and rows:** restoration at the answer rows (and Q rows where G3b requires), in three
+  bands of four layers each, placed within layers ≤ 25 on pool G.
+- **Endpoint:** teacher-forced answer-token ΔNLL. Rec(arm) = share of an item's ΔNLL removed by
+  restoring the arm's units to their full-cache values. An item counts only if its ΔNLL exceeds a
+  margin above the measured fp16 floor (council proposal: 3 × the floor at the m-row tail shape;
+  unset until signed).
+- **Arms at matched rank k ∈ {8, 16, 32, 64, 128}:** (a) head-output directions; (b) **primary
+  unit arm: unclustered attribution-selected MLP neurons, fixed on pool G**; (c) certified
+  communities — secondary, only if G2 coverage passes; (d) **same-space PLS / PCA directions**
+  (non-neuron competitor; controls for fan-in); nulls: random neurons at matched depth, random
+  rotated directions, Goodfire's shuffled dictionary; ceilings: per-item oracle top-k, all neurons
+  in the band. Hubs excluded from every arm.
+- **Primary endpoint:** recovery at one rank r* fixed on pool G from the band-ceiling curves
+  (default 32); AUC secondary; full curves reported. Equivalence zone ±δ and a recovery floor,
+  both fixed in a flagged commit before pool P opens.
+- **Primary cells:** the residual after the best rival (§2.3b), fixed on pool G. Plain EA / SnapKV
+  failures are used only to validate the instrument (it must classify LU-KV-repairable needle
+  damage as head-sparse).
+- **Organisms (must be classified correctly before any real reading):** O1 head-sparse damage →
+  "heads suffice"; O2 cross-head integrator (neuron-aligned) → "neurons beyond heads"; O3 diffuse
+  damage → "not sparse". Plus: a rank-1 rotated-direction injection that PLS must recover; the
+  in-context-copy community zeroed, which neuron arms must recover; wrong-context restoration ≤ 0.05.
+- **Decision (at r* only; Holm over bands × strata; the k-curves are secondary):**
+  - *neurons beyond heads and beyond PLS*: the Holm-adjusted 95% CI lower bounds of both
+    Rec(neuron arm) − Rec(head arm) and Rec(neuron arm) − Rec(PLS arm) are > 0;
+  - *heads suffice*: the 90% CI of Rec(neuron arm) − Rec(head arm) lies inside ±δ **and** the head
+    arm recovers at least the floor;
+  - *diffuse*: every arm is below the floor;
+  - anything else is *inconclusive* (add data up to n_max, then report descriptively).
+- Space: the neuron arm restores k scalars of the MLP hidden activation (the `down_proj` input) at
+  the chosen rows, k split equally over the band's layers; PCA / PLS directions are fitted per
+  layer in that same space on pool G (components and ridge by cross-validation, whitening
+  declared); the head arm restores head-output directions (rank-1 principal directions of each
+  head's clean-minus-evicted output, fitted on pool G), counted one rank each.
+- **Phase placement:** organisms and power pilot in Phase 0 (pool G); the decisive held-out test
+  in Phase 1.
+- **Harmonised definitions (council):** one band definition within layers ≤ 25; one k grid; one
+  pool scheme; one endpoint; one row set (from G3b). The head arm states its rank (a whole KV group
+  is 4 × 128 = 512 directions per row) and is also run at matched rank; per-item oracle head sets
+  are an upper bound. No maximum is taken over unit families. A residual-stream-direction arm is
+  optional if the smoke test shows it is cheap.
+- **Void rule:** if O1–O3 or the planted rank-1 / rank-16 / neuron-sparse cases are misclassified,
+  the test is void and no Axis-2 reading is reported.
+- **Strata and n:** QA vs aggregation (cwe / fwe); needles only if non-empty after the best rival;
+  the moderator is exploratory unless powered. n is set from per-item damage measured on pool G
+  (oversampling damaged sub-tasks; powered on ΔNLL above the floor). The source of n (4k QA with
+  fresh seeds, 0.9375 removal, or 16k / LongBench) and n_max are declared before pool P opens; if
+  n_max cannot be reached the residual results are descriptive, as declared in advance.
+- **Dependencies:** needs G1b (oracle ≡ harness) and G3b (row set).
+- The owner signs δ, the floor, r*, bands, strata, the source of n and n_max in a flagged
+  `gates.yaml` commit before pool P opens; until then the harness refuses to evaluate the gate.
+
+### 2.4a Head-level arm (kept; feeds §2.4 arm (a))
 - **Rec_h**: per KV group (256 groups) and per query head in the top-16 groups chosen on pool G:
   (i) *unmask* — the group gets the full cache under M; (ii) *out-patch* — clean outputs of the
   group's heads patched at every tail position. Same items, methods, budgets and sub-tasks as
   Rec_f. External head sets: LU-KV's KVPress curve, DuoAttention gates.
-- **G3-heads**: nested, cross-validated incremental R² of the community profile given the head
-  profile for predicting D_T(M) on held-out contexts; pass = CI lower bound > 0.02 (new margin,
-  flagged). Must FAIL: a head-anchored readout dictionary (neurons chosen only by value-side
-  attribution from the heads carrying ≥ 80% of each community's B mass, same sizes) and Goodfire's
-  shuffled dictionary. If HRD passes, the statistic measures dimensionality, and the community
-  claim is withdrawn.
+- **G3-heads (secondary, descriptive)**: nested, cross-validated incremental R² of the neuron
+  profile given the head profile; reported, not decisive (the two-sided test in §2.4 decides).
+  The head-anchored readout dictionary and Goodfire's shuffled dictionary must fail it.
+- DuoAttention gates for Llama-3.1-8B-Instruct tie (57 KV groups exactly 1.0; 234 of 256 ≥ 0.5;
+  verified by the council judge), so a small "retrieval head" set cannot be taken from them;
+  report DuoAttention by its head-fraction budget and use LU-KV's curve as the head-level rival.
+
+### 2.4b Coverage screen G2 (S4 Change 3; replaces the truncated-prompt G2a/G2b as the community gate)
+- A unit covers an item only if it passes necessity AND sufficiency AND layer necessity at the
+  context-necessary first content token of the gold answer (located by teacher-forcing the clean
+  answer and skipping any preamble), on the Instruct model, with KL thresholds recalibrated on an
+  Instruct slice of pool G, a fixed resample-ablation donor rule, and the hub list asserted for the
+  Instruct model id.
+- Coverage split by Goodfire class, and reported as a share of damaged items. Nulls: shuffled
+  dictionary; matched random neurons.
+- Branches fixed in a flagged commit before any G2 result: pass → communities are arm (c);
+  fail → "drop community, keep neurons" (arm (b) stays primary); the word "community" leaves the
+  title and abstract.
+- Needs no oracle; runs in weeks 1–2. The fp16-vs-fp32 paired check on the released prompts
+  (G2-precision) stays as a precision test only.
+- Context (verified): 34 of 1,941 released communities are "retrieval and computation"; only two
+  are named copy units (180900: L23–27, 7 neurons, 135 prompts; 224555: main span L17–23,
+  24 neurons, 43 prompts — whole community 44 neurons over L15–29). Layers and sizes re-checked by
+  the lead from `index.json` (release 2026-11-12-4c7e9dd) on 2026-11-21.
+- **Positive control (must pass):** community 180900 ("copy the title term from earlier in the
+  document") on planted title-term copies, in chat format, at increasing distance. Needle answer
+  tokens are a coverage test, not a control.
+- Dose-response only on units that pass: planted sources plus source-mask and source-swap; grid
+  L ∈ {128, 1k, 4k} × d ∈ {16, 1k, 4k}, Instruct vs base. The old construction (b) (moving the
+  first part of a released prompt to distance d) is exploratory only.
+- P3 (full-prefix re-certification) is a CPU-only manifest-match pilot; it gets GPU time only if
+  the match rate is ≥ 0.99, there are ≥ ≈ 200 re-certified context-necessary pairs, and coverage
+  fails on Instruct but passes on base. Presses are called directly as context managers (the
+  pipeline always appends a suffix).
+- G2-precision is scoped to prompts of ≤ 121 tokens. A failed coverage screen is a reportable
+  finding. Cost est. 3–13 V100-h (seat estimates, unmeasured).
 
 ### 2.5 G3 rewrite (M04, M10, M17, M39)
 - Freeze halves A and B of the oracle set by hash, stratified by sub-task × length. Fix on half A
@@ -96,8 +259,10 @@ where φ_rel/D_both ≥ 0.2, the analysis must also run at Q positions.
   its CI lower bound exceeds the 95th percentile of each null.
 - **G3-matter**: mean KL recovered by restoring context-reading communities on baseline failures
   ≥ 0.30 (threshold unchanged) **and** CI lower bound above each null.
-- G3 passes only if G3-read AND G3-matter AND G3-heads pass, on the dictionary Phase 2 will load
-  (checked by hash).
+- These concentration checks are **secondary**: the G3 decision is the two-sided test of §2.4.
+  A community-level claim additionally requires G2 pass, arm (c) meeting the §2.4 "beyond heads
+  and beyond PLS" rule, and G3-read AND G3-matter passing with every null failing, on the
+  dictionary later phases will load (checked by hash).
 - Nulls (must fail): Goodfire's shuffled dictionary; size-, layer- and frequency-matched random
   neuron sets; the head-anchored readout dictionary; wrong-context controls. Positive control
   (must pass flagging): the in-context-copy community (L23–L27, ≈ 7 neurons).
@@ -110,36 +275,55 @@ Four pools, frozen by content hash before Phase 0, recorded in `configs/data_poo
 | **G** gates & design | RULER regenerated with fresh seeds (same generator settings), LooGLE; not LongBench | all gates; Δ, \|F\|, m, γ pooling, payload, aggregation, prior, fork, host, target sub-tasks |
 | **D** dev | fresh-seed RULER, separate split | λ, T |
 | **P** report | the leaderboard RULER-4k set, reserved-seed RULER-16k, all LongBench, SCBench etc. | reported results only, after freezing |
+Objects estimated for the audit (added after the council; all on **pool G**, halves A/B where a
+Phase 0 held-out check needs them): the best rival per sub-task × budget; Axis-2 arm membership
+(attribution-selected neurons, PCA / PLS directions, head-output directions); band placement; r*;
+proposals for δ and the floor; strata; n and n_max (power pilot); the G2 KL-threshold
+recalibration (Instruct slice) and the resample-ablation donor rule; the Step 0 search settings.
+External calibration data outside our pools (recorded, not controlled): DuoAttention gates (BookSum
+plus passkeys, verified by the council judge); LU-KV curves (model and data unknown — owner asks
+the authors).
+**G0 carve-out:** G0 reproduces public cells, so it runs on the leaderboard RULER-4k set (pool P).
+It runs published baselines only; it is read only for the harness verdict; its per-item outputs are
+sealed (hash recorded) and no design choice may read them; the best rival is chosen on pool G only.
+The public leaderboard aggregates are already known to us; this is stated wherever P results on
+those cells are reported.
 Rules: every estimated object and every design decision maps to exactly one pool; report-pool runs
 happen only after a freeze commit; any ablation that picks a design runs on G or D. Check:
 format-prior holdout — FunctionSet from E vs E + G, each evaluated once on P on pre-registered
-target sub-tasks; the claimed gain must exceed the measured inflation.
+target sub-tasks; the claimed gain must exceed the measured inflation (applies only if fork B or a
+fork-A successor revives the FunctionSet).
 
 ## 3. Gates file (second commit, flagged)
 
 ### 3.1 Global rules added to every gate
 One endpoint; n from a power calculation on pool G; contexts as the resampling unit; decision on
 the 95% CI bound (lower bound for "≥", upper for "≤"); Holm correction within a gate; a named null
-that must fail, with its result recorded; planted faults recorded; pool G only (never P); zones
-pass / fail / inconclusive (inconclusive → add data up to n_max, then fail).
+that must fail, with its result recorded; planted faults recorded; pool G only (never P), except
+G0 under the carve-out of §2.6; zones pass / fail / inconclusive (inconclusive → add data up to
+n_max, then fail); a gate with an unset threshold cannot be evaluated.
 
 ### 3.2 Flagged threshold and rule changes
 | Gate | Change | Reason (source) |
 |---|---|---|
 | all | point estimates → 95% CI bounds | M19, M20 |
-| G0 | tolerance capped at 2.0 points; reference cells added: LU-KV+EA 0.75 (95.06), LU-KV+EA 0.875 (91.83), EA 0.875 (45.13); sub-task floors niah_single_3 / niah_multikey_3 ≥ 95 at 0.75 and ≥ 87 at 0.875 for LU-KV+EA | M22, M14 (values recomputed by the lead from `metrics.json`) |
-| G1 | add precision@k on the top-decile entries (k = 1% of entries) ≥ 0.5 alongside Spearman | M23 |
+| G0 | tolerance capped at 2.0 points; reference cells added: LU-KV+EA 0.75 (95.06), LU-KV+EA 0.875 (91.83), EA 0.875 (45.13), KVzip+ 0.875 (93.35; cross-run vs KVzip); KeyDiff 0.75 (72.90, agent-reported; no recomputation recorded) leaves G0 with KeyDiff's move to the appendix — nine gating cells; sub-task floors niah_single_3 / niah_multikey_3 ≥ 95 at 0.75 and ≥ 87 at 0.875 for LU-KV+EA | M22, M14, S4 Change 1 (LU-KV/EA values recomputed by the lead from `metrics.json`; KVzip+ verified by the council judge at Space commit e81fc403a5; every leaderboard cell ran with flash_attention_2, dtype auto) |
+| G2 floor; Axis-2 δ, floor, r*, bands, strata, n source, n_max; venue-trigger margin, "reachable n", "testable neuron arm"; Step 0 search procedure | **unset** in this commit; set in later flagged commits (G2: before any G2 result; Axis 2: before pool P opens; trigger: before the decision meeting; Step 0: before week 3); the harness refuses to evaluate a gate with an unset threshold | S4; advisor review of this spec |
+| G3 in Phase 0 (pilot) | three outcomes: instrument valid (O1–O3 and planted cases classified correctly; wrong-context restoration ≤ 0.05) and n_max reachable → proceed to the Phase 1 decisive test; any organism or planted case misclassified → Axis 2 void (report Axis 1 only, or fix and re-run the pilot); n_max unreachable → Axis 2 descriptive only and venue-trigger item (iii) fails | S4 Change 2; advisor review |
+| G1 | add precision@k and Spearman within the top 1% of entries by exact damage; the first-order map must beat attention × ‖W_O v‖ there by a margin (unset); planted fault: a sign-flipped map must fail. (An earlier draft of this row said "precision@k ≥ 0.5"; that number had no source and is withdrawn.) | M23 (Referees A and B) |
 | G1b | new | M01 |
-| G2a | redesigned: paired fp16 vs fp32 on the same released (truncated) prompts; threshold 0.80 unchanged | S3 (prompts truncated) |
-| G2b | redesigned: paired Instruct vs base, both fp16; threshold 0.60 unchanged; 0.30–0.60 = inconclusive → only communities that transfer are used, claims scoped | S3, M25 |
-| G3 | rewritten as §2.5; numeric thresholds unchanged; nulls, halves, denominator, AND rule added | M04 |
-| G3b, G3-heads | new (G3-heads margin 0.02 is new) | M02, M13 |
-| G4 | allocation held identical across arms + an allocation-only arm; target sub-tasks pre-registered: niah_single_3, niah_multikey_3, cwe | M12 |
-| G5 | all-of rule explicit; evaluated on heads not selected by the method; k = needle span length | M26 |
-| G6 | community claim requires R5 − R4 ≥ 0 (was ≥ −0.01); primary endpoint overall R2 − R1 ≥ 0.05, layers 0–15 secondary | M27 |
+| G2a → G2-precision | redesigned: paired fp16 vs fp32 on the same released (truncated) prompts; threshold 0.80 unchanged; now a precision test only | S3 (prompts truncated) |
+| G2b → G2 coverage screen | replaced by §2.4b; the old 0.60 / 0.30 transfer thresholds are retired; the coverage floor and branches are set in a flagged commit **with owner sign-off before any G2 result** | S3, M25, S4 Change 3 |
+| G3 | becomes the two-sided mediation test (§2.4); Phase 0 runs its organisms and power pilot on pool G, the decisive held-out test is Phase 1. The old concentration criteria (≥ 0.50 share, ≥ 0.30 recovery) are kept as secondary checks with nulls, halves and the all-neuron denominator (§2.5) | M04, S4 Change 2 |
+| G3b | new (relay share) | M02 |
+| G3-heads | new, secondary / descriptive (margin 0.02, flagged) | M13 |
+| G4 | the fork-A routing ceiling is **retired** with fork A; replaced by G4-residual: the rival-repair pilot and Step 0 (§2.3b), which also define the venue trigger | M12, M14, S4 Change 1 |
+| G5 | **retired** with fork A | M14 |
+| G6 | deferred with fork B (optional); if run, community claim requires R5 − R4 ≥ 0 (was ≥ −0.01); primary endpoint overall R2 − R1 ≥ 0.05 | M27 |
 | G7, G8 | moved out of Phase 0 | S3 cuts |
-| success: fork A | marked withdrawn as specified | M14 |
-| success: fork B | Behavior-Preserving re-implementation must match two paper cells within 1.0 point, else margin raised to 2.5 | M32 |
+| success: fork A | withdrawn as specified | M14 |
+| success: fork B | if run: the Behavior-Preserving re-implementation must reproduce ≥ 4 cells of the original table within ±1.0, including its full-cache anchor, or fork B's end-task claim is dropped; the margin becomes the re-implementation error + 1.5 (was a flat 1.5) | M32 (Referee A's fix and check, verbatim in substance; corrects an earlier draft of this row) |
+| success: C1 | replaced by the two-sided decision rule of §2.4 (every branch reportable) | S4 |
 
 ## 4. Baselines — cut to 8 (+ references)
 
@@ -148,23 +332,39 @@ References (not counted): full cache; random.
 |---|---|---|---|---|
 | 1 | StreamingLLM | structural (sinks + window) | both | KVPress |
 | 2 | SnapKV | observation-window attention | question visible | KVPress |
-| 3 | Expected Attention | analytic future query | question hidden | KVPress |
-| 4 | **LU-KV + Expected Attention** | head-level allocation (mandatory) | question hidden | KVPress |
-| 5 | **DuoAttention** (released gates) | head-level retrieval/streaming | both | KVPress |
+| 3 | Expected Attention (uniform budgets, ε 0.02, sink 4, window 1) | analytic future query | question hidden | KVPress |
+| 4 | **LU-KV + Expected Attention** | head-level allocation (mandatory rival) | question hidden | KVPress |
+| 5 | **DuoAttention** (released gates; reported by head-fraction budget) | head-level retrieval/streaming | both | KVPress |
 | 6 | KVzip | reconstruction | question hidden | KVPress |
-| 7 | KeyDiff | key geometry | question hidden | KVPress |
-| 8 | Behavior-Preserving KV | output-aware (direct path) | question visible | re-implemented |
-Appendix only: SubKV (v1, re-run once in the new harness). Dropped from main tables: KVzip+,
+| 7 | **KVzip+** | reconstruction with output normalisation (rival repair for aggregation) | question hidden | KVPress |
+| 8 | Behavior-Preserving KV (**conditional**: main table only if fork B runs; otherwise the question-visible appendix table) | output-aware (direct path) | question visible | re-implemented |
+Rival-repair wrapper, not a standalone baseline: Afterglow, query-aware regime only, anchored on
+the leaderboard's `critical_adakv_snapkv_afterglow` cell.
+**Owner decision (flagged):** KVzip+ replaces KeyDiff in the 8 on the council's recommendation
+(KVzip+ cwe 93.94 vs KVzip 84.34 at 0.875, verified cells); KeyDiff moves to the appendix.
+Appendix only: SubKV (v1, re-run once in the new harness), KeyDiff. Dropped from main tables:
 EchoPress, KVgrad, KVzap, Compactor, CriticalKV, DropKV, PyramidKV, Ada-KV, HeadKV, CAKE, LaProx,
 TOVA, Knorm, ChunkKV, R-KV, BeaconKV, ThinKV. `ObservedAttentionPress` and `KVComposePress` are
 not used (memory, S3).
 
-## 5. Phase 0 order (four places must agree)
-Weeks as in `review/S3_FEASIBILITY_REPORT.md` §3: W1 smoke test + segment-aware oracle + G2a +
-harness setup (gates commit first); W2 G1, G2b, G0 (incl. LU-KV + EA); W3 G1b; W4 G3, G3b,
-G3-heads on half B; W5 buffer + decision meeting (+ G4 only if G3 passes). G6 after G3; G7, G8
-out of Phase 0. Places: `MASTER_RESEARCH_PLAN.md` §4, `EXPERIMENTAL_PLAN.md` §2,
-`ARCHITECTURE.md` §7, `RECOMMENDED_DIRECTION.md` §6.
+## 5. Phase 0 order (four places must agree) — G2/G3 right after G0/G1
+| Week | Card A | Card B | Card C | Decided |
+|---|---|---|---|---|
+| 1 | Smoke test; segment-aware oracle build | G2 coverage screen part 1 (Instruct recalibration slice; G2-precision paired fp16/fp32) | KVPress env; harness B1; G0 cells | gates commit (flagged) lands first; G2-precision |
+| 2 | G1 (replay vs naive) and fp16 noise floor | G2 coverage screen part 2 (nulls; branches) | G0: nine cells incl. LU-KV + EA 0.75/0.875, EA 0.875, KVzip, KVzip+ | **G0, G1, G2** |
+| 3 | G1b with planted faults F1–F6 | G3b relay split pilot (pool G) | G4-residual pilot (8 cells) + Step 0 pilot | **G1b, G3b** |
+| 4 | G3 organisms O1–O3 and power pilot (pool G) | G3 secondary concentration checks with nulls (half B of pool G) | spare / reruns | **G3 (pilot), G4-residual** |
+| 5 | Buffer; decision meeting with the venue trigger | | | decision |
+Why G1b and G3b sit between G2 and G3: the G3 pilot depends on both (G1b certifies the oracle that
+G3's restoration uses; G3b fixes the row set). G4-residual (week 3) defines the residual cells
+that G3's primary test uses. Nothing else (no method work, no G5–G8) sits between G0/G1 and G2/G3.
+**The decisive held-out G3 test is no longer in Phase 0**: Phase 0 runs only the G3 pilot
+(organisms, instrument validation, power), with three outcomes (§3.2); the decisive test runs on
+pool P in Phase 1.
+Out of Phase 0 (council): the full rival factorial, KeyDiff × Afterglow, LU-KV curve regeneration,
+construction (b) of the old G2, P3 GPU work; G6 (fork B) deferred; G7, G8 out. Places:
+`MASTER_RESEARCH_PLAN.md` §4, `EXPERIMENTAL_PLAN.md` §2, `ARCHITECTURE.md` §7,
+`RECOMMENDED_DIRECTION.md` §6.
 
 ## 6. Feasibility fixes (S3)
 - `EXPERIMENTAL_PLAN.md` §0 and `ARCHITECTURE.md` B0: the SDPA GQA fix (patch `use_gqa_in_sdpa`
@@ -202,4 +402,23 @@ out of Phase 0. Places: `MASTER_RESEARCH_PLAN.md` §4, `EXPERIMENTAL_PLAN.md` §
 - Confirm a ≥ 128 GB Linux host for the census.
 - A person with a browser fetches the four blocked OpenReview papers (t8K5QVa4lU, IhsolEaSIb,
   eAMLpW74rV, mzHYHjcJev) before the novelty claims are finalised.
-- **[S4]** central claim and venue.
+- Confirm the council's reframed central claim (§1) and the conditional venue rule.
+- Confirm KVzip+ replacing KeyDiff in the 8 baselines (§4).
+- Approve the Phase 0 displacement list (§5).
+- Also fetch Afterglow's full text (w2RJU9nP89).
+- Ask the LU-KV authors which model (base or Instruct) and data built the shipped curves; any
+  "rivals suffice" verdict is worded conditionally until then.
+- Decide whether to publish the rival-repair table early as a workshop paper (Goodfire race).
+- GPU access (SSH pending) for the smoke test, the per-item fp16 noise floor and V100 reproduction
+  of the anchor cells.
+- Fix the unset quantities (§3.2): the G2 coverage floor and branches; Axis-2 δ, floor, r*, band
+  placement, strata, source of n and n_max; the venue-trigger margin, "reachable n" and
+  "testable neuron arm"; the Step 0 search procedure.
+
+## 9. Wording correction carried from Stage 4
+- Wu et al. (2404.15574) **do** argue in their full text that compression methods fail by removing
+  retrieval heads (Introduction; read by the lead) — keep that sentence, adding "supported by head
+  masking, not by eviction experiments". The council judge's "contradicted" verdict on it was based
+  on the abstract only and is overruled.
+- Afterglow (w2RJU9nP89, abstract only) already gives a span-by-head account of query-aware needle
+  failures; cite it next to LU-KV wherever needle failures are explained.
