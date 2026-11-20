@@ -207,12 +207,16 @@ Optional earlier output: a short analysis paper from Phase 1 to an interpretabil
 5. **Are the 3–4 V100s dedicated to this project?** The old scripts pin `cuda:4` and `cuda:5`,
    which suggests a shared machine. At half availability the plan fits only at the low end of its
    estimates, and the priority list in `EXPERIMENTAL_PLAN.md` §2 starts cutting.
+   *Status (2026-11-20): open. The owner will provide SSH access to the GPU server later; card
+   availability will be checked there (`nvidia-smi`) as part of the smoke test (step 0.0).*
 6. **Venue given the hardware.** Two 7–8B model families and contexts ≤ 16k fall below the usual
    main-track depth for a *method* claim (3–5 models, often 70B, 32k–128k). Options: (a) keep
    NeurIPS 2027, lead with the analysis, accept the scale objection; (b) target ICLR 2028 (late
    September 2027, estimated) and seek larger-GPU time for the scale experiments only; (c) aim the
    analysis at TMLR or the EMNLP interpretability track. My recommendation is (a), deciding
    between (a) and (b) at the Phase 0 decision meeting once real costs are known.
+   *Status (2026-11-20): **accepted** by the owner — NeurIPS 2027, analysis-led; revisit (b) at the
+   Phase 0 decision meeting.*
 
 ---
 
