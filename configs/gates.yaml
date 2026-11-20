@@ -1,93 +1,261 @@
-# Pre-registered go/no-go gates for Phase 0, and success criteria for the method.
+# Pre-registered go/no-go gates for Phase 0, and success criteria.
 #
-# Transcribed VERBATIM from research/RECOMMENDED_DIRECTION.md §6 and research/EXPERIMENTAL_PLAN.md §10
-# as of 2026-11-20 (commit after e3b3fd5/24abeba). No threshold here has been changed from those documents.
-# Status: DRAFT — the project owner has not yet confirmed these thresholds (MASTER_RESEARCH_PLAN.md §6, decision 4).
-# Rule: thresholds are fixed BEFORE any gated result is computed. Any later change is a separate, flagged commit
-# that states the change, the reason, and that it was made before the affected result was seen.
+# VERSION 2 — FLAGGED CHANGE COMMIT (2026-11-21).
+# Version 1 (commit 7a17be4) was a verbatim transcription of RECOMMENDED_DIRECTION.md §6 and
+# EXPERIMENTAL_PLAN.md §10. Version 2 applies research/review/S5_CHANGE_SPEC.md §3 (Stage 2 referee
+# issues, Stage 3 feasibility, Stage 4 council). EVERY changed, added, retired or unset value is
+# listed in `changes:` at the end of this file, with the reason and the source. Values that are not
+# listed there are unchanged from version 1. Retired values are kept in `retired:` rather than
+# deleted.
+# No experiment has been run, so every change was made before any affected result was seen.
+# Status: DRAFT — the project owner has not confirmed these thresholds (MASTER_RESEARCH_PLAN.md §6).
+# Rule: thresholds are fixed BEFORE any gated result is computed. Any later change is a separate,
+# flagged commit that states the change, the reason, and that it was made before the affected
+# result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
 
-version: 1
+version: 2
 status: draft-unconfirmed
+supersedes: "version 1, commit 7a17be4"
 model: meta-llama/Llama-3.1-8B-Instruct
-oracle_contexts: 300          # Phase 0 oracle set size (RULER-4k/16k subsets, LongBench subset, plain documents)
+pools: configs/data_pools.yaml   # E / G / D / P; gates use pool G only (G0 carve-out below)
+oracle_contexts: 300   # unchanged size; now drawn from pool G (v1 listed a LongBench subset, which is report-only pool P)
+
+global_rules:          # S5 §3.1; apply to every gate unless the gate says otherwise
+  endpoint: "exactly one primary endpoint per gate"
+  sample_size: "n from a power calculation on pool G; resampling unit = context; inconclusive -> add data up to n_max, then fail"
+  decision: "on the 95% CI bound: lower bound for '>=' criteria, upper bound for '<=' criteria"
+  multiplicity: "Holm within a gate"
+  null_must_fail: "every gate names a null that must fail; its result is recorded with the gate result"
+  planted_faults: "recorded with the gate result"
+  pool: "pool G only, never P (exception: G0_harness carve-out)"
+  zones: [pass, fail, inconclusive]
+  unset: "a gate with an unset value cannot be evaluated"
 
 gates:
   G0_harness:
     test: >
-      fp16-vs-fp32 check on 50 samples (V100 has no bf16); then reproduce six KVPress leaderboard cells:
-      full cache; SnapKV 0.5 question-hidden and question-visible; Expected Attention 0.75; KVzip 0.875; KeyDiff 0.75.
-    reference_cells:            # RULER-4k, Llama-3.1-8B-Instruct, fraction removed; leaderboard metrics.json
-      no_press: 95.69           # recomputed from metrics.json
-      snapkv_0.50_hidden: 69.66 # recomputed
-      snapkv_0.50_visible: 88.90 # recomputed
-      expected_attention_0.75: 75.94 # recomputed
-      kvzip_0.88: 92.80         # recomputed
-      keydiff_0.75: 72.90       # agent-reported, not recomputed
-    pass: "each cell within ±1.0 point, or within the fp16-vs-fp32 difference plus 1.0 if that is larger"
+      fp16-vs-fp32 check on 50 samples (V100 has no bf16); then reproduce nine KVPress leaderboard cells
+      (RULER-4k, Llama-3.1-8B-Instruct, fraction removed) on V100 in fp16 with SDPA, with sub-task scores.
+    pool: P
+    carve_out: >
+      G0 reproduces public cells, so it runs on the leaderboard RULER-4k set (pool P). It runs published
+      baselines only, is read only for the harness verdict, and its per-item outputs are sealed (hash recorded);
+      no design choice may read them. The best rival is chosen on pool G only.
+    reference_cells:                    # leaderboard metrics.json (mean of 13 sub-task string_match values)
+      no_press: 95.69                   # recomputed by the lead
+      snapkv_0.50_hidden: 69.66         # recomputed by the lead
+      snapkv_0.50_visible: 88.90        # recomputed by the lead
+      expected_attention_0.75: 75.94    # recomputed by the lead
+      expected_attention_0.875: 45.13   # NEW in v2; recomputed by the lead
+      lukv_ea_0.75: 95.06               # NEW in v2; recomputed by the lead
+      lukv_ea_0.875: 91.83              # NEW in v2; recomputed by the lead; LU-KV's 0.875 row removes 0.880
+      kvzip_0.88: 92.80                 # recomputed by the lead
+      kvzip_plus_0.875: 93.35           # NEW in v2; verified by the council judge (Space commit e81fc403a5); cross-run vs KVzip
+    subtask_floors:                     # NEW in v2 (S2 M14, Referee A)
+      lukv_ea_0.75:  {niah_single_3: 95, niah_multikey_3: 95}
+      lukv_ea_0.875: {niah_single_3: 87, niah_multikey_3: 87}
+    pass: >
+      each cell within ±1.0 point, or within the fp16-vs-fp32 difference plus 1.0 if that is larger,
+      CAPPED AT 2.0 points; and the LU-KV + EA sub-task floors met
+    ci_rule_note: "G0 compares full-set scores with published full-set scores; the CI-bound rule does not apply"
+    provenance_note: "every leaderboard cell ran with flash_attention_2 and dtype auto; V100 runs SDPA in fp16 (S3 §1 fix)"
     on_fail: "fix the harness; nothing else proceeds"
 
   G1_oracle:
     test: "mask-aware replay vs naive recomputation; first-order map vs sampled exact knockouts; KL in fp32"
     pass:
-      replay_kl_abs_diff_max: 1.0e-3
-      first_order_vs_exact_spearman_min: 0.7
+      replay_kl_abs_diff_max: 1.0e-3                # unchanged
+      first_order_vs_exact_spearman_min: 0.7        # unchanged
+      top1pct_stratum:                              # NEW in v2 (S2 M23)
+        stratum: "top 1% of entries by exact damage"
+        report: [precision_at_k, spearman]
+        must_beat: "attention x ||W_O v|| on the same stratum"
+        margin: unset                               # set in a flagged commit before G1 runs
+    planted_faults_must_fail: ["sign-flipped first-order map"]
     on_fail: "use sampled exact knockouts only"
 
-  G2a_precision:
-    test: "released communities re-tested on the BASE model in fp16 with their own example prompts"
+  G1b_oracle_equals_harness:            # NEW in v2 (S2 M01)
+    test: "segment-aware replay (B3) vs the harness's physically pruned, teacher-forced pass (B1-TF)"
+    tier1:
+      model: "small Llama-architecture model (>= 10 layers, GQA), fp64, through the real KVPress path"
+      clean_max_per_row_kl_max: 1.0e-10
+      planted_faults_fail_on: "every item"
+    tier2:
+      model: "Llama-3.1-8B-Instruct, fp16 on both sides, KL in fp32"
+      tau: "max(1e-3, 10 x q99.9 of the per-row KL between two B1-TF computations of the same thing)"
+      items_min: 200                    # context-necessary items
+      regimes: [question_hidden, question_visible]
+      budget_modes: [masked_nonuniform, uniform_physical]
+      keep_sets: [sinks_only, ea_0.75, ea_0.875, lukv_ea_0.875, kvzip_0.875, one_uniform_physical_press]
+      pass: "99th-percentile answer-token KL <= tau"
+      planted_faults_fail_share_of_needle_lost_items_min: 0.90
+      power: "smallest F1 KL on needle-lost items must exceed tau by >= 10x, else tier 2 is redone in fp32"
+    planted_faults:                     # each must FAIL
+      F1: "question/template/answer-prefix rows read full-prefill K/V"
+      F2: "single-row replays with earlier tail rows frozen"
+      F3: "tail starts at layer 1"
+      F4: "split_layer = 8 on a keep-set evicting only in layers 0-7"
+      F5: "position ids re-indexed in one pipeline only"
+      F6: "mask applied to the wrong query heads (h % 8 instead of h // 4)"
+    anchor:
+      test: "B1-TF fed B1's own greedy tokens reproduces B1's generation-time logits row by row"
+      common_mode_faults_must_fail:
+        F7: "a helper shared by B3 and B1-TF puts the answer prefix into the compressed segment"
+        F8: "scored rows shifted by one"
+    strata_rule: "strata chosen with the harness, never with the replay under test"
+    on_fail: "B3 may not label anything; fix the oracle"
+
+  G2_precision:                         # RENAMED from G2a_precision; now a precision test only
+    test: >
+      paired fp16 vs fp32 on the SAME released (truncated) community prompts, base model;
+      scoped to prompts of <= 121 tokens
     pass:
-      share_reproducing_source_necessity_min: 0.80
+      share_reproducing_source_necessity_min: 0.80  # unchanged
     on_fail: "fp16 unsafe for attribution and tests: use fp32 for the target-position tail"
 
-  G2b_transfer:
-    test: "same tests on the INSTRUCT model"
-    pass:
-      share_passing_necessity_on_half_their_prompts_min: 0.60
-    on_fail_below: 0.30
-    on_fail: "targeted discovery on Instruct before any community claim"
-
-  G3_concentration:
+  G2_coverage:                          # NEW in v2; replaces G2b_transfer as the community gate (S4 Change 3)
     test: >
-      share of long-range input attribution carried by the top 10% of communities;
-      KL recovered by restoring context-reading communities on a baseline's failures
+      a unit covers an item only if it passes necessity AND sufficiency AND layer necessity at the
+      context-necessary first content token of the gold answer (teacher-forced clean answer, preamble skipped),
+      on Llama-3.1-8B-Instruct; KL thresholds recalibrated on an Instruct slice of pool G; resample-ablation donor
+      rule fixed on pool G; hub list asserted for the Instruct model id. Coverage reported by Goodfire class and
+      as a share of damaged items.
+    nulls_must_fail: [goodfire_shuffled_dictionary, matched_random_neurons]
+    positive_control: "community 180900 on planted title-term copies, chat format, increasing distance (must pass)"
     pass:
-      top10pct_share_of_longrange_attribution_min: 0.50
-      mean_kl_recovered_by_restoration_min: 0.30
-    on_fail: "programme falsified -> C2 (benchmark) only"
+      coverage_floor: unset             # set WITH OWNER SIGN-OFF in a flagged commit BEFORE any G2 result
+    branches:
+      pass: "certified communities enter G3_mediation as arm (c), secondary"
+      fail: >
+        drop community, keep neurons: the unclustered attribution-selected neuron arm stays primary;
+        the word 'community' leaves the title and abstract; the failed screen is a reportable finding
 
-  G4_routing_ceiling:
+  G3b_relay:                            # NEW in v2 (S2 M02, M03)
     test: >
-      keep-sets built from (a) realised prompt-end attention and (b) realised decode-step attention, each vs
-      Expected Attention's keep-set; question hidden; 0.75 removed; reported per RULER sub-task
-    pass: "(b) gives oracle damage <= 0.5x Expected Attention's AND closes >= 50% of the gap to KVzip on the subset"
-    on_fail: "(b) fails: drop fork A. If (a) alone closes the gap, the effect is question visibility and fork A's premise is wrong"
+      on half B of pool G, before F, B, Delta or mu/Sigma exist: eviction masks applied to answer positions only
+      (D_ans), to question/template positions only (D_q), and to both (D_both); two-player Shapley split
+      phi_dir = 0.5*(D_ans + D_both - D_q), phi_rel = 0.5*(D_q + D_both - D_ans), and the interaction;
+      per sub-task x regime; >= 50 context-necessary items per family
+    validation_must_classify_correctly: ["hand-wired 2-layer CPU circuits: relay", "direct", "redundant", "synergistic"]
+    rule:
+      answer_read_path_claims_allowed_if_phi_dir_share_lower95_min: 0.5
+      q_position_analysis_required_if_phi_rel_share_min: 0.2
 
-  G5_function_conditioning:
-    test: "predicted vs realised attention per head; precision@k on needle keys within a head"
+  G3_mediation:                         # NEW in v2: the G3 DECISION (two-sided, dimension-matched; S4 Change 2)
+    depends_on: [G1b_oracle_equals_harness, G3b_relay, G4_residual]
+    phase0_pilot:                       # pool G; this is all of G3 that runs in Phase 0
+      tests:
+        - "organisms: O1 head-sparse -> 'heads suffice'; O2 cross-head integrator -> 'neurons beyond heads'; O3 diffuse -> 'not sparse'"
+        - "planted rank-1 / rank-16 / neuron-sparse cases classified correctly"
+        - "rank-1 rotated-direction injection that the PLS arm must recover"
+        - "in-context-copy community zeroed, which the neuron arms must recover"
+        - "power pilot: per-item damage on pool G -> n and n_max"
+      wrong_context_restoration_max: 0.05
+      outcomes:
+        proceed: "instrument valid and n_max reachable -> decisive test in Phase 1 on pool P"
+        void: "any organism or planted case misclassified -> Axis 2 void (report Axis 1 only, or fix and re-run the pilot)"
+        descriptive: "n_max unreachable -> Axis 2 descriptive only; venue-trigger item (iii) fails"
+    phase1_decisive:
+      pool: "P, after the freeze commit"
+      endpoint: "Rec at r*: share of an item's teacher-forced answer-token dNLL removed by restoring the arm"
+      arms:
+        a_heads: "head-output directions (rank-1 principal directions of each head's clean-minus-evicted output, fitted on pool G), one rank each; whole KV groups reported with rank stated (4 x 128 = 512 per row)"
+        b_neurons_primary: "unclustered attribution-selected MLP neurons (down_proj input), fixed on pool G"
+        c_communities_secondary: "certified communities; only if G2_coverage passes"
+        d_pls_pca: "same-space PLS / PCA directions, fitted per layer on pool G (CV; whitening declared)"
+      nulls_must_fail: [random_neurons_matched_depth, random_rotated_directions, goodfire_shuffled_dictionary]
+      ceilings: [per_item_oracle_top_k, all_neurons_in_band]
+      hubs: excluded_from_every_arm
+      no_max_over_unit_families: true
+      k_grid: [8, 16, 32, 64, 128]      # curves are secondary
+      r_star: unset                     # fixed on pool G from the band-ceiling curves (council default 32)
+      delta: unset                      # equivalence margin
+      recovery_floor: unset
+      bands: unset                      # three bands of four layers each, within layers <= 25, placed on pool G
+      strata: unset                     # proposal: QA vs aggregation (cwe/fwe); needles only if non-empty after the best rival
+      n_source: unset                   # 4k QA with fresh seeds, 0.9375 removal, or 16k / LongBench
+      n_max: unset
+      item_margin_over_fp16_floor: unset  # council proposal: 3 x the floor at the m-row tail shape
+      multiplicity: "Holm over bands x strata, at r* only"
+      decision:
+        neurons_beyond_heads_and_pls: "Holm-adjusted 95% CI lower bounds of Rec(b) - Rec(a) and Rec(b) - Rec(d) both > 0"
+        heads_suffice: "90% CI of Rec(b) - Rec(a) inside +/- delta AND Rec(a) >= recovery_floor"
+        diffuse: "every arm below recovery_floor"
+        inconclusive: "anything else -> add data up to n_max, then report descriptively"
+    unset_values_signed_before: "pool P opens (owner, flagged commit)"
+
+  G3_concentration_secondary:           # was G3_concentration (the v1 G3 decision); now SECONDARY
+    test: >
+      G3-read: share of centred, sink-excluded long-range direct-path input attribution into all MLP neurons in
+      layers 0-29 carried by the top 10% of communities. G3-matter: KL recovered by restoring context-reading
+      communities on a baseline's failures. Fit on half A of pool G; evaluate on half B; paired bootstrap 95% CI.
     pass:
-      spearman_gain_over_expected_attention_on_context_reading_heads_min: 0.10
-      spearman_gain_over_each_proxy_control_min: 0.03
-      precision_at_k_gain_points_min: 10
-    proxy_controls: [offline_single_gaussian, longrange_gaussian, query_clusters_kmeans_or_fps, head_weights_only]
-    on_fail: "proxies match -> the proxy is the method, communities only explain it; head selection only -> drop"
+      top10pct_share_of_longrange_attribution_min: 0.50   # unchanged
+      mean_kl_recovered_by_restoration_min: 0.30          # unchanged
+      above_null: "CI lower bound above the 95th percentile of each null"
+    nulls_must_fail: [goodfire_shuffled_dictionary, size_layer_frequency_matched_random_neurons, head_anchored_readout_dictionary, wrong_context]
+    positive_control: "in-context-copy community (L23-L27, 7 neurons) must be flagged"
+    role: >
+      secondary; any community-level claim requires G2_coverage pass, arm (c) meeting the G3_mediation
+      'beyond heads and beyond PLS' rule, AND this gate passing with every null failing, on the dictionary
+      later phases load (checked by hash)
+    on_fail: "no community-level claim"
 
-  G6_mlp_path:
+  G3_heads_secondary:                   # NEW in v2 (S2 M13); descriptive, not decisive
+    test: "nested, cross-validated incremental R^2 of the neuron profile given the head profile, on held-out contexts"
+    margin: 0.02
+    nulls_must_fail: [head_anchored_readout_dictionary, goodfire_shuffled_dictionary]
+
+  G4_residual:                          # NEW in v2; replaces G4_routing_ceiling (retired with fork A); S4 Change 1
+    pilot:
+      pool: G
+      regime: question_hidden
+      budgets_removed: [0.75, 0.875]
+      arms:
+        - "expected_attention, uniform budgets, as LU-KV's inner scorer (eps 0.02, sink 4, window 1)"
+        - lukv_expected_attention
+        - kvzip
+        - kvzip_plus
+      labels: "B1-TF, per-item outputs"
+    step0:
+      search_procedure: unset           # specified before Phase 0 week 3 (flagged)
+      positive_control: "on the same pool-G items the search recovers at least as much as LU-KV + EA's keep-set at the same budget (must pass)"
+      reading: "'not recovered by the search' is a lower bound on recoverability, never 'unrecoverable'"
+    afterglow_wrapper:
+      regime: question_visible_only
+      planted_fault: "at gamma = 1e-3, keep-sets near-identical to the unwrapped press within a pre-declared overlap tolerance"
+      overlap_tolerance: unset
+    comparability:
+      - "same retained fraction across arms (LU-KV's 0.875 row removes 0.880)"
+      - "DuoAttention reported by fraction of entries removed, not of heads"
+      - "kvpress commit pinned; model-id keys patched so one model load serves LU-KV and DuoAttention"
+    best_rival: "fixed per sub-task x budget on pool G; measured once on pool P in Phase 1"
+    multiplicity: "Holm across the hypothesis hierarchy"
+    pre_declared_move: "if no 4k residual exceeds the measured fp16 floor: 0.9375 removal, or 16k / LongBench"
+    venue_trigger:                      # evaluated at the Phase 0 decision meeting
+      residual_above_noise_floor_task_families_min: 2
+      residual_margin_over_noise_floor: unset
+      reachable_n: unset                # = n_max from the pool-G power pilot
+      testable_neuron_arm: unset
+      step0_recoverable_required: true
+
+  G6_mlp_path:                          # DEFERRED with fork B (optional; not in Phase 0)
     test: "oracle agreement along the reader ladder R0-R7"
     pass:
-      r2_minus_r1_spearman_overall_min: 0.05      # OR the layers 0-15 criterion below
-      r2_minus_r1_spearman_layers_0_15_min: 0.10
+      r2_minus_r1_spearman_overall_min: 0.05              # unchanged value; now the ONLY primary endpoint (v1 had 'OR' layers 0-15)
+      r2_minus_r1_spearman_layers_0_15_min: 0.10          # unchanged value; now SECONDARY, reported only
       community_claim:
-        r5_minus_r3_min: 0.03
-        r5_minus_r4_min: -0.01
+        r5_minus_r3_min: 0.03                             # unchanged; judged on the CI lower bound
+        r5_minus_r4_lower95_greater_than: 0.0             # was r5_minus_r4_min: -0.01
     on_fail: "drop fork B, or keep the term without the word 'community'"
 
-  G7_writer_side:
+  G7_writer_side:                       # moved OUT of Phase 0; thresholds unchanged
     test: "added AUROC of community signatures for position-level damage"
     pass:
       added_auroc_min: 0.02
     on_fail: "stop H6, report the negative"
 
-  G8_decode_state:
+  G8_decode_state:                      # moved OUT of Phase 0; thresholds unchanged
     test: "forward detectability of certified community activity; persistence"
     pass:
       detection_auroc_min: 0.8
@@ -95,8 +263,45 @@ gates:
       lag64_autocorrelation_vs_shuffled_ratio_min: 2.0
     on_fail: "do not build H8"
 
-success_criteria:                # EXPERIMENTAL_PLAN.md §10, full-size runs only, paired bootstrap 95%
-  fork_A:
+success_criteria:                       # full-size runs only, paired bootstrap 95%
+  C1_two_axis_audit: "decided by G3_mediation (every branch reportable) and G4_residual"
+  fork_B:                               # optional; only if run
+    regime: question_visible
+    budgets_removed: [0.75, 0.90]
+    reimplementation_check: >
+      the Behavior-Preserving re-implementation must reproduce >= 4 cells of the original table within ±1.0,
+      including its full-cache anchor; otherwise fork B's end-task claim is dropped
+    min_gain_over_behavior_preserving_ruler8k_points: "re-implementation error + 1.5"   # was a flat 1.5
+    longbench: not_worse
+    models: [llama, second_model]
+  community_word_in_claim: >
+    only if G2_coverage passes, arm (c) meets the G3_mediation 'beyond heads and beyond PLS' rule, and
+    G3_concentration_secondary passes with every null failing
+
+retired:                                # kept for the audit trail; never evaluated
+  G2b_transfer:
+    test: "same tests on the INSTRUCT model (released, truncated prompts)"
+    share_passing_necessity_on_half_their_prompts_min: 0.60
+    on_fail_below: 0.30
+    reason: "released prompts are truncated (~95% cut), so the test could not isolate transfer; replaced by G2_coverage (S3, S2 M25, S4 Change 3)"
+  G4_routing_ceiling:
+    test: "keep-sets from realised prompt-end attention (a) and realised decode-step attention (b) vs Expected Attention; question hidden; 0.75 removed"
+    pass: "(b) gives oracle damage <= 0.5x Expected Attention's AND closes >= 50% of the gap to KVzip on the subset"
+    reason: "fork A withdrawn as specified: LU-KV + EA removes its motivating failure (S2 M14)"
+  G5_function_conditioning:
+    spearman_gain_over_expected_attention_on_context_reading_heads_min: 0.10
+    spearman_gain_over_each_proxy_control_min: 0.03
+    precision_at_k_gain_points_min: 10
+    proxy_controls: [offline_single_gaussian, longrange_gaussian, query_clusters_kmeans_or_fps, head_weights_only]
+    reason: "fork A withdrawn (S2 M14)"
+  G0_keydiff_cell:
+    keydiff_0.75: 72.90
+    reason: "KeyDiff left the main baselines (replaced by KVzip+, owner decision pending); agent-reported, no recomputation recorded"
+  G6_rules:
+    r5_minus_r4_min: -0.01
+    overall_or_layers_0_15: "either criterion passed"
+    reason: "let communities score below unclustered neurons and gave two chances to pass (S2 M27)"
+  fork_A_success:
     regime: question_hidden
     budgets_removed: [0.75, 0.875]
     min_gain_ruler_points_on_subtasks_host_fails: 3
@@ -104,10 +309,37 @@ success_criteria:                # EXPERIMENTAL_PLAN.md §10, full-size runs onl
     models: [llama, second_model]
     must_beat: all_proxy_controls_on_llama
     must_hold_under: uniform_physical_budget
-  fork_B:
-    regime: question_visible
-    budgets_removed: [0.75, 0.90]
+    reason: "fork A withdrawn as specified (S2 M14)"
+  fork_B_flat_margin:
     min_gain_over_behavior_preserving_ruler8k_points: 1.5
-    longbench: not_worse
-    models: [llama, second_model]
-  community_word_in_claim: "only if community neurons beat random and unclustered controls"
+    reason: "smaller than the re-implementation's uncertainty (S2 M32)"
+  community_word_v1: "only if community neurons beat random and unclustered controls"
+
+changes:                                # every v1 -> v2 change; source ids refer to research/review/
+  - {gate: all, change: "decisions on 95% CI bounds; power-based n; Holm within a gate; named null that must fail; pool G only; three zones", source: "S2 M19, M20"}
+  - {gate: all, change: "a gate with an unset value cannot be evaluated", source: "S5 §3.1"}
+  - {gate: oracle_contexts, change: "drawn from pool G (v1: RULER-4k/16k subsets, LongBench subset, plain documents)", source: "S2 M05/M06/M21 data pools"}
+  - {gate: G0_harness, change: "tolerance capped at 2.0 points", old: "uncapped", source: "S2 M22 (Referee B)"}
+  - {gate: G0_harness, change: "reference cells added: expected_attention_0.875 45.13, lukv_ea_0.75 95.06, lukv_ea_0.875 91.83 (recomputed by the lead); kvzip_plus_0.875 93.35 (council judge)", source: "S2 M14, M22; S4 Change 1"}
+  - {gate: G0_harness, change: "sub-task floors for LU-KV + EA: niah_single_3 and niah_multikey_3 >= 95 at 0.75, >= 87 at 0.875", source: "S2 M14 (Referee A fix 2)"}
+  - {gate: G0_harness, change: "keydiff_0.75 (72.90) removed from G0", reason: "KeyDiff moved to the appendix; never recomputed", source: "S4 Change 1 / S5 §4 (owner decision pending)"}
+  - {gate: G0_harness, change: "runs on pool P under a carve-out; outputs sealed", source: "advisor review of S5; S5 §2.6"}
+  - {gate: G1_oracle, change: "added top-1% stratum check (precision@k and Spearman; must beat attention x ||W_O v|| by an unset margin); sign-flip planted fault", source: "S2 M23"}
+  - {gate: G1b_oracle_equals_harness, change: "new gate", source: "S2 M01, M07, M16"}
+  - {gate: G2a_precision, change: "renamed G2_precision; paired fp16/fp32 on the same truncated prompts; scoped to <= 121 tokens; threshold 0.80 unchanged", source: "S3 §2; S4 Change 3"}
+  - {gate: G2b_transfer, change: "retired (thresholds 0.60 / 0.30 moved to retired:)", source: "S3; S2 M25; S4 Change 3"}
+  - {gate: G2_coverage, change: "new gate; coverage_floor unset until owner sign-off before any G2 result", source: "S4 Change 3"}
+  - {gate: G3b_relay, change: "new gate", source: "S2 M02, M03"}
+  - {gate: G3_concentration, change: "demoted to G3_concentration_secondary; thresholds 0.50 / 0.30 unchanged; halves, all-neuron denominator, nulls, positive control added; on_fail 'programme falsified -> C2 only' replaced by 'no community-level claim'", source: "S2 M04, M10, M17, M39; S4 Change 2"}
+  - {gate: G3_mediation, change: "new G3 decision: two-sided, dimension-matched test; Phase 0 pilot with three outcomes; decisive test in Phase 1; r*, delta, floor, bands, strata, n source, n_max, item margin unset", source: "S4 Change 2"}
+  - {gate: G3_heads_secondary, change: "new, descriptive; margin 0.02", source: "S2 M13"}
+  - {gate: G4_routing_ceiling, change: "retired with fork A (moved to retired:)", source: "S2 M12, M14"}
+  - {gate: G4_residual, change: "new: rival-repair pilot, Step 0, venue trigger; trigger quantities unset", source: "S4 Change 1"}
+  - {gate: G5_function_conditioning, change: "retired with fork A (moved to retired:)", source: "S2 M14, M26"}
+  - {gate: G6_mlp_path, change: "deferred with fork B; overall R2-R1 the only primary endpoint (no 'OR'); community claim requires the CI lower bound of R5-R4 > 0 (was point >= -0.01)", source: "S2 M27"}
+  - {gate: G7_writer_side, change: "moved out of Phase 0; thresholds unchanged", source: "S3 §3"}
+  - {gate: G8_decode_state, change: "moved out of Phase 0; thresholds unchanged", source: "S3 §3"}
+  - {gate: success_criteria.fork_A, change: "withdrawn (moved to retired:)", source: "S2 M14"}
+  - {gate: success_criteria.fork_B, change: "re-implementation must reproduce >= 4 cells within ±1.0 incl. the full-cache anchor; margin = re-implementation error + 1.5 (was 1.5)", source: "S2 M32"}
+  - {gate: success_criteria.community_word_in_claim, change: "requires G2_coverage pass, G3_mediation arm (c) rule and G3_concentration_secondary", source: "S2 M27; S4 Change 3"}
+  - {gate: success_criteria.C1_two_axis_audit, change: "new", source: "S4 central claim"}
