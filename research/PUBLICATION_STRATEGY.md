@@ -347,8 +347,7 @@ not peer review; `review/S5_CHANGE_SPEC.md` §2.4, §4):
   equivalence zone ±δ, its recovery floor, the rule that picks the decision rank r* from the
   band-ceiling curves and the band-placement rule are unset (set by the owner in a
   flagged commit before the G3 pilot runs, Phase 0 week 4; explicit pilot values are allowed), so
-  that the pilot's organism check can fail; any later change is re-checked on the organisms before
-  pool P opens (spec §10.2 R41; `configs/gates.yaml` version 2.4.1,
+  that the pilot's organism check can fail; any later change is treated as a repair under the re-run rule (a flagged commit recording the pilot run and the arm recoveries already seen; organisms re-run on unused reserved items; within the two-repair cap; erratum E5) (spec §10.2 R41; `configs/gates.yaml` version 2.4.1,
   `G3_mediation.phase0_pilot.decision_values_signed_before`). The headline verdict is read in a
   primary band, unset (set by the owner in a flagged commit before the G3 pilot runs, Phase 0
   week 4, declared with the band-placement rule); other bands are secondary (spec §10.3 R53;

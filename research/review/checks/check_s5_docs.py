@@ -44,11 +44,18 @@ def record(name, ok, detail=""):
 
 
 # ---------------------------------------------------------------- corpus for provenance
+# BASE pins the pre-Stage-5 version of the documents (all document edits landed in one commit, f48d9ef);
+# the corpus excludes the Stage 5 agents' own logs and the final summary, so a number cannot source itself.
+BASE = sys.argv[2] if len(sys.argv) > 2 else "7ceba72"
+EXCLUDE = ("research/review/raw/S5_", "research/review/FINAL_SUMMARY.md")
 corpus_parts = []
-for f in glob.glob("research/review/*.md") + glob.glob("research/review/raw/*") + glob.glob("configs/*.yaml"):
+for f in (glob.glob("research/review/*.md") + glob.glob("research/review/raw/*") + glob.glob("configs/*.yaml")
+          + ["research/review/checks/recompute_leaderboard_cells.out.txt"]):
+    if f.replace("\\", "/").startswith(EXCLUDE):
+        continue
     corpus_parts.append(read(f))
 for d in DOCS + ["NOTES", "REPOSITORY_AUDIT"]:
-    corpus_parts.append(sh("git", "show", f"HEAD:research/{d}.md"))
+    corpus_parts.append(sh("git", "show", f"{BASE}:research/{d}.md"))
 CORPUS = norm("\n".join(corpus_parts))
 CORPUS_NOCOMMA = CORPUS.replace(",", "")
 
@@ -72,7 +79,7 @@ def unsourced_numbers(added_lines):
 
 
 def added_lines(doc):
-    diff = sh("git", "diff", "-U0", "HEAD", "--", f"research/{doc}.md")
+    diff = sh("git", "diff", "-U0", BASE, "--", f"research/{doc}.md")  # pre-Stage-5 docs vs the working tree
     return [l[1:] for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++")]
 
 
@@ -280,7 +287,7 @@ pre_existing = {"STARK_SubKV_Paper.pdf", "benchmarks/niah_runner.py", "images/st
                 "MD_FILES/", "generate_paper_pdf.py", "images/fig1_comparison.png", "images/fig2_pipeline.png",
                 "images/fig3_louvain.png", "images/fig4_results_chart.png", "subkv_explained.md", "subkv_research_blog.md"}
 allowed_prefix = allowed_prefix + ("research/review/raw/S5_", "research/NOTES.md", "research/review/FINAL_SUMMARY.md",
-                                   "research/review/checks/")
+                                   "research/review/checks/", "research/review/S5_CHANGE_SPEC.md")
 unexpected = [c for c in changed if c not in pre_existing and not c.startswith(allowed_prefix)]
 record("scope (only the nine docs changed)", not unexpected, str(unexpected))
 

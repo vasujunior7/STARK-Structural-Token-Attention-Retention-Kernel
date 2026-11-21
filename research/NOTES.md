@@ -369,9 +369,16 @@ only its own file; nobody but the lead touched `NOTES.md`, `configs/` or git.
   180900 "Copy the title term from earlier in the document" — L23–27, 7 neurons, 135 prompts;
   224555 — main span L17–23, 24 neurons, 43 prompts (whole community 44 neurons over L15–29);
   model field "Llama-3.1-8B". Access: repository (downloaded data).
-- **Document checks** (`review/checks/check_s5_docs.py`): 23 checks, 0 failing on the final documents (output in `review/checks/check_s5_docs.out.txt`). Each check has a
-  planted control that must fail: a fabricated number, a mutated Phase 0 cell, a dropped baseline
-  row, a priority sentence, a retired gate used live, and eight planted resolution violations.
+- **Document checks** (`review/checks/check_s5_docs.py <root> 7ceba72`): 16 checks plus 7 planted
+  controls, 0 failing on the final documents (output in `review/checks/check_s5_docs.out.txt`). The
+  provenance check runs against the pinned pre-Stage-5 base 7ceba72: 6,051 added lines and 3,389
+  numerals above 20, all found in allowed sources; its corpus excludes the Stage 5 agents' own logs
+  and FINAL_SUMMARY.md. The controls plant a fabricated number, a mutated Phase 0 cell, a dropped
+  baseline row, a priority sentence, a retired gate used live, and nine resolution violations.
+- **Thresholds** (`review/checks/check_gate_thresholds.py`, output in `check_gate_thresholds.out.txt`):
+  all 30 numeric leaves of gates v1 (7a17be4) are unchanged (20) or kept in `retired:` (10) in
+  v2.4.1; 0 unflagged changes; a planted silent change (G1 Spearman 0.7 → 0.6) is caught. Limit:
+  matching is by leaf name and value (gates were renamed), not by path.
   Limit: the number check is necessary, not sufficient (a numeral can appear in a source in another
   context), and integers ≤ 20 are not tested.
 - **Stage 2 sources checked by the lead for the gate values:** G0 sub-task floors (≥ 95 / ≥ 87) and
@@ -387,7 +394,8 @@ source. Thresholds changed only as listed in spec §3.2: G0 tolerance capped at 
 reference cells and sub-task floors; G2b's 0.60 / 0.30 retired; the G4 routing ceiling, G5 and
 fork A's success criteria retired; G6's R5 − R4 rule moved to the CI lower bound; G3-heads
 margin 0.02 new; fork B's margin = re-implementation error + 1.5. v2.1–v2.3 change no threshold
-value, nor do v2.4 and the v2.4.1 errata; v2.4's "at most two repairs" and "two looks, Bonferroni" are lead proposals. Retired values are kept in
+value, nor do v2.4 and the v2.4.1 errata (no v1 threshold changed; one v2-introduced rule did: `heads_suffice` went
+from a 90% two-sided equivalence to a one-sided 95% bound, erratum E3, flagged); v2.4's "at most two repairs" and "two looks, Bonferroni" are lead proposals. Retired values are kept in
 `retired:`. Status stays `draft-unconfirmed`. `configs/data_pools.yaml` v1 → v1.4.1 (hashes null until the freeze
 commit).
 
@@ -407,6 +415,9 @@ on an early workshop paper; decide whether to push the branch.
 - Every V100 throughput, memory and V100-hour figure is an estimate.
 - In this session the `reference-lookup` MCP server reported CONNECTION_CLOSED (session notice,
   2026-11-21); no reference lookups were needed in Stage 5.
+- **Not re-read by any checker:** errata E1–E5 and the lead's last document edits (E3 leftovers, E4
+  insertions, E5 replacements, the superseded markers in spec §2.4 and R41) were made after the last
+  read-only check. FINAL_SUMMARY.md was revised after its three-lens verification.
 - Residual issues from the last final check: eleven items listed for the owner in spec §10.4 (not iterated, per the stopping rule in §10.3).
 
 ### Full per-edit log
@@ -1890,5 +1901,9 @@ verification label.
 | same six + NOVELTY_AUDIT, PUBLICATION_STRATEGY | "diffuse" needs the all-neurons-in-band ceiling to clear the floor (11 passages); exclusivity sentences restated (4) | erratum E3 | script counts |
 | eight documents | void-rule restatements scoped by pool (10 passages) | erratum E2 | script counts |
 | all nine documents | config citations "version 2.4" → "2.4.1" (47) and "data_pools version 1.4" → "1.4.1" (35) | v2.4.1 / v1.4.1 errata | script counts; checker pass |
+| MASTER, RECOMMENDED_DIRECTION, EXPERIMENTAL_PLAN, ARCHITECTURE, RESEARCH_HYPOTHESES, NOVELTY_AUDIT, GOODFIRE_ANALYSIS, PUBLICATION_STRATEGY | "re-checked on the organisms before pool P opens" → "treated as a repair under the re-run rule …" (15 passages) | erratum E5 | paragraph-unwrapped search; script counts |
+| EXPERIMENTAL_PLAN, GOODFIRE_ANALYSIS, NOVELTY_AUDIT | leftover "equivalence" wording for δ and the 90% CI (4 passages) | erratum E3 | paragraph-unwrapped search |
+| MASTER (×3), ARCHITECTURE, EXPERIMENTAL_PLAN, GOODFIRE_ANALYSIS | null-failure criteria added as unset values (G2: before any G2 result; decisive test: before pool P opens) | erratum E4 | script |
+| review/S5_CHANGE_SPEC.md §2.4, R41 | "superseded by E3 / R53 / E5" markers (3) | errata | manual |
 
 </details>

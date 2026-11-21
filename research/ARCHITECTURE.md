@@ -798,7 +798,7 @@ added in v2.1).
   - δ, the recovery floor, the r*-selection rule (applied to the pool-G band-ceiling curves; r*
     council default 32) and the band-placement rule: unset (set by the owner in a flagged commit
     before the G3 pilot runs, week 4); explicit pilot values are allowed, and any later change is
-    re-checked on the organisms before pool P opens (spec §10.2 R41; gates.yaml
+    treated as a repair under the re-run rule (a flagged commit recording the pilot run and the arm recoveries already seen; organisms re-run on unused reserved items; within the two-repair cap; erratum E5) (spec §10.2 R41; gates.yaml
     `G3_mediation.phase0_pilot.decision_values_signed_before`).
   - The primary band, in which the headline verdict is read (the other bands are secondary):
     unset (set by the owner in a flagged commit before the G3 pilot runs, week 4), declared with
@@ -1000,7 +1000,7 @@ flowchart LR
   and re-run the pilot under the re-run rule above; spec §10.2 R49, §10.3 R54). The organisms are
   classified with δ, the recovery floor, the r*-selection rule and the band-placement rule fixed in a flagged
   commit before the G3 pilot runs (week 4; explicit pilot values allowed), so this rule can fail
-  in week 4; any later change to them is re-checked on the organisms before pool P opens (B5;
+  in week 4; any later change to them is treated as a repair under the re-run rule (a flagged commit recording the pilot run and the arm recoveries already seen; organisms re-run on unused reserved items; within the two-repair cap; erratum E5) (B5;
   spec §10.2 R41; gates.yaml `G3_mediation.phase0_pilot.decision_values_signed_before`).
 - **Descriptive fallback.** If n_max cannot be reached, the residual results are descriptive, as
   declared in advance, and venue-trigger item (iii) fails.
@@ -1209,11 +1209,11 @@ construction (b) of the old G2, P3 GPU work; G6 (fork B) deferred; G7, G8 out.
     `G1b_oracle_equals_harness.anchor.tolerance`): unset (set by the owner in a flagged commit
     before the smoke test) (B0, B1; spec §10.2 R45, R50).
   - G2 coverage floor and the primary coverage statistic (named with the floor): unset (set by the
-    owner in a flagged commit before any G2 result); the branches, drafted in gates.yaml
+    owner in a flagged commit before any G2 result); also the G2 null-failure criterion (when a null counts as failing; `G2_coverage.null_failure_criterion`; erratum E4): unset (set by the owner in a flagged commit before any G2 result); the branches, drafted in gates.yaml
     (`G2_coverage.branches`), are signed in the same commit (spec §10.1 R25, §10.2 R50).
   - Axis-2 δ, recovery floor, r*-selection rule (r* council default 32) and band-placement rule:
     unset (set by the owner in a flagged commit before the G3 pilot runs, week 4); explicit pilot
-    values are allowed, and any later change is re-checked on the organisms before pool P opens
+    values are allowed, and any later change is treated as a repair under the re-run rule (a flagged commit recording the pilot run and the arm recoveries already seen; organisms re-run on unused reserved items; within the two-repair cap; erratum E5)
     (B5; spec §10.2 R41).
   - Axis-2 primary band, in which the headline verdict is read (gates.yaml
     `G3_mediation.phase1_decisive.decision.primary_band`): unset (set by the owner in a flagged

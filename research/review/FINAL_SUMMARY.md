@@ -81,8 +81,11 @@ These are specified in `review/S5_CHANGE_SPEC.md` and in the unsigned draft conf
 (`gates.yaml` v2.4.1, `data_pools.yaml` v1.4.1), and written into the nine plan documents. None has
 run; your sign-off is pending. After each round, read-only AI checkers re-read all nine documents
 against the spec and configs. The last check's five contradictions were corrected as errata
-E1–E5; eleven smaller findings are listed for you in spec §10.4. The 23 scripted checks pass,
-each with a planted control.
+E1–E5 after it ran, so no checker has re-read them. Eleven smaller findings are listed for you in
+spec §10.4. Scripted checks pass: 16 document checks plus 7 planted controls, and a threshold
+script showing all 30 numeric thresholds of gates v1 are unchanged (20) or kept in `retired:` (10).
+No v1 threshold changed. One rule introduced in v2 did: "heads suffice" went from a 90% two-sided
+equivalence test to a one-sided 95% bound (erratum E3, flagged).
 
 1. **A test that can come out either way.**
    - Heads, MLP neurons and same-space PLS/PCA directions are compared at matched rank, at one rank
@@ -150,11 +153,12 @@ each with a planted control.
    rule.
 2. Sign `gates.yaml` v2.4.1, then set each unset value by its deadline:
    - week 1: the noise floor's definition, the residual endpoint and the margin's form (before the
-     floor is measured); the G1b anchor tolerance (before the smoke test); the G2 floor and primary
-     statistic (before any G2 result);
+     floor is measured); the G1b anchor tolerance (before the smoke test); the G2 floor, primary
+     statistic and null-failure criterion (before any G2 result);
    - before week 3: the other trigger rules, the power rule and item margin, the Axis-2 item set,
      the best-rival rule, and the Step 0 procedure (not yet designed);
-   - before week 4: δ, the recovery floor, the r* rule, the band rule and the primary band.
+   - before week 4: δ, the recovery floor, the r* rule, the band rule and the primary band;
+   - before pool P opens: the decisive test's null-failure criterion, the strata and the source of n.
 3. Freeze the data pools by hash before Phase 0.
 4. Confirm KVzip+ replacing KeyDiff, the Phase 0 displacement list, R1–R61 and errata E1–E5, and
    decide the eleven items listed in spec §10.4.

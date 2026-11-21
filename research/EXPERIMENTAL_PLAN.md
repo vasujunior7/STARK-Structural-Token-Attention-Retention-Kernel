@@ -152,7 +152,7 @@ pre-declared bounds of the smoke assertions above, which the measurements test r
    (`G3_mediation.phase1_decisive`) and the Phase 1 residual table (`G4_residual.best_rival`,
    §8.3; its confirmatory 4k cells use reserved-seed RULER-4k items that G0 did not run, spec
    §10.3 R59) run on pool P after the freeze commit. G3-heads uses held-out contexts of pool G (spec
-   §10.2 R47). The decisive G3 test runs once and uses a 90% CI for its equivalence branch; for
+   §10.2 R47). The decisive G3 test runs once and uses a one-sided 95% bound for its "heads suffice" branch (erratum E3); for
    `G3_mediation`, "fail" means no claim in either direction, with the results reported
    descriptively, as declared in advance; on pool P no data are added (spec §3.1, spec §10 R3,
    spec §10.2 R39; `configs/gates.yaml` `global_rules.inconclusive_in_G3_mediation`,
@@ -693,12 +693,11 @@ G3-heads as the primary test).
 4. *Primary endpoint:* recovery at one rank r*, chosen on pool G from the band-ceiling curves by an
    r*-selection rule that is unset (set by the owner in a flagged commit before the G3 pilot runs,
    week 4; council default 32, a proposal, not a value; spec §10.2 R41;
-   `G3_mediation.phase1_decisive.r_star`); AUC secondary; full curves reported. The equivalence
-   zone ±δ and the recovery floor are unset (set by the owner in a flagged commit before the G3
+   `G3_mediation.phase1_decisive.r_star`); AUC secondary; full curves reported. The margin δ (erratum E3: a non-superiority margin for "heads suffice", a superiority margin for neurons) and the recovery floor are unset (set by the owner in a flagged commit before the G3
    pilot runs, week 4; explicit pilot values allowed; spec §10.2 R41; `phase1_decisive.delta`,
    `phase1_decisive.recovery_floor`), so the organism check of the G3 pilot can fail in week 4.
    Any later change to δ, the recovery floor, the r*-selection rule or the band-placement rule is
-   re-checked on the organisms (§8.6) before pool P opens (spec §10.2 R41).
+   treated as a repair under the re-run rule (a flagged commit recording the pilot run and the arm recoveries already seen; organisms re-run on unused reserved items; within the two-repair cap; erratum E5) (spec §10.2 R41).
 5. *Primary cells:* the residual after the best rival (Axis 1), fixed on pool G (b* selected on
    half A; spec §10.3 R56). Plain EA / SnapKV
    failures are used only to validate the instrument: it must classify LU-KV-repairable needle
@@ -760,7 +759,7 @@ G3-heads as the primary test).
       R52);
     - δ, the recovery floor, the r*-selection rule and the band-placement rule: unset (set by the
       owner in a flagged commit before the G3 pilot runs, week 4; explicit pilot values allowed;
-      any later change is re-checked on the organisms before pool P opens; spec §10.2 R41;
+      any later change is treated as a repair under the re-run rule (a flagged commit recording the pilot run and the arm recoveries already seen; organisms re-run on unused reserved items; within the two-repair cap; erratum E5); spec §10.2 R41;
       `phase0_pilot.decision_values_signed_before`);
     - the primary band, in which the headline verdict is read (item 7): unset (set by the owner in
       a flagged commit before the G3 pilot runs, week 4, declared with the band-placement rule;
@@ -800,7 +799,7 @@ G3-heads as the primary test).
   (180900, below) passes AND both nulls fail (`G2_coverage.pass_requires`; spec §10.3 R55). The
   coverage floor and the primary coverage statistic (candidates: overall,
   by Goodfire class, or as a share of damaged items) are unset (set by the owner in a flagged
-  commit before any G2 result; the statistic is named with the floor; spec §10.1 R25). A failed
+  commit before any G2 result; the statistic is named with the floor; spec §10.1 R25); so is the G2 null-failure criterion (when a null counts as failing; `G2_coverage.null_failure_criterion`; erratum E4): unset (set by the owner in a flagged commit before any G2 result). A failed
   coverage screen is a reportable finding only if the positive control (180900, below) passes and
   the nulls fail; otherwise the screen is void and the instrument is fixed, under the re-run rule
   (principle 9; spec §10.1 R25, spec §10.2 R49, spec §10.3 R54; `G2_coverage.void_rule`).

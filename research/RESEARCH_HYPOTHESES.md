@@ -418,8 +418,7 @@ G4_residual.venue_trigger.unlabellable_best_rival_cells).
   recovery floor, the rule that selects r* from the pool-G band-ceiling curves and the
   band-placement rule are
   unset (set by the owner in a flagged commit before the G3 pilot runs, Phase 0 week 4);
-  explicit pilot values are allowed, and any later change is re-checked on the organisms before
-  pool P opens (S5 §10.2 R41; gates.yaml G3_mediation.phase0_pilot.decision_values_signed_before).
+  explicit pilot values are allowed, and any later change is treated as a repair under the re-run rule (a flagged commit recording the pilot run and the arm recoveries already seen; organisms re-run on unused reserved items; within the two-repair cap; erratum E5) (S5 §10.2 R41; gates.yaml G3_mediation.phase0_pilot.decision_values_signed_before).
   The headline verdict is read in one primary band, declared with the band-placement rule; the
   other bands are secondary. The primary band is
   unset (set by the owner in a flagged commit before the G3 pilot runs, Phase 0 week 4)

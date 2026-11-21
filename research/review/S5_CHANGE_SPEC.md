@@ -183,8 +183,11 @@ where φ_rel/D_both ≥ 0.2, the analysis must also run at Q positions.
   - *neurons beyond heads and beyond PLS*: the Holm-adjusted 95% CI lower bounds of both
     Rec(neuron arm) − Rec(head arm) and Rec(neuron arm) − Rec(PLS arm) are > 0;
   - *heads suffice*: the 90% CI of Rec(neuron arm) − Rec(head arm) lies inside ±δ **and** the head
-    arm recovers at least the floor;
-  - *diffuse*: every arm is below the floor;
+    arm recovers at least the floor; *(superseded by erratum E3, §10.4: one-sided — the 95% CI upper
+    bound of Rec(neuron arm) − Rec(head arm) below δ, and the head arm's 95% CI lower bound ≥ the
+    floor)*
+  - *diffuse*: every arm is below the floor; *(superseded by R53 and E3: every arm's 95% CI upper
+    bound below the floor, and the all-neurons-in-band ceiling clears the floor)*
   - anything else is *inconclusive* (add data up to n_max, then report descriptively).
 - Space: the neuron arm restores k scalars of the MLP hidden activation (the `down_proj` input) at
   the chosen rows, k split equally over the band's layers; PCA / PLS directions are fitted per
@@ -510,7 +513,7 @@ gates.yaml v2.3 and data_pools.yaml v1.3 carry the config parts. Owner sign-off 
 |---|---|---|
 | R39 | gates.yaml `G3_mediation.phase1_decisive.decision.inconclusive` still allowed adding data on pool P | "No claim in either direction, reported descriptively; pool P is analysed once at the pre-declared n; no data added" |
 | R40 | The power rule and the per-item ΔNLL margin behind "reachable n" were fixed only after the week-3 residuals were visible; reachable n was signed after the decision meeting | Both are **trigger rules**, fixed before the G4-residual pilot runs (week 3) (supersedes R21's "before the G3 pilot"). Reachable n (= n_max) is the value computed under those rules from the pilots and is signed in a flagged commit **before the decision meeting** (week 5); pool P's n_max is that signed value |
-| R41 | The G3 pilot's organism check needs δ, the recovery floor, r* and the bands, which were unset until pool P opens, so the void rule could not fail in week 4 | δ, the recovery floor, the r*-selection rule and the band-placement rule are fixed in a flagged commit **before the G3 pilot runs (week 4)** (explicit pilot values allowed). Any later change must be re-checked on the organisms before pool P opens |
+| R41 | The G3 pilot's organism check needs δ, the recovery floor, r* and the bands, which were unset until pool P opens, so the void rule could not fail in week 4 | δ, the recovery floor, the r*-selection rule and the band-placement rule are fixed in a flagged commit **before the G3 pilot runs (week 4)** (explicit pilot values allowed). Any later change must be re-checked on the organisms before pool P opens *(superseded by E5, §10.4: a later change counts as a repair under the re-run rule)* |
 | R42 | Whether a residual that appears only after the move counts for trigger item (i) had no event | A trigger rule, fixed before the G4-residual pilot runs (week 3) (`post_move_residual_counts`) |
 | R43 | "Rivals suffice" could be declared vacuously (no family with reachable n) or from underpowered data | Requires at least one task family with reachable n; in every such family the 95% CI upper bound of the best-rival residual must be ≤ floor + trigger margin, at 4k and after the move. Families without reachable n are reported as inconclusive; if no family has reachable n, the verdict is "inconclusive", never "rivals suffice" (amends R18) |
 | R44 | The residual's endpoint and unit, and the noise floor it is compared with, were undefined | Trigger rules (before week 3): the endpoint and unit (per-sub-task task-score points or per-item answer-token ΔNLL) and the floor's definition and measurement procedure (the floor is measured in week 2) (`residual_endpoint_and_floor`) |
