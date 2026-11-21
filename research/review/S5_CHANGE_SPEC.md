@@ -542,3 +542,32 @@ and `review/FINAL_SUMMARY.md`, not iterated. Owner sign-off pending.
 | R59 | G0 runs the rival arms on the leaderboard RULER-4k items, so the pool-P residual table would re-read those items | Pool P gains reserved-seed RULER-4k; the confirmatory 4k residual cells come from items G0 did not run, and this is disclosed |
 | R60 | What happens if the trigger cannot be evaluated had no event | Recorded now: a trigger that cannot be evaluated has not held |
 | R61 | gates.yaml's `pools:` comment and data_pools.yaml's `used_for` kept the pre-R47 wording | Updated to R47 (every gate decision in any phase uses pool G, with the stated exceptions) |
+
+### 10.4 Errata after the last check, and items listed for the owner (2026-11-21)
+
+Under the stopping rule (§10.3) no further resolution round was run. The lead corrected only the
+contradictions the last read-only check found in the rules themselves (E1–E5; gates.yaml v2.4.1,
+data_pools.yaml v1.4.1; the documents' restatements updated). Everything else that check found is
+listed below for the owner. Owner sign-off pending.
+
+| # | Contradiction | Correction |
+|---|---|---|
+| E1 | gates.yaml v2.4 `G2_coverage.pass_requires` made every non-pass void, contradicting its own `branches.fail` and all eight documents | Three outcomes: pass (coverage ≥ floor, positive control passes, nulls fail); fail (coverage below the floor with the control passing and the nulls failing — a reportable finding); void (the control fails or a null passes — re-run rule) |
+| E2 | The void rule sent every void gate to the re-run rule, which contradicts the single look on pool P | Scoped by pool: pool-G gates re-run; a void pool-P run is reported as void, with no claim and no re-run; G0 follows its own on_fail |
+| E3 | "Heads suffice" was an equivalence test, so a result where heads beat neurons by more than δ had no verdict — contradicting the thesis that Axis 2 can conclude "head-output directions" | "Heads suffice" = the 95% CI upper bound of Rec(neuron) − Rec(head) below δ AND the head arm's 95% CI lower bound ≥ the floor. "Diffuse" also needs the all-neurons-in-band ceiling to clear the floor; otherwise inconclusive (not recovered in these bands). Exclusivity holds because intervals must contain their point estimates |
+| E4 | No criterion for when a null "passes", so void vs verdict could be chosen after the data | `null_failure_criterion`: unset for G2 (before any G2 result) and for the decisive test (before pool P opens); for G3-concentration, "not above the null" is a fail (no community claim), not a void |
+| E5 | δ, the floor, the r* rule and the band rule could change after the G3 pilot outside the repair cap | Any such change counts as a repair under the re-run rule (flagged commit recording the pilot run and the arm recoveries seen; organisms re-run on unused reserved items; within the two-repair cap) |
+
+**Listed for the owner, not iterated** (found by the last check; each needs a decision before the
+event shown):
+- A primary stratum, or a rule that every stratum's verdict is reported in the primary band — before pool P opens.
+- The source of n and the strata under which reachable n is computed — with the trigger rules (before week 3), or sign reachable n per candidate source.
+- The half of pool G used by the power pilot and by Step 0's settings (half A proposed), and that trigger item (ii) is read on the same half-B items as item (i).
+- The decisive test's pool-P items should exclude the items G0 ran; give each n_source option a pool-P counterpart (reserved-seed RULER-4k or -16k) or drop LooGLE from n_source.
+- Gates that may add data use the 1 − α/2 interval at both looks; give each such gate an n_max, or state one look.
+- Require strict inequalities and intervals that contain their point estimates; name the 95% lower bound for "Rec(a) ≥ floor" (done in E3).
+- A null or a recorded exception for the G4-residual reading (e.g. a second fp16 run of the same keep-set must not exceed floor + margin).
+- Each reserved slice must hold at least the largest item minimum among the controls it serves (e.g. G1b tier 2 needs ≥ 200 items).
+- Move the task-family definition and the cell aggregation for item (ii) into the week-1 gates commit (G0 reads V100 sub-task scores in week 2), or disclose that they were set after.
+- Canonical "unset (…)" phrasing in GOODFIRE_ANALYSIS and NOVELTY_AUDIT (cosmetic).
+- `check_s5_docs.py` matches versions only on one line and has no patterns for R51–R57 / R59–R61; their consistency rests on the last read-only check, not on the script.
