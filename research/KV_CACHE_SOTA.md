@@ -1,6 +1,9 @@
-# KV-Cache Eviction — State of the Art (as of 2026-11-20)
+# KV-Cache Eviction — State of the Art (as of 2026-11-20; updated 2026-11-21)
 
-Sources are primary papers and official repositories. `arXiv:ID` means https://arxiv.org/abs/ID.
+Sources are primary papers and official repositories, plus, where marked, the in-project review
+files in `research/review/`: S1–S4 are review reports, each an in-project AI reading, not peer
+review; S5 is the Stage 5 change spec (`review/S5_CHANGE_SPEC.md`), the lead's instructions for
+these edits, not a review reading. `arXiv:ID` means https://arxiv.org/abs/ID.
 
 **How to read the numbers.** Papers use opposite budget conventions and different harnesses. Each
 table states its own convention; nothing is converted. **R** = fraction of the cache *removed*,
@@ -10,10 +13,20 @@ comparable**: the full-cache score for the same model on LongBench ranges from 3
 across papers.
 
 **Verification.**
-- *Verified by me:* six KVPress leaderboard scores and their sub-task values, recomputed from the
-  Space's raw `metrics.json` (exact match); the KVPress README method list; Behavior-Preserving KV
-  method, tables and ablation (from its LaTeX source); Expected Attention's method (arXiv HTML);
-  existence, title and date of every arXiv ID named in §3 and §6.
+- *Verified by the lead:* the scores and sub-task values marked ✓ in §3, recomputed from the
+  Space's raw `metrics.json`. All but one are lead-recomputed (2026-11-21, Space commit
+  e81fc403a5; `review/checks/recompute_leaderboard_cells.py`): the script's `--assert` run
+  recomputes the 13 means it checks and each matches the stated value (exit 0; a planted wrong
+  value is caught), and the sub-task values are the ones the same run prints
+  (`review/checks/recompute_leaderboard_cells.out.txt`; S5 §10.1 R36). The exception, and the
+  unmarked cells of the §3 rows named "as first tabulated", come from the lead's earlier
+  recomputation (2026-11-20, exact match; §3 legend). Also verified by the lead: the KVPress
+  README method list; Behavior-Preserving KV method, tables and ablation (from its LaTeX source);
+  Expected Attention's method (arXiv HTML); existence, title and date of every arXiv ID named in
+  §3 and §6 before 2026-11-21 (IDs added later carry their own source label where they appear).
+- *Verified by the S4 council judge* (an in-project AI reading, not peer review): the leaderboard
+  cells marked † in §3, at Space commit e81fc403a5 (`review/S4_COUNCIL_REPORT.md` Appendix D); on
+  cells also marked ✓ it is an additional check.
 - *Agent-reported, sample-checked by the agent:* all other tables.
 - *Unverified:* listed in §9.
 
@@ -31,16 +44,21 @@ across papers.
 2. **Up to 50% removed, most good methods tie on RULER-4k.** Methods separate from 75% removed.
 3. **The cheap training-free methods collapse at tight budgets when the question is hidden.** At
    87.5% removed on Llama-3.1-8B-Instruct (RULER-4k, full 95.69): KVzip 92.80, Expected Attention
-   45.13, SnapKV 27.21. On Qwen3-8B (full 95.32): 92.24 / 72.78 / 22.02.
+   45.13, SnapKV 27.21. On Qwen3-8B (full 95.32): 92.24 / 72.78 / 22.02. On Llama, LU-KV's
+   offline per-head budgets on an Expected Attention scorer with settings different from that
+   row's (ε 0.02, sink 4, window 1) reach 91.83 (its 0.875 row removes 0.880), so much of the
+   collapse there looks like a head-budget effect, mixed with scorer settings (our inference; §3
+   caveats; curve provenance open, §9).
 4. **The cheap-and-good slot is contested, not empty.** EchoPress (arXiv:2610.00412) claims to match
    KVzip from 50% to 90% removed on LongBench and RULER, training-free, by approximating KVzip's
    replay with prefill queries and reconstructing only the first chunk (1.7–19.6× lower overhead;
-   abstract verified, results not independently reproduced, not on the leaderboard). What no paper
-   was found to show is a method that fixes the *specific failures* of the reconstruction family —
-   aggregation, collapse below ≈6% kept, and no decode-time use — or that does all this under a
-   physically enforced uniform budget.
-5. **Best-documented weakness:** dependence on the query. **Asserted but unmeasured:** redundancy
-   among kept entries, and cross-layer dependency.
+   abstract verified, results not independently reproduced, not on the leaderboard). Within the
+   reconstruction family, KVzip+'s output normalisation largely repairs the *aggregation* loss at
+   87.5% removed (our inference from a cross-run comparison; §3). What no paper was found to show
+   is a method that fixes the family's other *specific failures* — collapse below ≈6% kept, and no
+   decode-time use — or that does this under a physically enforced uniform budget.
+5. **Best-documented weakness:** dependence on the query. **Asserted but not found measured in
+   the sources searched:** redundancy among kept entries, and cross-layer dependency.
 6. **Evaluation is unreliable across papers.** Non-uniform per-head budgets are often evaluated as
    attention masks over a full-size cache; enforcing a uniform physical per-head budget reportedly
    costs 14–62 points (arXiv:2608.25230).
@@ -77,7 +95,7 @@ change. Every method is a choice along five axes:
 | Ada-KV | NeurIPS 2025, arXiv:2407.11550 | pool scores across heads in a layer; head budget = its share of the top-B | host's | allocation wrapper |
 | CAKE | ICLR 2025, arXiv:2503.12491 | layer budget ∝ entropy × temporal variance; token score mean + γ·var | window | cascading re-eviction |
 | HeadKV | ICLR 2025, arXiv:2410.19258 | offline head importance from retrieval/reasoning probes → head budgets | prompt end | sensitive to calibration set |
-| DuoAttention | ICLR 2025, arXiv:2410.10819 | trained gate per KV head: retrieval heads keep all, others sink + recent | — | cliff past 50% removed |
+| DuoAttention | ICLR 2025, arXiv:2410.10819 | trained gate per KV head: retrieval heads keep all, others sink + recent | — | cliff past 50% (unit not recorded: head fraction or entries; compare only by the fraction of entries removed, §3, S5 §10 R1) |
 | KeyDiff | NeurIPS 2025, arXiv:2504.15364 | $-\cos(\bar k,k_i)$ | none | attention-free |
 | Knorm | EMNLP 2024, arXiv:2406.11430 | $-\lVert k_i\rVert$ | none | below random on Qwen3-8B at 25% removed |
 | CriticalKV | ICML 2026, arXiv:2502.03805 | $(A_i+\epsilon)\lVert (VW_O)_i\rVert_1$, two-stage | host's | value-aware |
@@ -97,7 +115,7 @@ change. Every method is a choice along five axes:
 | BeaconKV | ICML 2026, arXiv:2609.04971 | max attention from recent queries plus "beacon" queries representing clusters of distant-reading queries | clustered queries (farthest-point sampling) | decode-time, reasoning models |
 | AgentKV | arXiv:2609.14872 | mean attention from per-phase query buffers (think / act / tool / other) | phase mixture from a chat-template parser | decode-time, agentic |
 | ThinKV | ICLR 2026 oral, arXiv:2510.01290 | thought type per 128-token segment from attention-sparsity thresholds; earlier segments shrink on transitions | state-dependent | decode-time, reasoning models |
-| TRIM-KV / IndexMem++ / "Make Each Token Count" | arXiv:2512.03324 / 2611.07605 / 2605.09649 | learned retention gates, distillation to full cache | learned | trained |
+| TRIM-KV / *The Gating Mechanism of KV Cache Eviction* (its repository names the method IndexMem++) / "Make Each Token Count" | arXiv:2512.03324 / 2611.07605 / 2605.09649 | learned retention gates, distillation to full cache | learned | trained |
 | R-KV | arXiv:2505.24133 | $\lambda I-(1-\lambda)R$, $R$ = key cosine redundancy | decode-time | reasoning models |
 
 Orthogonal: quantisation (KIVI, ZipCache, CALFA-KV), channel pruning (ThinK), merging (CaM,
@@ -112,9 +130,32 @@ CAKE and DefensiveKV are not in it.
 ## 3. One consistent setting: the KVPress leaderboard
 
 Source: https://huggingface.co/spaces/nvidia/kvpress-leaderboard (result files last modified
-2026-10-05). RULER, 4,096-token contexts, 6,500 samples, 13 sub-tasks, greedy decoding. Score =
-mean of the 13 sub-task `string_match` values. Columns = fraction **removed**. "NU" = non-uniform
-per-head budget (see §7, masking caveat).
+2026-10-05; cells marked ✓ or † re-checked at Space commit e81fc403a5, except one ✓ cell from the
+lead's earlier recomputation, named in the legend below the table). RULER, 4,096-token contexts,
+6,500 samples, 13 sub-tasks, greedy decoding. Score = mean of the 13 sub-task `string_match`
+values. Columns = fraction **removed**. "NU" = non-uniform per-head budget (see §7, masking
+caveat). "Question visible" is KVPress's query-aware mode, which appends the question to the
+context before compression. Every leaderboard cell ran with `flash_attention_2` and dtype auto,
+not with SDPA in fp16 on a V100; none has been reproduced in this project yet.
+
+This RULER-4k set is in the project's report pool P (`configs/data_pools.yaml`, P_report). Its public
+aggregates are already known to the authors (the S4 council used them when proposing the strata
+and the QA 2×2, `review/S4_COUNCIL_REPORT.md` Appendix C), and nothing in this section fixes a
+design choice: the best rival, strata, n and n_max are fixed on pool G only (S5 §2.6;
+`configs/gates.yaml`, G4_residual best_rival). G0 reads this set only for the harness verdict, with
+sealed per-item outputs (G0_harness carve_out). Every gate decision, in any phase, uses pool G
+only, never P; the exceptions are this G0 carve-out and the Phase 1 decisive test and residual
+table, which run on pool P after the freeze commit. The best rival b* is selected on half A of
+pool G; the venue-trigger residual and any "rivals suffice" interval at the decision meeting are
+read on half B, outside the reserved slices (`B_reserve_1`, `B_reserve_2`); the confirmatory
+residual is the pool-P residual table, whose 4k cells are read on reserved-seed RULER-4k items of
+pool P that G0 did not run, not on this leaderboard set, and this is disclosed (S5 §10.3 R56, R59;
+`configs/gates.yaml` version 2.4.1, G4_residual best_rival_halves; `configs/data_pools.yaml`
+version 1.4.1, P_report). Pool P is analysed once, at the pre-declared n,
+with no interim looks; no data are added on P, in the decisive test or elsewhere, and an
+inconclusive result there gives no claim in either direction and is reported descriptively (S5
+§10.1 R22, R27; §10.2 R39, R47; `configs/gates.yaml` version 2.4.1, global_rules pool and
+pool_P_single_look, and G3_mediation phase1_decisive decision).
 
 ### Llama-3.1-8B-Instruct (no compression 95.69)
 
@@ -122,10 +163,10 @@ per-head budget (see §7, masking caveat).
 |---|---|---|---|---|---|
 | **Question hidden** | | | | | |
 | RestoreKV+ (trained; NU) | 95.58 | 95.59 | 95.48 | 94.85 | 88.21 |
-| KVzip+ (NU) | 95.50 | 95.46 | 95.23 | 93.35 | 74.16 |
-| KVzip (NU) | 95.47 | 95.43 | 95.24 | **92.80** ✓ | 74.37 |
+| KVzip+ (NU) | 95.50 | 95.46 | 95.23 | 93.35 ✓ † | 74.16 ✓ † |
+| KVzip (NU) | 95.47 | 95.43 | 95.24 | **92.80** ✓ | 74.37 ✓ † |
 | KVgrad (NU) | 95.57 | 95.50 | 95.08 | 93.05 | 84.35 |
-| LU-KV budgets on Expected Attention (NU) | 95.62 | 95.45 | 95.06 | 91.83 | — |
+| LU-KV budgets on Expected Attention (NU) | 95.62 | 95.45 | **95.06** ✓ | **91.83** ✓ | — |
 | Expected Attention (AdaKV wrapper; NU) | 95.25 | 92.18 | **75.94** ✓ | **45.13** ✓ | — |
 | KeyDiff | 91.59 | 85.46 | 72.90 | 63.34 | — |
 | TOVA | 87.35 | 76.21 | 63.32 | 46.37 | — |
@@ -140,7 +181,51 @@ per-head budget (see §7, masking caveat).
 | ChunkKV (SnapKV scorer) | 95.50 | 94.76 | 90.69 | 72.39 | — |
 | SnapKV | 94.52 | **88.90** ✓ | 78.76 | 67.96 | — |
 
-✓ = recomputed by me from `metrics.json`.
+✓ = lead-recomputed (2026-11-21, Space commit e81fc403a5;
+`review/checks/recompute_leaderboard_cells.py`; S5 §10.1 R36): the script's `--assert` run
+recomputes the 13 means it checks and each matches the stated value (exit 0; a planted wrong value
+is caught); one of the 13 is the no-compression mean in the heading above (95.69). The
+`niah_single_3`, `niah_multikey_3`, `cwe` and `qa_1` values are the ones the same run prints
+(`review/checks/recompute_leaderboard_cells.out.txt`) and are not asserted. The LU-KV and
+DuoAttention on-the-fly cells were initially tabulated in `review/S1_citation_check.md` (`cwe`
+rounded to one decimal there). Exception:
+SnapKV question visible at 0.50 (88.90) is not in that run; its ✓ is the lead's earlier
+recomputation from `metrics.json` (2026-11-20; Space commit not recorded). † = verified by the S4
+council judge from `metrics.json` at Space commit e81fc403a5 (`review/S4_COUNCIL_REPORT.md`
+Appendix D; the council is an in-project AI reading, not peer review); on a cell marked ✓ † it is
+an additional check. Other cells are agent-reported. The leaderboard's path label for 0.875 is
+"0.88". The KVzip 0.9375 cell and the KVzip+ 0.875 and 0.9375 cells use the model-id string
+`Meta-Llama-3.1-8B-Instruct`; the other cells of that run use `Llama-3.1-8B-Instruct` (cross-run;
+S5 §10.1 R36).
+- **LU-KV** (offline per-head budgets on Expected Attention), at 0.75 and 0.875 removed:
+  `niah_single_3` 100.0 and 92.6 ✓, against 11.4 and 0.0 for the Expected Attention row ✓;
+  `niah_multikey_3` 99.8 and 95.2 ✓, against 28.2 and 0.2 ✓; `cwe` 98.66 and 83.26 ✓, against
+  95.86 and 45.66 ✓ (see "What fails first"). Its 0.875 cell actually removes 0.880 of the cache.
+  Its scorer settings differ from the Expected Attention row's (Readings, below).
+- **KVzip+ vs KVzip** is a cross-run comparison at 0.875: the two cells use different model-id
+  strings and config schemas (§9). At 0.875 (all ✓ †): KVzip+ mean 93.35, `cwe` 93.94, `qa_1`
+  79.2; KVzip `cwe` 84.34, `qa_1` 79.8. At 0.9375 (all ✓ †): KVzip 74.37, KVzip+ 74.16; both
+  cells use the model-id string `Meta-Llama-3.1-8B-Instruct`, as KVzip+ does at 0.875, so KVzip's
+  own 0.875 and 0.9375 cells are cross-run (S5 §10.1 R36).
+- **DuoAttention** is not in the columns: its `head_compression_ratio` is a fraction of KV heads,
+  not of entries. All DuoAttention cells are reported and compared by the fraction of entries
+  removed, with the nominal head fraction stated alongside (S5 §10 R1; `configs/gates.yaml`,
+  G4_residual comparability). The leaderboard has two configurations; they differ, and neither
+  stands in for the other (S5 §7, §10 R1, R15). Model-id keying and calibration data: §9.
+  - *Released gates* (cells †; labelled released-gates in S5 §7): nominal head fraction 0.75,
+    ≈ 0.68 of entries removed at L = 4,096 (the S4 council's arithmetic with the released config's
+    sink 128 and recent 256, Appendix D) — mean 73.20 ✓ † (`niah_single_3` 96.2 ✓ †,
+    `niah_single_1` 48.6 †); nominal head fraction labelled 0.88 (a path label, legend above), entry
+    fraction not recorded in the sources — mean 26.50 ✓ †. These gates for Llama-3.1-8B-Instruct
+    tie (57 of the 256 KV-group gates are exactly 1.0; 234 are ≥ 0.5; verified by the S4 council
+    judge from the released `config.json`, Appendix D), so a small "retrieval head" set cannot be
+    taken from them; LU-KV's curve is the head-level rival.
+  - *On-the-fly gates*, labelled 0.75 in `review/S1_citation_check.md` (unit not recorded there;
+    DuoAttention's ratio is a head fraction, S4 Appendix D); entry fraction not recorded — mean
+    93.71 ✓ (`niah_single_3` 99.8 ✓, `niah_multikey_3` 99.6 ✓, `cwe` 95.18 ✓). The name points to
+    KVPress's experimental `on_the_fly_scoring`, which an S1 agent describes, from reading the code
+    (not run), as an attention-statistic approximation, not the trained gates
+    (`review/raw/S1_head_level_literature.md`).
 
 ### Qwen3-8B (no compression 95.32)
 
@@ -168,39 +253,83 @@ KVzap (trained surrogate, threshold-based): Llama, linear: 95.19 at 0.78 removed
 
 | Run | cwe (aggregation) | niah_single_3 | niah_multikey_3 | qa_1 / qa_2 | vt (multi-hop tracing) |
 |---|---|---|---|---|---|
-| no compression | 99.62 | 100.0 | 99.8 | 87.8 / 62.4 | 99.88 |
-| KVzip, 0.875 | 84.34 | 100.0 | 97.8 | 79.8 / 56.2 | 99.44 |
-| Expected Attention, 0.75 | 95.86 | **11.4** | **28.2** | 58.8 / 50.6 | 96.92 |
-| Expected Attention, 0.875 | 45.66 | **0.0** | **0.2** | — | — |
-| SnapKV, 0.50, Q-hidden | 98.26 | 5.4 | 19.8 | — | — |
-| SnapKV, 0.50, Q-visible | 97.72 | 37.2 | 85.0 | — | — |
+| no compression | 99.62 ✓ | 100.0 ✓ | 99.8 ✓ | 87.8 ✓ † / 62.4 † | 99.88 |
+| KVzip, 0.875 | 84.34 ✓ † | 100.0 ✓ | 97.8 ✓ | 79.8 ✓ † / 56.2 | 99.44 |
+| KVzip+, 0.875 (cross-run vs KVzip) | 93.94 ✓ † | — | — | 79.2 ✓ † / — | — |
+| Expected Attention, 0.75 | 95.86 ✓ | **11.4** ✓ | **28.2** ✓ | 58.8 ✓ / 50.6 | 96.92 |
+| LU-KV + Expected Attention, 0.75 | 98.66 ✓ | **100.0** ✓ | **99.8** ✓ | — | — |
+| Expected Attention, 0.875 | 45.66 ✓ | **0.0** ✓ | **0.2** ✓ | — | — |
+| LU-KV + Expected Attention, 0.875 (removes 0.880) | 83.26 ✓ | **92.6** ✓ | **95.2** ✓ | — | — |
+| DuoAttention, on-the-fly gates, labelled 0.75 (entry fraction not recorded; DuoAttention note above) | 95.18 ✓ | 99.8 ✓ | 99.6 ✓ | — | — |
+| SnapKV, 0.50, Q-hidden | 98.26 ✓ | 5.4 ✓ | 19.8 ✓ | 75.6 ✓ † / — | — |
+| SnapKV, 0.50, Q-visible | 97.72 | 37.2 | 85.0 | 88.0 † / — | — |
 | SnapKV, 0.75, Q-hidden | 84.4 | 2.4 | 1.6 | 56.2 / 37.6 | 59.8 |
 | **SnapKV, 0.75, Q-visible** | 81.8 | **5.2** | **27.8** | 88.0 / 62.4 | 88.4 |
 | AdaKV + SnapKV, 0.75, Q-visible | 94.8 | 5.8 | 47.0 | 87.8 / 61.6 | 94.8 |
-| SnapKV, 0.875, Q-visible | 47.7 | 2.4 | 2.2 | 82.2 / 60.2 | 66.2 |
+| SnapKV, 0.875, Q-hidden | — | — | — | 36.2 † / — | — |
+| SnapKV, 0.875, Q-visible | 47.7 | 2.4 | 2.2 | 82.2 † / 60.2 | 66.2 |
+| AdaKV + SnapKV, 0.875, Q-visible | — | — | — | 84.2 † / — | — |
+| AdaKV + DropKV, 0.875, Q-visible | — | — | — | 87.2 † / 62.8 † | — |
 | KVzip, 0.75 | 98.7 | 99.8 | 100.0 | 84.4 / 61.0 | 99.8 |
-| KeyDiff, 0.75 | 56.90 | 100.0 | 0.0 | 45.0 / 31.6 | 99.60 |
+| KeyDiff, 0.75 | 56.90 | 100.0 † | 0.0 † | 45.0 / 31.6 | 99.60 |
 
-(Expected Attention, SnapKV, AdaKV + SnapKV and KVzip-0.75 rows recomputed by me from
-`metrics.json`; others agent-reported.)
+(Recomputed by the lead from `metrics.json`: the Expected Attention, SnapKV, AdaKV + SnapKV 0.75
+and KVzip-0.75 rows as first tabulated (the lead's earlier recomputation, 2026-11-20), and the cells
+marked ✓, lead-recomputed (2026-11-21, Space commit e81fc403a5;
+`review/checks/recompute_leaderboard_cells.py`; legend above). Cells marked † were verified by the
+S4 council judge (legend above); on cells marked ✓ † both checks apply. The KVzip+ row and the
+rows that carry only † cells were added from the council's check. Other cells are
+agent-reported. "—" = not tabulated here.)
 
 Other sub-tasks at 0.75 removed, for the same recomputed runs: `niah_single_1` and `niah_single_2`
 stay at 99–100 for Expected Attention and for question-visible SnapKV; only `niah_single_3` and
 `niah_multikey_3` collapse.
 
-Readings **[our inference]**:
-- Reconstruction scorers lose *aggregation* first; retrieval holds.
-- Attention-based estimators lose two *specific* retrieval sub-tasks while the other needle tasks
-  hold. With 25% of the cache left, Expected Attention retrieves 11% of `niah_single_3` needles
-  that KVzip retrieves at 99.8%.
-- **Seeing the question does not fix this.** Question-visible SnapKV scores 5.2 on `niah_single_3`
-  at 0.75 removed, and 2.4 at 0.875. So this failure is *not* explained by the question being
-  hidden, nor simply by averaging over local queries. A reading consistent with all rows: these
-  sub-tasks need many tokens of the needle while the answer is being *generated*, and neither
-  prompt-end attention nor a marginal query model predicts those decode-step reads, whereas
-  reconstruction exercises exactly that kind of read. This is a hypothesis; the leaderboard does
-  not test it.
+Readings **[our inference; suggestive only]** — these are public runs with `flash_attention_2` and
+dtype auto, not V100 fp16 runs, and this project has not reproduced them:
+- **Needles, question hidden: a head-budget (allocation) effect.** Attention-based estimators lose
+  two *specific* retrieval sub-tasks while the other needle tasks hold: with 25% of the cache left,
+  Expected Attention retrieves 11% of the `niah_single_3` needles that KVzip retrieves at 99.8%.
+  LU-KV's offline per-head budgets on an Expected Attention scorer with different settings
+  (caveats below) lift `niah_single_3` from 11.4 to 100.0 at 0.75 removed and from 0.0 to 92.6 at
+  0.875, and `niah_multikey_3` from 28.2 to 99.8 and from 0.2 to 95.2 ✓. Caveats: the leaderboard
+  Expected Attention row is AdaKV-wrapped (ε 0.01, alpha_safeguard 0.2, as summarised by the S4
+  council judge, `review/S4_COUNCIL_REPORT.md` Appendix C; not on its verified list), while LU-KV
+  wraps Expected Attention with ε 0.02, sink 4 and window 1 (S5 §2.3b), so the lift mixes
+  allocation with scorer settings; LU-KV's 0.875 cell removes 0.880; and which model and data built
+  LU-KV's shipped curves is open, so this reading is conditional (§9).
+- **Needles, question visible: a span effect (abstract only).** Seeing the question does not
+  rescue SnapKV (5.2 on `niah_single_3` at 0.75 removed, 2.4 at 0.875), and online AdaKV
+  allocation leaves it at 5.8 at 0.75 removed. Afterglow (OpenReview w2RJU9nP89, an ACL ARR
+  October 2026 submission; abstract only) gives a span-by-head account of query-aware needle
+  failures: attention scores mark where an answer span starts but fade over the rest of it, so
+  later span tokens survive in only a few KV heads and are copied wrongly. Setting each token's
+  score to the maximum of its own and its predecessors' decayed scores is reported, in the
+  abstract, to lift four methods on Qwen3-8B and Llama-3.1-8B from 49–74 to 98–100 on needle
+  retrieval at 87.5% removed, and by 17–30 points over the 13 RULER-4K tasks (abstract read via the
+  OpenReview search API, S4 Appendix D; full text unread). Afterglow has no leaderboard cell.
+- **Aggregation: largely a scoring artefact.** Reconstruction scorers lose *aggregation* first
+  while retrieval holds (KVzip at 0.875: `cwe` 84.34). KVzip+, which divides by ‖h‖ and multiplies
+  by ‖W_O v‖, scores `cwe` 93.94 at the same budget; the two cells are cross-run (§9).
+- **The 4k QA shortfall is specific to question-hidden scoring.** At 0.875, KVzip and KVzip+ score
+  `qa_1` 79.8 and 79.2 against 87.8 for the full cache, and question-hidden SnapKV scores 36.2.
+  With the question visible, SnapKV scores 82.2, AdaKV + SnapKV 84.2 and AdaKV + DropKV 87.2
+  (`qa_2` 62.8 against 62.4 for the full cache). At 0.50, SnapKV's `qa_1` is 75.6 question hidden
+  and 88.0 question visible. In the query-aware mode the question's K/V are computed over the full
+  cache before eviction, so "knowing the question" and "pre-fetching evicted content into the
+  question's K/V" are confounded. Needles collapse in the same query-aware cells, and the budget
+  base includes the question. The plan separates the two with a QA 2×2 (question used for scoring,
+  yes / no × question K/V computed before / after compression); the margin that decides between
+  "needs the question" and "missed for other reasons" is unset (set by the owner in a flagged
+  commit before pool P opens) (S5 §2.3b, §10 R11; `configs/gates.yaml`, G4_residual
+  axis1_b_vs_c_margin). This split is made for QA cells only (S5 §10.1 R33; `configs/gates.yaml`,
+  G4_residual step0 split_b_vs_c).
 - Multi-hop tracing is not the weak point for the leading family at this length.
+- Withdrawn (2026-11-21): contradicted by the LU-KV + Expected Attention cells (question hidden) and
+  by Afterglow's abstract (query-aware) — S2 M14 (Referee A, table row 4 and K2); S4 Appendix B.
+  The reading was that these needle sub-tasks need reads made while the answer is generated, which
+  neither prompt-end attention nor a marginal query model predicts. Full text in git history before
+  this commit; the do-not-claim entry is in §6.
 
 ---
 
@@ -280,7 +409,7 @@ Caveat: its RULER-16K full score is 79.5 where others report ≈93, so its harne
 | LongEval | ZipCache, arXiv:2405.14256 | LLaMA3-8B, 200-line retrieval | FP16 100; H2O (2.5×) 0; KIVI 96 |
 | SCBench (multi-turn / multi-request) | arXiv:2412.10319, T4 | Llama-3.1-8B, full 48.7 / 37.2 | SnapKV at 1/32 kept 20.9 / 15.2; PyramidKV 21.0 / 15.3; StreamingLLM 15.5 / 14.5 |
 | Needle (NeedleBench) | CAKE T10–12 | Llama-3.1-8B, 32K, full 89.04; 1024L / 512L / 256L | H2O 77.37 / 66.00 / 51.75; SnapKV 86.22 / 75.35 / 59.61; CAKE 86.46 / 77.19 / 61.42 |
-| Decode-time (AIME25) | IndexMem++, arXiv:2611.07605, T8 | Qwen3-8B, K = 2048 / 1024 tokens, full 0.700 | KVzap 0.446 / 0.183; R-KV 0.229 / 0.121; IndexMem++ 0.600 / 0.450 |
+| Decode-time (AIME25) | *The Gating Mechanism of KV Cache Eviction*, arXiv:2611.07605, T8 (method named IndexMem++ in its repository) | Qwen3-8B, K = 2048 / 1024 tokens, full 0.700 | KVzap 0.446 / 0.183; R-KV 0.229 / 0.121; IndexMem++ 0.600 / 0.450 |
 
 **Gaps in the published record.** LongBench-v2 has only three small tables and none covers the
 classic methods. LongEval has one table. Most KVzip results are figures only. No Qwen 7B/8B numbers
@@ -306,16 +435,16 @@ the eight candidate failures in the project brief.
 
 | Candidate failure | Verdict | Evidence |
 |---|---|---|
-| **Context-dependent token importance** (query dependence) | **Documented, strongest** | E: SnapKV 88.90 Q-visible vs 69.66 Q-hidden at 50% removed (leaderboard, verified). E: SCBench — SnapKV 20.9 vs 48.7 full on multi-turn. E: KVzip T2 — SnapKV 32.15 vs 94.37. E: arXiv:2608.25230 — question-agnostic compression "lowers retrieval accuracy by 87.6 points". Theory: arXiv:2607.01520 — beating random sampling uniformly requires information about future queries (abstract only). |
+| **Context-dependent token importance** (query dependence) | **Documented, strongest** | E: SnapKV 88.90 Q-visible vs 69.66 Q-hidden at 50% removed (leaderboard; both recomputed by the lead, ✓ in §3). E: SCBench — SnapKV 20.9 vs 48.7 full on multi-turn. E: KVzip T2 — SnapKV 32.15 vs 94.37. E: arXiv:2608.25230 — question-agnostic compression "lowers retrieval accuracy by 87.6 points". Theory: arXiv:2607.01520 — beating random sampling uniformly requires information about future queries (abstract only). |
 | **Causal influence on generation** (attention ≠ importance) | **Documented, contested** | E: CriticalKV, OBCache, CAOTE, Behavior-Preserving all gain by replacing attention mass with output effect. E: Attic-KV — rehearsing the question with its answer keeps a 5% subset at 93.5 vs 37.8 for rehearsing the document. Against: arXiv:2605.08234 and arXiv:2512.12008 find value-aware scoring helps only on part of the grid; LORE-KV reports ≤0.09 LongBench change from swapping the error metric. |
-| **Functional importance / internal computational roles** | **Not studied** | No paper found that asks *which model functions* lose their inputs under eviction. Nearest: head-role work (retrieval heads, DuoAttention, HeadKV), probing ("Binding Breaks First", ICLR 2027 submission, abstract only), and behavioural studies ("Pitfalls", ACL 2026: eviction "disproportionally targets certain instructions"). |
-| **Redundant information** | **Asserted, not measured** | F: R-KV — repeated content gets disproportionate attention in reasoning traces. A: Compactor. No paper quantifies duplication or coverage of a top-k kept set. |
-| **Complementary information** | **Asserted, not measured** | Mask-level refinement in Behavior-Preserving adds ≈1.9 points over singleton scoring (E), which is the only quantification found of set effects. |
-| **Cross-layer dependencies** | **Partly documented** | E: joint selection across layers lifts DefensiveKV 46.68 → 48.01 at 20% kept. E: LU-KV global budgets lift SnapKV on RULER-16K from 43.82 to 83.70. No controlled measurement of how evicting at layer ℓ changes later layers' need for the token. |
+| **Functional importance / internal computational roles** | **Not found at the level of model functions** (within the searches of `review/S1_LITERATURE_REPORT.md` §6; moderate confidence) | No paper found that asks *which model functions* lose their inputs under eviction. Nearest: head-role work (retrieval heads, DuoAttention, HeadKV), head-budget and span-by-head accounts of needle failures (LU-KV; Afterglow, abstract only; §3), probing ("Binding Breaks First", ICLR 2027 submission, abstract only), and behavioural studies ("Pitfalls", ACL 2026: eviction "disproportionally targets certain instructions"). |
+| **Redundant information** | **Asserted; no measurement found** | F: R-KV — repeated content gets disproportionate attention in reasoning traces. A: Compactor. No quantification of duplication or coverage of a top-k kept set was found in the sources read (not specifically searched; `review/S1_LITERATURE_REPORT.md` §5, H5 row). |
+| **Complementary information** | **Asserted; one quantification found (E)** | Mask-level refinement in Behavior-Preserving adds ≈1.9 points over singleton scoring (E), which is the only quantification found of set effects. |
+| **Cross-layer dependencies** | **Partly documented** | E: joint selection across layers lifts DefensiveKV 46.68 → 48.01 at 20% kept. E: LU-KV global budgets lift SnapKV on RULER-16K from 43.82 to 83.70. No controlled measurement of how evicting at layer ℓ changes later layers' need for the token was found in the sources read. |
 | **Semantic relevance** | **Weakly supported as a gap** | Chunk/sentence methods exist (ChunkKV, SentenceKV, EpiCache). A program-evolution study attributes +67.2 RULER points to the scorer and ≈0.1 to chunk structure (arXiv:2608.14555, one cell, own baseline). |
 | Per-head heterogeneity (not in brief) | Documented; costly to exploit | E: Ada-KV, HeadKV, LKV. E: arXiv:2608.25230 — enforcing equal physical per-head budgets costs 14.1–62.2 points. |
 | Task dependence (not in brief) | Documented | E: arXiv:2502.01941 — 1-shot accuracy 0.5 → 0.05 as kept ratio goes 30% → 10%. E: sub-task table in §3. |
-| Eviction during generation (not in brief) | Documented | E: IndexMem++ T8; DefensiveKV — retained importance averages 0.92 but falls to 0.34 at the worst step. |
+| Eviction during generation (not in brief) | Documented | E: *The Gating Mechanism of KV Cache Eviction* (arXiv:2611.07605; IndexMem++) T8; DefensiveKV — retained importance averages 0.92 but falls to 0.34 at the worst step. |
 
 ---
 
@@ -323,29 +452,47 @@ the eight candidate failures in the project brief.
 
 **Supported by the evidence above**
 
-1. **What future demand looks like, by function.** With the question hidden, the methods that work
-   simulate one kind of future use — verbatim reconstruction (KVzip ≈2× prefill; EchoPress, a
-   cheaper approximation) — or back-propagate (KVgrad, 3–4×), or are trained. They lose
-   *aggregation* first (§3). The analytic alternative, Expected Attention, models all future
-   queries in a head as one Gaussian fitted to the prompt's own queries, and loses two specific
-   needle sub-tasks almost completely at 75% removed — as does SnapKV even when it sees the
-   question (§3). Each estimator therefore protects the reads of some kinds of future computation
-   and not others, and no paper characterises which. The question-visible failure matters: it
-   says the missing information is about reads made *while generating*, not only about the
-   question.
-   Related: decode-time methods already model future queries as clusters or a phase mixture
-   (BeaconKV, arXiv:2609.04971; AgentKV, arXiv:2609.14872), with components defined by query
-   similarity or a chat-template parser — not by what the model is computing. LORE-KV
-   (arXiv:2610.07643) reports that prompt-side queries mismatch decode-time queries.
-2. **No functional account of eviction damage.** Nobody has shown which internal functions break,
-   or why a score under-protects them.
-3. **The MLP-mediated path is unused.** The strongest question-visible score follows only the
-   direct path to the unembedding and states that MLP and later-attention responses are treated as
-   error (arXiv:2610.06479).
-4. **Unmeasured basics:** redundancy/coverage of kept sets; layer-to-layer propagation of an
-   eviction.
-5. **Causal ground truth at scale.** Knockout oracles exist only in small form (AvoKV-E: 892 and
-   5,440 token-level candidates on one model; Behavior-Preserving: mask-level KL for validation).
+1. **What remains after the strongest repairs.** Three reported repairs largely remove 4k needle
+   and aggregation failures (§3). Offline per-head budgets do so for the question-hidden needle
+   failures on the leaderboard (LU-KV: `niah_single_3` 92.6 and `niah_multikey_3` 95.2 at 0.875,
+   which removes 0.880, against 100.0 and 99.8 for the full cache; conditional on the open curve
+   provenance and mixed with scorer settings, §3, §9). Span propagation is reported, in an abstract
+   only, to remove query-aware needle failures (Afterglow; its four methods are not named there).
+   Output normalisation narrows the aggregation loss (KVzip+, cross-run). What stays is mainly QA
+   with the question hidden (a judgement of the S4 council): at 0.875 removed, KVzip and KVzip+ score
+   `qa_1` 79.8 and 79.2 against 87.8 for the full cache. The sources read do not test whether this
+   residual is recoverable by some subset keep-set at the same budget, or only by a selection that
+   knows the question. All of it rests on public cells run with `flash_attention_2` and dtype
+   auto, not V100 fp16. (This item replaces the earlier gap "what future demand looks like, by
+   function", withdrawn with the needle reading it rested on: stub in §3, full text in git history
+   before this commit. The models of future queries it cited — BeaconKV's query clusters, AgentKV's
+   phase mixture, LORE-KV's sampled future queries — are listed in §2.1.)
+2. **Not found within reach (moderate confidence): a neuron-level decomposition of eviction
+   damage.** Head- and span-level accounts of the needle failures exist (LU-KV's head budgets;
+   Afterglow's span-by-head account, abstract only). Searches of arXiv, OpenReview (search API),
+   ACL Anthology, Semantic Scholar/OpenAlex and transformer-circuits found no earlier decomposition
+   of KV-eviction damage over causally validated neuron groups. Blocked sources (the common list
+   of S5 §10.1 R35): OpenReview note endpoints (403) for four close submissions
+   (t8K5QVa4lU, IhsolEaSIb, eAMLpW74rV, mzHYHjcJev) and Afterglow (w2RJU9nP89), whose full texts
+   are unread; Google Scholar (403); DBLP (bot check); Semantic Scholar (429 on most calls); one
+   arXiv export-API batch (searches, the four submissions and the indexes:
+   `review/S1_LITERATURE_REPORT.md` §5–§6; Afterglow: `review/S4_COUNCIL_REPORT.md` Appendix D,
+   "NOT RE-CHECKED", and `review/raw/S1_gapfill_full.json`).
+3. **No score found in the sources read models the MLP hop explicitly.** The strongest
+   question-visible score follows only the direct path to the unembedding and states that MLP and
+   later-attention responses are treated as error (arXiv:2610.06479). KVgrad's gradient of the
+   final hidden-state norms passes through the MLPs implicitly (our reading of its rule in §2.1),
+   and SWIFT's second-order score was read at abstract level only (`review/S1_LITERATURE_REPORT.md`
+   §3, C4 row).
+4. **Not found measured in the sources searched:** redundancy/coverage of kept sets;
+   layer-to-layer propagation of an eviction.
+5. **Causal ground truth at entry granularity.** Causal intervention sets exist at head level
+   (*Beyond Attention Entropy*: ≈1.5M single-head interventions; Zenodo preprint, not peer
+   reviewed) and at block level (*Causal Evidence Sets*, arXiv:2607.21692: necessity / sufficiency
+   by attention masking) (`review/S1_LITERATURE_REPORT.md` §3, C2 row). The entry-level knockout
+   sets found in the sources read are small (AvoKV-E: 892 and 5,440 token-level candidates on one
+   model; Behavior-Preserving: mask-level KL for validation; arXiv:2610.17365: 150 decision points,
+   agent-read, `review/raw/S1_gapfill_full.json`). No count of entry-level studies was made (S1 §5).
 
 **Not supported — do not claim**
 
@@ -353,8 +500,15 @@ the eight candidate failures in the project brief.
   community-level methods exist, and the one decomposition found credits the scorer.
 - "Attention-based scores are simply wrong." Realised attention explains much of the damage; the
   problem is not knowing it in advance.
-- "Bridge tokens are systematically evicted." No measurement of this was found, in the literature
-  or in this repo.
+- "The needle failures show that these sub-tasks need reads made while the answer is generated,
+  which neither prompt-end attention nor a marginal query model predicts." Withdrawn as §3's
+  reading (stub in §3): offline head budgets largely remove the question-hidden failure on the
+  leaderboard (LU-KV; conditional on its curve provenance, §9), and span propagation is reported,
+  in an abstract only, to remove query-aware needle failures of this kind (Afterglow).
+- "Bridge tokens are systematically evicted," as a finding of this project. BridgeBench
+  (*Bridges over Heavy Hitters*, OpenReview BBTGt5IzyY, ICLR 2027 submission; abstract only) is a
+  counterfactual benchmark with known bridges and physical eviction; cite it, and do not restate
+  its results from the abstract.
 
 ---
 
@@ -379,12 +533,48 @@ the eight candidate failures in the project brief.
 
 ## 8. Baselines a submission must include
 
-| Regime | Must have | Should have |
-|---|---|---|
-| Question hidden | KVzip / KVzip+, **EchoPress**, Expected Attention, KeyDiff, SnapKV, random, full cache | KVgrad, KVzap, Compactor, DefensiveKV or CriticalKV, GVote |
-| Question visible | SnapKV, Ada-KV, CAKE or PyramidKV, DropKV or CAOTE, **Behavior-Preserving KV** | LaProx, HeadKV, DuoAttention, LookaheadKV/LAQ if learned methods are in scope |
-| Decode-time | R-KV, KVzap, StreamingLLM, TOVA, random-with-prompt-kept (arXiv:2609.03430) | BeaconKV, ThinKV, AgentKV, IndexMem++/TRIM-KV, AvoKV-E |
-| Internal | the repo's attention-chunk community method (SubKV), re-run in the new harness | CommunityKV, ChunkKV |
+This project's set, cut to 8 plus references, copied from `review/S5_CHANGE_SPEC.md` §4 (it
+replaces the earlier regime-by-regime list). The copied text includes lead resolutions made after
+the editor pass (S5 §10 R1, R7, R9, R13); owner sign-off on them is pending (S5 §8, §10). "Fork B"
+is the optional output-aware method branch (optional, deferred; not in Phase 0;
+`RECOMMENDED_DIRECTION.md` §4.4); "S3" is `review/S3_FEASIBILITY_REPORT.md`.
+
+References (not counted): full cache; random.
+
+| # | Method | Family | Regime | Source |
+|---|---|---|---|---|
+| 1 | StreamingLLM | structural (sinks + window) | both | KVPress |
+| 2 | SnapKV | observation-window attention | question visible | KVPress |
+| 3 | Expected Attention (uniform budgets, ε 0.02, sink 4, window 1) | analytic future query | question hidden | KVPress |
+| 4 | **LU-KV + Expected Attention** | head-level allocation (mandatory rival) | question hidden | KVPress |
+| 5 | **DuoAttention** (released gates, plus the on-the-fly-gates variant; reported by the fraction of entries removed, nominal head fraction stated) | head-level retrieval/streaming | both | KVPress |
+| 6 | KVzip | reconstruction | question hidden | KVPress |
+| 7 | **KVzip+** | reconstruction with output normalisation (rival repair for aggregation) | question hidden | KVPress |
+| 8 | Behavior-Preserving KV (**conditional**: main table only if fork B runs; otherwise the question-visible appendix table) | output-aware (direct path) | question visible | re-implemented |
+
+Rival-repair wrapper, not a standalone baseline: Afterglow, query-aware regime only, configured as
+KVPress's registry entry `critical_adakv_snapkv_afterglow` (the leaderboard snapshot has no
+Afterglow cell; S4 App. D).
+**Owner decision (flagged):** KVzip+ replaces KeyDiff in the 8 on the council's recommendation
+(KVzip+ cwe 93.94 vs KVzip 84.34 at 0.875, verified cells); KeyDiff moves to the appendix.
+Appendix only: SubKV and GraphEviction (v1 project code, ported and run once in the new harness),
+KeyDiff. Dropped from main tables: EchoPress, KVgrad, KVzap, Compactor, CriticalKV, DropKV,
+PyramidKV, Ada-KV, HeadKV, CAKE, LaProx, TOVA, Knorm, ChunkKV, R-KV, BeaconKV, ThinKV, CommunityKV,
+CAOTE, DefensiveKV, GVote, LookaheadKV / LAQ, AgentKV, TRIM-KV, and Expected Attention with offline
+statistics (a fork-A proxy control, withdrawn with fork A). "Random with the prompt kept" is a
+variant of the random reference. `ObservedAttentionPress` and `KVComposePress` are not used
+(memory, S3).
+C2's score set (the causal-fidelity benchmark of eviction scores) is the scoring rules of these 8
+plus the appendix entries; it replaces "≥ 12 published scores" (lead decision; the owner may widen
+it).
+
+Notes outside the copied text: the KVzip+ vs KVzip comparison is cross-run (§9); the provenance of
+the Afterglow configuration is in §9. Not assigned by the change spec: AvoKV-E (a knockout oracle,
+§6 item 5) and the method of arXiv:2611.07605 (*The Gating Mechanism of KV Cache Eviction*;
+repository name IndexMem++), both on the earlier decode-time list; their status is unset (set by
+the owner in a flagged commit before the run it governs, and before pool P opens if it affects
+pool P) (the default event, S5 §10.2 R48; `configs/gates.yaml` version 2.4.1, global_rules
+default_event).
 
 ---
 
@@ -393,17 +583,51 @@ the eight candidate failures in the project brief.
 **Conflicts between sources**
 - Expected Attention Table 1 prints SnapKV on Llama-3.1-8B RULER-4k as 88.8 / 81.8 / 63.2 at
   25 / 50 / 75% removed; the leaderboard files give 81.83 / 69.66 / 43.36. The file values are the
-  ones I recomputed.
+  ones used here; of the three, 69.66 is lead-recomputed (2026-11-21, ✓ in §3).
 - KVzip on Qwen3-8B LongBench at 75% removed: 49.8 in one paper, 38.00 in another.
 - CriticalKV on Llama RULER-32K at 20% kept: 66.57 (DefensiveKV's table) vs 58.26 (LaProx's).
 
+**Leaderboard caveats** (`review/S4_COUNCIL_REPORT.md` Appendix D)
+- Every cell ran with `flash_attention_2` and dtype auto. This project's V100 runs use SDPA in
+  fp16, so no cell is a V100 anchor until G0 reproduces it.
+- KVzip vs KVzip+ at 0.875 is cross-run: the two cells use different model-id strings and config
+  schemas, so their difference (§3) is not a controlled comparison. At 0.9375 both cells use the
+  KVzip+ string (§3 legend; S5 §10.1 R36).
+- LU-KV curve provenance is open: which model (base or Instruct) and which data built the shipped
+  curves is unknown. The LU-KV repository's default calibration file is one Chinese novel (5,257
+  characters, 30 questions); whether the shipped curves came from it is open. Any "rivals
+  suffice" reading is worded conditionally until the authors answer (the owner asks them). The
+  rule for when the plan may declare "rivals suffice" is S5 §10.1 R18 as amended by §10.2 R43;
+  at the decision meeting its interval is read on half B of pool G, outside the reserved slices
+  (§3), with the best rival selected on half A (§10.3 R56) (`configs/gates.yaml` version 2.4.1,
+  G4_residual rivals_suffice_rule and best_rival_halves).
+- DuoAttention keying: in KVPress main (fetched 2026-11-21, not a pinned commit)
+  `DuoAttentionPress` keys its patterns on `meta-llama/Meta-Llama-3.1-8B-Instruct` and `LUKVPress`
+  its curve on `meta-llama/Llama-3.1-8B-Instruct`, so one model load serves both only with patched
+  keys. The leaderboard's DuoAttention cell ran under a model id that main's `PATTERNS_DICT` does
+  not key, so leaderboard-era code differs from main. Appendix D does not record which of the
+  leaderboard's DuoAttention cells (released gates or on-the-fly, §3) this refers to.
+- DuoAttention calibration: the released gates were calibrated on BookSum plus 10 passkeys at
+  1k–128k context (released `config.json`; verified by the S4 council judge, Appendix D;
+  `configs/data_pools.yaml`, external_calibration_data), outside the project's pools.
+- Afterglow configuration: an earlier draft of the change spec called
+  `critical_adakv_snapkv_afterglow` a leaderboard cell; the S4 council judge found no Afterglow
+  cell among the Space's 266 `metrics.json` files at e81fc403a5 and that name only as a KVPress
+  registry entry (main, fetched 2026-11-21); corrected in S5 §4 (§10 R9).
+
 **Unverified or weakly sourced**
+- Afterglow (OpenReview w2RJU9nP89): abstract only; the OpenReview full text returned a 403
+  challenge. Unknown: which four methods it improves, how "only a few KV heads" was measured, and
+  whether the full text has a question-hidden or value-length analysis. A person with a browser
+  should fetch it before any novelty or priority wording that depends on it (S4 "What the judge
+  says still needs a human", item 1; S4 Appendix A, Change 1, item 8; S5 §8). Until then every
+  Afterglow statement in §3, §5 and §6 stays labelled "abstract only".
 - KVgrad: paper not read (OpenReview blocked); rule taken from the KVPress source.
 - Venues from secondary sources only: PyramidKV (COLM 2025), DefensiveKV (ICLR 2026), LU-KV and
   CapKV (ICML 2026 per READMEs), Behavior-Preserving KV (EMNLP 2026 per the arXiv journal-ref
   field as reported by an agent).
 - Abstract-only: SWIFT, "How Active Readout Paths Shape KV-Cache Sensitivity", "Binding Breaks
-  First", "The risk of KV cache compression", KVDiagnosis.
+  First", "The risk of KV cache compression", KVDiagnosis, Afterglow, BridgeBench.
 
 **Not covered**
 - About 100 of roughly 195 eviction-relevant 2025–26 arXiv papers were looked at.
@@ -417,7 +641,8 @@ the eight candidate failures in the project brief.
 ## 10. Source list
 
 - KVPress library and leaderboard: https://github.com/NVIDIA/kvpress ;
-  https://huggingface.co/spaces/nvidia/kvpress-leaderboard
+  https://huggingface.co/spaces/nvidia/kvpress-leaderboard (cells marked ✓ or † checked at Space
+  commit e81fc403a5, except one ✓ cell from the lead's earlier recomputation; §3 legend)
 - Classic: H2O 2306.14048 · Scissorhands 2305.17118 · StreamingLLM 2309.17453 · FastGen 2310.01801
   · TOVA 2401.06104 · SnapKV 2404.14469 · PyramidKV 2406.02069 · PyramidInfer 2405.12532 · Ada-KV
   2407.11550 · CAKE 2503.12491
@@ -433,8 +658,12 @@ the eight candidate failures in the project brief.
   2510.01290 · EchoPress 2610.00412 · LORE-KV 2610.07643
 - Output-aware: CAOTE 2504.14051 · OBCache 2510.07651 · DropKV 2610.22130 · LaProx 2605.07234 ·
   ReST-KV 2605.08840 · Behavior-Preserving KV 2610.06479 · LORE-KV 2610.07643
+- Query-aware span propagation: Afterglow, *Propagating Importance Forward to Retain Answer Spans
+  in Query-Aware KV Cache Eviction*, OpenReview w2RJU9nP89 (ACL ARR October 2026 submission;
+  abstract only)
 - Learned: LookaheadKV 2603.10899 · TRIM-KV 2512.03324 · Make Each Token Count 2605.09649 ·
-  IndexMem++ 2611.07605 · ForesightKV 2602.03203 · Locret 2410.01805
+  *The Gating Mechanism of KV Cache Eviction* 2611.07605 (method named IndexMem++ in its
+  repository) · ForesightKV 2602.03203 · Locret 2410.01805
 - Structure: ChunkKV 2502.00299 · CommunityKV 2610.00418 · PRKV 2611.24969 · SentenceKV 2504.00970
   · EpiCache 2509.17396 · R-KV 2505.24133
 - Analyses and benchmarks: RULER 2404.06654 · SCBench 2412.10319 · Pitfalls 2510.00231 · risk of
@@ -442,4 +671,10 @@ the eight candidate failures in the project brief.
   program evolution 2608.14555 · Periodic Weak Spots 2609.36322 · Random Attention 2609.03430 ·
   What Matters for Decoding-Time Eviction 2609.03515 · AvoKV-E 2610.03007 · KVDiagnosis 2608.09412
   · value-aware diagnostic 2605.08234 · 2512.12008 · 2502.01941 · Yuan et al. 2407.01527 · Gao et
-  al. 2503.24000 · survey 2603.20397
+  al. 2503.24000 · survey 2603.20397 · BridgeBench (*Bridges over Heavy Hitters*), OpenReview
+  BBTGt5IzyY (abstract only)
+- Causal interventions (added 2026-11-21 from the S1 reports; access as labelled there): *Beyond
+  Attention Entropy*, Zenodo 10.5281/zenodo.23687858 (preprint, not peer reviewed) · *Learning
+  What Matters: Causal Evidence Sets for Global Context Pruning* 2607.21692 · *When Goals Leak
+  Across Relationships* 2610.17365 (agent-read) · SWIFT, *Second-order Weighted Importance For
+  Tokens*, OpenReview mzHYHjcJev (abstract only)

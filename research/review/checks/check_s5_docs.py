@@ -231,13 +231,18 @@ RES_PATTERNS = [
     ("R13 >=12 published scores", re.compile(r"(≥|>=) ?12 published scores"), re.compile(r"replac|was|instead|old", re.I)),
     ("R6 kvzip_0.88 key", re.compile(r"kvzip_0\.88\b"), re.compile(r"renam|was|v1|v2\b", re.I)),
     ("R2 G6 point rule", re.compile(r"R5 [−-] R4 (≥|>=) ?0\b"), re.compile(r"lower bound|lower95|CI", re.I)),
-    ("R19 trigger set after pilots", re.compile(r"(trigger|margin|reachable n|testable neuron arm)[^.|]{0,90}before the (Phase 0 )?decision meeting", re.I),
-     re.compile(r"G4-residual pilot|week 3|rules?\b|was |instead of|supersed|applies the rules", re.I)),
+    # R19 (narrowed per R58): the trigger margin / testable-arm rule set "before the decision meeting" is a violation;
+    # only reachable n / n_max may be signed before the decision meeting (R40), so those lines are not matched at all.
+    ("R19 trigger set after pilots", re.compile(r"(trigger margin|margin over the (noise )?floor|testable neuron arm|trigger rules?)[^.|]{0,90}before the (Phase 0 )?decision meeting", re.I),
+     re.compile(r"\bwas\b|instead of|supersed", re.I)),
     ("R31 retired discovery bracket", re.compile(r"50[–-]200 V100"), re.compile(r"retir|old|was |category error|instead", re.I)),
     ("R37 bare null key", re.compile(r"G[78]_[a-z_]+\.null\b"), None),
     ("R50 Phase 0 share", re.compile(r"(≤|<=) ?19 ?%"), re.compile(r"7[–-]19", re.I)),
-    ("config version citation", re.compile(r"gates\.yaml`?,? (?:\(?version|v)\s?2(?:\.[012])?\b(?!\.\d)"),
-     re.compile(r"supersed|renam|was |history|v2\.[123] entries|v2 entries|earlier|then|in v2\b|commit|introduc|added in|since|from v", re.I)),
+    # version citations (narrowed per R58): anything but the current gates v2.4 / pools v1.4 must carry a history marker
+    ("config version citation", re.compile(r"gates\.yaml`?,? (?:\(?version|v)\s?2(?:\.[0123])?\b(?!\.\d)"),
+     re.compile(r"added in v2|supersed|renam|retired|v2\.[0-4] entries|\bwas\b", re.I)),
+    ("pools version citation", re.compile(r"data_pools\.yaml`?,? (?:\(?version|v)\s?1(?:\.[0123])?\b(?!\.\d)"),
+     re.compile(r"added in v1|supersed|renam|\bwas\b", re.I)),
 ]
 
 
@@ -265,8 +270,8 @@ planted = ("Report DuoAttention by its head-fraction budget.\n\nNothing else (no
            "Use the leaderboard's `critical_adakv_snapkv_afterglow` cell.\n\n"
            "The trigger margin is set before the decision meeting.\n\nDiscovery costs 50–200 V100-h per model.\n\n"
            "See G7_writer_side.null for the null.\n\nPhase 0 uses ≤ 19% of capacity.\n\n"
-           "Sign configs/gates.yaml version 2.1 now.")
-record("CONTROL lead-resolutions catches planted violations", len(resolution_hits(planted)) == 8, str(resolution_hits(planted)))
+           "Sign configs/gates.yaml version 2.3 now.\n\nFreeze configs/data_pools.yaml version 1.3 first.")
+record("CONTROL lead-resolutions catches planted violations", len(resolution_hits(planted)) == 9, str(resolution_hits(planted)))
 
 # ---------------------------------------------------------------- 6. scope: only the nine docs changed
 changed = [l[3:] for l in sh("git", "status", "--porcelain").splitlines()]
@@ -274,7 +279,8 @@ allowed_prefix = tuple(f"research/{d}.md" for d in DOCS)
 pre_existing = {"STARK_SubKV_Paper.pdf", "benchmarks/niah_runner.py", "images/stark_architecture_high_res.png", "paper.tex",
                 "MD_FILES/", "generate_paper_pdf.py", "images/fig1_comparison.png", "images/fig2_pipeline.png",
                 "images/fig3_louvain.png", "images/fig4_results_chart.png", "subkv_explained.md", "subkv_research_blog.md"}
-allowed_prefix = allowed_prefix + ("research/review/raw/S5_", "research/NOTES.md")
+allowed_prefix = allowed_prefix + ("research/review/raw/S5_", "research/NOTES.md", "research/review/FINAL_SUMMARY.md",
+                                   "research/review/checks/")
 unexpected = [c for c in changed if c not in pre_existing and not c.startswith(allowed_prefix)]
 record("scope (only the nine docs changed)", not unexpected, str(unexpected))
 

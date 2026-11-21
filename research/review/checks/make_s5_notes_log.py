@@ -40,11 +40,12 @@ for x in fixes.get("round2", []):
 for x in prop.get("fixes", []):
     for e in x.get("edits", []):
         rows[base(x["file"])].append(("4 R18–R38", e))
-p2 = os.path.join(RAW, "S5_propagation2_logs.json")
-if os.path.exists(p2):
-    for x in json.load(open(p2, encoding="utf-8")).get("fixes", []):
-        for e in x.get("edits", []):
-            rows[base(x["file"])].append(("5 R39–R50", e))
+for fname, label in [("S5_propagation2_logs.json", "5 R39–R50"), ("S5_propagation3_logs.json", "6 R51–R61")]:
+    p2 = os.path.join(RAW, fname)
+    if os.path.exists(p2):
+        for x in json.load(open(p2, encoding="utf-8")).get("fixes", []):
+            for e in x.get("edits", []):
+                rows[base(x["file"])].append((label, e))
 
 out = []
 total = 0
