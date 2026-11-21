@@ -1,5 +1,8 @@
 # Pre-registered go/no-go gates for Phase 0, and success criteria.
 #
+# VERSION 2.4.1 — ERRATA, FLAGGED (2026-11-21): fixes contradictions found by the last read-only check (S5 §10.4,
+# E1–E5): G2 fail vs void, void-rule scope by pool, a 'heads suffice' verdict that covers heads beating neurons,
+# null-failure criteria (unset), post-pilot changes counted as repairs. No threshold value changed.
 # VERSION 2.4 — FLAGGED CHANGE COMMIT (2026-11-21). v2.4 is the last Stage 5 round (S5 §10.3, R51–R61): floor
 # definition before the floor is measured, mutually exclusive Axis-2 verdicts, void rule, look schedule, re-run
 # limits, best rival selected and read on different halves. No threshold value changed.
@@ -25,9 +28,9 @@
 # flagged commit that states the change, the reason, and that it was made before the affected
 # result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
 
-version: "2.4"
+version: "2.4.1"
 status: draft-unconfirmed
-supersedes: "version 2.3, commit a29693c (v2.2: 67d4c25; v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
+supersedes: "version 2.4, commit da177da (v2.3: a29693c; v2.2: 67d4c25; v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
 model: meta-llama/Llama-3.1-8B-Instruct
 pools: configs/data_pools.yaml   # E / G / D / P; every gate decision, in any phase, uses pool G only (exceptions in global_rules.pool) (S5 R61)
 oracle_contexts: 300   # unchanged size; now drawn from pool G (v1 listed a LongBench subset, which is report-only pool P)
@@ -43,8 +46,8 @@ global_rules:          # S5 §3.1; apply to every gate unless the gate says othe
   pool: "every gate decision, in any phase, uses pool G only, never P. Exceptions: the G0_harness carve-out; the Phase 1 decisive test (G3_mediation.phase1_decisive) and the residual table (G4_residual.best_rival), which run on pool P after the freeze commit (S5 R27, R47)"
   default_event: "any open choice without an event: unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P) (S5 R48)"
   rerun_rule: "a repair after a failed control (Step 0, G2 void, G3-pilot void, G1b) is a new flagged commit that records the failed run; the deciding reading is then taken on pool-G items not used in ANY earlier run of that control (data_pools.yaml G_gates_and_design.halves.B_reserve_1, B_reserve_2); at most two repairs per control (lead proposal, fixed at the pool freeze); when the slices are used up, the last failure stands (S5 R49, R54)"
-  void_rule: "a gate whose named null passes, or whose planted fault is not caught, cannot pass: it is void and the re-run rule applies (S5 R55)"
-  look_schedule: "pool-G gates that add data: at most two looks (the initial n and n_max), Bonferroni over looks (alpha/2 each); venue-trigger items: one look at the signed n (S5 R57)"
+  void_rule: "a gate whose named null passes, or whose planted fault is not caught, cannot pass: it is void. Pool-G gates: the re-run rule applies. Pool-P runs (G3_mediation.phase1_decisive, the residual table): reported as void, no claim, no re-run on P. G0: its own on_fail (fix the harness, re-run on its fixed set) (S5 R55, E2)"
+  look_schedule: "pool-G gates that add data: at most two looks (the initial n and n_max), Bonferroni over looks (alpha/2 each) (lead proposal); venue-trigger items: one look at the signed n (S5 R57)"
   zones: [pass, fail, inconclusive]
   inconclusive_in_G3_mediation: "'fail' means no claim in either direction; results reported descriptively, as declared in advance"
   unset: "a gate with an unset value cannot be evaluated"
@@ -147,7 +150,8 @@ gates:
       coverage_floor: unset             # set WITH OWNER SIGN-OFF in a flagged commit BEFORE any G2 result
       primary_statistic: unset          # overall / by Goodfire class / share of damaged items; named with the floor (S5 R25)
     void_rule: "a failed screen is a reportable finding ONLY if the positive control passes and the nulls fail; otherwise the screen is void: fix the instrument (S5 R25)"
-    pass_requires: "coverage clears coverage_floor AND the positive control passes AND both nulls fail; otherwise the screen is void and the re-run rule applies (S5 R55)"
+    pass_requires: "pass = coverage clears coverage_floor AND the positive control passes AND both nulls fail; fail = coverage below the floor with the positive control passing and both nulls failing (branches.fail, a reportable finding); void = the positive control fails or a null passes (re-run rule) (S5 R25, R55, E1)"
+    null_failure_criterion: unset       # when a null counts as failing; set before any G2 result (S5 E4)
     on_fail: "see branches.fail"
     branches:
       pass: "certified communities enter G3_mediation as arm (c), secondary"
@@ -179,7 +183,7 @@ gates:
         - "power pilot: per-item damage on pool G -> n and n_max"
       wrong_context_restoration_max: 0.05
       power_rule: unset                 # target power, alpha, effect size; a TRIGGER RULE fixed before the G4-residual pilot runs (week 3); the pilots supply n_max (S5 R40, supersedes R21)
-      decision_values_signed_before: "the G3 pilot runs (week 4): delta, recovery_floor, the r* selection rule and the band-placement rule (pilot values allowed); any later change is re-checked on the organisms before pool P opens (S5 R41)"
+      decision_values_signed_before: "the G3 pilot runs (week 4): delta, recovery_floor, the r* selection rule and the band-placement rule (pilot values allowed); any later change counts as a repair under global_rules.rerun_rule: a new flagged commit recording the pilot run and the arm recoveries already seen, organisms re-run on unused reserved items, within the two-repair cap (S5 R41, E5)"
       outcomes:
         proceed: "instrument valid and n_max reachable -> decisive test in Phase 1 on pool P"
         void: "any organism or planted case misclassified -> Axis 2 void (report Axis 1 only, or fix and re-run the pilot)"
@@ -208,9 +212,10 @@ gates:
       multiplicity: "Holm over bands x strata, at r* only"
       decision:
         neurons_beyond_heads_and_pls: "Holm-adjusted 95% CI lower bounds of Rec(b) - Rec(a) and Rec(b) - Rec(d) both > 0, AND the point estimate of Rec(b) - Rec(a) >= delta, AND the 95% CI lower bound of Rec(b) >= recovery_floor (S5 R53)"
-        heads_suffice: "90% CI of Rec(b) - Rec(a) inside +/- delta AND Rec(a) >= recovery_floor"
-        diffuse: "every arm's 95% CI upper bound below recovery_floor (S5 R53)"
-        exclusivity: "the branches are mutually exclusive by construction (superiority needs a point estimate >= delta, which no 90% CI inside +/- delta allows; diffuse needs every upper bound below the floor) (S5 R53)"
+        heads_suffice: "the 95% CI upper bound of Rec(b) - Rec(a) is below delta (neurons do not exceed heads by delta; covers heads beating neurons) AND the 95% CI lower bound of Rec(a) >= recovery_floor (S5 E3; was: 90% CI inside +/- delta)"
+        diffuse: "every arm's 95% CI upper bound below recovery_floor AND the all-neurons-in-band ceiling clears the floor (95% CI lower bound); if the ceiling also stays below the floor: inconclusive (not recovered in these bands) (S5 R53, E3)"
+        exclusivity: "mutually exclusive by construction: superiority needs a point estimate of Rec(b) - Rec(a) >= delta, which a 95% CI upper bound below delta does not allow (intervals are required to contain their point estimates); superiority and heads_suffice both need an arm >= the floor, which diffuse rules out (S5 R53, E3)"
+        null_failure_criterion: unset   # when a null counts as failing; set before pool P opens (S5 E4)
         primary_band: unset             # the headline verdict is read in this band; declared with the band-placement rule before the G3 pilot (week 4); other bands secondary (S5 R53)
         inconclusive: "anything else -> no claim in either direction, reported descriptively; pool P is analysed once at the pre-declared n; no data added (S5 R39)"
     unset_values_signed_before: "pool P opens (owner, flagged commit), except values whose comment gives an earlier event (S5 R40, R41)"
@@ -223,7 +228,7 @@ gates:
     pass:
       top10pct_share_of_longrange_attribution_min: 0.50   # unchanged
       mean_kl_recovered_by_restoration_min: 0.30          # unchanged
-      above_null: "CI lower bound above the 95th percentile of each null"
+      above_null: "CI lower bound above the 95th percentile of each null; not above = fail (no community-level claim), not void (S5 E4)"
     nulls_must_fail: [goodfire_shuffled_dictionary, size_layer_frequency_matched_random_neurons, head_anchored_readout_dictionary, wrong_context]
     positive_control: "in-context-copy community (L23-L27, 7 neurons) must be flagged"
     role: >
@@ -431,3 +436,8 @@ changes:                                # every v1 -> v2 change; source ids refe
   - {gate: G3_mediation, change: "v2.4: verdicts mutually exclusive (superiority needs point estimate >= delta and Rec(b) >= floor; diffuse uses upper bounds); primary_band unset (before the G3 pilot)", source: "S5 R53"}
   - {gate: G4_residual, change: "v2.4: floor definition and margin form before the floor is measured (week 1); axis2_item_set and unlabellable_best_rival_cells trigger rules; b* on half A, trigger residual on half B; confirmatory cells on reserved-seed RULER-4k; evaluability rule", source: "S5 R51, R52, R56, R59, R60"}
   - {gate: header, change: "v2.4: pools comment updated to R47", source: "S5 R61"}
+  # ---- v2.4.1 errata (flagged; still before any gated result; no threshold value changed) ----
+  - {gate: G2_coverage, change: "v2.4.1: pass_requires states pass / fail / void (v2.4 wrongly made every non-pass void); null_failure_criterion unset", source: "S5 E1, E4"}
+  - {gate: all, change: "v2.4.1: void_rule scoped by pool (pool G re-run; pool P reported void; G0 own on_fail); look_schedule labelled lead proposal", source: "S5 E2"}
+  - {gate: G3_mediation, change: "v2.4.1: heads_suffice one-sided (covers heads beating neurons; was 90% CI inside +/- delta); diffuse needs the band ceiling to clear the floor; exclusivity restated; null_failure_criterion unset; post-pilot changes count as repairs", source: "S5 E3, E4, E5"}
+  - {gate: G3_concentration_secondary, change: "v2.4.1: not above the null = fail, not void", source: "S5 E4"}
