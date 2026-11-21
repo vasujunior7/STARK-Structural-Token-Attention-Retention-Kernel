@@ -1,0 +1,44 @@
+{
+ "model": "unsloth/Llama-3.1-8B-Instruct",
+ "gpu_physical": 1,
+ "control": "math",
+ "torch": "2.6.0+cu124",
+ "cuda": "12.4",
+ "transformers": "5.2.0",
+ "python": "3.10.12",
+ "device_name": "Tesla V100-SXM2-32GB",
+ "capability": [
+  7,
+  0
+ ],
+ "assertions": {
+  "A1_efficient_only": false,
+  "A2_no_gqa_in_sdpa": true,
+  "A3_slope_8k_4k_lt_2GB": false,
+  "A4_prefill_bounds": false,
+  "A5_finite_activations": true
+ },
+ "not_run": [
+  "fp16 gradient underflow (needs attribution code; top-5 rate unset)",
+  "G1b anchors (needs B1-TF; anchor tolerance unset)"
+ ],
+ "use_gqa_in_sdpa_patched": true,
+ "prefill_seconds": {
+  "4096": 3.14
+ },
+ "sdpa_calls": {
+  "4096": {
+   "n": 32,
+   "enable_gqa_any": false,
+   "unequal_heads_any": false
+  }
+ },
+ "peak_gb": {
+  "4096": 20.47
+ },
+ "prefill_errors": {
+  "8192": "OutOfMemoryError: CUDA out of memory. Tried to allocate 8.00 GiB. GPU 0 has a total capacity of 31.73 GiB of which 7.07 GiB is free. Process 71128 has 24.66 GiB memory in use. Of the allocated memory 24.06 GiB is allocated by PyTorch, and 233.24 MiB is reserved by PyTorch but unallocated. If reserved but unallocated "
+ },
+ "activation_max": 324.0,
+ "all_pass": false
+}

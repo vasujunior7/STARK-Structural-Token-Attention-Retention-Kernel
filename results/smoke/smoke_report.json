@@ -1,0 +1,63 @@
+{
+ "model": "unsloth/Llama-3.1-8B-Instruct",
+ "gpu_physical": 1,
+ "control": "none",
+ "torch": "2.6.0+cu124",
+ "cuda": "12.4",
+ "transformers": "5.2.0",
+ "python": "3.10.12",
+ "device_name": "Tesla V100-SXM2-32GB",
+ "capability": [
+  7,
+  0
+ ],
+ "assertions": {
+  "A1_efficient_only": true,
+  "A2_no_gqa_in_sdpa": true,
+  "A3_slope_8k_4k_lt_2GB": true,
+  "A4_prefill_bounds": false,
+  "A5_finite_activations": true
+ },
+ "not_run": [
+  "fp16 gradient underflow (needs attribution code; top-5 rate unset)",
+  "G1b anchors (needs B1-TF; anchor tolerance unset)"
+ ],
+ "use_gqa_in_sdpa_patched": true,
+ "prefill_seconds": {
+  "4096": 1.31,
+  "8192": 2.15,
+  "16384": 5.4,
+  "32768": 15.67
+ },
+ "sdpa_calls": {
+  "4096": {
+   "n": 32,
+   "enable_gqa_any": false,
+   "unequal_heads_any": false
+  },
+  "8192": {
+   "n": 32,
+   "enable_gqa_any": false,
+   "unequal_heads_any": false
+  },
+  "16384": {
+   "n": 32,
+   "enable_gqa_any": false,
+   "unequal_heads_any": false
+  },
+  "32768": {
+   "n": 32,
+   "enable_gqa_any": false,
+   "unequal_heads_any": false
+  }
+ },
+ "peak_gb": {
+  "4096": 16.48,
+  "8192": 17.99,
+  "16384": 21.0,
+  "32768": 27.04
+ },
+ "prefill_errors": {},
+ "activation_max": 324.0,
+ "all_pass": false
+}
