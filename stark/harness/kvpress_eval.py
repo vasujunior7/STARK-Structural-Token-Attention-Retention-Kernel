@@ -33,6 +33,15 @@ def main() -> None:
     from torch.nn.attention import SDPBackend, sdpa_kernel
 
     sa.use_gqa_in_sdpa = lambda *a, **k: False
+
+    # On the shared host other users' jobs can grab memory on our card after we start (G0 OOMs,
+    # 2026-11-21). Reserve it in PyTorch's caching allocator up front; it is reused by our own
+    # allocations and never returned while this process runs. Set via STARK_RESERVE_GB (0 = off).
+    reserve_gb = float(os.environ.get("STARK_RESERVE_GB", "0"))
+    if reserve_gb > 0:
+        blk = torch.empty(int(reserve_gb * 2**30), dtype=torch.uint8, device="cuda:0")
+        del blk  # memory stays reserved by the allocator
+        print(f"[stark] reserved {torch.cuda.memory_reserved(0) / 2**30:.1f} GiB on this card")
     commit = subprocess.run(["git", "-C", kvpress_dir, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     env = {"kvpress_commit": commit, "torch": torch.__version__, "transformers": transformers.__version__,
            "use_gqa_in_sdpa_patched": True, "sdpa_backend": "EFFICIENT_ATTENTION only", "argv": rest,
