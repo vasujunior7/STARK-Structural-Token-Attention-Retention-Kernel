@@ -1,5 +1,8 @@
 # Pre-registered go/no-go gates for Phase 0, and success criteria.
 #
+# VERSION 2.4 — FLAGGED CHANGE COMMIT (2026-11-21). v2.4 is the last Stage 5 round (S5 §10.3, R51–R61): floor
+# definition before the floor is measured, mutually exclusive Axis-2 verdicts, void rule, look schedule, re-run
+# limits, best rival selected and read on different halves. No threshold value changed.
 # VERSION 2.3 — FLAGGED CHANGE COMMIT (2026-11-21). v2.3 closes the remaining ways a rule could be chosen after
 # the data it judges (S5 §10.2, R39–R50): pool P single look in the decision rule, power rule and item margin as
 # trigger rules, pilot decision values before the G3 pilot, 'rivals suffice' needs reachable n, re-run rule.
@@ -22,11 +25,11 @@
 # flagged commit that states the change, the reason, and that it was made before the affected
 # result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
 
-version: "2.3"
+version: "2.4"
 status: draft-unconfirmed
-supersedes: "version 2.2, commit 67d4c25 (v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
+supersedes: "version 2.3, commit a29693c (v2.2: 67d4c25; v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
 model: meta-llama/Llama-3.1-8B-Instruct
-pools: configs/data_pools.yaml   # E / G / D / P; Phase 0 gate decisions use pool G only (exceptions in global_rules.pool)
+pools: configs/data_pools.yaml   # E / G / D / P; every gate decision, in any phase, uses pool G only (exceptions in global_rules.pool) (S5 R61)
 oracle_contexts: 300   # unchanged size; now drawn from pool G (v1 listed a LongBench subset, which is report-only pool P)
 
 global_rules:          # S5 §3.1; apply to every gate unless the gate says otherwise
@@ -39,7 +42,9 @@ global_rules:          # S5 §3.1; apply to every gate unless the gate says othe
   planted_faults: "recorded with the gate result"
   pool: "every gate decision, in any phase, uses pool G only, never P. Exceptions: the G0_harness carve-out; the Phase 1 decisive test (G3_mediation.phase1_decisive) and the residual table (G4_residual.best_rival), which run on pool P after the freeze commit (S5 R27, R47)"
   default_event: "any open choice without an event: unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P) (S5 R48)"
-  rerun_rule: "a repair after a failed control (Step 0, G2 void, G3-pilot void, G1b) is a new flagged commit that records the failed run; the deciding reading is then taken on pool-G items not used in the failed run (data_pools.yaml G_gates_and_design.halves.B_reserve) (S5 R49)"
+  rerun_rule: "a repair after a failed control (Step 0, G2 void, G3-pilot void, G1b) is a new flagged commit that records the failed run; the deciding reading is then taken on pool-G items not used in ANY earlier run of that control (data_pools.yaml G_gates_and_design.halves.B_reserve_1, B_reserve_2); at most two repairs per control (lead proposal, fixed at the pool freeze); when the slices are used up, the last failure stands (S5 R49, R54)"
+  void_rule: "a gate whose named null passes, or whose planted fault is not caught, cannot pass: it is void and the re-run rule applies (S5 R55)"
+  look_schedule: "pool-G gates that add data: at most two looks (the initial n and n_max), Bonferroni over looks (alpha/2 each); venue-trigger items: one look at the signed n (S5 R57)"
   zones: [pass, fail, inconclusive]
   inconclusive_in_G3_mediation: "'fail' means no claim in either direction; results reported descriptively, as declared in advance"
   unset: "a gate with an unset value cannot be evaluated"
@@ -142,6 +147,7 @@ gates:
       coverage_floor: unset             # set WITH OWNER SIGN-OFF in a flagged commit BEFORE any G2 result
       primary_statistic: unset          # overall / by Goodfire class / share of damaged items; named with the floor (S5 R25)
     void_rule: "a failed screen is a reportable finding ONLY if the positive control passes and the nulls fail; otherwise the screen is void: fix the instrument (S5 R25)"
+    pass_requires: "coverage clears coverage_floor AND the positive control passes AND both nulls fail; otherwise the screen is void and the re-run rule applies (S5 R55)"
     on_fail: "see branches.fail"
     branches:
       pass: "certified communities enter G3_mediation as arm (c), secondary"
@@ -201,9 +207,11 @@ gates:
       item_margin_over_fp16_floor: unset  # a TRIGGER RULE fixed before the G4-residual pilot runs (week 3); council proposal: 3 x the floor at the m-row tail shape (S5 R40)
       multiplicity: "Holm over bands x strata, at r* only"
       decision:
-        neurons_beyond_heads_and_pls: "Holm-adjusted 95% CI lower bounds of Rec(b) - Rec(a) and Rec(b) - Rec(d) both > 0"
+        neurons_beyond_heads_and_pls: "Holm-adjusted 95% CI lower bounds of Rec(b) - Rec(a) and Rec(b) - Rec(d) both > 0, AND the point estimate of Rec(b) - Rec(a) >= delta, AND the 95% CI lower bound of Rec(b) >= recovery_floor (S5 R53)"
         heads_suffice: "90% CI of Rec(b) - Rec(a) inside +/- delta AND Rec(a) >= recovery_floor"
-        diffuse: "every arm below recovery_floor"
+        diffuse: "every arm's 95% CI upper bound below recovery_floor (S5 R53)"
+        exclusivity: "the branches are mutually exclusive by construction (superiority needs a point estimate >= delta, which no 90% CI inside +/- delta allows; diffuse needs every upper bound below the floor) (S5 R53)"
+        primary_band: unset             # the headline verdict is read in this band; declared with the band-placement rule before the G3 pilot (week 4); other bands secondary (S5 R53)
         inconclusive: "anything else -> no claim in either direction, reported descriptively; pool P is analysed once at the pre-declared n; no data added (S5 R39)"
     unset_values_signed_before: "pool P opens (owner, flagged commit), except values whose comment gives an earlier event (S5 R40, R41)"
 
@@ -257,6 +265,7 @@ gates:
       - "DuoAttention reported by fraction of entries removed, not of heads"
       - "kvpress commit pinned; model-id keys patched so one model load serves LU-KV and DuoAttention"
     best_rival: "fixed per sub-task x budget on pool G; measured once on pool P in Phase 1"
+    best_rival_halves: "b* selected on half A of pool G; the trigger residual and any rivals-suffice interval at the decision meeting are read on half B (outside the reserved slices); the confirmatory residual is the pool-P table, on reserved-seed RULER-4k items G0 did not run (S5 R56, R59)"
     best_rival_selection_rule: unset    # endpoint (answer-token dNLL or task score) and tie rule; before the G4-residual pilot runs (S5 R23)
     multiplicity: "Holm across the hypothesis hierarchy"
     pre_declared_move: "if no 4k residual exceeds the measured fp16 floor: 0.9375 removal, or 16k fresh-seed RULER / LooGLE on pool G (LongBench as pool-P reporting only) (S5 R46)"
@@ -270,7 +279,10 @@ gates:
       task_family_definition: unset     # proposal: RULER's own task categories (from memory; check against the RULER paper)
       cell_aggregation_for_item_ii: unset
       post_move_residual_counts: unset  # whether a residual seen only after the move counts for item (i) (S5 R42)
-      residual_endpoint_and_floor: unset  # endpoint and unit (task-score points per sub-task or per-item answer-token dNLL); floor definition and measurement (floor measured in week 2) (S5 R44)
+      residual_endpoint_and_floor: unset  # endpoint and unit; floor definition and measurement procedure; form of the item margin relative to the floor -- all set in the week-1 gates commit, BEFORE the floor is measured (week 2) (S5 R44, R51)
+      axis2_item_set: unset             # which items count toward n; a trigger rule, before the G4-residual pilot runs (week 3) (S5 R52)
+      unlabellable_best_rival_cells: unset  # rule for cells whose best rival B3 cannot label; before week 3 (S5 R52)
+      evaluability: "a trigger that cannot be evaluated has not held (S5 R60)"
       power_rule_and_item_margin: "trigger rules; keys under G3_mediation (S5 R40)"
       residual_above_noise_floor_task_families_min: 2
       residual_margin_over_noise_floor: unset
@@ -413,3 +425,9 @@ changes:                                # every v1 -> v2 change; source ids refe
   - {gate: G3_mediation, change: "v2.3: decision.inconclusive no longer adds data on P; power_rule and item margin are trigger rules (before week 3); delta, recovery_floor, r* rule and band rule before the G3 pilot (week 4); n_max signed before the decision meeting; n_source 16k branch on pool G", source: "S5 R39, R40, R41, R46"}
   - {gate: G3_heads_secondary, change: "v2.3: pool G held-out contexts, never P", source: "S5 R47"}
   - {gate: G4_residual, change: "v2.3: rivals_suffice_rule needs reachable n and the CI upper bound; post_move_residual_counts and residual_endpoint_and_floor unset trigger rules; move branch on pool G", source: "S5 R42, R43, R44, R46"}
+  # ---- v2.4 (flagged; last Stage 5 round; still before any gated result; no threshold value changed) ----
+  - {gate: all, change: "v2.4: void_rule (a passing null or uncaught planted fault voids the gate); look_schedule (two looks, Bonferroni; trigger items one look); rerun_rule with two reserved slices and at most two repairs", source: "S5 R54, R55, R57"}
+  - {gate: G2_coverage, change: "v2.4: pass_requires coverage AND positive control AND nulls failing", source: "S5 R55"}
+  - {gate: G3_mediation, change: "v2.4: verdicts mutually exclusive (superiority needs point estimate >= delta and Rec(b) >= floor; diffuse uses upper bounds); primary_band unset (before the G3 pilot)", source: "S5 R53"}
+  - {gate: G4_residual, change: "v2.4: floor definition and margin form before the floor is measured (week 1); axis2_item_set and unlabellable_best_rival_cells trigger rules; b* on half A, trigger residual on half B; confirmatory cells on reserved-seed RULER-4k; evaluability rule", source: "S5 R51, R52, R56, R59, R60"}
+  - {gate: header, change: "v2.4: pools comment updated to R47", source: "S5 R61"}

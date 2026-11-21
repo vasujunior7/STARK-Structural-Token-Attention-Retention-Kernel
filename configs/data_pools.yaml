@@ -6,7 +6,7 @@
 # Rules: every estimated object and every design decision maps to exactly one pool; report-pool (P)
 # runs happen only after a freeze commit; any ablation that picks a design runs on G or D.
 
-version: "1.3"
+version: "1.4"
 status: draft-unfrozen
 
 pools:
@@ -23,9 +23,10 @@ pools:
     halves:                         # frozen by hash, stratified by sub-task x length
       A: "fitting and design choices"
       B: "held-out checks inside Phase 0"
-      B_reserve: "a slice of half B held back for the deciding reading after a repaired control (S5 R49)"
+      B_reserve_1: "first slice of half B held back for the deciding reading after a repaired control (S5 R49, R54)"
+      B_reserve_2: "second slice, for a second repair; at most two repairs per control (S5 R54)"
     used_for:
-      - "all gates in configs/gates.yaml (except the G0_harness carve-out)"
+      - "every gate decision in configs/gates.yaml, in any phase (exceptions: the G0_harness carve-out; G3_mediation.phase1_decisive and the G4_residual residual table, which run on pool P after the freeze commit) (S5 R47, R61)"
       - "F and Delta (fixed on half A; S5 §2.5, §10 R8); |F|, m, gamma pooling, payload, aggregation, prior, fork, host, target sub-tasks"
       - "best rival per sub-task x budget (G4_residual)"
       - "Step 0 search settings"
@@ -33,7 +34,7 @@ pools:
       - "band placement, r*, proposals for delta and the recovery floor, strata, n and n_max (power pilot)"
       - "G2_coverage KL-threshold recalibration (Instruct slice) and the resample-ablation donor rule"
     content_hash: null
-    halves_hash: {A: null, B: null, B_reserve: null}
+    halves_hash: {A: null, B: null, B_reserve_1: null, B_reserve_2: null}
 
   D_dev:
     contents: "fresh-seed RULER, separate split"
@@ -41,7 +42,7 @@ pools:
     content_hash: null
 
   P_report:
-    contents: "the KVPress leaderboard RULER-4k set; reserved-seed RULER-16k; all of LongBench; SCBench; multi-query SQuAD (KVzip protocol) and IFEval reported runs (S5 R30); the Phase 1 oracle-set items for reported results"
+    contents: "the KVPress leaderboard RULER-4k set; reserved-seed RULER-16k; all of LongBench; SCBench; multi-query SQuAD (KVzip protocol) and IFEval reported runs (S5 R30); the Phase 1 oracle-set items for reported results; reserved-seed RULER-4k for the confirmatory 4k residual cells, which G0 never runs (S5 R59)"
     used_for: "reported results only, after the freeze commit"
     exception: >
       G0_harness carve-out (configs/gates.yaml): published baselines only, read only for the harness verdict,
