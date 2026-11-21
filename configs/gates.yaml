@@ -1,5 +1,9 @@
 # Pre-registered go/no-go gates for Phase 0, and success criteria.
 #
+# VERSION 2.3 — FLAGGED CHANGE COMMIT (2026-11-21). v2.3 closes the remaining ways a rule could be chosen after
+# the data it judges (S5 §10.2, R39–R50): pool P single look in the decision rule, power rule and item margin as
+# trigger rules, pilot decision values before the G3 pilot, 'rivals suffice' needs reachable n, re-run rule.
+# No threshold value changed.
 # VERSION 2.2 — FLAGGED CHANGE COMMIT (2026-11-21). v2.2 closes loopholes found by the adversarial review of
 # the edited plan (S5 §10.1, R18–R37): trigger rules fixed before the pilots, P analysed once, G2 void rule,
 # a no-op Afterglow fault, unset selection rules, and the pool-rule wording. No threshold value changed.
@@ -18,9 +22,9 @@
 # flagged commit that states the change, the reason, and that it was made before the affected
 # result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
 
-version: "2.2"
+version: "2.3"
 status: draft-unconfirmed
-supersedes: "version 2.1, commit 18829d3 (v2: 3019959; v1: 7a17be4)"
+supersedes: "version 2.2, commit 67d4c25 (v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
 model: meta-llama/Llama-3.1-8B-Instruct
 pools: configs/data_pools.yaml   # E / G / D / P; Phase 0 gate decisions use pool G only (exceptions in global_rules.pool)
 oracle_contexts: 300   # unchanged size; now drawn from pool G (v1 listed a LongBench subset, which is report-only pool P)
@@ -33,7 +37,9 @@ global_rules:          # S5 §3.1; apply to every gate unless the gate says othe
   multiplicity: "Holm within a gate"
   null_must_fail: "every gate names a null that must fail; its result is recorded with the gate result"
   planted_faults: "recorded with the gate result"
-  pool: "Phase 0 gate decisions use pool G only, never P. Exceptions: the G0_harness carve-out; the Phase 1 decisive test (G3_mediation.phase1_decisive) and the residual table (G4_residual.best_rival), which run on pool P after the freeze commit (S5 R27)"
+  pool: "every gate decision, in any phase, uses pool G only, never P. Exceptions: the G0_harness carve-out; the Phase 1 decisive test (G3_mediation.phase1_decisive) and the residual table (G4_residual.best_rival), which run on pool P after the freeze commit (S5 R27, R47)"
+  default_event: "any open choice without an event: unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P) (S5 R48)"
+  rerun_rule: "a repair after a failed control (Step 0, G2 void, G3-pilot void, G1b) is a new flagged commit that records the failed run; the deciding reading is then taken on pool-G items not used in the failed run (data_pools.yaml G_gates_and_design.halves.B_reserve) (S5 R49)"
   zones: [pass, fail, inconclusive]
   inconclusive_in_G3_mediation: "'fail' means no claim in either direction; results reported descriptively, as declared in advance"
   unset: "a gate with an unset value cannot be evaluated"
@@ -49,15 +55,15 @@ gates:
       baselines only, is read only for the harness verdict, and its per-item outputs are sealed (hash recorded);
       no design choice may read them. The best rival is chosen on pool G only.
     reference_cells:                    # leaderboard metrics.json (mean of 13 sub-task string_match values)
-      no_press: 95.69                   # recomputed by the lead
-      snapkv_0.50_hidden: 69.66         # recomputed by the lead
-      snapkv_0.50_visible: 88.90        # recomputed by the lead
-      expected_attention_0.75: 75.94    # recomputed by the lead
-      expected_attention_0.875: 45.13   # NEW in v2; recomputed by the lead
-      lukv_ea_0.75: 95.06               # NEW in v2; recomputed by the lead
-      lukv_ea_0.875: 91.83              # NEW in v2; recomputed by the lead; LU-KV's 0.875 row removes 0.880
-      kvzip_0.875: 92.80                # recomputed by the lead (key was kvzip_0.88 in v1/v2; value unchanged)
-      kvzip_plus_0.875: 93.35           # NEW in v2; verified by the council judge (Space commit e81fc403a5); cross-run vs KVzip
+      no_press: 95.69                   # lead-recomputed (2026-11-21, Space commit e81fc403a5)
+      snapkv_0.50_hidden: 69.66         # lead-recomputed (2026-11-21, Space commit e81fc403a5)
+      snapkv_0.50_visible: 88.90        # lead recomputation 2026-11-20 (NOTES.md); not in the 2026-11-21 assert set
+      expected_attention_0.75: 75.94    # lead-recomputed (2026-11-21, Space commit e81fc403a5)
+      expected_attention_0.875: 45.13   # NEW in v2; lead-recomputed (2026-11-21, Space commit e81fc403a5)
+      lukv_ea_0.75: 95.06               # NEW in v2; lead-recomputed (2026-11-21, Space commit e81fc403a5)
+      lukv_ea_0.875: 91.83              # NEW in v2; lead-recomputed (2026-11-21, Space commit e81fc403a5); LU-KV's 0.875 row removes 0.880
+      kvzip_0.875: 92.80                # lead-recomputed (2026-11-21, Space commit e81fc403a5) (key was kvzip_0.88 in v1/v2; value unchanged)
+      kvzip_plus_0.875: 93.35           # NEW in v2; lead-recomputed (2026-11-21, Space commit e81fc403a5); also verified by the council judge; cross-run vs KVzip
     subtask_floors:                     # NEW in v2 (S2 M14, Referee A)
       lukv_ea_0.75:  {niah_single_3: 95, niah_multikey_3: 95}
       lukv_ea_0.875: {niah_single_3: 87, niah_multikey_3: 87}
@@ -107,6 +113,7 @@ gates:
       F6: "mask applied to the wrong query heads (h % 8 instead of h // 4)"
     anchor:
       test: "B1-TF fed B1's own greedy tokens reproduces B1's generation-time logits row by row"
+      tolerance: unset                  # e.g. per-row KL bound plus argmax agreement; set before the smoke test (S5 R45)
       common_mode_faults_must_fail:
         F7: "a helper shared by B3 and B1-TF puts the answer prefix into the compressed segment"
         F8: "scored rows shifted by one"
@@ -165,7 +172,8 @@ gates:
         - "in-context-copy community zeroed, which the neuron arms must recover"
         - "power pilot: per-item damage on pool G -> n and n_max"
       wrong_context_restoration_max: 0.05
-      power_rule: unset                 # target power, alpha, effect size; fixed before the G3 pilot runs (week 4); the pilot supplies n_max (S5 R21)
+      power_rule: unset                 # target power, alpha, effect size; a TRIGGER RULE fixed before the G4-residual pilot runs (week 3); the pilots supply n_max (S5 R40, supersedes R21)
+      decision_values_signed_before: "the G3 pilot runs (week 4): delta, recovery_floor, the r* selection rule and the band-placement rule (pilot values allowed); any later change is re-checked on the organisms before pool P opens (S5 R41)"
       outcomes:
         proceed: "instrument valid and n_max reachable -> decisive test in Phase 1 on pool P"
         void: "any organism or planted case misclassified -> Axis 2 void (report Axis 1 only, or fix and re-run the pilot)"
@@ -183,21 +191,21 @@ gates:
       hubs: excluded_from_every_arm
       no_max_over_unit_families: true
       k_grid: [8, 16, 32, 64, 128]      # curves are secondary
-      r_star: unset                     # fixed on pool G from the band-ceiling curves (council default 32)
-      delta: unset                      # equivalence margin
-      recovery_floor: unset
-      bands: unset                      # three bands of four layers each, within layers <= 25, placed on pool G
+      r_star: unset                     # selection rule fixed before the G3 pilot runs (week 4); applied to pool-G band-ceiling curves (council default 32) (S5 R41)
+      delta: unset                      # equivalence margin; fixed before the G3 pilot runs (week 4) (S5 R41)
+      recovery_floor: unset             # fixed before the G3 pilot runs (week 4) (S5 R41)
+      bands: unset                      # three bands of four layers each, within layers <= 25; placement rule fixed before the G3 pilot runs (week 4) (S5 R41)
       strata: unset                     # proposal: QA vs aggregation (cwe/fwe); needles only if non-empty after the best rival
-      n_source: unset                   # 4k QA with fresh seeds, 0.9375 removal, or 16k / LongBench
-      n_max: unset                      # value from the power pilot under power_rule; same quantity as venue_trigger.reachable_n (S5 R21)
-      item_margin_over_fp16_floor: unset  # council proposal: 3 x the floor at the m-row tail shape
+      n_source: unset                   # 4k QA with fresh seeds, 0.9375 removal, or 16k fresh-seed RULER / LooGLE on pool G (LongBench: pool-P reporting only) (S5 R46)
+      n_max: unset                      # = venue_trigger.reachable_n: computed under the trigger rules from the pilots; signed before the decision meeting (week 5) (S5 R40)
+      item_margin_over_fp16_floor: unset  # a TRIGGER RULE fixed before the G4-residual pilot runs (week 3); council proposal: 3 x the floor at the m-row tail shape (S5 R40)
       multiplicity: "Holm over bands x strata, at r* only"
       decision:
         neurons_beyond_heads_and_pls: "Holm-adjusted 95% CI lower bounds of Rec(b) - Rec(a) and Rec(b) - Rec(d) both > 0"
         heads_suffice: "90% CI of Rec(b) - Rec(a) inside +/- delta AND Rec(a) >= recovery_floor"
         diffuse: "every arm below recovery_floor"
-        inconclusive: "anything else -> add data up to n_max, then report descriptively"
-    unset_values_signed_before: "pool P opens (owner, flagged commit)"
+        inconclusive: "anything else -> no claim in either direction, reported descriptively; pool P is analysed once at the pre-declared n; no data added (S5 R39)"
+    unset_values_signed_before: "pool P opens (owner, flagged commit), except values whose comment gives an earlier event (S5 R40, R41)"
 
   G3_concentration_secondary:           # was G3_concentration (the v1 G3 decision); now SECONDARY
     test: >
@@ -217,7 +225,7 @@ gates:
     on_fail: "no community-level claim"
 
   G3_heads_secondary:                   # NEW in v2 (S2 M13); descriptive, not decisive
-    test: "nested, cross-validated incremental R^2 of the neuron profile given the head profile, on held-out contexts"
+    test: "nested, cross-validated incremental R^2 of the neuron profile given the head profile, on held-out contexts of pool G, never P (S5 R47)"
     margin: 0.02
     nulls_must_fail: [head_anchored_readout_dictionary, goodfire_shuffled_dictionary]
     on_fail: "reported only; never decisive"
@@ -251,9 +259,9 @@ gates:
     best_rival: "fixed per sub-task x budget on pool G; measured once on pool P in Phase 1"
     best_rival_selection_rule: unset    # endpoint (answer-token dNLL or task score) and tie rule; before the G4-residual pilot runs (S5 R23)
     multiplicity: "Holm across the hypothesis hierarchy"
-    pre_declared_move: "if no 4k residual exceeds the measured fp16 floor: 0.9375 removal, or 16k / LongBench"
+    pre_declared_move: "if no 4k residual exceeds the measured fp16 floor: 0.9375 removal, or 16k fresh-seed RULER / LooGLE on pool G (LongBench as pool-P reporting only) (S5 R46)"
     move_order: unset                   # declared with the trigger rules before week 3; lead proposal: 0.9375 first, then 16k / LongBench (S5 R20)
-    rivals_suffice_rule: "declared only after the move: no best-rival residual exceeds the fp16 floor (by the trigger margin) in any task family with reachable n, at 4k AND after the move (S5 R18)"
+    rivals_suffice_rule: "declared only after the move, and only if at least one task family has reachable n: in every such family the 95% CI upper bound of the best-rival residual is <= floor + trigger margin, at 4k AND after the move. Families without reachable n are inconclusive; if no family has reachable n the verdict is inconclusive, never rivals suffice (S5 R18, R43)"
     axis1_b_vs_c_margin: unset          # QA 2x2 contrasts; set before pool P opens
     on_fail:
       step0_positive_control: "search broken: fix it before Axis 2"
@@ -261,9 +269,12 @@ gates:
     venue_trigger:                      # RULES fixed in a flagged commit BEFORE the G4-residual pilot runs (week 3); values from the pilots; applied at the decision meeting (S5 R19)
       task_family_definition: unset     # proposal: RULER's own task categories (from memory; check against the RULER paper)
       cell_aggregation_for_item_ii: unset
+      post_move_residual_counts: unset  # whether a residual seen only after the move counts for item (i) (S5 R42)
+      residual_endpoint_and_floor: unset  # endpoint and unit (task-score points per sub-task or per-item answer-token dNLL); floor definition and measurement (floor measured in week 2) (S5 R44)
+      power_rule_and_item_margin: "trigger rules; keys under G3_mediation (S5 R40)"
       residual_above_noise_floor_task_families_min: 2
       residual_margin_over_noise_floor: unset
-      reachable_n: unset                # = n_max from the pool-G power pilot
+      reachable_n: unset                # = n_max, computed under the trigger rules from the pilots; signed before the decision meeting (week 5) (S5 R40)
       testable_neuron_arm: unset
       step0_recoverable_required: true
 
@@ -395,3 +406,10 @@ changes:                                # every v1 -> v2 change; source ids refe
   - {gate: G7_writer_side, change: "v2.2: key null -> named_null", source: "S5 R37"}
   - {gate: G8_decode_state, change: "v2.2: key null -> named_null", source: "S5 R37"}
   - {gate: success_criteria, change: "v2.2: behavior_preserving_appendix_check added (pre-edit EXPERIMENTAL_PLAN §5 rule, unchanged)", source: "S5 R28"}
+  # ---- v2.3 (flagged; still before any gated result; no threshold value changed) ----
+  - {gate: all, change: "v2.3: pool rule covers gate decisions in every phase; default event for open choices; re-run rule on a reserved slice of half B", source: "S5 R47, R48, R49"}
+  - {gate: G0_harness, change: "v2.3: reference-cell comments relabelled lead-recomputed (2026-11-21)", source: "S5 R36, R50"}
+  - {gate: G1b_oracle_equals_harness, change: "v2.3: anchor.tolerance unset (before the smoke test)", source: "S5 R45"}
+  - {gate: G3_mediation, change: "v2.3: decision.inconclusive no longer adds data on P; power_rule and item margin are trigger rules (before week 3); delta, recovery_floor, r* rule and band rule before the G3 pilot (week 4); n_max signed before the decision meeting; n_source 16k branch on pool G", source: "S5 R39, R40, R41, R46"}
+  - {gate: G3_heads_secondary, change: "v2.3: pool G held-out contexts, never P", source: "S5 R47"}
+  - {gate: G4_residual, change: "v2.3: rivals_suffice_rule needs reachable n and the CI upper bound; post_move_residual_counts and residual_endpoint_and_floor unset trigger rules; move branch on pool G", source: "S5 R42, R43, R44, R46"}
