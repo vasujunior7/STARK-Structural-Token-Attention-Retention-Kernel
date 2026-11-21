@@ -378,3 +378,16 @@ remaining modules import and all remaining scripts compile. `README.md` still li
 `eval_all.ps1`, `eval_next_10.ps1`, `profiler/` and `kv_cache/`; it needs rewriting anyway
 (§11). File:line citations in §2–§9 refer to files that were kept, except those for `kv_cache/`
 and `eval_3b_75.ps1`, now under `trash/`.
+
+### Second cleanup (2026-11-21, at the owner's request)
+
+| Item | Moved to | Reason |
+|---|---|---|
+| `nanoGPT/` contents (a duplicate of `trash/nanoGPT/`, which already held every file plus its `.git`) | `trash/nanoGPT_leftover_dup/` | learning copy of Karpathy's repo, no use in the project. Two empty folders (`nanoGPT/` and its hidden `.git/`) could not be removed by the assistant; delete them by hand |
+| `plot_results.py`, `visualize_graph.py` | `trash/legacy_eval/` (untracked from git; still in history) | v1 plotting scripts; nothing imports them; the paper's figures already exist in `images/`. Reverses the "kept" decision above |
+| `2404.14469v2.pdf` (the SnapKV paper) | `trash/references/` | reference PDF, not project material (git-ignored) |
+
+Kept on purpose: `evaluation_results_200_samples.md` (cited as evidence in §5), `app.py` with
+`requirements_app.txt` (v1 Gradio demo), and the manuscript files you are editing (`paper.tex`,
+the PDF, `generate_paper_pdf.py`, `images/`, `MD_FILES/`, `subkv_explained.md`,
+`subkv_research_blog.md`).
