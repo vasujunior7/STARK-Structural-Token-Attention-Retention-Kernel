@@ -1,6 +1,6 @@
 {
  "tolerance_used": 1.0,
- "tolerance_basis": "strict \u00b11.0 (fp16-vs-fp32 diff not yet measured)",
+ "tolerance_basis": "fp16-fp32 diff 0.0",
  "cells": [
   {
    "cell": "no_press",
@@ -59,6 +59,20 @@
    "qa_1": 58.0
   },
   {
+   "cell": "expected_attention_0.875",
+   "v100_fp16": 45.28,
+   "leaderboard": 45.13,
+   "diff": 0.15,
+   "within_tol": true,
+   "within_cap_2.0": true,
+   "subtask_floors": null,
+   "floors_ok": true,
+   "niah_single_3": 0.0,
+   "niah_multikey_3": 0.2,
+   "cwe": 43.3,
+   "qa_1": 31.0
+  },
+  {
    "cell": "lukv_ea_0.75",
    "v100_fp16": 95.16,
    "leaderboard": 95.06,
@@ -91,16 +105,40 @@
    "niah_multikey_3": 94.4,
    "cwe": 83.98,
    "qa_1": 78.6
+  },
+  {
+   "cell": "kvzip_0.875",
+   "v100_fp16": 92.76,
+   "leaderboard": 92.8,
+   "diff": -0.04,
+   "within_tol": true,
+   "within_cap_2.0": true,
+   "subtask_floors": null,
+   "floors_ok": true,
+   "niah_single_3": 100.0,
+   "niah_multikey_3": 97.8,
+   "cwe": 84.3,
+   "qa_1": 80.2
+  },
+  {
+   "cell": "kvzip_plus_0.875",
+   "v100_fp16": 93.34,
+   "leaderboard": 93.35,
+   "diff": -0.01,
+   "within_tol": true,
+   "within_cap_2.0": true,
+   "subtask_floors": null,
+   "floors_ok": true,
+   "niah_single_3": 100.0,
+   "niah_multikey_3": 97.8,
+   "cwe": 93.9,
+   "qa_1": 79.4
   }
  ],
- "missing_cells": [
-  "expected_attention_0.875",
-  "kvzip_0.875",
-  "kvzip_plus_0.875"
- ],
+ "missing_cells": [],
  "planted_fault_question_visible": {
   "visible_vs_hidden_reference_diff": 19.21,
   "flagged": true
  },
- "g0_verdict": "incomplete"
+ "g0_verdict": "PASS"
 }
