@@ -28,9 +28,9 @@
 # flagged commit that states the change, the reason, and that it was made before the affected
 # result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
 
-version: "2.4.1"
+version: "2.4.2"
 status: draft-unconfirmed
-supersedes: "version 2.4, commit da177da (v2.3: a29693c; v2.2: 67d4c25; v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
+supersedes: "version 2.4.1, commit 7ceba72 (v2.4: da177da) (v2.3: a29693c; v2.2: 67d4c25; v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
 model: meta-llama/Llama-3.1-8B-Instruct
 pools: configs/data_pools.yaml   # E / G / D / P; every gate decision, in any phase, uses pool G only (exceptions in global_rules.pool) (S5 R61)
 oracle_contexts: 300   # unchanged size; now drawn from pool G (v1 listed a LongBench subset, which is report-only pool P)
@@ -92,7 +92,7 @@ gates:
         stratum: "top 1% of entries by exact damage"
         report: [precision_at_k, spearman]
         must_beat: "attention x ||W_O v|| on the same stratum"
-        margin: unset                               # set in a flagged commit before G1 runs
+        margin: "the 95% CI lower bound of the paired difference (first-order map minus attention x ||W_O v||) is > 0"   # set 2026-11-22 by the owner, before G1 ran (S5 §10 / G1)
     planted_faults_must_fail: ["sign-flipped first-order map"]
     on_fail: "use sampled exact knockouts only"
 
@@ -441,3 +441,5 @@ changes:                                # every v1 -> v2 change; source ids refe
   - {gate: all, change: "v2.4.1: void_rule scoped by pool (pool G re-run; pool P reported void; G0 own on_fail); look_schedule labelled lead proposal", source: "S5 E2"}
   - {gate: G3_mediation, change: "v2.4.1: heads_suffice one-sided (covers heads beating neurons; was 90% CI inside +/- delta); diffuse needs the band ceiling to clear the floor; exclusivity restated; null_failure_criterion unset; post-pilot changes count as repairs", source: "S5 E3, E4, E5"}
   - {gate: G3_concentration_secondary, change: "v2.4.1: not above the null = fail, not void", source: "S5 E4"}
+  # ---- v2.4.2 (flagged; owner decision 2026-11-22; before G1 ran) ----
+  - {gate: G1_oracle, change: "v2.4.2: top-1% stratum margin set: the 95% CI lower bound of the paired difference (first-order map minus attention x ||W_O v||) must be > 0 (was unset)", source: "owner approval in session, 2026-11-22"}
