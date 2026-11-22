@@ -1,6 +1,6 @@
 {
  "tolerance_used": 1.0,
- "tolerance_basis": "fp16-fp32 diff 0.0",
+ "tolerance_basis": "strict \u00b11.0 (fp16-vs-fp32 diff not yet measured)",
  "cells": [
   {
    "cell": "no_press",
