@@ -1,6 +1,6 @@
 {
  "tolerance_used": 1.0,
- "tolerance_basis": "strict \u00b11.0 (fp16-vs-fp32 diff not yet measured)",
+ "tolerance_basis": "fp16-fp32 diff 0.0",
  "cells": [
   {
    "cell": "no_press",
@@ -29,6 +29,20 @@
    "niah_multikey_3": 20.0,
    "cwe": 98.32,
    "qa_1": 76.0
+  },
+  {
+   "cell": "snapkv_0.50_visible",
+   "v100_fp16": 88.87,
+   "leaderboard": 88.9,
+   "diff": -0.03,
+   "within_tol": true,
+   "within_cap_2.0": true,
+   "subtask_floors": null,
+   "floors_ok": true,
+   "niah_single_3": 37.4,
+   "niah_multikey_3": 85.0,
+   "cwe": 97.62,
+   "qa_1": 87.8
   },
   {
    "cell": "expected_attention_0.75",
@@ -80,11 +94,13 @@
   }
  ],
  "missing_cells": [
-  "snapkv_0.50_visible",
   "expected_attention_0.875",
   "kvzip_0.875",
   "kvzip_plus_0.875"
  ],
- "planted_fault_question_visible": null,
+ "planted_fault_question_visible": {
+  "visible_vs_hidden_reference_diff": 19.21,
+  "flagged": true
+ },
  "g0_verdict": "incomplete"
 }
