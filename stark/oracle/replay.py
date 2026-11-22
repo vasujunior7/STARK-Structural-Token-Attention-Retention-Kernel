@@ -41,6 +41,8 @@ class Replay:
         self.scaling = self.D ** -0.5
         self.rope = apply_rotary_pos_emb
         self.dtype = next(model.parameters()).dtype
+        # accumulation dtype for attention: fp32 normally, fp64 when the model itself is fp64 (G1b tier 1)
+        self.acc = torch.float64 if self.dtype == torch.float64 else torch.float32
 
     # ------------------------------------------------------------------ prefill (harness K/V)
     @torch.no_grad()
@@ -54,6 +56,36 @@ class Replay:
             ks, vs = list(pkv.key_cache), list(pkv.value_cache)
         return Cache(ks, vs, ctx_ids.shape[1])
 
+    @torch.no_grad()
+    def prefill_manual(self, ctx_ids: torch.Tensor) -> Cache:
+        """Diagnostic: build the context K/V with the SAME manual fp32-attention path that full() uses
+        (instead of HF's fp16 SDPA prefill), to separate precision effects from logic errors."""
+        S = ctx_ids.shape[1]
+        dev = ctx_ids.device
+        pos = torch.arange(S, device=dev)[None]
+        h = self.m.embed_tokens(ctx_ids)
+        cos, sin = self.m.rotary_emb(h, position_ids=pos)
+        causal = torch.triu(torch.full((S, S), float("-inf"), device=dev), diagonal=1)
+        ks, vs = [], []
+        for layer in self.layers:
+            x = layer.input_layernorm(h)
+            a = layer.self_attn
+            q = a.q_proj(x).view(1, S, self.H, self.D).transpose(1, 2)
+            k = a.k_proj(x).view(1, S, self.KV, self.D).transpose(1, 2)
+            v = a.v_proj(x).view(1, S, self.KV, self.D).transpose(1, 2)
+            q, k = self.rope(q, k, cos, sin)
+            ks.append(k); vs.append(v)
+            Kh, Vh = k.repeat_interleave(self.G, 1), v.repeat_interleave(self.G, 1)
+            out = torch.empty(1, self.H, S, self.D, device=dev, dtype=self.acc)
+            for h0 in range(0, self.H, 4):
+                s = (q[:, h0:h0 + 4].to(self.acc) @ Kh[:, h0:h0 + 4].to(self.acc).transpose(-1, -2)) * self.scaling + causal
+                out[:, h0:h0 + 4] = torch.softmax(s, -1) @ Vh[:, h0:h0 + 4].to(self.acc)
+                del s
+            o = out.to(x.dtype).transpose(1, 2).reshape(1, S, self.H * self.D)
+            h = h + a.o_proj(o)
+            h = h + layer.mlp(layer.post_attention_layernorm(h))
+        return Cache(ks, vs, S)
+
     # ------------------------------------------------------------------ one attention block
     def _attn(self, layer, x, cos, sin, kc, vc, gate_l, causal_tail, q_len):
         a = layer.self_attn
@@ -64,9 +96,9 @@ class Replay:
         q, k = self.rope(q, k, cos, sin)
         K = torch.cat([kc, k], dim=2) if kc is not None else k
         V = torch.cat([vc, v], dim=2) if vc is not None else v
-        Kh = K.repeat_interleave(self.G, dim=1).float()
-        Vh = V.repeat_interleave(self.G, dim=1).float()
-        s = (q.float() @ Kh.transpose(-1, -2)) * self.scaling          # [B, H, T, S+T]
+        Kh = K.repeat_interleave(self.G, dim=1).to(self.acc)
+        Vh = V.repeat_interleave(self.G, dim=1).to(self.acc)
+        s = (q.to(self.acc) @ Kh.transpose(-1, -2)) * self.scaling          # [B, H, T, S+T]
         S = 0 if kc is None else kc.shape[2]
         s = s + causal_tail                                             # -inf above the diagonal (tail part)
         if gate_l is not None and S > 0:
@@ -96,7 +128,7 @@ class Replay:
                 probs.append(p.detach())
             h = h + o
             h = h + layer.mlp(layer.post_attention_layernorm(h))
-        logits = self.model.lm_head(self.m.norm(h)).float()[0]
+        logits = self.model.lm_head(self.m.norm(h)).to(self.acc)[0]
         return (logits, probs) if return_probs else logits
 
     # ------------------------------------------------------------------ naive full recomputation (G1)
@@ -119,18 +151,18 @@ class Replay:
             v = a.v_proj(x).view(1, N, self.KV, self.D).transpose(1, 2)
             q, k = self.rope(q, k, cos, sin)
             Kh, Vh = k.repeat_interleave(self.G, 1), v.repeat_interleave(self.G, 1)
-            out = torch.empty(1, self.H, N, self.D, device=dev, dtype=torch.float32)
+            out = torch.empty(1, self.H, N, self.D, device=dev, dtype=self.acc)
             for h0 in range(0, self.H, 4):                               # chunk heads to bound memory
-                s = (q[:, h0:h0 + 4].float() @ Kh[:, h0:h0 + 4].float().transpose(-1, -2)) * self.scaling + causal
+                s = (q[:, h0:h0 + 4].to(self.acc) @ Kh[:, h0:h0 + 4].to(self.acc).transpose(-1, -2)) * self.scaling + causal
                 if gate is not None:
                     g = gate[li].repeat_interleave(self.G, 0)[h0:h0 + 4]  # [4, S]
                     s[:, :, S:, :S] = s[:, :, S:, :S] + g[None, :, None, :]
-                out[:, h0:h0 + 4] = torch.softmax(s, -1) @ Vh[:, h0:h0 + 4].float()
+                out[:, h0:h0 + 4] = torch.softmax(s, -1) @ Vh[:, h0:h0 + 4].to(self.acc)
                 del s
             o = out.to(x.dtype).transpose(1, 2).reshape(1, N, self.H * self.D)
             h = h + a.o_proj(o)
             h = h + layer.mlp(layer.post_attention_layernorm(h))
-        return self.model.lm_head(self.m.norm(h[:, S:])).float()[0]
+        return self.model.lm_head(self.m.norm(h[:, S:])).to(self.acc)[0]
 
     # ------------------------------------------------------------------ damage, NLL, first-order map
     @staticmethod
