@@ -42,7 +42,14 @@ def frame(length_dir: Path) -> pd.DataFrame:
             j = ANSWER_PATTERNS[fam].search(qa).start()
             return ctx, qa[:j], qa[j:]
 
-        df["context"], df["question"], df["answer_prefix"] = zip(*df["input"].apply(split))
+        if "answer_prefix" in df.columns:   # current RULER: the answer prefix is a separate field, not in `input`
+            def split_new(row):
+                text = row["input"]
+                i = list(QUESTION_PATTERNS[fam].finditer(text))[-1].start()
+                return text[:i], text[i:], row["answer_prefix"]
+            df["context"], df["question"], df["answer_prefix"] = zip(*df.apply(split_new, axis=1))
+        else:                                # older RULER (the KVPress recipe): prefix inside `input`
+            df["context"], df["question"], df["answer_prefix"] = zip(*df["input"].apply(split))
         df["task"], df["max_new_tokens"] = task, MAX_NEW_TOKENS[fam]
         rows.append(df[["context", "question", "answer_prefix", "outputs", "task", "max_new_tokens"]])
     out = pd.concat(rows).rename(columns={"outputs": "answer"}).reset_index(drop=True)
@@ -66,13 +73,15 @@ def main():
     a = ap.parse_args()
     raw, out = Path(a.raw), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    manifest, ctx_hashes = {"files": {}, "counts": {}}, {}
+    manifest, ctx_hashes, q_hashes = {"files": {}, "counts": {}}, {}, {}
     for pool_dir in sorted(p for p in raw.iterdir() if p.is_dir()):
         pool = pool_dir.name
         for ld in sorted(p for p in pool_dir.iterdir() if p.is_dir()):
             df = frame(ld)
             df["ctx_hash"] = df["context"].map(norm_hash)
             ctx_hashes.setdefault(pool, set()).update(df["ctx_hash"])
+            qa = df[df["task"].str.startswith("qa")]
+            q_hashes.setdefault(pool, set()).update(qa["question"].map(norm_hash))  # QA questions must differ across pools
             if pool == "G":
                 parts = []
                 for _, g in df.groupby("task"):
@@ -92,11 +101,17 @@ def main():
     overlaps = {f"{x}&{y}": len(ctx_hashes[x] & ctx_hashes[y]) for i, x in enumerate(pools) for y in pools[i + 1:]}
     planted = dict(ctx_hashes); k = pools[0]; o = pools[1] if len(pools) > 1 else pools[0]
     planted_caught = len((planted[k] | {next(iter(planted[o]))}) & planted[o]) > 0
+    q_overlaps = {f"{x}&{y}": len(q_hashes[x] & q_hashes[y]) for i, x in enumerate(pools) for y in pools[i + 1:]}
+    q_planted_caught = len((q_hashes[k] | {next(iter(q_hashes[o]))}) & q_hashes[o]) > 0 if q_hashes.get(o) else False
     manifest["overlap_counts"] = overlaps
-    manifest["overlap_check_pass"] = all(v == 0 for v in overlaps.values())
-    manifest["planted_duplicate_caught"] = planted_caught
+    manifest["qa_question_overlap_counts"] = q_overlaps
+    manifest["overlap_check_pass"] = all(v == 0 for v in overlaps.values()) and all(v == 0 for v in q_overlaps.values())
+    manifest["planted_duplicate_caught"] = planted_caught and q_planted_caught
+    manifest["qa_question_ranges"] = {"leaderboard (pool P)": "0-499 (RULER default)", "G": "500-999", "D": "1000-1499",
+                                      "P_reserved 4k": "1500-1999", "P_reserved 16k": "2000-2499"}
     (out / "MANIFEST.json").write_text(json.dumps(manifest, indent=1))
-    print(json.dumps({k: manifest[k] for k in ["counts", "overlap_counts", "overlap_check_pass", "planted_duplicate_caught"]}, indent=1))
+    print(json.dumps({k: manifest[k] for k in ["counts", "overlap_counts", "qa_question_overlap_counts",
+                                                 "overlap_check_pass", "planted_duplicate_caught"]}, indent=1))
 
 
 if __name__ == "__main__":
