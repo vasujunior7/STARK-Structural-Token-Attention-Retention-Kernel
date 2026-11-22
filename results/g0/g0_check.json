@@ -1,0 +1,90 @@
+{
+ "tolerance_used": 1.0,
+ "tolerance_basis": "strict \u00b11.0 (fp16-vs-fp32 diff not yet measured)",
+ "cells": [
+  {
+   "cell": "no_press",
+   "v100_fp16": 95.76,
+   "leaderboard": 95.69,
+   "diff": 0.07,
+   "within_tol": true,
+   "within_cap_2.0": true,
+   "subtask_floors": null,
+   "floors_ok": true,
+   "niah_single_3": 100.0,
+   "niah_multikey_3": 99.8,
+   "cwe": 99.66,
+   "qa_1": 87.8
+  },
+  {
+   "cell": "snapkv_0.50_hidden",
+   "v100_fp16": 69.53,
+   "leaderboard": 69.66,
+   "diff": -0.13,
+   "within_tol": true,
+   "within_cap_2.0": true,
+   "subtask_floors": null,
+   "floors_ok": true,
+   "niah_single_3": 5.4,
+   "niah_multikey_3": 20.0,
+   "cwe": 98.32,
+   "qa_1": 76.0
+  },
+  {
+   "cell": "expected_attention_0.75",
+   "v100_fp16": 75.89,
+   "leaderboard": 75.94,
+   "diff": -0.05,
+   "within_tol": true,
+   "within_cap_2.0": true,
+   "subtask_floors": null,
+   "floors_ok": true,
+   "niah_single_3": 11.8,
+   "niah_multikey_3": 27.2,
+   "cwe": 95.78,
+   "qa_1": 58.0
+  },
+  {
+   "cell": "lukv_ea_0.75",
+   "v100_fp16": 95.16,
+   "leaderboard": 95.06,
+   "diff": 0.1,
+   "within_tol": true,
+   "within_cap_2.0": true,
+   "subtask_floors": {
+    "niah_single_3": 100.0,
+    "niah_multikey_3": 99.8
+   },
+   "floors_ok": true,
+   "niah_single_3": 100.0,
+   "niah_multikey_3": 99.8,
+   "cwe": 98.72,
+   "qa_1": 85.0
+  },
+  {
+   "cell": "lukv_ea_0.875",
+   "v100_fp16": 91.8,
+   "leaderboard": 91.83,
+   "diff": -0.03,
+   "within_tol": true,
+   "within_cap_2.0": true,
+   "subtask_floors": {
+    "niah_single_3": 92.0,
+    "niah_multikey_3": 94.4
+   },
+   "floors_ok": true,
+   "niah_single_3": 92.0,
+   "niah_multikey_3": 94.4,
+   "cwe": 83.98,
+   "qa_1": 78.6
+  }
+ ],
+ "missing_cells": [
+  "snapkv_0.50_visible",
+  "expected_attention_0.875",
+  "kvzip_0.875",
+  "kvzip_plus_0.875"
+ ],
+ "planted_fault_question_visible": null,
+ "g0_verdict": "incomplete"
+}
