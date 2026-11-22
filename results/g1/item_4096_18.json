@@ -1,0 +1,36 @@
+{
+ "task": "niah_multivalue",
+ "length": 4096,
+ "S": 3329,
+ "n_q": 38,
+ "n_ans": 29,
+ "replay_vs_naive": {
+  "rand50": {
+   "D_replay": 0.5972451567649841,
+   "D_naive": 0.5967762470245361,
+   "abs_diff": 0.00046890974044799805
+  },
+  "rand875": {
+   "D_replay": 2.306548833847046,
+   "D_naive": 2.307446002960205,
+   "abs_diff": 0.0008971691131591797
+  },
+  "sinks_only": {
+   "D_replay": 2.7432150840759277,
+   "D_naive": 2.743140697479248,
+   "abs_diff": 7.43865966796875e-05
+  }
+ },
+ "n_entries_sampled": 834,
+ "k_top1pct": 8,
+ "spearman_fo": 0.7697410042451014,
+ "spearman_base": 0.004880094483216598,
+ "spearman_signflip": -0.7697410042451014,
+ "prec_at_k_fo": 0.625,
+ "prec_at_k_base": 0.125,
+ "prec_at_k_signflip": 0.0,
+ "top_stratum_spearman_fo": 0.9761904761904763,
+ "nll0": 0.05191098153591156,
+ "max_exact_dNLL": 0.15867473185062408,
+ "seconds": 104.0
+}

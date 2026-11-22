@@ -1,0 +1,49 @@
+{
+ "n_items": 39,
+ "tasks": [
+  "cwe",
+  "fwe",
+  "niah_multikey_1",
+  "niah_multikey_2",
+  "niah_multikey_3",
+  "niah_multiquery",
+  "niah_multivalue",
+  "niah_single_1",
+  "niah_single_2",
+  "niah_single_3",
+  "qa_1",
+  "qa_2",
+  "vt"
+ ],
+ "replay_vs_naive_max_abs_diff": 0.01131749153137207,
+ "replay_pass": false,
+ "spearman_fo (mean, lo95, hi95, n)": [
+  0.6913701086230278,
+  0.6781121838216144,
+  0.7047466681679964,
+  39
+ ],
+ "spearman_pass": false,
+ "spearman_baseline": [
+  0.03274080782258983,
+  0.009374052027639437,
+  0.05552408249070807,
+  39
+ ],
+ "precision_at_k_fo_minus_base (mean, lo95, hi95, n)": [
+  0.26103988603988604,
+  0.21047008547008544,
+  0.31160968660968663,
+  39
+ ],
+ "top1pct_margin_pass": true,
+ "planted_signflip_spearman": [
+  -0.6913701086230278,
+  -0.7047466681679964,
+  -0.6781121838216144,
+  39
+ ],
+ "planted_fault_fails": true,
+ "mean_seconds_per_item": 101.54358974358976,
+ "G1_verdict": "FAIL"
+}
