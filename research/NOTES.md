@@ -1907,3 +1907,13 @@ verification label.
 | review/S5_CHANGE_SPEC.md §2.4, R41 | "superseded by E3 / R53 / E5" markers (3) | errata | manual |
 
 </details>
+
+## 2026-11-23 — Phase 0 results so far (G0, pools, G1)
+
+Measured on the shared V100 host (`results/`): **G0 PASS** (nine KVPress leaderboard cells within 0.15
+points on V100 fp16; fp16 vs fp32 identical on 50 items; planted fault caught); **pools** G/D/P-reserved
+built with the leaderboard RULER recipe, fresh seeds and disjoint QA question ranges (a leak found and
+fixed: RULER takes QA questions in order regardless of seed), overlap checks pass (`results/pools/MANIFEST.json`);
+**G1 FAIL** (replay vs naive 0.0113 > 1e-3; first-order Spearman CI lower bound 0.678 < 0.7; top-1% margin
+pass). The replay failure was diagnosed as numerical (fp64 agreement 1e-14). Owner decisions after the
+result: G1 stays FAIL; oracle trust is decided by G1b; exact knockouts only (`results/g1/DECISION.md`).
