@@ -28,7 +28,7 @@
 # flagged commit that states the change, the reason, and that it was made before the affected
 # result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
 
-version: "2.4.5"
+version: "2.5.0"
 status: draft-unconfirmed
 supersedes: "version 2.4.1, commit 7ceba72 (v2.4: da177da) (v2.3: a29693c; v2.2: 67d4c25; v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
 model: meta-llama/Llama-3.1-8B-Instruct
@@ -181,6 +181,15 @@ gates:
         the word 'community' leaves the title and abstract; the failed screen is a reportable finding
 
   G3b_relay:                            # NEW in v2 (S2 M02, M03)
+    owner_values_2026_11_24:            # signed BEFORE the full G3b run (flagged); smoke done, not pass-forcing
+      decision_press: "ea_0.875/masked_nonuniform"   # only press with evaluable damage on context-necessary items (LU-KV/KVzip barely damage them); all three reported, decision reads EA
+      answer_boundary: scored           # answer rows = Replay.scored (rows >= n_q-1); 'token' also reported
+      phi_rel_rule: point               # the phi_rel >= 0.2 trigger reads the point estimate (spec gives no CI word); upper/lower also reported
+      multiplicity: holm                # Holm over the phi_dir claim family (global_rules)
+      family_map: "niah / qa / aggregation(cwe,fwe) / multihop(vt); >= 50 context-necessary items per family"
+      d_both_floor: 0.00252             # items with D_both < this are NOT_EVALUABLE; tied to G1b's answer-row tau (2.52e-3), not an ad-hoc 1e-4
+      quota_per_task: 50
+      note: "earlier-answer rows counted as the answer player (full per-row relay is m-x cost, deferred); question_visible Q player is template+prefix only (question sits in the evicted context). Pool G half B only; reserved slices excluded."
     test: >
       on half B of pool G, before F, B, Delta or mu/Sigma exist: eviction masks applied to answer positions only
       (D_ans), to question/template positions only (D_q), and to both (D_both); two-player Shapley split
