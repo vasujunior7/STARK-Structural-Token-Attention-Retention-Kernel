@@ -1917,3 +1917,12 @@ fixed: RULER takes QA questions in order regardless of seed), overlap checks pas
 **G1 FAIL** (replay vs naive 0.0113 > 1e-3; first-order Spearman CI lower bound 0.678 < 0.7; top-1% margin
 pass). The replay failure was diagnosed as numerical (fp64 agreement 1e-14). Owner decisions after the
 result: G1 stays FAIL; oracle trust is decided by G1b; exact knockouts only (`results/g1/DECISION.md`).
+
+## 2026-11-23 — G2 decision: option (b), drop the community arm
+
+Owner decision (results/g2/DECISION.md): the released Goodfire communities do not transfer to the
+Instruct model (positive control 180900 necessity ~1e-5 on Instruct vs 9/9 reproduction on base),
+so the audit drops the community unit and proceeds with unclustered attribution-selected MLP neurons
+(the pre-registered "drop community, keep neurons" branch, S5 §2.4b). The non-transfer is a reported
+finding. The G2 machinery (stark/communities/, commit 513a351) is kept for the base-model result and
+in case communities are revisited. No GPU/disk used for this decision.
