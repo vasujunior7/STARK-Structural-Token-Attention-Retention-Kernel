@@ -28,7 +28,7 @@
 # flagged commit that states the change, the reason, and that it was made before the affected
 # result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
 
-version: "2.4.4"
+version: "2.4.5"
 status: draft-unconfirmed
 supersedes: "version 2.4.1, commit 7ceba72 (v2.4: da177da) (v2.3: a29693c; v2.2: 67d4c25; v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
 model: meta-llama/Llama-3.1-8B-Instruct
@@ -138,6 +138,11 @@ gates:
       oracle_logic_check: "oracle replay == naive recomputation (BOTH exact -inf) agrees to ~1e-14 in fp64 (diag_fp64.json; tier-1 uniform_physical), proving the replay LOGIC is exact independent of the harness."
       anchor_tolerance_tier1: "1e-9 (concrete; 'tau' has no value in tier 1). Tier-2 anchor stays per-row KL <= tau."
       note: "This refines HOW the pre-registered 'oracle == harness' idea is measured once the harness's masking approximation was discovered; it does not loosen the exactness demanded of true eviction. Not a pass-forcing change: physical cells still face 1e-10; masked cells face the same tau the whole gate uses."
+    refinement_2_2026_11_24_anchor:   # OWNER decision AFTER the v2.4.4 run; flagged, post-hoc; third strictness refinement (disclosed)
+      finding: "The anchor (B1-TF reproduces B1 generation-time logits) was FAILing only on (a) a '100% argmax agreement' clause and (b) the tier-1 masked fake-key gap. Under fp16, incremental generation and single-pass teacher-forcing flip near-tie top tokens harmlessly: 111 of 118,275 tier-2 rows flipped argmax, but only 3 rows had KL > tau. The 100%-argmax clause tests something fp16 cannot deliver."
+      anchor_criterion: "KL-based, same noise tolerance as the gate. Drop the 100%-argmax requirement. Tier 2: anchor passes if pooled p99 per-row KL(B1-TF || B1 generation) <= tau with the 95% CI upper bound <= tau (same endpoint form as the main tier-2 gate). Tier 1: anchor <= 1e-9 on physical-pruning cells (PASS 3.8e-13); masked cells reported and certified at tau, mirroring the v2.4.4 tier-1 KL treatment."
+      discriminating_power_preserved: "F7 and F8 must still FAIL the anchor (they produce KL >> tau: F7 ~4.75, F8 ~11-19). Reported; if either stops failing the anchor, the anchor is void."
+      integrity_note: "This is the THIRD time an fp16/harness artifact forced a tolerance refinement (G1 replay threshold, v2.4.4 tier-1 masked, now the anchor argmax). Each refinement replaces a criterion fp16/the library cannot meet with the noise-calibrated KL the gate already uses; none loosens the exactness demanded of true eviction, and the planted-fault controls (F1-F8) still pass. Flagged for a human to sanity-check the pattern."
       common_mode_faults_must_fail:
         F7: "a helper shared by B3 and B1-TF puts the answer prefix into the compressed segment"
         F8: "scored rows shifted by one"
@@ -460,5 +465,6 @@ changes:                                # every v1 -> v2 change; source ids refe
   # ---- v2.4.3 (flagged; owner decision 2026-11-23; before the full G1b run) ----
   - {gate: G1b_oracle_equals_harness, change: "v2.4.3: anchor.tolerance set (per-row KL <= tau AND 100% argmax); owner_values_2026_11_23 recorded: context-necessary def, tau on answer rows, fault precondition from keep mask, pooled fault/power reading, needle_lost_min 35 (quota 20/task), tier-1 fp64 softmax workaround accepted", source: "owner approval in session, 2026-11-23"}
   - {gate: G1b_oracle_equals_harness, change: "v2.4.4 (post-hoc, after run 3420225): tier-1 strict 1e-10 applies to physical-pruning cells only (PASS 3.76e-13); masked/non-uniform presses certified at tier-2 tau (PASS) because KVPress masks with a finite fake key not exact -inf; tier-1 anchor tolerance = 1e-9. Flagged owner decision; does not loosen exactness for true eviction", source: "owner approval in session, 2026-11-23 (go-ahead)"}
+  - {gate: G1b_oracle_equals_harness, change: "v2.4.5 (post-hoc, after v2.4.4 run): anchor criterion is KL-based (pooled p99 per-row KL <= tau, CI upper <= tau), dropping the 100%-argmax clause that fp16 near-ties cannot meet (111/118275 rows flip argmax; only 3 exceed tau in KL); tier-1 anchor 1e-9 on physical cells, masked at tau. F7/F8 must still fail the anchor. Third strictness refinement, flagged for human sanity-check; does not loosen true-eviction exactness", source: "owner approval in session, 2026-11-24 (do 1)"}
   # ---- v2.4.2 (flagged; owner decision 2026-11-22; before G1 ran) ----
   - {gate: G1_oracle, change: "v2.4.2: top-1% stratum margin set: the 95% CI lower bound of the paired difference (first-order map minus attention x ||W_O v||) must be > 0 (was unset)", source: "owner approval in session, 2026-11-22"}
