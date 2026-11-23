@@ -14,7 +14,7 @@ if [ "$MODE" = smoke ]; then
   OUT=results/g1b_smoke; T2ARGS="--tasks niah_single_3,niah_multikey_3,qa_1 --quota 1"; T1ARGS="--tasks niah_single_3,qa_1 --tier1_per_task 1"
   N=${NSHARDS:-1}
 else
-  for v in ANCHOR_KL_MAX ANCHOR_ARGMAX_MIN CN_APPROVED TAU_ROWS FAULT_READING; do
+  for v in ANCHOR_KL_MAX ANCHOR_KL_MAX_TIER1 ANCHOR_ARGMAX_MIN CN_APPROVED TAU_ROWS FAULT_READING; do
     if [ -z "${!v}" ]; then echo "MODE=full refuses to start: owner value $v is unset (R45: anchor tolerance before the run)"; exit 2; fi
   done
   OUT=results/g1b; T2ARGS=""; T1ARGS="--tier1_per_task 1"
@@ -32,6 +32,7 @@ done
 wait
 AGG=""
 [ -n "$ANCHOR_KL_MAX" ] && AGG="$AGG --anchor_kl_max $ANCHOR_KL_MAX"
+[ -n "$ANCHOR_KL_MAX_TIER1" ] && AGG="$AGG --anchor_kl_max_tier1 $ANCHOR_KL_MAX_TIER1"
 [ -n "$ANCHOR_ARGMAX_MIN" ] && AGG="$AGG --anchor_argmax_min $ANCHOR_ARGMAX_MIN"
 [ -n "$CN_APPROVED" ] && AGG="$AGG --cn_definition_approved $CN_APPROVED"
 [ -n "$TAU_ROWS" ] && AGG="$AGG --tau_rows $TAU_ROWS"

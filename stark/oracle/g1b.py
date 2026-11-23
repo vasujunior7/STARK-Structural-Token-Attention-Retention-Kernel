@@ -20,7 +20,13 @@ Per item and regime (question_hidden: context compressed before the question; qu
   F8 (anchor): faults.scored_rows(shift=1): scored rows shifted by one (every cell).
 All KL values are per answer row (Replay.scored rows), KL(B3 || B1-TF), computed in fp32 (fp64 in tier 1).
 
-PRE-DECLARED CHOICES (fixed in this file before any G1b number was seen; those marked [OWNER] are pending):
+AGGREGATE RULE (gates.yaml v2.4.4, `refinement_2026_11_23_after_first_run`, a flagged post-hoc owner decision made
+after the first full run exposed KVPress's finite fake-key masking): tier-1 1e-10 applies to uniform_physical cells
+only; masked presses are certified at tier-2's tau (`masked_at_tau`); the replay-vs-naive fp64 logic check is
+reported (`oracle_logic_check`); the tier-1 anchor bound is 1e-9 (--anchor_kl_max_tier1), tier 2 stays at tau.
+PASS needs every entry of `criteria` (see `aggregate`). Owner values were set in gates.yaml v2.4.3 / v2.4.4.
+
+PRE-DECLARED CHOICES (fixed in this file before any G1b number was seen; [OWNER] = set later by the owner):
   [OWNER] context-necessary (`is_context_necessary`): question_hidden regime; RULER item score (KVPress
           string_match_all, string_match_part for qa_*) == 1.0 with the full cache AND < 1.0 with only the 4 sink
           tokens kept (sinks-only, uniform-physical press, via the KVPress pipeline = harness B1 generations).
@@ -91,7 +97,9 @@ TIER1_KL_MAX = 1.0e-10
 FAULTS_T2 = ("F1", "F2", "F3", "F5", "F6")             # on every declared cell
 FAULT_F4 = "F4"                                         # on the F4 keep-set only
 ANCHOR_FAULT_CELLS = ("ea_0.875/masked_nonuniform",)    # F7 (needs an extra press prefill per cell)
-OWNER_REQUIRED = ("anchor_tolerance", "context_necessary_definition", "tau_rows", "fault_precondition_reading")
+OWNER_REQUIRED = ("anchor_tolerance", "anchor_tolerance_tier1", "context_necessary_definition", "tau_rows",
+                  "fault_precondition_reading")
+NEEDLE_LOST_MIN = 35                                    # gates.yaml v2.4.3 owner_values needle_lost_min
 
 
 # ====================================================================== harness / segment helpers
@@ -533,6 +541,12 @@ def screen_item(c, row):
             "seconds": round(time.time() - t0, 1)}
 
 
+def _dump_atomic(obj, path):
+    tmp = f"{path}.tmp{os.getpid()}"
+    json.dump(obj, open(tmp, "w"))
+    os.replace(tmp, path)
+
+
 def run_shard(a):
     from torch.nn.attention import SDPBackend, sdpa_kernel
     c = setup(a)
@@ -557,12 +571,15 @@ def run_shard(a):
                         scr = json.load(open(sf))
                     else:
                         scr = screen_item(c, row)
-                        json.dump(scr, open(sf, "w"))
+                        _dump_atomic(scr, sf)
                         print(json.dumps({"screen": int(idx), "task": task, "cn": scr["context_necessary"],
                                           "full": scr["score_full"], "sinks": scr["score_sinks"], "s": scr["seconds"]}), flush=True)
                     if not scr["context_necessary"]:
                         continue
+                rank = found                 # rank of this item among the task's context-necessary items, in order
                 found += 1
+                if rank % a.rank_nshards != a.rank_shard:   # parallelise within a task; selection is unchanged
+                    continue
                 f = os.path.join(out, "items", f"item_{idx}.json")
                 if os.path.exists(f):
                     continue
@@ -570,8 +587,8 @@ def run_shard(a):
                 rec, anc = evaluate_item(c, row, a)
                 rec["item"] = int(idx); rec["seconds"] = round(time.time() - t0, 1)
                 anc["item"] = int(idx)
-                json.dump(anc, open(os.path.join(out, "anchor", f"item_{idx}.json"), "w"))   # sealed: never printed
-                json.dump(rec, open(f, "w"))
+                _dump_atomic(anc, os.path.join(out, "anchor", f"item_{idx}.json"))   # sealed: never printed
+                _dump_atomic(rec, f)
                 summ = {"item": int(idx), "task": task, "s": rec["seconds"]}
                 for rg, rr in rec["regimes"].items():
                     cl = [x for cc in rr["cells"].values() if cc.get("declared") for x in cc["kl_b3_vs_tf"]]
@@ -719,7 +736,7 @@ def aggregate_tier2(d, owner):
         "tier2_pass (hi95 <= tau)": p99[2] <= tau, "tier2_pass_point (p99 <= tau)": p99[0] <= tau,
         "tier2_pass_under_each_tau": {k: p99[2] <= v for k, v in taus.items()},
         "per_cell": per_cell, "planted_faults": faults,
-        "power": {"reading": "item statistic pooled over the item's cells (default; owner decision pending)",
+        "power": {"reading": "pooled: item statistic over the item's cells (gates.yaml fault_rule_reading: pooled)",
                   "min_F1_stat_needle_lost": f1min, "ratio_to_tau": (f1min / tau) if f1min else None,
                   "ok (>= 10x)": bool(f1min is not None and f1min >= 10 * tau),
                   "per_cell_reading": {"min_F1_stat": f1min_cell, "at_cell": f1argmin_cell,
@@ -729,20 +746,23 @@ def aggregate_tier2(d, owner):
         "b1_tf_dtypes": sorted({cc.get("b1_tf_dtype") for r in recs for _, _, cc in _cells(r)}),
         "seconds_per_item_mean": float(np.mean([r["seconds"] for r in recs])),
     }
-    out["anchor"] = aggregate_anchor(d, owner, tau)
+    out["anchor"] = aggregate_anchor(d, owner, tau, tier=2)
     return out, tau
 
 
 def aggregate_tier1(d, owner):
+    """Tier 1 (gates.yaml v2.4.4 refinement_2026_11_23_after_first_run): the strict 1e-10 rule applies to
+    PHYSICAL-PRUNING cells (uniform_physical) only; masked cells are reported, not held to 1e-10."""
     recs = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(d, "items", "item_*.json")))]
     if not recs:
         return {"status": "no items"}
     allc = np.concatenate([_rows(r, "kl_b3_vs_tf", dec) for r in recs for dec in (True, False)])
-    by_mode = {}
+    by_mode, n_by_mode = {}, {}
     for mode in ("masked_nonuniform", "uniform_physical"):
         v = np.concatenate([_rows(r, "kl_b3_vs_tf", dec, lambda rg, n, m=mode: n.endswith(m))
                             for r in recs for dec in (True, False)])
         by_mode[mode] = float(v.max()) if len(v) else None
+        n_by_mode[mode] = int(len(v))
     per_cell = {}
     for r in recs:
         for rg, rr in r["regimes"].items():
@@ -759,43 +779,93 @@ def aggregate_tier1(d, owner):
                    and v["caught"] == v["n_items_with_precondition"]}
               for fz, v in ft.items()}
     clean_max = float(np.max(allc))
+    phys = by_mode["uniform_physical"]
     tw = np.concatenate([_rows(r, "kl_tw_vs_tf") for r in recs])
-    return {"n_items": len(recs), "clean_max_per_row_kl": clean_max, "threshold": TIER1_KL_MAX,
-            "clean_pass": clean_max <= TIER1_KL_MAX, "clean_max_by_budget_mode": by_mode, "per_cell": per_cell,
+    return {"n_items": len(recs), "threshold": TIER1_KL_MAX,
+            "strict_rule_physical_cells": {"max_per_row_kl": phys, "n_rows": n_by_mode["uniform_physical"],
+                                           "pass (<= 1e-10)": phys is not None and phys <= TIER1_KL_MAX},
+            "masked_cells_descriptive": {"max_per_row_kl": by_mode["masked_nonuniform"],
+                                         "n_rows": n_by_mode["masked_nonuniform"],
+                                         "note": "not held to 1e-10 (v2.4.4): KVPress masks with a finite fake key"},
+            "clean_pass": phys is not None and phys <= TIER1_KL_MAX,
+            "as_originally_specified_all_cells": {"max_per_row_kl": clean_max, "pass": clean_max <= TIER1_KL_MAX},
+            "clean_max_by_budget_mode": by_mode, "per_cell": per_cell,
             "tw_vs_tf_max": float(tw.max()), "planted_faults": faults,
             "sdpa": recs[0].get("tier1_sdpa"),
             "b1_tf_dtypes": sorted({cc.get("b1_tf_dtype") for r in recs for _, _, cc in _cells(r)}),
-            "anchor": aggregate_anchor(d, owner, None)}
+            "anchor": aggregate_anchor(d, owner, None, tier=1)}
 
 
-def aggregate_anchor(d, owner, tau):
+def masked_at_tau(d, tau):
+    """v2.4.4: masked/non-uniform presses certified at tier-2's tau. Pass = every masked (regime, cell) p99 <= tau
+    AND the upper 95% bound (bootstrap over items) of the pooled masked p99 <= tau."""
+    recs = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(d, "items", "item_*.json")))]
+    is_m = lambda rg, n: n.endswith("masked_nonuniform")
+    pooled = [_rows(r, "kl_b3_vs_tf", True, is_m) for r in recs]
+    pooled = [x for x in pooled if len(x)]
+    p = boot_ci(pooled, lambda x: np.quantile(x, 0.99))
+    cells = {}
+    for r in recs:
+        for rg, name, cc in _cells(r, True):
+            if is_m(rg, name):
+                cells.setdefault(f"{rg}:{name}", []).extend(cc["kl_b3_vs_tf"])
+    cells = {k: {"p99": float(np.quantile(v, 0.99)), "max": float(np.max(v)), "n_rows": len(v)} for k, v in cells.items()}
+    every = all(v["p99"] <= tau for v in cells.values())
+    return {"tau": tau, "per_cell": cells, "every_cell_p99_le_tau": every,
+            "pooled_masked_p99 (point, lo95, hi95, n_items)": p,
+            "pass": bool(every and p[2] <= tau)}
+
+
+def oracle_logic_check(diag_path, t1):
+    """v2.4.4: replay == naive recomputation, both with exact -inf, in fp64 (no harness involved)."""
+    out = {"source": diag_path}
+    try:
+        s = json.load(open(diag_path))["summary"]
+        out["replay_vs_naive_max_absdiff_manual_prefill"] = s.get("max_absdiff_manual_prefill")
+        out["logic_ok (<= 1e-9)"] = s.get("logic_ok (manual-prefill replay vs naive <= 1e-9)")
+    except Exception as e:
+        out["error"] = f"{type(e).__name__}: {e}"
+    out["tier1_uniform_physical_max_kl_vs_harness"] = (t1.get("strict_rule_physical_cells") or {}).get("max_per_row_kl")
+    return out
+
+
+def aggregate_anchor(d, owner, tau, tier):
+    """Anchor: tier 2 per-row KL <= tau; tier 1 per-row KL <= 1e-9 (v2.4.4, owner value); argmax agreement share
+    >= argmax_min on every cell. F7 / F8 must fail the anchor on every item."""
     files = sorted(glob.glob(os.path.join(d, "anchor", "item_*.json")))
-    if owner.get("anchor_tolerance") is None:
-        return {"status": "UNEVALUABLE: anchor.tolerance unset in gates.yaml (R45); anchor files not opened",
+    if owner.get("anchor_tolerance") is None or (tier == 1 and owner.get("anchor_tolerance_tier1") is None):
+        return {"status": "UNEVALUABLE: anchor tolerance for this tier unset; anchor files not opened",
                 "n_files": len(files)}
-    kl_max = owner["anchor_tolerance"]["kl_max"]
-    if kl_max == "tau":
-        if tau is None:
-            return {"status": "UNEVALUABLE: kl_max='tau' has no value in tier 1 (no tau); owner value needed"}
-        kl_max = tau
+    if tier == 1:
+        kl_max = owner["anchor_tolerance_tier1"]
+    else:
+        kl_max = owner["anchor_tolerance"]["kl_max"]
+        if kl_max == "tau":
+            kl_max = tau
     amin = owner["anchor_tolerance"]["argmax_min"]
 
     def ok(kl, ag):
         return bool(np.all(np.array(kl) <= kl_max) and np.mean(ag) >= amin)
-    res = {"kl_max": kl_max, "argmax_min": amin}
+    res = {"tier": tier, "kl_max": kl_max, "argmax_min": amin}
     clean_items, f7, f8 = [], [], []
-    rows = []
+    rows, mode_rows, mode_fail = [], {}, {}
     for f in files:
         a = json.load(open(f))
-        cells = [cc for rr in a["regimes"].values() for cc in rr["cells"].values()]
-        clean_items.append(all(ok(cc["clean_kl"], cc["clean_argmax_agree"]) for cc in cells))
-        f8.append(not all(ok(cc["F8_kl"], cc["F8_argmax_agree"]) for cc in cells))
-        c7 = [cc for cc in cells if "F7_kl" in cc]
+        cells = [(name, cc) for rr in a["regimes"].values() for name, cc in rr["cells"].items()]
+        clean_items.append(all(ok(cc["clean_kl"], cc["clean_argmax_agree"]) for _, cc in cells))
+        f8.append(not all(ok(cc["F8_kl"], cc["F8_argmax_agree"]) for _, cc in cells))
+        c7 = [cc for _, cc in cells if "F7_kl" in cc]
         if c7:
             f7.append(not all(ok(cc["F7_kl"], cc["F7_argmax_agree"]) for cc in c7))
-        rows.extend(x for cc in cells for x in cc["clean_kl"])
+        for name, cc in cells:
+            mode = name.split("/")[-1]
+            rows.extend(cc["clean_kl"]); mode_rows.setdefault(mode, []).extend(cc["clean_kl"])
+            mode_fail[mode] = mode_fail.get(mode, 0) + (not ok(cc["clean_kl"], cc["clean_argmax_agree"]))
     res.update({"n_items": len(files), "clean_items_pass": int(sum(clean_items)),
-                "clean_pass (every item)": all(clean_items), "clean_max_row_kl": float(np.max(rows)) if rows else None,
+                "clean_pass (every item)": bool(files) and all(clean_items),
+                "clean_max_row_kl": float(np.max(rows)) if rows else None,
+                "by_budget_mode": {m: {"max_row_kl": float(np.max(v)), "cells_failing": mode_fail[m]}
+                                   for m, v in mode_rows.items()},
                 "F7_fails_anchor_on": [int(sum(f7)), len(f7)], "F7_pass (every item)": bool(f7) and all(f7),
                 "F8_fails_anchor_on": [int(sum(f8)), len(f8)], "F8_pass (every item)": bool(f8) and all(f8)})
     return res
@@ -806,30 +876,56 @@ def aggregate(a):
     if a.anchor_kl_max is not None and a.anchor_argmax_min is not None:
         owner["anchor_tolerance"] = {"kl_max": a.anchor_kl_max if a.anchor_kl_max == "tau" else float(a.anchor_kl_max),
                                      "argmax_min": float(a.anchor_argmax_min)}
+    if a.anchor_kl_max_tier1 is not None:
+        owner["anchor_tolerance_tier1"] = float(a.anchor_kl_max_tier1)
     owner["context_necessary_definition"] = a.cn_definition_approved
     owner["tau_rows"] = a.tau_rows
     owner["fault_precondition_reading"] = a.fault_reading_approved
     missing = [k for k in OWNER_REQUIRED if owner[k] is None]
     t2, tau = aggregate_tier2(os.path.join(a.out, "tier2"), owner)
     t1 = aggregate_tier1(os.path.join(a.out, "tier1"), owner)
-    out = {"gate": "G1b_oracle_equals_harness", "gates_yaml_version": "2.4.2", "owner_values": owner,
-           "owner_values_missing": missing, "tier1": t1, "tier2": t2}
+    out = {"gate": "G1b_oracle_equals_harness", "gates_yaml_version": "2.4.4",
+           "rule_source": "configs/gates.yaml G1b_oracle_equals_harness incl. refinement_2026_11_23_after_first_run "
+                          "(flagged, post-hoc owner decision after the first run, commit 3420225)",
+           "owner_values": owner, "owner_values_missing": missing, "tier1": t1, "tier2": t2}
+    if tau is not None:
+        out["masked_presses_certified_at_tau"] = masked_at_tau(os.path.join(a.out, "tier2"), tau)
+    out["oracle_logic_check"] = oracle_logic_check(a.diag_fp64, t1 if "status" not in t1 else {})
+    checks = {}
     if missing:
         verdict = "UNEVALUABLE"
     elif "status" in t1 or "status" in t2 or not t2.get("items_min_met"):
         verdict = "INCOMPLETE"
     else:
-        an2 = t2["anchor"]
-        caught = (all(v["pass (every item)"] for v in t1["planted_faults"].values())
-                  and all(v["pass (lo95 >= 0.90)"] for v in t2["planted_faults"].values())
-                  and an2.get("F7_pass (every item)") and an2.get("F8_pass (every item)"))
-        if not caught:
+        an1, an2 = t1["anchor"], t2["anchor"]
+        nl_ok = t2["n_needle_lost"] >= NEEDLE_LOST_MIN
+        checks = {
+            "tier1_physical_le_1e-10": t1["clean_pass"],
+            "tier2_endpoint_hi95_le_tau": t2["tier2_pass (hi95 <= tau)"],
+            "masked_presses_certified_at_tau": out["masked_presses_certified_at_tau"]["pass"],
+            "tier1_faults_fail_every_item": all(v["pass (every item)"] for v in t1["planted_faults"].values()),
+            "tier2_faults_needle_lost_wilson_lo95_ge_0.90": all(v["pass (lo95 >= 0.90)"] for v in t2["planted_faults"].values()),
+            f"needle_lost_n_ge_{NEEDLE_LOST_MIN}": nl_ok,
+            "power_pooled_ge_10x_tau": t2["power"]["ok (>= 10x)"],
+            "anchor_tier1_clean": an1.get("clean_pass (every item)"),
+            "anchor_tier2_clean": an2.get("clean_pass (every item)"),
+            "anchor_F7_F8_fail_tier1": bool(an1.get("F7_pass (every item)") and an1.get("F8_pass (every item)")),
+            "anchor_F7_F8_fail_tier2": bool(an2.get("F7_pass (every item)") and an2.get("F8_pass (every item)")),
+        }
+        controls = (checks["tier1_faults_fail_every_item"] and checks["tier2_faults_needle_lost_wilson_lo95_ge_0.90"]
+                    and checks["anchor_F7_F8_fail_tier1"] and checks["anchor_F7_F8_fail_tier2"])
+        if not nl_ok:
+            verdict = (f"INCONCLUSIVE (needle-lost n = {t2['n_needle_lost']} < {NEEDLE_LOST_MIN}: the fault criterion is "
+                       "reported descriptively, never loosened)")
+        elif not controls:
             verdict = "VOID (a planted fault was not caught; R55 / re-run rule)"
-        elif not t2["power"]["ok (>= 10x)"]:
+        elif not checks["power_pooled_ge_10x_tau"]:
             verdict = "REDO_TIER2_IN_FP32 (power rule)"
+        elif all(checks.values()):
+            verdict = "PASS"
         else:
-            verdict = "PASS" if (t1["clean_pass"] and t2["tier2_pass (hi95 <= tau)"]
-                                 and an2.get("clean_pass (every item)")) else "FAIL"
+            verdict = "FAIL"
+    out["criteria"] = checks
     out["G1b_verdict"] = verdict
     os.makedirs(a.out, exist_ok=True)
     json.dump(out, open(os.path.join(a.out, "g1b_verdict.json"), "w"), indent=1)
@@ -848,10 +944,14 @@ if __name__ == "__main__":
     ap.add_argument("--tasks", default="", help="comma list (smoke tests); default all 13")
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--nshards", type=int, default=1)
+    ap.add_argument("--rank_shard", type=int, default=0, help="within-task split: evaluate CN items with rank %% n == k")
+    ap.add_argument("--rank_nshards", type=int, default=1)
     ap.add_argument("--out", default="results/g1b")
     ap.add_argument("--aggregate", action="store_true")
     ap.add_argument("--anchor_kl_max", default=None, help="[OWNER] number or 'tau'; unset -> anchor UNEVALUABLE")
     ap.add_argument("--anchor_argmax_min", default=None, help="[OWNER] share of rows with argmax agreement")
+    ap.add_argument("--anchor_kl_max_tier1", default=None, help="[OWNER] tier-1 anchor per-row KL bound (v2.4.4: 1e-9)")
+    ap.add_argument("--diag_fp64", default="results/g1/diag_fp64.json", help="replay-vs-naive fp64 logic check (v2.4.4)")
     ap.add_argument("--cn_definition_approved", default=None, help="[OWNER] reference to the approval (commit/note)")
     ap.add_argument("--tau_rows", default=None, choices=["answer", "all"], help="[OWNER] rows for tau calibration")
     ap.add_argument("--fault_reading_approved", default=None,
