@@ -12,9 +12,17 @@ class SnapKVEviction(EvictionPolicy):
     the end of the prompt dictates what is important to keep.
     """
     
-    def __init__(self, obs_window_size: int = 32, recent_window: int = 32):
+    def __init__(self, obs_window_size: int = 32, recent_window: int = 32,
+                 kernel_size: int = 1, pooling: str = "avg"):
+        """
+        kernel_size / pooling: SnapKV smooths the observation-window scores with a 1D pooling
+        kernel before top-k so that neighbours of an important token are kept with it. The
+        original STARK implementation skipped this step (kernel_size=1 reproduces that).
+        """
         self.obs_window_size = obs_window_size
         self.recent_window = recent_window
+        self.kernel_size = kernel_size
+        self.pooling = pooling
         
     def select_tokens_to_keep(
         self,
@@ -41,7 +49,16 @@ class SnapKVEviction(EvictionPolicy):
         obs_matrix = attn_matrix[obs_start:, :]
         
         # Mean attention received by each token from the observation window
-        snap_importance = obs_matrix.mean(dim=0)
+        snap_importance = obs_matrix.float().mean(dim=0)
+        if self.kernel_size > 1:
+            import torch.nn.functional as F
+            x = snap_importance[None, None]
+            pad = self.kernel_size // 2
+            if self.pooling == "max":
+                x = F.max_pool1d(x, self.kernel_size, stride=1, padding=pad)
+            else:
+                x = F.avg_pool1d(x, self.kernel_size, stride=1, padding=pad, count_include_pad=False)
+            snap_importance = x[0, 0, :seq_len].clone()
         
         # Always protect the recent window
         recent_start = max(0, seq_len - self.recent_window)
@@ -55,4 +72,4 @@ class SnapKVEviction(EvictionPolicy):
         
     @property
     def name(self) -> str:
-        return f"SnapKVEviction(obs={self.obs_window_size})"
+        return f"SnapKVEviction(obs={self.obs_window_size},k={self.kernel_size})"

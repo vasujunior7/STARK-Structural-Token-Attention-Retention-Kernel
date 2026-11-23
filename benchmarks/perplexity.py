@@ -50,8 +50,8 @@ def compute_perplexity_with_eviction(
     budget = int(seq_len * budget_ratio)
     
     if hasattr(policy, 'alpha'):
-        mid_layer = len(wrapper.attn_store.layer_data) // 2
-        attn_matrix = wrapper.attn_store.layer_data[mid_layer].weights[0].mean(0)
+        # only one layer is hooked; its key is the layer index, not len(layer_data)//2
+        attn_matrix = wrapper.hooked_attention()
         kept_indices = policy.select_tokens_to_keep(
             importance, budget, attn_matrix=attn_matrix
         )
@@ -81,7 +81,7 @@ def compute_perplexity_with_eviction(
     return math.exp(mean_loss)
 
 
-def run_perplexity_benchmark(model_id: str = "Qwen/Qwen2.5-7B-Instruct", device: str = "cuda:4"):
+def run_perplexity_benchmark(model_id: str = "Qwen/Qwen2.5-7B-Instruct", device: str = None):
     """Run perplexity benchmark on sample texts."""
     from eviction.h2o import H2OEviction
     from eviction.random_evict import RandomEviction

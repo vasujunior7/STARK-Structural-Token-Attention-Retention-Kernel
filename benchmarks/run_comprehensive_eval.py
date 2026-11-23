@@ -22,10 +22,10 @@ def run_all_evals():
     print("-" * 50)
 
     # Load model ONCE
-    print(f"Loading {args.model} into GPU 5 once...")
+    print(f"Loading {args.model} once...")
     from engine.model_wrapper import ModelWrapper
     import torch
-    wrapper = ModelWrapper(args.model, device="cuda:5" if torch.cuda.is_available() else "cpu")
+    wrapper = ModelWrapper(args.model, device=None)
 
     # Run the evaluations
     for ds in datasets:

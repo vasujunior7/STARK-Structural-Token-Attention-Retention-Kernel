@@ -76,3 +76,30 @@ def test_subkv_eviction_atomicity():
     # The first 32 tokens must be in kept.
     for i in range(32):
         assert i in kept.tolist()
+
+
+def test_default_threshold_gives_empty_graph_on_long_prompts():
+    """Edge weight = (fraction of chunk i's attention landing on chunk j) / chunk_size, so with
+    chunk_size=32 an edge at tau=0.02 needs 64% of a chunk's attention on ONE other chunk.
+    That can only happen in the first few chunks (whose queries see few tokens), never later,
+    and with no edges SubKV reduces exactly to keeping the top chunks by attention received."""
+    from eviction.chunk_topk import ChunkTopKEviction
+
+    n = 2048
+    causal = torch.tril(torch.ones(n, n))
+    # 1) strong sink: half of every row on token 0, the rest uniform over the past
+    attn = 0.5 * causal / causal.sum(-1, keepdim=True)
+    attn[:, 0] += 0.5
+    g = SubKVGraph(chunk_size=32, edge_threshold=0.02).build(attn)
+    assert all(i < 4 for i, _ in g.G.edges())          # only the first chunks can link
+    # 2) local attention over the last 256 tokens: at most a start-of-prompt edge
+    local = causal - torch.tril(torch.ones(n, n), diagonal=-256)
+    local = local / local.sum(-1, keepdim=True)
+    g = SubKVGraph(chunk_size=32, edge_threshold=0.02).build(local)
+    assert all(i < 4 for i, _ in g.G.edges())
+    imp = local.sum(0)
+    sub = SubKVEviction(chunk_size=32, edge_threshold=0.02).select_tokens_to_keep(imp, 1024, attn_matrix=local)
+    chk = ChunkTopKEviction(chunk_size=32, score="global").select_tokens_to_keep(imp, 1024, attn_matrix=local)
+    assert set(sub.tolist()) == set(chk.tolist())
+    # a much lower threshold does create a graph
+    assert SubKVGraph(chunk_size=32, edge_threshold=0.001).build(local).G.number_of_edges() > 0

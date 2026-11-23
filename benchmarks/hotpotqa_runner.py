@@ -32,8 +32,8 @@ def run_policy_on_example(
     
     # get attn matrix for graph-based policies and invoke select_tokens_to_keep accordingly
     if hasattr(policy, 'alpha'):  # GraphEviction
-        mid_layer = len(wrapper.attn_store.layer_data) // 2
-        attn_matrix = wrapper.attn_store.layer_data[mid_layer].weights[0].mean(0)
+        # only one layer is hooked; its key is the layer index, not len(layer_data)//2
+        attn_matrix = wrapper.hooked_attention()
         kept_indices = policy.select_tokens_to_keep(
             importance, budget, attn_matrix=attn_matrix
         )
@@ -61,7 +61,7 @@ def main():
     parser = argparse.ArgumentParser(description="STARK HotpotQA Benchmark Runner")
     parser.add_argument("--model", type=str, default="Qwen/Qwen2.5-7B-Instruct", help="HF model name to use")
     parser.add_argument("--num_examples", type=int, default=-1, help="Number of validation examples. -1 for all.")
-    parser.add_argument("--device", type=str, default="cuda:4", help="Device to run model on")
+    parser.add_argument("--device", type=str, default=None, help="Device (default: $STARK_DEVICE or cuda:0)")
     parser.add_argument("--budget", type=float, default=0.5, help="KV Cache budget ratio")
     args = parser.parse_args()
 

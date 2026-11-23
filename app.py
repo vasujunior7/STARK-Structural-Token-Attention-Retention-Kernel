@@ -23,7 +23,7 @@ from subkv.evict import SubKVEviction
 # ── Global model cache ────────────────────────────────────────────────────────
 _wrapper: Optional[ModelWrapper] = None
 
-def get_model(device: str = "cuda:4"):
+def get_model(device: str = None):
     """Load model once, cache globally."""
     global _wrapper
     if _wrapper is None:

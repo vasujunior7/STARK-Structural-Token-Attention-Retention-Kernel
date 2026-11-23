@@ -20,7 +20,18 @@ class SubKVEviction(EvictionPolicy):
         chunk_size: int = 64,
         edge_threshold: float = 0.05,
         resolution: float = 1.0,
+        atomic: bool = True,
+        episode_score: str = "sum",
     ):
+        """
+        Ablation switches (defaults reproduce the original policy):
+          atomic=False      an episode that does not fit is partially kept, chunk by chunk in
+                            importance order, instead of being skipped.
+          episode_score     "sum" (original; favours big episodes) or "mean" (per-chunk average).
+        """
+        assert episode_score in ("sum", "mean")
+        self.atomic = atomic
+        self.episode_score = episode_score
         self.recent_window = recent_window
         self.chunk_size = chunk_size
         self.edge_threshold = edge_threshold
@@ -61,6 +72,8 @@ class SubKVEviction(EvictionPolicy):
         # Step 2: Detect communities (reasoning episodes)
         communities = self.community_detector.detect_episodes(graph)
         scores = self.community_detector.score_episodes(graph, communities)
+        if self.episode_score == "mean":
+            scores = {i: scores[i] / max(len(communities[i]), 1) for i in scores}
         
         # Step 3: Track which tokens we are keeping
         keep_mask = torch.zeros(seq_len, dtype=torch.bool)
@@ -108,6 +121,15 @@ class SubKVEviction(EvictionPolicy):
             if new_tokens <= remaining_budget:
                 keep_mask[community_tokens] = True
                 remaining_budget -= new_tokens
+            elif not self.atomic:
+                # Ablation: keep the episode's best chunks that still fit.
+                for node_id in sorted(community_nodes, key=lambda n: graph.nodes[n].importance_score, reverse=True):
+                    node = graph.nodes[node_id]
+                    sl = slice(node.start_token, node.end_token)
+                    new = int((~keep_mask[sl]).sum())
+                    if new <= remaining_budget:
+                        keep_mask[sl] = True
+                        remaining_budget -= new
             
             if remaining_budget <= 0:
                 break
@@ -116,7 +138,7 @@ class SubKVEviction(EvictionPolicy):
         # but to strictly test the policy, keeping fewer tokens is fine, or we can greedily fill.
         # Let's greedily fill any remaining budget with the highest remaining individual tokens
         if remaining_budget > 0:
-            remaining_scores = importance_scores.clone()
+            remaining_scores = importance_scores.float().clone()
             remaining_scores[keep_mask] = -float('inf')
             topk = torch.topk(remaining_scores, k=int(remaining_budget))
             keep_mask[topk.indices] = True
@@ -125,4 +147,5 @@ class SubKVEviction(EvictionPolicy):
     
     @property
     def name(self) -> str:
-        return f"SubKVEviction(res={self.community_detector.resolution})"
+        return (f"SubKVEviction(res={self.community_detector.resolution},"
+                f"atomic={self.atomic},score={self.episode_score})")

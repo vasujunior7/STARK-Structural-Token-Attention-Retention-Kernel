@@ -2,28 +2,49 @@ import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from typing import Optional, Dict, Any
 from .attention_store import AttentionStore
+from .device import resolve_device
 
 class ModelWrapper:
     """
     Wraps a HuggingFace causal LM with attention extraction hooks.
-    This is STARK's inference engine — sits on top of HF model.
+    This is STARK's inference engine, sitting on top of the HF model.
+
+    Attention is captured by a forward hook on ONE layer (the middle one). The model is loaded
+    with eager attention, which returns per-layer weights to the hook even when
+    output_attentions is off, so we no longer materialize every layer's N x N map in
+    `outputs.attentions` (that was the real cause of the 16 GB OOMs).
     """
-    
-    def __init__(self, model_id: str, device: str = "cuda:5"):
+
+    def __init__(
+        self,
+        model_id: str,
+        device: Optional[str] = None,
+        dtype: Optional[torch.dtype] = None,
+        load_in_4bit: bool = False,
+        output_attentions: bool = False,
+        model=None,
+        tokenizer=None,
+    ):
         self.model_id = model_id
-        self.device = device
-        
+        self.device = resolve_device(device)
+        device = self.device
+
         print(f"Loading {model_id}...")
-        self.tokenizer = AutoTokenizer.from_pretrained(model_id)
-        
-        # Determine float type based on device
-        dtype = torch.float32 if device == "cpu" else torch.float16
-        
-        self.model = AutoModelForCausalLM.from_pretrained(
-            model_id,
-            torch_dtype=dtype,
-            output_attentions=True,   # critical: enable attn output
-        ).to(device)
+        self.tokenizer = tokenizer if tokenizer is not None else AutoTokenizer.from_pretrained(model_id)
+
+        if model is not None:
+            # Injected model (used by tests with tiny random-weight models).
+            self.model = model.to(device)
+        else:
+            if dtype is None:
+                dtype = torch.float32 if device == "cpu" else torch.float16
+            kwargs = dict(dtype=dtype, attn_implementation="eager", output_attentions=output_attentions)
+            if load_in_4bit:
+                # Tensor-by-tensor NF4 loader: avoids mmapping multi-GB shards (crashes on low-RAM Windows).
+                from .lowmem_load import load_4bit_lowmem
+                self.model = load_4bit_lowmem(model_id, device, compute_dtype=dtype)
+            else:
+                self.model = AutoModelForCausalLM.from_pretrained(model_id, **kwargs).to(device)
         self.model.eval()
         
         # Extract layers dynamically
@@ -94,8 +115,8 @@ class ModelWrapper:
         # Detach logits so we can delete the massive outputs object
         logits = outputs.logits.detach().cpu()
         
-        # CRITICAL FIX: output_attentions=True returns 28 layers of dense N x N matrices.
-        # This takes ~17GB of VRAM for 3500 tokens. We must delete it immediately.
+        # If output_attentions=True was requested, outputs holds every layer's dense N x N map
+        # (~17GB of VRAM for 3500 tokens). Free it immediately.
         del outputs
         del inputs
         torch.cuda.empty_cache()
@@ -107,6 +128,36 @@ class ModelWrapper:
             "num_layers_captured": len(self.attn_store.layer_data),
         }
     
+    def hooked_attention(self) -> torch.Tensor:
+        """Head-averaged [seq, seq] attention of the hooked layer from the last forward pass (float32, CPU)."""
+        if not self.attn_store.layer_data:
+            raise RuntimeError("Hook captured no attention weights (is attn_implementation eager?)")
+        layer = next(iter(self.attn_store.layer_data))
+        return self.attn_store.layer_data[layer].weights[0].float().mean(0).cpu()
+
+    @torch.no_grad()
+    def prefill(self, input_ids: torch.Tensor) -> Dict[str, Any]:
+        """
+        Run the prompt once and keep everything a real KV-cache eviction needs:
+        the full past_key_values, the hooked layer's attention and the importance scores.
+        Only the last position's logits are computed (no [seq, vocab] tensor).
+        """
+        self.attn_store.clear()
+        input_ids = input_ids.to(self.device)
+        if input_ids.dim() == 1:
+            input_ids = input_ids[None]
+        out = self.model(input_ids=input_ids, use_cache=True, logits_to_keep=1)
+        importance = self.attn_store.get_token_importance(aggregation="mean").float().cpu()
+        attn = self.hooked_attention()
+        self.attn_store.clear()
+        return {
+            "past_key_values": out.past_key_values,
+            "last_logits": out.logits[0, -1].float(),
+            "importance": importance,
+            "attn_matrix": attn,
+            "seq_len": input_ids.shape[1],
+        }
+
     def remove_hooks(self):
         for h in self.attn_store._hooks:
             h.remove()

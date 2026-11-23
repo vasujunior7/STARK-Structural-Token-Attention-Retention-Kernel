@@ -22,7 +22,8 @@ class H2OEviction(EvictionPolicy):
         self,
         importance_scores: torch.Tensor,
         budget: int,
-        protected_indices: Optional[torch.Tensor] = None
+        protected_indices: Optional[torch.Tensor] = None,
+        attn_matrix: Optional[torch.Tensor] = None,  # unused; accepted so every policy shares one signature
     ) -> torch.Tensor:
         """
         Keep top-k by score, always keeping recent window.
