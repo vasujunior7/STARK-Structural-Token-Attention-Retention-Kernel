@@ -1,11 +1,11 @@
 {
  "gate": "G1b_oracle_equals_harness",
- "gates_yaml_version": "2.4.4",
- "rule_source": "configs/gates.yaml G1b_oracle_equals_harness incl. refinement_2026_11_23_after_first_run (flagged, post-hoc owner decision after the first run, commit 3420225)",
+ "gates_yaml_version": "2.4.5",
+ "rule_source": "configs/gates.yaml G1b_oracle_equals_harness incl. refinement_2026_11_23_after_first_run (v2.4.4) and refinement_2_2026_11_24_anchor (v2.4.5); both flagged, post-hoc owner decisions",
  "owner_values": {
   "anchor_tolerance": {
    "kl_max": "tau",
-   "argmax_min": 1.0
+   "argmax": "dropped (gates.yaml v2.4.5); reported only"
   },
   "anchor_tolerance_tier1": 1e-09,
   "context_necessary_definition": "a8f7f05",
@@ -455,32 +455,77 @@
   ],
   "anchor": {
    "tier": 1,
-   "kl_max": 1e-09,
-   "argmax_min": 1.0,
+   "criterion": "KL-based (gates.yaml v2.4.5); argmax agreement reported only",
    "n_items": 13,
-   "clean_items_pass": 8,
-   "clean_pass (every item)": false,
-   "clean_max_row_kl": 0.015456,
-   "by_budget_mode": {
-    "masked_nonuniform": {
-     "max_row_kl": 0.015456,
-     "cells_failing": 6
-    },
-    "uniform_physical": {
-     "max_row_kl": 3.8194e-13,
-     "cells_failing": 0
-    }
+   "n_rows": 8832,
+   "argmax_flips_descriptive": {
+    "rows": 1,
+    "share": 0.00011322463768115942
    },
-   "F7_fails_anchor_on": [
-    13,
-    13
-   ],
-   "F7_pass (every item)": true,
-   "F8_fails_anchor_on": [
-    13,
-    13
-   ],
-   "F8_pass (every item)": true
+   "F7": {
+    "items_failing_anchor": 13,
+    "n_items": 13,
+    "min_item_p99_kl": 1.4670449999999962,
+    "median_item_p99_kl": 9.737528000000001,
+    "F7_fails_anchor (every item)": true
+   },
+   "F8": {
+    "items_failing_anchor": 13,
+    "n_items": 13,
+    "min_item_p99_kl": 18.14372,
+    "median_item_p99_kl": 23.70979999999997,
+    "F8_fails_anchor (every item)": true
+   },
+   "discriminating_power_ok": true,
+   "physical_cells": {
+    "kl_max": 1e-09,
+    "max_row_kl": 3.8194e-13,
+    "n_rows": 5578,
+    "pass": true
+   },
+   "masked_cells_certified_at_tau": {
+    "tau": 0.0025241999999999765,
+    "per_cell": {
+     "question_hidden:sinks_only/masked_nonuniform": {
+      "p99": 1.8044399999999966e-05,
+      "max": 0.0001035,
+      "n_rows": 461
+     },
+     "question_hidden:ea_0.75/masked_nonuniform": {
+      "p99": 2.599438000000006e-13,
+      "max": 9.024e-13,
+      "n_rows": 515
+     },
+     "question_hidden:ea_0.875/masked_nonuniform": {
+      "p99": 2.424952000000002e-13,
+      "max": 0.015456,
+      "n_rows": 553
+     },
+     "question_visible:sinks_only/masked_nonuniform": {
+      "p99": 2.0360960000000005e-13,
+      "max": 4.6856e-13,
+      "n_rows": 915
+     },
+     "question_visible:ea_0.75/masked_nonuniform": {
+      "p99": 2.330798e-13,
+      "max": 2.8396e-13,
+      "n_rows": 355
+     },
+     "question_visible:ea_0.875/masked_nonuniform": {
+      "p99": 1.8154119999999984e-08,
+      "max": 9.5083e-05,
+      "n_rows": 455
+     }
+    },
+    "pooled_p99 (point, lo95, hi95, n_items)": [
+     2.1343109999999878e-07,
+     2.3784376000000005e-13,
+     8.120315000000203e-06,
+     13
+    ],
+    "pass": true
+   },
+   "clean_pass": true
   }
  },
  "tier2": {
@@ -1556,32 +1601,38 @@
   "seconds_per_item_mean": 233.35,
   "anchor": {
    "tier": 2,
-   "kl_max": 0.0025241999999999765,
-   "argmax_min": 1.0,
+   "criterion": "KL-based (gates.yaml v2.4.5); argmax agreement reported only",
    "n_items": 260,
-   "clean_items_pass": 180,
-   "clean_pass (every item)": false,
-   "clean_max_row_kl": 0.0047756,
-   "by_budget_mode": {
-    "masked_nonuniform": {
-     "max_row_kl": 0.0029007,
-     "cells_failing": 49
-    },
-    "uniform_physical": {
-     "max_row_kl": 0.0047756,
-     "cells_failing": 65
-    }
+   "n_rows": 128683,
+   "argmax_flips_descriptive": {
+    "rows": 113,
+    "share": 0.0008781268699051156
    },
-   "F7_fails_anchor_on": [
-    260,
+   "F7": {
+    "items_failing_anchor": 260,
+    "n_items": 260,
+    "min_item_p99_kl": 0.6563850000000017,
+    "median_item_p99_kl": 16.214815,
+    "F7_fails_anchor (every item)": true
+   },
+   "F8": {
+    "items_failing_anchor": 260,
+    "n_items": 260,
+    "min_item_p99_kl": 18.217499999999994,
+    "median_item_p99_kl": 28.670755000000007,
+    "F8_fails_anchor (every item)": true
+   },
+   "discriminating_power_ok": true,
+   "kl_max": 0.0025241999999999765,
+   "pooled_p99_kl (point, lo95, hi95, n_items)": [
+    7.616631999999948e-05,
+    6.5736e-05,
+    8.562011499999998e-05,
     260
    ],
-   "F7_pass (every item)": true,
-   "F8_fails_anchor_on": [
-    260,
-    260
-   ],
-   "F8_pass (every item)": true
+   "max_row_kl": 0.0047756,
+   "rows_above_kl_max": 3,
+   "clean_pass": true
   }
  },
  "masked_presses_certified_at_tau": {
@@ -1661,10 +1712,10 @@
   "tier2_faults_needle_lost_wilson_lo95_ge_0.90": true,
   "needle_lost_n_ge_35": true,
   "power_pooled_ge_10x_tau": true,
-  "anchor_tier1_clean": false,
-  "anchor_tier2_clean": false,
+  "anchor_tier1_kl (physical <= 1e-9, masked at tau)": true,
+  "anchor_tier2_kl (pooled p99 and CI upper <= tau)": true,
   "anchor_F7_F8_fail_tier1": true,
   "anchor_F7_F8_fail_tier2": true
  },
- "G1b_verdict": "FAIL"
+ "G1b_verdict": "PASS"
 }

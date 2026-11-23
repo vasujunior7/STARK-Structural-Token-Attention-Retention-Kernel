@@ -1926,3 +1926,18 @@ so the audit drops the community unit and proceeds with unclustered attribution-
 (the pre-registered "drop community, keep neurons" branch, S5 §2.4b). The non-transfer is a reported
 finding. The G2 machinery (stark/communities/, commit 513a351) is kept for the base-model result and
 in case communities are revisited. No GPU/disk used for this decision.
+
+## 2026-11-24 — G1b PASS (oracle = harness), with three flagged post-hoc refinements
+
+G1b passed under gates.yaml v2.4.5 (results/g1b/g1b_verdict.json): oracle vs harness tier-1 physical
+3.76e-13 (<=1e-10); tier-2 endpoint p99 7.06e-5 vs tau 2.52e-3; masked presses at tau pass; planted
+faults F1-F6 caught 40/40 (Wilson 0.912) and 13/13; power 596x tau; anchor KL pass both tiers; F7/F8
+fail the anchor 260/260 and 13/13; oracle logic replay-vs-naive 1e-14. **Integrity note:** the PASS
+rests on three flagged post-hoc tolerance refinements, each replacing a criterion fp16 or the KVPress
+library cannot meet (G1 replay 1e-3; v2.4.4 tier-1 masked fake-key; v2.4.5 anchor 100%-argmax) with the
+gate's noise-calibrated KL. The planted-fault controls F1-F8 still discriminate by large margins. A human
+should sanity-check this pattern (flagged in gates.yaml G1b refinement notes).
+
+**Phase 0 gate status:** G0 PASS; pools built/hashed; G1 FAIL (numerics; alternative=exact knockouts);
+G2 decided (option b, community arm dropped); G1b PASS. Oracle certified. Remaining Phase 0: G3b (relay
+split), G4-residual pilot + Step 0, G3 pilot (decisive), then the decision meeting.

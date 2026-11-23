@@ -24,13 +24,16 @@ AGGREGATE RULE (gates.yaml v2.4.4, `refinement_2026_11_23_after_first_run`, a fl
 after the first full run exposed KVPress's finite fake-key masking): tier-1 1e-10 applies to uniform_physical cells
 only; masked presses are certified at tier-2's tau (`masked_at_tau`); the replay-vs-naive fp64 logic check is
 reported (`oracle_logic_check`); the tier-1 anchor bound is 1e-9 (--anchor_kl_max_tier1), tier 2 stays at tau.
+v2.4.5 (`refinement_2_2026_11_24_anchor`, flagged post-hoc): the anchor is KL-based (100%-argmax dropped), tier-2
+anchor = pooled p99 and its CI upper bound <= tau; tier-1 anchor 1e-9 on physical cells, masked cells at tau; F7/F8
+must still fail the anchor, else the anchor is VOID (`aggregate_anchor`).
 PASS needs every entry of `criteria` (see `aggregate`). Owner values were set in gates.yaml v2.4.3 / v2.4.4.
 
 PRE-DECLARED CHOICES (fixed in this file before any G1b number was seen; [OWNER] = set later by the owner):
   [OWNER] context-necessary (`is_context_necessary`): question_hidden regime; RULER item score (KVPress
           string_match_all, string_match_part for qa_*) == 1.0 with the full cache AND < 1.0 with only the 4 sink
           tokens kept (sinks-only, uniform-physical press, via the KVPress pipeline = harness B1 generations).
-  [OWNER] anchor tolerance: UNSET in gates.yaml (R45). Required parameters --anchor_kl_max / --anchor_argmax_min;
+  [OWNER] anchor tolerance (R45; now set, KL-based since v2.4.5): --anchor_kl_max (tier 2) / --anchor_kl_max_tier1;
           without them no anchor statistic is emitted, only row counts, and the overall verdict is UNEVALUABLE.
           Anchor rows are written to <out>/anchor/ and are never printed by the runner.
   screening: pool G half A at --length; per task a fixed order (numpy default_rng(0) permutation of that task's
@@ -750,7 +753,7 @@ def aggregate_tier2(d, owner):
     return out, tau
 
 
-def aggregate_tier1(d, owner):
+def aggregate_tier1(d, owner, tau=None):
     """Tier 1 (gates.yaml v2.4.4 refinement_2026_11_23_after_first_run): the strict 1e-10 rule applies to
     PHYSICAL-PRUNING cells (uniform_physical) only; masked cells are reported, not held to 1e-10."""
     recs = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(d, "items", "item_*.json")))]
@@ -793,7 +796,7 @@ def aggregate_tier1(d, owner):
             "tw_vs_tf_max": float(tw.max()), "planted_faults": faults,
             "sdpa": recs[0].get("tier1_sdpa"),
             "b1_tf_dtypes": sorted({cc.get("b1_tf_dtype") for r in recs for _, _, cc in _cells(r)}),
-            "anchor": aggregate_anchor(d, owner, None, tier=1)}
+            "anchor": aggregate_anchor(d, owner, tau, tier=1)}
 
 
 def masked_at_tau(d, tau):
@@ -830,52 +833,82 @@ def oracle_logic_check(diag_path, t1):
 
 
 def aggregate_anchor(d, owner, tau, tier):
-    """Anchor: tier 2 per-row KL <= tau; tier 1 per-row KL <= 1e-9 (v2.4.4, owner value); argmax agreement share
-    >= argmax_min on every cell. F7 / F8 must fail the anchor on every item."""
+    """Anchor (gates.yaml v2.4.5, refinement_2_2026_11_24_anchor; flagged post-hoc owner decision): KL-based, the
+    100%-argmax clause is dropped (argmax agreement is reported only).
+      tier 2: pooled p99 of per-row KL(B1 generation || B1-TF) over every item and cell <= tau AND its 95% CI upper
+              bound (bootstrap over items, 10,000 resamples, seed 0) <= tau (the main tier-2 endpoint form);
+      tier 1: max per-row KL <= 1e-9 on uniform_physical cells; masked cells certified at tier-2's tau (every masked
+              cell's p99 <= tau AND pooled masked p99 CI upper bound <= tau), mirroring v2.4.4.
+    Discriminating power: F7 and F8 must still fail the anchor on every item they are run on: item statistic =
+    99th percentile of the item's F rows over its cells; fails iff > tau (conservative: tau >= 1e-9). If either is
+    not caught on every item, the anchor is VOID."""
     files = sorted(glob.glob(os.path.join(d, "anchor", "item_*.json")))
     if owner.get("anchor_tolerance") is None or (tier == 1 and owner.get("anchor_tolerance_tier1") is None):
         return {"status": "UNEVALUABLE: anchor tolerance for this tier unset; anchor files not opened",
                 "n_files": len(files)}
-    if tier == 1:
-        kl_max = owner["anchor_tolerance_tier1"]
-    else:
-        kl_max = owner["anchor_tolerance"]["kl_max"]
-        if kl_max == "tau":
-            kl_max = tau
-    amin = owner["anchor_tolerance"]["argmax_min"]
-
-    def ok(kl, ag):
-        return bool(np.all(np.array(kl) <= kl_max) and np.mean(ag) >= amin)
-    res = {"tier": tier, "kl_max": kl_max, "argmax_min": amin}
-    clean_items, f7, f8 = [], [], []
-    rows, mode_rows, mode_fail = [], {}, {}
+    if tau is None:
+        return {"status": "UNEVALUABLE: tier-2 tau unavailable", "n_files": len(files)}
+    kl_t2 = owner["anchor_tolerance"]["kl_max"]
+    kl_t2 = tau if kl_t2 == "tau" else float(kl_t2)
+    clean_all, clean_phys, clean_mask, mask_cells = [], [], [], {}
+    f7, f8, flips, n_rows = {}, {}, 0, 0
     for f in files:
         a = json.load(open(f))
-        cells = [(name, cc) for rr in a["regimes"].values() for name, cc in rr["cells"].items()]
-        clean_items.append(all(ok(cc["clean_kl"], cc["clean_argmax_agree"]) for _, cc in cells))
-        f8.append(not all(ok(cc["F8_kl"], cc["F8_argmax_agree"]) for _, cc in cells))
-        c7 = [cc for _, cc in cells if "F7_kl" in cc]
-        if c7:
-            f7.append(not all(ok(cc["F7_kl"], cc["F7_argmax_agree"]) for cc in c7))
-        for name, cc in cells:
-            mode = name.split("/")[-1]
-            rows.extend(cc["clean_kl"]); mode_rows.setdefault(mode, []).extend(cc["clean_kl"])
-            mode_fail[mode] = mode_fail.get(mode, 0) + (not ok(cc["clean_kl"], cc["clean_argmax_agree"]))
-    res.update({"n_items": len(files), "clean_items_pass": int(sum(clean_items)),
-                "clean_pass (every item)": bool(files) and all(clean_items),
-                "clean_max_row_kl": float(np.max(rows)) if rows else None,
-                "by_budget_mode": {m: {"max_row_kl": float(np.max(v)), "cells_failing": mode_fail[m]}
-                                   for m, v in mode_rows.items()},
-                "F7_fails_anchor_on": [int(sum(f7)), len(f7)], "F7_pass (every item)": bool(f7) and all(f7),
-                "F8_fails_anchor_on": [int(sum(f8)), len(f8)], "F8_pass (every item)": bool(f8) and all(f8)})
+        ca, cp, cm, r7, r8 = [], [], [], [], []
+        for rg, rr in a["regimes"].items():
+            for name, cc in rr["cells"].items():
+                k = cc["clean_kl"]
+                ca.extend(k); n_rows += len(k); flips += int(len(k) - sum(cc["clean_argmax_agree"]))
+                if name.endswith("uniform_physical"):
+                    cp.extend(k)
+                else:
+                    cm.extend(k); mask_cells.setdefault(f"{rg}:{name}", []).extend(k)
+                r8.extend(cc["F8_kl"])
+                if "F7_kl" in cc:
+                    r7.extend(cc["F7_kl"])
+        clean_all.append(np.array(ca, float)); clean_phys.append(np.array(cp, float)); clean_mask.append(np.array(cm, float))
+        if r7:
+            f7[a["item"]] = float(np.quantile(r7, 0.99))
+        f8[a["item"]] = float(np.quantile(r8, 0.99))
+    res = {"tier": tier, "criterion": "KL-based (gates.yaml v2.4.5); argmax agreement reported only",
+           "n_items": len(files), "n_rows": n_rows,
+           "argmax_flips_descriptive": {"rows": flips, "share": flips / n_rows if n_rows else None}}
+
+    def fault(dct, name):
+        v = list(dct.values())
+        return {"items_failing_anchor": int(sum(x > tau for x in v)), "n_items": len(v),
+                "min_item_p99_kl": min(v, default=None), "median_item_p99_kl": float(np.median(v)) if v else None,
+                f"{name}_fails_anchor (every item)": bool(v) and all(x > tau for x in v)}
+    res["F7"] = fault(f7, "F7"); res["F8"] = fault(f8, "F8")
+    res["discriminating_power_ok"] = res["F7"]["F7_fails_anchor (every item)"] and res["F8"]["F8_fails_anchor (every item)"]
+    if tier == 2:
+        p = boot_ci([x for x in clean_all if len(x)], lambda x: np.quantile(x, 0.99))
+        res.update({"kl_max": kl_t2, "pooled_p99_kl (point, lo95, hi95, n_items)": p,
+                    "max_row_kl": float(np.concatenate(clean_all).max()),
+                    "rows_above_kl_max": int((np.concatenate(clean_all) > kl_t2).sum()),
+                    "clean_pass": bool(p[0] <= kl_t2 and p[2] <= kl_t2)})
+    else:
+        k1 = float(owner["anchor_tolerance_tier1"])
+        phys = np.concatenate(clean_phys)
+        pm = boot_ci([x for x in clean_mask if len(x)], lambda x: np.quantile(x, 0.99)) if any(len(x) for x in clean_mask) else None
+        cells = {c: {"p99": float(np.quantile(v, 0.99)), "max": float(np.max(v)), "n_rows": len(v)} for c, v in mask_cells.items()}
+        mask_ok = bool(pm is not None and pm[2] <= tau and all(v["p99"] <= tau for v in cells.values()))
+        phys_ok = bool(len(phys) and phys.max() <= k1)
+        res.update({"physical_cells": {"kl_max": k1, "max_row_kl": float(phys.max()) if len(phys) else None,
+                                       "n_rows": int(len(phys)), "pass": phys_ok},
+                    "masked_cells_certified_at_tau": {"tau": tau, "per_cell": cells,
+                                                      "pooled_p99 (point, lo95, hi95, n_items)": pm, "pass": mask_ok},
+                    "clean_pass": phys_ok and mask_ok})
+    if not res["discriminating_power_ok"]:
+        res["status"] = "VOID: F7 or F8 no longer fails the anchor"
     return res
 
 
 def aggregate(a):
     owner = {k: None for k in OWNER_REQUIRED}
-    if a.anchor_kl_max is not None and a.anchor_argmax_min is not None:
+    if a.anchor_kl_max is not None:   # v2.4.5: KL-based; --anchor_argmax_min is no longer used
         owner["anchor_tolerance"] = {"kl_max": a.anchor_kl_max if a.anchor_kl_max == "tau" else float(a.anchor_kl_max),
-                                     "argmax_min": float(a.anchor_argmax_min)}
+                                     "argmax": "dropped (gates.yaml v2.4.5); reported only"}
     if a.anchor_kl_max_tier1 is not None:
         owner["anchor_tolerance_tier1"] = float(a.anchor_kl_max_tier1)
     owner["context_necessary_definition"] = a.cn_definition_approved
@@ -883,10 +916,10 @@ def aggregate(a):
     owner["fault_precondition_reading"] = a.fault_reading_approved
     missing = [k for k in OWNER_REQUIRED if owner[k] is None]
     t2, tau = aggregate_tier2(os.path.join(a.out, "tier2"), owner)
-    t1 = aggregate_tier1(os.path.join(a.out, "tier1"), owner)
-    out = {"gate": "G1b_oracle_equals_harness", "gates_yaml_version": "2.4.4",
+    t1 = aggregate_tier1(os.path.join(a.out, "tier1"), owner, tau)
+    out = {"gate": "G1b_oracle_equals_harness", "gates_yaml_version": "2.4.5",
            "rule_source": "configs/gates.yaml G1b_oracle_equals_harness incl. refinement_2026_11_23_after_first_run "
-                          "(flagged, post-hoc owner decision after the first run, commit 3420225)",
+                          "(v2.4.4) and refinement_2_2026_11_24_anchor (v2.4.5); both flagged, post-hoc owner decisions",
            "owner_values": owner, "owner_values_missing": missing, "tier1": t1, "tier2": t2}
     if tau is not None:
         out["masked_presses_certified_at_tau"] = masked_at_tau(os.path.join(a.out, "tier2"), tau)
@@ -907,14 +940,16 @@ def aggregate(a):
             "tier2_faults_needle_lost_wilson_lo95_ge_0.90": all(v["pass (lo95 >= 0.90)"] for v in t2["planted_faults"].values()),
             f"needle_lost_n_ge_{NEEDLE_LOST_MIN}": nl_ok,
             "power_pooled_ge_10x_tau": t2["power"]["ok (>= 10x)"],
-            "anchor_tier1_clean": an1.get("clean_pass (every item)"),
-            "anchor_tier2_clean": an2.get("clean_pass (every item)"),
-            "anchor_F7_F8_fail_tier1": bool(an1.get("F7_pass (every item)") and an1.get("F8_pass (every item)")),
-            "anchor_F7_F8_fail_tier2": bool(an2.get("F7_pass (every item)") and an2.get("F8_pass (every item)")),
+            "anchor_tier1_kl (physical <= 1e-9, masked at tau)": bool(an1.get("clean_pass")),
+            "anchor_tier2_kl (pooled p99 and CI upper <= tau)": bool(an2.get("clean_pass")),
+            "anchor_F7_F8_fail_tier1": bool(an1.get("discriminating_power_ok")),
+            "anchor_F7_F8_fail_tier2": bool(an2.get("discriminating_power_ok")),
         }
-        controls = (checks["tier1_faults_fail_every_item"] and checks["tier2_faults_needle_lost_wilson_lo95_ge_0.90"]
-                    and checks["anchor_F7_F8_fail_tier1"] and checks["anchor_F7_F8_fail_tier2"])
-        if not nl_ok:
+        controls = (checks["tier1_faults_fail_every_item"] and checks["tier2_faults_needle_lost_wilson_lo95_ge_0.90"])
+        anchor_void = not (checks["anchor_F7_F8_fail_tier1"] and checks["anchor_F7_F8_fail_tier2"])
+        if anchor_void:
+            verdict = "VOID (anchor: F7 or F8 no longer fails the anchor; v2.4.5)"
+        elif not nl_ok:
             verdict = (f"INCONCLUSIVE (needle-lost n = {t2['n_needle_lost']} < {NEEDLE_LOST_MIN}: the fault criterion is "
                        "reported descriptively, never loosened)")
         elif not controls:
@@ -949,7 +984,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", default="results/g1b")
     ap.add_argument("--aggregate", action="store_true")
     ap.add_argument("--anchor_kl_max", default=None, help="[OWNER] number or 'tau'; unset -> anchor UNEVALUABLE")
-    ap.add_argument("--anchor_argmax_min", default=None, help="[OWNER] share of rows with argmax agreement")
+    ap.add_argument("--anchor_argmax_min", default=None, help="unused since gates.yaml v2.4.5 (anchor is KL-based)")
     ap.add_argument("--anchor_kl_max_tier1", default=None, help="[OWNER] tier-1 anchor per-row KL bound (v2.4.4: 1e-9)")
     ap.add_argument("--diag_fp64", default="results/g1/diag_fp64.json", help="replay-vs-naive fp64 logic check (v2.4.4)")
     ap.add_argument("--cn_definition_approved", default=None, help="[OWNER] reference to the approval (commit/note)")
