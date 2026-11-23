@@ -121,7 +121,16 @@ gates:
       F6: "mask applied to the wrong query heads (h % 8 instead of h // 4)"
     anchor:
       test: "B1-TF fed B1's own greedy tokens reproduces B1's generation-time logits row by row"
-      tolerance: unset                  # e.g. per-row KL bound plus argmax agreement; set before the smoke test (S5 R45)
+      tolerance: "per-row KL <= tau AND argmax agreement on 100% of rows"   # OWNER-SET 2026-11-23, before the full run (S5 R45)
+    owner_values_2026_11_23:            # set before the full G1b run (this flagged commit), not after any result
+      anchor_kl_max: tau                # anchor per-row KL bound = tau
+      anchor_argmax_min: 1.0            # 100% of rows share the top token
+      context_necessary: "correct (RULER string-match = 1) with the full cache AND incorrect with sinks-only kept, question-hidden"
+      tau_rows: answer                  # tau from the per-row KL on the answer rows (matches the G1b pass rule, which scores answer tokens)
+      fault_precondition_reading: keep_mask   # each fault must fail only on keep-sets where its precondition holds, computed from the actual keep mask
+      fault_rule_reading: pooled        # fault shares and the power rule read pooled across keep-sets per regime
+      needle_lost_min: 35               # quota raised to 20/task so a perfect run can clear the 0.90 Wilson lower bound; if a perfect run still yields <35 needle-lost, the fault criterion is reported descriptively, never loosened
+      tier1_fp64_softmax_workaround: accepted   # torch 2.6 CUDA float64 softmax is wrong for odd lengths ~1000-1024; tier 1 uses an exact reference softmax/SDPA on BOTH sides
       common_mode_faults_must_fail:
         F7: "a helper shared by B3 and B1-TF puts the answer prefix into the compressed segment"
         F8: "scored rows shifted by one"
@@ -441,5 +450,7 @@ changes:                                # every v1 -> v2 change; source ids refe
   - {gate: all, change: "v2.4.1: void_rule scoped by pool (pool G re-run; pool P reported void; G0 own on_fail); look_schedule labelled lead proposal", source: "S5 E2"}
   - {gate: G3_mediation, change: "v2.4.1: heads_suffice one-sided (covers heads beating neurons; was 90% CI inside +/- delta); diffuse needs the band ceiling to clear the floor; exclusivity restated; null_failure_criterion unset; post-pilot changes count as repairs", source: "S5 E3, E4, E5"}
   - {gate: G3_concentration_secondary, change: "v2.4.1: not above the null = fail, not void", source: "S5 E4"}
+  # ---- v2.4.3 (flagged; owner decision 2026-11-23; before the full G1b run) ----
+  - {gate: G1b_oracle_equals_harness, change: "v2.4.3: anchor.tolerance set (per-row KL <= tau AND 100% argmax); owner_values_2026_11_23 recorded: context-necessary def, tau on answer rows, fault precondition from keep mask, pooled fault/power reading, needle_lost_min 35 (quota 20/task), tier-1 fp64 softmax workaround accepted", source: "owner approval in session, 2026-11-23"}
   # ---- v2.4.2 (flagged; owner decision 2026-11-22; before G1 ran) ----
   - {gate: G1_oracle, change: "v2.4.2: top-1% stratum margin set: the 95% CI lower bound of the paired difference (first-order map minus attention x ||W_O v||) must be > 0 (was unset)", source: "owner approval in session, 2026-11-22"}
