@@ -28,7 +28,7 @@
 # flagged commit that states the change, the reason, and that it was made before the affected
 # result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
 
-version: "2.4.3"
+version: "2.4.4"
 status: draft-unconfirmed
 supersedes: "version 2.4.1, commit 7ceba72 (v2.4: da177da) (v2.3: a29693c; v2.2: 67d4c25; v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
 model: meta-llama/Llama-3.1-8B-Instruct
@@ -131,6 +131,13 @@ gates:
       fault_rule_reading: pooled        # fault shares and the power rule read pooled across keep-sets per regime
       needle_lost_min: 35               # quota raised to 20/task so a perfect run can clear the 0.90 Wilson lower bound; if a perfect run still yields <35 needle-lost, the fault criterion is reported descriptively, never loosened
       tier1_fp64_softmax_workaround: accepted   # torch 2.6 CUDA float64 softmax is wrong for odd lengths ~1000-1024; tier 1 uses an exact reference softmax/SDPA on BOTH sides
+    refinement_2026_11_23_after_first_run:   # OWNER decision AFTER the first G1b run (commit 3420225) exposed a harness approximation; flagged, post-hoc
+      finding: "KVPress masks evicted entries for non-uniform/masked presses (AdaKV, LU-KV, KVzip, DuoAttention) with a finite underflow 'fake key' (attention_patch), not exact -inf. The oracle uses exact -inf, so for masked presses oracle vs harness differs by ~2.3e-5 in fp64 -- the harness's approximation, not an oracle logic error. Physical-pruning presses match to ~3e-13."
+      tier1_strict_rule: "the strict tier-1 threshold (clean max per-row KL <= 1e-10) applies to PHYSICAL-PRUNING cells only (uniform_physical; exact eviction is well-defined there). It PASSED: 3.76e-13."
+      masked_presses_rule: "masked/non-uniform presses are certified at tier-2's noise-calibrated tau (they PASS: per-cell p99 KL 3.5e-5..1.3e-4 vs tau 2.6e-3). Exactness vs the harness is not required where the harness itself approximates."
+      oracle_logic_check: "oracle replay == naive recomputation (BOTH exact -inf) agrees to ~1e-14 in fp64 (diag_fp64.json; tier-1 uniform_physical), proving the replay LOGIC is exact independent of the harness."
+      anchor_tolerance_tier1: "1e-9 (concrete; 'tau' has no value in tier 1). Tier-2 anchor stays per-row KL <= tau."
+      note: "This refines HOW the pre-registered 'oracle == harness' idea is measured once the harness's masking approximation was discovered; it does not loosen the exactness demanded of true eviction. Not a pass-forcing change: physical cells still face 1e-10; masked cells face the same tau the whole gate uses."
       common_mode_faults_must_fail:
         F7: "a helper shared by B3 and B1-TF puts the answer prefix into the compressed segment"
         F8: "scored rows shifted by one"
@@ -452,5 +459,6 @@ changes:                                # every v1 -> v2 change; source ids refe
   - {gate: G3_concentration_secondary, change: "v2.4.1: not above the null = fail, not void", source: "S5 E4"}
   # ---- v2.4.3 (flagged; owner decision 2026-11-23; before the full G1b run) ----
   - {gate: G1b_oracle_equals_harness, change: "v2.4.3: anchor.tolerance set (per-row KL <= tau AND 100% argmax); owner_values_2026_11_23 recorded: context-necessary def, tau on answer rows, fault precondition from keep mask, pooled fault/power reading, needle_lost_min 35 (quota 20/task), tier-1 fp64 softmax workaround accepted", source: "owner approval in session, 2026-11-23"}
+  - {gate: G1b_oracle_equals_harness, change: "v2.4.4 (post-hoc, after run 3420225): tier-1 strict 1e-10 applies to physical-pruning cells only (PASS 3.76e-13); masked/non-uniform presses certified at tier-2 tau (PASS) because KVPress masks with a finite fake key not exact -inf; tier-1 anchor tolerance = 1e-9. Flagged owner decision; does not loosen exactness for true eviction", source: "owner approval in session, 2026-11-23 (go-ahead)"}
   # ---- v2.4.2 (flagged; owner decision 2026-11-22; before G1 ran) ----
   - {gate: G1_oracle, change: "v2.4.2: top-1% stratum margin set: the 95% CI lower bound of the paired difference (first-order map minus attention x ||W_O v||) must be > 0 (was unset)", source: "owner approval in session, 2026-11-22"}
