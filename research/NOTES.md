@@ -2010,3 +2010,38 @@ negatives are partly fit noise; the full run uses the proper fit split. POWER: n
 within-stratum sd -> n_max NOT yet estimable; a larger power-pilot (several items/stratum) is needed before
 signing n_max. Pipeline validated end-to-end. g3_smoke rec in results/g3_smoke/rec/. Verdict stays
 UNEVALUABLE (owner values unset).
+
+## 2026-11-24 — G3 POWER PILOT (3 bands x 3 strata, pool-G half A, k=32; owner-approved GPU use)
+
+6 tasks (cwe,fwe / qa_1,qa_2 / niah_multikey_2,3), quota 3 read + 4 fit, bands 2-5 / 10-13 / 18-21, on 2 idle
+GPUs (1 & 4) then 1; ~51 items. results/g3_pilot/band_*/rec; summary stark/paths/pilot_summary.py (mean, sd,
+dNLL-weighted POOLED Rec, n for +-0.1 half-width). Floor |dNLL_ev|>3*2.1e-3=6.3e-3 (G1b-noise-based, not the
+too-low 2.5e-4). DESCRIPTIVE pilot (n=3-6/cell) — NOT a verdict.
+
+Rec (mean~sd | pooled), heads/neurons/pls:
+  aggregation  band 2-5  +0.15~0.19|+0.07 / -0.14~0.28|-0.01 / +0.09~0.18|+0.03
+               band10-13 -0.18~0.07|-0.16 / +0.02~0.14|+0.00 / -0.43~0.29|-0.31
+               band18-21 +0.24~0.12|+0.23 / +0.11~0.12|+0.12 / +0.16~0.05|+0.17   <- CLEAN cell
+  qa           band18-21 +0.14~0.18|+0.15 / -0.20~0.35|-0.23 / -0.25~0.38|-0.29
+               (bands 2-5/10-13: pooled values exceed 1 in magnitude -> UNSTABLE)
+  needle       pooled values +0.44..+2.5, ceiling -6.9 -> Rec OVERSHOOTS [0,1], UNSTABLE (tiny dNLL_ev).
+
+FINDINGS (directional, pilot):
+1. The residual is cleanly measurable ONLY in AGGREGATION at the LATE band (18-21): stable Rec, clean nulls
+   (rand_neu/rand_rot ~0, sd<0.03), small n needed (n for +-0.1: heads 6, neu 6, pls 1). Early/mid bands show
+   ~0 or negative for aggregation -> the recoverable residual localises to late layers.
+2. In that clean cell HEADS lead (0.24) > PLS (0.17) > NEURONS (0.11); neurons do NOT exceed heads. So the
+   pilot does NOT support 'neurons mediate beyond heads' where it is measurable -> leans 'heads suffice'.
+   CAVEAT: the head arm restores the attention OUTPUT (the most direct undo of KV eviction), so some head
+   advantage is structural; 'neurons beyond heads' is the Rec_b-Rec_a>delta test, and here Rec_b<Rec_a.
+3. NEEDLES are statistically unanalysable here (Rec overshoots [0,1]; tiny residual) and were already
+   rival-solved in G4 -> DROP needles from the decisive test. QA is analysable at 18-21 (heads lead, noisier).
+4. Per-item Rec is very noisy (mean-of-ratios n_max ~ 90-800/cell, worst heads 813). The POOLED dNLL-weighted
+   estimand is much more stable in the clean cells; recommend it as the pre-registered estimand, PLUS a higher
+   item floor (dNLL_ev >= ~0.05) and Rec winsorisation to kill the overshoot seen on needle/early-QA.
+
+IMPLICATION for owner values (data-informed, to sign before Phase-1 on pool P): strata = {aggregation, qa}
+(drop needle); primary_stratum = aggregation; primary_band = 18-21; estimand = pooled + floor 0.05 +
+winsorise; recovery_floor ~0.10 (nulls ~0); delta 0.05; nulls = rand_neu/rand_rot (NOT wrong_context, too
+variable); n_max ~30/stratum (feasible: the clean cell needs <15/arm). Decisive test is FEASIBLE and currently
+leans AGAINST Axis-2 in the measurable stratum. No verdict yet; Phase-1 on held-out pool P decides.

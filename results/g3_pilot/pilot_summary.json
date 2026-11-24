@@ -1,0 +1,614 @@
+{
+ "floor_threshold": 0.0063,
+ "target_halfwidth": 0.1,
+ "z": 1.96,
+ "bands": {
+  "band_10-13": {
+   "n_items_total": 18,
+   "n_items_above_floor": 16,
+   "strata": {
+    "aggregation": {
+     "n_items": 6,
+     "arms": {
+      "a_heads": {
+       "n": 6,
+       "mean": -0.1774,
+       "sd": 0.0666,
+       "pooled": -0.1574
+      },
+      "b_neurons": {
+       "n": 6,
+       "mean": 0.0145,
+       "sd": 0.1386,
+       "pooled": 0.0013
+      },
+      "d_pls": {
+       "n": 6,
+       "mean": -0.4298,
+       "sd": 0.2876,
+       "pooled": -0.305
+      },
+      "d_pca": {
+       "n": 6,
+       "mean": -0.52,
+       "sd": 0.3781,
+       "pooled": -0.3024
+      },
+      "null_random_neurons": {
+       "n": 6,
+       "mean": -0.008,
+       "sd": 0.0138,
+       "pooled": -0.0015
+      },
+      "null_random_rotated": {
+       "n": 6,
+       "mean": -0.0047,
+       "sd": 0.0216,
+       "pooled": 0.0015
+      },
+      "null_wrong_context": {
+       "n": 6,
+       "mean": 0.0098,
+       "sd": 0.1844,
+       "pooled": -0.0273
+      },
+      "ceiling_oracle_topk": {
+       "n": 6,
+       "mean": 0.1659,
+       "sd": 0.1526,
+       "pooled": 0.0677
+      },
+      "ceiling_all_neurons": {
+       "n": 6,
+       "mean": 0.0019,
+       "sd": 0.3786,
+       "pooled": -0.0427
+      }
+     },
+     "n_for_halfwidth": {
+      "a_heads": 2,
+      "b_neurons": 8,
+      "d_pls": 32
+     }
+    },
+    "needle": {
+     "n_items": 4,
+     "arms": {
+      "a_heads": {
+       "n": 4,
+       "mean": 3.0839,
+       "sd": 1.454,
+       "pooled": 2.0026
+      },
+      "b_neurons": {
+       "n": 4,
+       "mean": 0.366,
+       "sd": 0.4778,
+       "pooled": 0.6204
+      },
+      "d_pls": {
+       "n": 4,
+       "mean": 2.558,
+       "sd": 0.1072,
+       "pooled": 2.5217
+      },
+      "d_pca": {
+       "n": 4,
+       "mean": 2.0758,
+       "sd": 0.7285,
+       "pooled": 2.4003
+      },
+      "null_random_neurons": {
+       "n": 4,
+       "mean": -0.0524,
+       "sd": 0.0291,
+       "pooled": -0.0627
+      },
+      "null_random_rotated": {
+       "n": 4,
+       "mean": -0.0241,
+       "sd": 0.0296,
+       "pooled": -0.0063
+      },
+      "null_wrong_context": {
+       "n": 4,
+       "mean": -0.1666,
+       "sd": 0.489,
+       "pooled": -0.3119
+      },
+      "ceiling_oracle_topk": {
+       "n": 4,
+       "mean": 0.457,
+       "sd": 0.8373,
+       "pooled": 0.6467
+      },
+      "ceiling_all_neurons": {
+       "n": 4,
+       "mean": -6.9126,
+       "sd": 10.1638,
+       "pooled": -9.4354
+      }
+     },
+     "n_for_halfwidth": {
+      "a_heads": 813,
+      "b_neurons": 88,
+      "d_pls": 5
+     }
+    },
+    "qa": {
+     "n_items": 6,
+     "arms": {
+      "a_heads": {
+       "n": 6,
+       "mean": -0.141,
+       "sd": 0.806,
+       "pooled": -0.6002
+      },
+      "b_neurons": {
+       "n": 6,
+       "mean": 0.058,
+       "sd": 0.1371,
+       "pooled": 0.3804
+      },
+      "d_pls": {
+       "n": 6,
+       "mean": -0.4344,
+       "sd": 0.9177,
+       "pooled": -0.5656
+      },
+      "d_pca": {
+       "n": 6,
+       "mean": -0.1171,
+       "sd": 0.7011,
+       "pooled": 0.2202
+      },
+      "null_random_neurons": {
+       "n": 6,
+       "mean": -0.0003,
+       "sd": 0.0049,
+       "pooled": 0.0046
+      },
+      "null_random_rotated": {
+       "n": 6,
+       "mean": 0.0262,
+       "sd": 0.0354,
+       "pooled": 0.0388
+      },
+      "null_wrong_context": {
+       "n": 6,
+       "mean": -0.1965,
+       "sd": 0.351,
+       "pooled": -0.13
+      },
+      "ceiling_oracle_topk": {
+       "n": 6,
+       "mean": 0.1386,
+       "sd": 0.2888,
+       "pooled": 0.4237
+      },
+      "ceiling_all_neurons": {
+       "n": 6,
+       "mean": -0.4104,
+       "sd": 3.7426,
+       "pooled": -5.1999
+      }
+     },
+     "n_for_halfwidth": {
+      "a_heads": 250,
+      "b_neurons": 8,
+      "d_pls": 324
+     }
+    }
+   }
+  },
+  "band_18-21": {
+   "n_items_total": 18,
+   "n_items_above_floor": 16,
+   "strata": {
+    "aggregation": {
+     "n_items": 6,
+     "arms": {
+      "a_heads": {
+       "n": 6,
+       "mean": 0.2405,
+       "sd": 0.1159,
+       "pooled": 0.2291
+      },
+      "b_neurons": {
+       "n": 6,
+       "mean": 0.1086,
+       "sd": 0.1165,
+       "pooled": 0.1221
+      },
+      "d_pls": {
+       "n": 6,
+       "mean": 0.162,
+       "sd": 0.0483,
+       "pooled": 0.1733
+      },
+      "d_pca": {
+       "n": 6,
+       "mean": 0.1437,
+       "sd": 0.0692,
+       "pooled": 0.1563
+      },
+      "null_random_neurons": {
+       "n": 6,
+       "mean": -0.0008,
+       "sd": 0.0179,
+       "pooled": 0.0046
+      },
+      "null_random_rotated": {
+       "n": 6,
+       "mean": -0.0116,
+       "sd": 0.0235,
+       "pooled": -0.0018
+      },
+      "null_wrong_context": {
+       "n": 6,
+       "mean": -0.659,
+       "sd": 1.0646,
+       "pooled": -0.1062
+      },
+      "ceiling_oracle_topk": {
+       "n": 6,
+       "mean": 0.1577,
+       "sd": 0.1158,
+       "pooled": 0.1748
+      },
+      "ceiling_all_neurons": {
+       "n": 6,
+       "mean": 0.3553,
+       "sd": 0.0606,
+       "pooled": 0.3367
+      }
+     },
+     "n_for_halfwidth": {
+      "a_heads": 6,
+      "b_neurons": 6,
+      "d_pls": 1
+     }
+    },
+    "needle": {
+     "n_items": 4,
+     "arms": {
+      "a_heads": {
+       "n": 4,
+       "mean": -0.1457,
+       "sd": 0.1194,
+       "pooled": -0.0693
+      },
+      "b_neurons": {
+       "n": 4,
+       "mean": 0.4683,
+       "sd": 0.486,
+       "pooled": 0.7874
+      },
+      "d_pls": {
+       "n": 4,
+       "mean": 0.0885,
+       "sd": 0.5277,
+       "pooled": 0.4398
+      },
+      "d_pca": {
+       "n": 4,
+       "mean": -0.1331,
+       "sd": 0.2167,
+       "pooled": -0.0161
+      },
+      "null_random_neurons": {
+       "n": 4,
+       "mean": -0.0102,
+       "sd": 0.0461,
+       "pooled": -0.0265
+      },
+      "null_random_rotated": {
+       "n": 4,
+       "mean": -0.0248,
+       "sd": 0.0228,
+       "pooled": -0.0122
+      },
+      "null_wrong_context": {
+       "n": 4,
+       "mean": -3.3892,
+       "sd": 4.6797,
+       "pooled": -6.0232
+      },
+      "ceiling_oracle_topk": {
+       "n": 4,
+       "mean": 0.3771,
+       "sd": 0.5245,
+       "pooled": 0.6952
+      },
+      "ceiling_all_neurons": {
+       "n": 4,
+       "mean": 0.4383,
+       "sd": 0.9125,
+       "pooled": 1.0124
+      }
+     },
+     "n_for_halfwidth": {
+      "a_heads": 6,
+      "b_neurons": 91,
+      "d_pls": 107
+     }
+    },
+    "qa": {
+     "n_items": 6,
+     "arms": {
+      "a_heads": {
+       "n": 6,
+       "mean": 0.1441,
+       "sd": 0.1818,
+       "pooled": 0.1506
+      },
+      "b_neurons": {
+       "n": 6,
+       "mean": -0.2029,
+       "sd": 0.3484,
+       "pooled": -0.2308
+      },
+      "d_pls": {
+       "n": 6,
+       "mean": -0.2473,
+       "sd": 0.3822,
+       "pooled": -0.2847
+      },
+      "d_pca": {
+       "n": 6,
+       "mean": 0.0063,
+       "sd": 0.0252,
+       "pooled": -0.0232
+      },
+      "null_random_neurons": {
+       "n": 6,
+       "mean": -0.0032,
+       "sd": 0.0173,
+       "pooled": -0.0058
+      },
+      "null_random_rotated": {
+       "n": 6,
+       "mean": 0.0186,
+       "sd": 0.0205,
+       "pooled": 0.0092
+      },
+      "null_wrong_context": {
+       "n": 6,
+       "mean": -0.5057,
+       "sd": 0.6955,
+       "pooled": -0.4949
+      },
+      "ceiling_oracle_topk": {
+       "n": 6,
+       "mean": -0.0012,
+       "sd": 0.2748,
+       "pooled": 0.0791
+      },
+      "ceiling_all_neurons": {
+       "n": 6,
+       "mean": -0.0448,
+       "sd": 0.5477,
+       "pooled": 0.63
+      }
+     },
+     "n_for_halfwidth": {
+      "a_heads": 13,
+      "b_neurons": 47,
+      "d_pls": 57
+     }
+    }
+   }
+  },
+  "band_2-5": {
+   "n_items_total": 15,
+   "n_items_above_floor": 15,
+   "strata": {
+    "aggregation": {
+     "n_items": 6,
+     "arms": {
+      "a_heads": {
+       "n": 6,
+       "mean": 0.1487,
+       "sd": 0.1895,
+       "pooled": 0.0667
+      },
+      "b_neurons": {
+       "n": 6,
+       "mean": -0.1372,
+       "sd": 0.2821,
+       "pooled": -0.0054
+      },
+      "d_pls": {
+       "n": 6,
+       "mean": 0.0916,
+       "sd": 0.1807,
+       "pooled": 0.0328
+      },
+      "d_pca": {
+       "n": 6,
+       "mean": 0.0656,
+       "sd": 0.1947,
+       "pooled": 0.0339
+      },
+      "null_random_neurons": {
+       "n": 6,
+       "mean": -0.0134,
+       "sd": 0.0341,
+       "pooled": -0.0013
+      },
+      "null_random_rotated": {
+       "n": 6,
+       "mean": -0.0013,
+       "sd": 0.0189,
+       "pooled": 0.003
+      },
+      "null_wrong_context": {
+       "n": 6,
+       "mean": 0.0113,
+       "sd": 0.2461,
+       "pooled": 0.0373
+      },
+      "ceiling_oracle_topk": {
+       "n": 6,
+       "mean": 0.0587,
+       "sd": 0.1529,
+       "pooled": 0.0329
+      },
+      "ceiling_all_neurons": {
+       "n": 6,
+       "mean": 0.3102,
+       "sd": 0.302,
+       "pooled": 0.1133
+      }
+     },
+     "n_for_halfwidth": {
+      "a_heads": 14,
+      "b_neurons": 31,
+      "d_pls": 13
+     }
+    },
+    "needle": {
+     "n_items": 3,
+     "arms": {
+      "a_heads": {
+       "n": 3,
+       "mean": 0.9079,
+       "sd": 0.6141,
+       "pooled": 0.8037
+      },
+      "b_neurons": {
+       "n": 3,
+       "mean": 0.1918,
+       "sd": 0.3792,
+       "pooled": 0.2448
+      },
+      "d_pls": {
+       "n": 3,
+       "mean": 0.1654,
+       "sd": 0.19,
+       "pooled": 0.1977
+      },
+      "d_pca": {
+       "n": 3,
+       "mean": -0.2071,
+       "sd": 0.1684,
+       "pooled": -0.1927
+      },
+      "null_random_neurons": {
+       "n": 3,
+       "mean": -0.0552,
+       "sd": 0.0618,
+       "pooled": -0.047
+      },
+      "null_random_rotated": {
+       "n": 3,
+       "mean": 0.0738,
+       "sd": 0.1278,
+       "pooled": 0.0521
+      },
+      "null_wrong_context": {
+       "n": 3,
+       "mean": 0.1767,
+       "sd": 0.5261,
+       "pooled": 0.2658
+      },
+      "ceiling_oracle_topk": {
+       "n": 3,
+       "mean": 0.075,
+       "sd": 0.2234,
+       "pooled": 0.0747
+      },
+      "ceiling_all_neurons": {
+       "n": 3,
+       "mean": 3.7545,
+       "sd": 1.3285,
+       "pooled": 3.5378
+      }
+     },
+     "n_for_halfwidth": {
+      "a_heads": 145,
+      "b_neurons": 56,
+      "d_pls": 14
+     }
+    },
+    "qa": {
+     "n_items": 6,
+     "arms": {
+      "a_heads": {
+       "n": 6,
+       "mean": -0.3231,
+       "sd": 0.9977,
+       "pooled": -1.0571
+      },
+      "b_neurons": {
+       "n": 6,
+       "mean": 0.0983,
+       "sd": 0.3536,
+       "pooled": 0.5521
+      },
+      "d_pls": {
+       "n": 6,
+       "mean": 0.2997,
+       "sd": 0.3306,
+       "pooled": 1.147
+      },
+      "d_pca": {
+       "n": 6,
+       "mean": 0.0372,
+       "sd": 0.2458,
+       "pooled": 0.2035
+      },
+      "null_random_neurons": {
+       "n": 6,
+       "mean": 0.0008,
+       "sd": 0.0165,
+       "pooled": -0.0022
+      },
+      "null_random_rotated": {
+       "n": 6,
+       "mean": -0.0056,
+       "sd": 0.0071,
+       "pooled": -0.0064
+      },
+      "null_wrong_context": {
+       "n": 6,
+       "mean": 0.1081,
+       "sd": 0.6001,
+       "pooled": -0.3029
+      },
+      "ceiling_oracle_topk": {
+       "n": 6,
+       "mean": 0.2028,
+       "sd": 0.2679,
+       "pooled": 0.6591
+      },
+      "ceiling_all_neurons": {
+       "n": 6,
+       "mean": -0.5026,
+       "sd": 0.959,
+       "pooled": 0.0401
+      }
+     },
+     "n_for_halfwidth": {
+      "a_heads": 383,
+      "b_neurons": 49,
+      "d_pls": 42
+     }
+    }
+   }
+  }
+ },
+ "n_max_estimate": {
+  "note": "items per (stratum,arm) for +-0.1 half-width at z=1.96, using the WORST per-stratum sd observed; multiply by #strata*#arms for total captures.",
+  "worst_sd_per_arm": {
+   "a_heads": 1.454,
+   "b_neurons": 0.486,
+   "d_pls": 0.9177
+  },
+  "n_per_cell": {
+   "a_heads": 813,
+   "b_neurons": 91,
+   "d_pls": 324
+  }
+ }
+}
