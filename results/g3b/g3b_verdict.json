@@ -1,0 +1,5502 @@
+{
+ "gate": "G3b_relay",
+ "gates_yaml_version": "2.4.5",
+ "spec": "S5 \u00a72.3",
+ "n_items": 650,
+ "family_counts": {
+  "aggregation": 100,
+  "niah": 400,
+  "qa": 100,
+  "multihop": 50
+ },
+ "owner_values": {
+  "decision_press": "ea_0.875/masked_nonuniform",
+  "answer_boundary": "scored",
+  "phi_rel_rule": "point",
+  "multiplicity": "holm",
+  "multiplicity_signed": "c1343b3",
+  "family_map_approved": "c1343b3",
+  "d_both_floor": "0.00252"
+ },
+ "owner_values_missing": [],
+ "circuit_validation": {
+  "all_correct": true,
+  "boundary": "scored",
+  "circuits": {
+   "direct": {
+    "expected": "direct",
+    "got": "direct",
+    "correct": true,
+    "phi_dir_share": 1.0,
+    "phi_rel_share": 0.0,
+    "interaction_share": 0.0,
+    "D_ans": 14.999990761098054,
+    "D_q": 0.0,
+    "D_both": 14.999990761098054
+   },
+   "relay": {
+    "expected": "relay",
+    "got": "relay",
+    "correct": true,
+    "phi_dir_share": 0.0,
+    "phi_rel_share": 1.0,
+    "interaction_share": 0.0,
+    "D_ans": 0.0,
+    "D_q": 14.999990761098054,
+    "D_both": 14.999990761098054
+   },
+   "redundant": {
+    "expected": "redundant",
+    "got": "redundant",
+    "correct": true,
+    "phi_dir_share": 0.5,
+    "phi_rel_share": 0.5,
+    "interaction_share": 1.0,
+    "D_ans": -4.155914626547014e-17,
+    "D_q": -4.155914626547014e-17,
+    "D_both": 14.99999076109862
+   },
+   "synergistic": {
+    "expected": "synergistic",
+    "got": "synergistic",
+    "correct": true,
+    "phi_dir_share": 0.5,
+    "phi_rel_share": 0.5,
+    "interaction_share": -1.0,
+    "D_ans": 14.999990761098054,
+    "D_q": 14.999990761098054,
+    "D_both": 14.999990822932626
+   }
+  }
+ },
+ "pilot_per_press_per_boundary": {
+  "ea_0.875/masked_nonuniform": {
+   "scored": {
+    "cwe:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 28.69172415137291,
+     "D_both_mean": 0.5738344830274582,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9114055575500422,
+      0.9026809410032697,
+      0.920114367190595,
+      50,
+      28.69172415137291
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.0885944424499578,
+      0.0798856328094049,
+      0.09731905899673024,
+      50,
+      28.69172415137291
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10447663454323446,
+      0.08931902079554169,
+      0.11931538638466468,
+      50,
+      28.69172415137291
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "cwe:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 28.29743868112564,
+     "D_both_mean": 0.5659487736225128,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9359859525704561,
+      0.9291201293035892,
+      0.9430639052452467,
+      50,
+      28.29743868112564
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.06401404742954389,
+      0.056936094754753176,
+      0.07087987069641083,
+      50,
+      28.29743868112564
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.09657055427082754,
+      0.08392332239906074,
+      0.10907493665438278,
+      50,
+      28.29743868112564
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multivalue:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 19.544678643345833,
+     "D_both_mean": 0.39089357286691667,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9879859204894542,
+      0.9517195000472038,
+      1.0269994880698827,
+      50,
+      19.544678643345833
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.012014079510545813,
+      -0.026999488069882796,
+      0.04828049995279613,
+      50,
+      19.544678643345833
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.06191238559489228,
+      -0.13907875601489883,
+      0.007565381167777977,
+      50,
+      19.544678643345833
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multivalue:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 20.933690279722214,
+     "D_both_mean": 0.4186738055944443,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9680772169034779,
+      0.9470266594677295,
+      0.9896997186796387,
+      50,
+      20.933690279722214
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.03192278309652211,
+      0.010300281320361267,
+      0.05297334053227053,
+      50,
+      20.933690279722214
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.006049973099923892,
+      -0.03601764361827248,
+      0.04713121622466673,
+      50,
+      20.933690279722214
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 6.7445553839206696,
+     "D_both_mean": 0.1348911076784134,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.831962852464968,
+      0.7781285759478721,
+      0.8772206919549639,
+      50,
+      6.7445553839206696
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.1680371475350319,
+      0.12277930804503605,
+      0.22187142405212784,
+      50,
+      6.7445553839206696
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.051204138280513574,
+      0.0072288447640258035,
+      0.09147574920074548,
+      50,
+      6.7445553839206696
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 5.141982784494758,
+     "D_both_mean": 0.10283965568989516,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9175342303926945,
+      0.8536308636686785,
+      0.9757728148937108,
+      50,
+      5.141982784494758
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.08246576960730549,
+      0.02422718510628918,
+      0.1463691363313215,
+      50,
+      5.141982784494758
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.14421216953505736,
+      -0.2087126548964161,
+      -0.08957852758202192,
+      50,
+      5.141982784494758
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 28.807092435657978,
+     "D_both_mean": 0.5761418487131595,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6967829054740781,
+      0.6387465304717317,
+      0.7514310427176856,
+      50,
+      28.807092435657978
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3032170945259219,
+      0.24856895728231435,
+      0.36125346952826826,
+      50,
+      28.807092435657978
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.14686299620400745,
+      0.08577937023656244,
+      0.2054043740353757,
+      50,
+      28.807092435657978
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 19.682104177773,
+     "D_both_mean": 0.39364208355546,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8676538979601145,
+      0.83738290365668,
+      0.8941403920181538,
+      50,
+      19.682104177773
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.13234610203988545,
+      0.10585960798184625,
+      0.16261709634331997,
+      50,
+      19.682104177773
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.03468848624761817,
+      -0.017906650296229506,
+      0.07797449445525356,
+      50,
+      19.682104177773
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_3:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 81.6352111697197,
+     "D_both_mean": 1.632704223394394,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9145873684014934,
+      0.8925552750321878,
+      0.935988171144197,
+      50,
+      81.6352111697197
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.08541263159850669,
+      0.06401182885580299,
+      0.10744472496781231,
+      50,
+      81.6352111697197
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.12734089912726795,
+      0.08304774380769532,
+      0.17202326170703908,
+      50,
+      81.6352111697197
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_3:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 77.53142523765564,
+     "D_both_mean": 1.5506285047531128,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9378416713011684,
+      0.9188879105456413,
+      0.9582089781509282,
+      50,
+      77.53142523765564
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.06215832869883162,
+      0.0417910218490718,
+      0.08111208945435865,
+      50,
+      77.53142523765564
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10681850258079946,
+      0.0654079809019769,
+      0.14449368713409383,
+      50,
+      77.53142523765564
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "qa_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 63.61658865213394,
+     "D_both_mean": 1.2723317730426789,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3774058612471909,
+      0.3094896481400771,
+      0.4482081644400063,
+      50,
+      63.61658865213394
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6225941387528091,
+      0.5517918355599936,
+      0.6905103518599228,
+      50,
+      63.61658865213394
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.12854535197429456,
+      0.045871117532510046,
+      0.20550633911572186,
+      50,
+      63.61658865213394
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.9999,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 22.359677348285913,
+     "D_both_mean": 0.4471935469657183,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9425889395690232,
+      0.9020462713670647,
+      0.9723563550294269,
+      50,
+      22.359677348285913
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.05741106043097681,
+      0.027643644970573193,
+      0.0979537286329353,
+      50,
+      22.359677348285913
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.02322055114983315,
+      -0.021312559215671434,
+      0.07879644875551053,
+      50,
+      22.359677348285913
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "fwe:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 6.596611425280571,
+     "D_both_mean": 0.13193222850561143,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8569903228249683,
+      0.8380237466772,
+      0.8753992074281082,
+      50,
+      6.596611425280571
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.1430096771750317,
+      0.12460079257189176,
+      0.16197625332280005,
+      50,
+      6.596611425280571
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.08732206221182685,
+      0.052398705484750126,
+      0.12206485370065263,
+      50,
+      6.596611425280571
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "fwe:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 6.719407420605421,
+     "D_both_mean": 0.13438814841210842,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8970883617672017,
+      0.8808675809811269,
+      0.9114953267766918,
+      50,
+      6.719407420605421
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10291163823279828,
+      0.08850467322330821,
+      0.119132419018873,
+      50,
+      6.719407420605421
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.07409129232261756,
+      0.053322537266735096,
+      0.09424945822284621,
+      50,
+      6.719407420605421
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "qa_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 37.48454374447465,
+     "D_both_mean": 0.749690874889493,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2967044668368834,
+      0.20791353544709906,
+      0.39128483411891013,
+      50,
+      37.48454374447465
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7032955331631167,
+      0.6087151658810899,
+      0.7920864645529009,
+      50,
+      37.48454374447465
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.055091383100462306,
+      -0.04621227276039133,
+      0.14940384554758615,
+      50,
+      37.48454374447465
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 14.024080177769065,
+     "D_both_mean": 0.2804816035553813,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8823033999902139,
+      0.838721185725409,
+      0.9147224047607204,
+      50,
+      14.024080177769065
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.11769660000978614,
+      0.08527759523927952,
+      0.16127881427459093,
+      50,
+      14.024080177769065
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10832733322200426,
+      0.056686610830233596,
+      0.15972667582791783,
+      50,
+      14.024080177769065
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "vt:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 13.064287722110748,
+     "D_both_mean": 0.26128575444221497,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7768954874734295,
+      0.7154846482414806,
+      0.8431511457127135,
+      50,
+      13.064287722110748
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.22310451252657051,
+      0.1568488542872865,
+      0.2845153517585194,
+      50,
+      13.064287722110748
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.23327015987695032,
+      0.10096583175446998,
+      0.34409461329083557,
+      50,
+      13.064287722110748
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "vt:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 10.943570975214243,
+     "D_both_mean": 0.21887141950428485,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8863323416724914,
+      0.8337987884563898,
+      0.9395159344009651,
+      50,
+      10.943570975214243
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.11366765832750855,
+      0.060484065599034825,
+      0.16620121154361023,
+      50,
+      10.943570975214243
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.13961950335572917,
+      0.03490801676225352,
+      0.24033474939520472,
+      50,
+      10.943570975214243
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 32.210060492157936,
+     "D_both_mean": 0.6442012098431588,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7103201336774057,
+      0.6533345487384211,
+      0.7682270456405169,
+      50,
+      32.210060492157936
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2896798663225944,
+      0.23177295435948303,
+      0.34666545126157894,
+      50,
+      32.210060492157936
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.23277840977535405,
+      0.1675991986754251,
+      0.2958983646189869,
+      50,
+      32.210060492157936
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 18.04736590385437,
+     "D_both_mean": 0.3609473180770874,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9746452032546865,
+      0.9384735612757645,
+      1.0158631943946475,
+      50,
+      18.04736590385437
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.02535479674531352,
+      -0.015863194394647454,
+      0.06152643872423538,
+      50,
+      18.04736590385437
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.12663308197264855,
+      -0.22208928086981974,
+      -0.045902153333665374,
+      50,
+      18.04736590385437
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 70.05893911421299,
+     "D_both_mean": 1.4011787822842598,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.23166135156467263,
+      0.2063395472377234,
+      0.25764751820765946,
+      50,
+      70.05893911421299
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7683386484353274,
+      0.7423524817923406,
+      0.7936604527622766,
+      50,
+      70.05893911421299
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3581935593085002,
+      0.3052708040950675,
+      0.41043469771830643,
+      50,
+      70.05893911421299
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 4.158689331263304,
+     "D_both_mean": 0.08317378662526607,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8305248155824064,
+      0.7792116520872262,
+      0.8840750601052216,
+      50,
+      4.158689331263304
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.16947518441759357,
+      0.11592493989477835,
+      0.22078834791277382,
+      50,
+      4.158689331263304
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.004732607181466391,
+      -0.10086152810196351,
+      0.09694234377146255,
+      50,
+      4.158689331263304
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_3:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 110.50513461232185,
+     "D_both_mean": 2.210102692246437,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.705573337533625,
+      0.6753510097908528,
+      0.7406128909257214,
+      50,
+      110.50513461232185
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2944266624663751,
+      0.25938710907427864,
+      0.32464899020914717,
+      50,
+      110.50513461232185
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.40916187625584066,
+      0.3426799814617255,
+      0.4670624214818299,
+      50,
+      110.50513461232185
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_3:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 43.530661679804325,
+     "D_both_mean": 0.8706132335960866,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      1.1473775950383622,
+      1.0942304031482841,
+      1.2228824589804776,
+      50,
+      43.530661679804325
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.14737759503836215,
+      -0.22288245898047754,
+      -0.0942304031482841,
+      50,
+      43.530661679804325
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.35641003617016365,
+      -0.5115793046416368,
+      -0.24674139048203633,
+      50,
+      43.530661679804325
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multiquery:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 10.472254127264023,
+     "D_both_mean": 0.20944508254528046,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6302865537861707,
+      0.5746662665585829,
+      0.6898123559482264,
+      50,
+      10.472254127264023
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.36971344621382934,
+      0.3101876440517736,
+      0.42533373344141706,
+      50,
+      10.472254127264023
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.1776594487899687,
+      0.08963644507498973,
+      0.2602326662690729,
+      50,
+      10.472254127264023
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multiquery:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 8.23596391454339,
+     "D_both_mean": 0.1647192782908678,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8738318588347941,
+      0.8281038341605869,
+      0.9204978847495202,
+      50,
+      8.23596391454339
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.12616814116520586,
+      0.07950211525047972,
+      0.17189616583941306,
+      50,
+      8.23596391454339
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.023946988789087315,
+      -0.05986241902908527,
+      0.10260006709281044,
+      50,
+      8.23596391454339
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    }
+   },
+   "token": {
+    "cwe:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 28.69172415137291,
+     "D_both_mean": 0.5738344830274582,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8926011963532434,
+      0.8827080439686206,
+      0.902325225046704,
+      50,
+      28.69172415137291
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10739880364675658,
+      0.09767477495329611,
+      0.11729195603137942,
+      50,
+      28.69172415137291
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10002871377030635,
+      0.0851430613530555,
+      0.11496967471221968,
+      50,
+      28.69172415137291
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "cwe:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 28.29743868112564,
+     "D_both_mean": 0.5659487736225128,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9208240232601135,
+      0.9130734720146075,
+      0.9286241218044271,
+      50,
+      28.29743868112564
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.07917597673988652,
+      0.07137587819557291,
+      0.08692652798539251,
+      50,
+      28.29743868112564
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10171291054263817,
+      0.08892603798740717,
+      0.11427496022285132,
+      50,
+      28.29743868112564
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multivalue:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 19.544678643345833,
+     "D_both_mean": 0.39089357286691667,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9784464241870916,
+      0.9421415727467508,
+      1.017463967650492,
+      50,
+      19.544678643345833
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.021553575812908437,
+      -0.017463967650492004,
+      0.05785842725324926,
+      50,
+      19.544678643345833
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.054719140072349896,
+      -0.13055546170588972,
+      0.014032990847475382,
+      50,
+      19.544678643345833
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multivalue:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 20.933690279722214,
+     "D_both_mean": 0.4186738055944443,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9555365710742297,
+      0.9343620392488374,
+      0.9771536841802203,
+      50,
+      20.933690279722214
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.044463428925770244,
+      0.022846315819779695,
+      0.0656379607511626,
+      50,
+      20.933690279722214
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.01903050458465771,
+      -0.022465785310344977,
+      0.05948088644909008,
+      50,
+      20.933690279722214
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 6.7445553839206696,
+     "D_both_mean": 0.1348911076784134,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8161538503123319,
+      0.7631130256710743,
+      0.8603674259959923,
+      50,
+      6.7445553839206696
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.18384614968766808,
+      0.13963257400400764,
+      0.23688697432892578,
+      50,
+      6.7445553839206696
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.09370876834280983,
+      0.046834169442628866,
+      0.1376488057010347,
+      50,
+      6.7445553839206696
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 5.141982784494758,
+     "D_both_mean": 0.10283965568989516,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9106269412673094,
+      0.8513861089264798,
+      0.9646966448746332,
+      50,
+      5.141982784494758
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.08937305873269061,
+      0.03530335512536678,
+      0.14861389107352013,
+      50,
+      5.141982784494758
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.10880265161190143,
+      -0.17551403557732137,
+      -0.05147031075664495,
+      50,
+      5.141982784494758
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 28.807092435657978,
+     "D_both_mean": 0.5761418487131595,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6472963855002626,
+      0.5854477797542467,
+      0.7061579502780946,
+      50,
+      28.807092435657978
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.35270361449973736,
+      0.29384204972190536,
+      0.4145522202457533,
+      50,
+      28.807092435657978
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.08291017355157915,
+      0.02598821444749393,
+      0.13926952189501932,
+      50,
+      28.807092435657978
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 19.682104177773,
+     "D_both_mean": 0.39364208355546,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8350347225804607,
+      0.7981740393936706,
+      0.8654634165687146,
+      50,
+      19.682104177773
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.16496527741953926,
+      0.13453658343128533,
+      0.2018259606063294,
+      50,
+      19.682104177773
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.007786249799917178,
+      -0.06376150058199147,
+      0.03846257916925035,
+      50,
+      19.682104177773
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_3:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 81.6352111697197,
+     "D_both_mean": 1.632704223394394,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9077730321310475,
+      0.8857511165623791,
+      0.9292612161137654,
+      50,
+      81.6352111697197
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.09222696786895246,
+      0.07073878388623453,
+      0.11424888343762084,
+      50,
+      81.6352111697197
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.12393088879421785,
+      0.07765703979297989,
+      0.16957490561685762,
+      50,
+      81.6352111697197
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_3:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 77.53142523765564,
+     "D_both_mean": 1.5506285047531128,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.933121225420555,
+      0.9132557453423751,
+      0.9542448582747691,
+      50,
+      77.53142523765564
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.06687877457944504,
+      0.04575514172523093,
+      0.08674425465762493,
+      50,
+      77.53142523765564
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10464599647873334,
+      0.061199584347086805,
+      0.14490342755910188,
+      50,
+      77.53142523765564
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "qa_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 63.61658865213394,
+     "D_both_mean": 1.2723317730426789,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3647040067144325,
+      0.2936459767396338,
+      0.43685103567371236,
+      50,
+      63.61658865213394
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6352959932855675,
+      0.5631489643262877,
+      0.7063540232603662,
+      50,
+      63.61658865213394
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.14369293423283755,
+      0.06601985943789346,
+      0.21807733646011954,
+      50,
+      63.61658865213394
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 22.359677348285913,
+     "D_both_mean": 0.4471935469657183,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.868697429898382,
+      0.8049768257525031,
+      0.9125341345817206,
+      50,
+      22.359677348285913
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.13130257010161803,
+      0.08746586541827935,
+      0.1950231742474969,
+      50,
+      22.359677348285913
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.019219292308635588,
+      -0.019518196466581407,
+      0.06186902662724333,
+      50,
+      22.359677348285913
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "fwe:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 6.596611425280571,
+     "D_both_mean": 0.13193222850561143,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.854455148744136,
+      0.835185092716746,
+      0.873168425362898,
+      50,
+      6.596611425280571
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.14554485125586408,
+      0.12683157463710204,
+      0.16481490728325401,
+      50,
+      6.596611425280571
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.0812089643742758,
+      0.04612240693226874,
+      0.11560219326316536,
+      50,
+      6.596611425280571
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "fwe:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 6.719407420605421,
+     "D_both_mean": 0.13438814841210842,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8958781081429001,
+      0.8794710894166752,
+      0.9104632466363987,
+      50,
+      6.719407420605421
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10412189185709982,
+      0.08953675336360141,
+      0.12052891058332485,
+      50,
+      6.719407420605421
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.06981462744148513,
+      0.04939843834676427,
+      0.08953380903003508,
+      50,
+      6.719407420605421
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "qa_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 37.48454374447465,
+     "D_both_mean": 0.749690874889493,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.26214675512818536,
+      0.1782943427658618,
+      0.351866889504623,
+      50,
+      37.48454374447465
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7378532448718146,
+      0.648133110495377,
+      0.8217056572341381,
+      50,
+      37.48454374447465
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.04694896595188748,
+      -0.0471652820241917,
+      0.1317894165525503,
+      50,
+      37.48454374447465
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 14.024080177769065,
+     "D_both_mean": 0.2804816035553813,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7203439217520236,
+      0.6238962867078555,
+      0.791444519261349,
+      50,
+      14.024080177769065
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2796560782479764,
+      0.20855548073865107,
+      0.3761037132921445,
+      50,
+      14.024080177769065
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.1125901145981294,
+      0.054285425567125206,
+      0.17291036533678758,
+      50,
+      14.024080177769065
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "vt:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 13.064287722110748,
+     "D_both_mean": 0.26128575444221497,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7243168234926969,
+      0.669786082295293,
+      0.7811920463448218,
+      50,
+      13.064287722110748
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2756831765073031,
+      0.2188079536551782,
+      0.3302139177047069,
+      50,
+      13.064287722110748
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2677002532732707,
+      0.15229076462668428,
+      0.36512094879838497,
+      50,
+      13.064287722110748
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "vt:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 10.943570975214243,
+     "D_both_mean": 0.21887141950428485,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8240200589939729,
+      0.778774922847486,
+      0.8688589813573142,
+      50,
+      10.943570975214243
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.1759799410060271,
+      0.13114101864268582,
+      0.22122507715251405,
+      50,
+      10.943570975214243
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.19663885905359826,
+      0.1068937020445546,
+      0.2783298011044484,
+      50,
+      10.943570975214243
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 32.210060492157936,
+     "D_both_mean": 0.6442012098431588,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6029475953574784,
+      0.551032862869555,
+      0.653008345151185,
+      50,
+      32.210060492157936
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.39705240464252156,
+      0.3469916548488149,
+      0.448967137130445,
+      50,
+      32.210060492157936
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.16084772942830797,
+      0.0929882213220805,
+      0.22487181161109315,
+      50,
+      32.210060492157936
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0003,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 18.04736590385437,
+     "D_both_mean": 0.3609473180770874,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8739031501742116,
+      0.8412828259788292,
+      0.9063498933224952,
+      50,
+      18.04736590385437
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.12609684982578834,
+      0.09365010667750483,
+      0.15871717402117075,
+      50,
+      18.04736590385437
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.07092289698884113,
+      -0.15381299409351712,
+      0.0010113329698991451,
+      50,
+      18.04736590385437
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 70.05893911421299,
+     "D_both_mean": 1.4011787822842598,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.21449199087421097,
+      0.186980585574974,
+      0.24222649265509855,
+      50,
+      70.05893911421299
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.785508009125789,
+      0.7577735073449015,
+      0.813019414425026,
+      50,
+      70.05893911421299
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3587824793087347,
+      0.30315914906654995,
+      0.4136525970634906,
+      50,
+      70.05893911421299
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 4.158689331263304,
+     "D_both_mean": 0.08317378662526607,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6422217627334388,
+      0.5846304504151905,
+      0.696590761386058,
+      50,
+      4.158689331263304
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.35777823726656127,
+      0.3034092386139419,
+      0.4153695495848094,
+      50,
+      4.158689331263304
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2017956336760718,
+      0.11159394679705743,
+      0.2830435407603055,
+      50,
+      4.158689331263304
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_3:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 110.50513461232185,
+     "D_both_mean": 2.210102692246437,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7015989790930308,
+      0.6717179257653406,
+      0.7362553009595189,
+      50,
+      110.50513461232185
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2984010209069691,
+      0.2637446990404811,
+      0.32828207423465927,
+      50,
+      110.50513461232185
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.4091619637370999,
+      0.3429514641385419,
+      0.46681759280321294,
+      50,
+      110.50513461232185
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_3:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 43.530661679804325,
+     "D_both_mean": 0.8706132335960866,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      1.1389017758979494,
+      1.0863992382113927,
+      1.2135097029767135,
+      50,
+      43.530661679804325
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.1389017758979493,
+      -0.21350970297671362,
+      -0.0863992382113926,
+      50,
+      43.530661679804325
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.3459213481925698,
+      -0.4991892278887098,
+      -0.23799927522120692,
+      50,
+      43.530661679804325
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multiquery:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 10.472254127264023,
+     "D_both_mean": 0.20944508254528046,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6231479573483195,
+      0.56744116764202,
+      0.682755636749912,
+      50,
+      10.472254127264023
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3768520426516805,
+      0.3172443632500879,
+      0.4325588323579799,
+      50,
+      10.472254127264023
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.17558585265794535,
+      0.08729878380585611,
+      0.25869185601358163,
+      50,
+      10.472254127264023
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multiquery:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 8.23596391454339,
+     "D_both_mean": 0.1647192782908678,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8623705840930097,
+      0.8161576627787049,
+      0.9092692124640963,
+      50,
+      8.23596391454339
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.13762941590699024,
+      0.09073078753590369,
+      0.183842337221295,
+      50,
+      8.23596391454339
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.024309721636915887,
+      -0.059489042956696034,
+      0.10339752377436644,
+      50,
+      8.23596391454339
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    }
+   }
+  },
+  "lukv_ea_0.875/masked_nonuniform": {
+   "scored": {
+    "cwe:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 14.611589089035988,
+     "D_both_mean": 0.29223178178071973,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9142444214962454,
+      0.903592317887343,
+      0.9250269944568353,
+      50,
+      14.611589089035988
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.08575557850375458,
+      0.07497300554316468,
+      0.09640768211265699,
+      50,
+      14.611589089035988
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.12600123211093311,
+      0.10583295827323859,
+      0.14548994474961327,
+      50,
+      14.611589089035988
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "cwe:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 14.375933140516281,
+     "D_both_mean": 0.2875186628103256,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9168446168920538,
+      0.9075124985597196,
+      0.9260717001059571,
+      50,
+      14.375933140516281
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.08315538310794625,
+      0.07392829989404293,
+      0.09248750144028038,
+      50,
+      14.375933140516281
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.11514206876404375,
+      0.09834509294132315,
+      0.13187591267182144,
+      50,
+      14.375933140516281
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multivalue:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 2.173531409353018,
+     "D_both_mean": 0.04347062818706036,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7759161446261655,
+      0.6797728232636194,
+      0.862958329418399,
+      50,
+      2.173531409353018
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.22408385537383443,
+      0.13704167058160094,
+      0.32022717673638057,
+      50,
+      2.173531409353018
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2246288171322725,
+      0.03517517162838438,
+      0.3785150448895759,
+      50,
+      2.173531409353018
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multivalue:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 2.3052305914461613,
+     "D_both_mean": 0.046104611828923225,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7689683566199604,
+      0.7000976569235112,
+      0.827236090220077,
+      50,
+      2.3052305914461613
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.23103164338003956,
+      0.172763909779923,
+      0.2999023430764887,
+      50,
+      2.3052305914461613
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.25846622533428815,
+      0.16721331722432084,
+      0.3542961765922396,
+      50,
+      2.3052305914461613
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 0.8270893529988825,
+     "D_both_mean": 0.01654178705997765,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6817375974146072,
+      0.6213499180424386,
+      0.7387640909627984,
+      50,
+      0.8270893529988825
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.31826240258539285,
+      0.2612359090372016,
+      0.3786500819575614,
+      50,
+      0.8270893529988825
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.059261945982042444,
+      -0.01810090245801203,
+      0.1290698803114817,
+      50,
+      0.8270893529988825
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 0.6379410061053932,
+     "D_both_mean": 0.012758820122107863,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6057955569409376,
+      0.5270742095818357,
+      0.6814011479920061,
+      50,
+      0.6379410061053932
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3942044430590624,
+      0.31859885200799387,
+      0.47292579041816424,
+      50,
+      0.6379410061053932
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.23523975228911187,
+      -0.3695704455857051,
+      -0.1153809482605393,
+      50,
+      0.6379410061053932
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0039,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 2.426745816366747,
+     "D_both_mean": 0.04853491632733494,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.4446392026365535,
+      0.3860419989785932,
+      0.5018562326608823,
+      50,
+      2.426745816366747
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5553607973634466,
+      0.49814376733911764,
+      0.6139580010214067,
+      50,
+      2.426745816366747
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.11352193686475245,
+      0.022676065428255288,
+      0.19519885388700337,
+      50,
+      2.426745816366747
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.9707,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 1.3043076093308628,
+     "D_both_mean": 0.026086152186617254,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.4583133601549981,
+      0.39231744550303943,
+      0.5235638249300435,
+      50,
+      1.3043076093308628
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.541686639845002,
+      0.4764361750699565,
+      0.6076825544969605,
+      50,
+      1.3043076093308628
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.3827965639244363,
+      -0.6273733313449514,
+      -0.19730483585782374,
+      50,
+      1.3043076093308628
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.8944,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_3:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 2.938512424007058,
+     "D_both_mean": 0.05877024848014116,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6954708648699001,
+      0.6366500190883679,
+      0.7457718858921946,
+      50,
+      2.938512424007058
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.30452913513009994,
+      0.2542281141078055,
+      0.36334998091163206,
+      50,
+      2.938512424007058
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3246159471403255,
+      0.22869494375348232,
+      0.4014486857909298,
+      50,
+      2.938512424007058
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_3:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 2.069003970362246,
+     "D_both_mean": 0.04138007940724492,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.790183902796781,
+      0.7138658219422752,
+      0.8582560690257555,
+      50,
+      2.069003970362246
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.20981609720321906,
+      0.14174393097424456,
+      0.2861341780577248,
+      50,
+      2.069003970362246
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10598128314980695,
+      -0.0519877413240533,
+      0.23345093754572707,
+      50,
+      2.069003970362246
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 5.160051698796451,
+     "D_both_mean": 0.10320103397592902,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.58085762629321,
+      0.4418100835527811,
+      0.6964601979517856,
+      50,
+      5.160051698796451
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.41914237370679,
+      0.30353980204821446,
+      0.5581899164472188,
+      50,
+      5.160051698796451
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.16873270834558424,
+      0.08907648275227835,
+      0.26526219749985513,
+      50,
+      5.160051698796451
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.134,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 3.8732092706486583,
+     "D_both_mean": 0.07746418541297316,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6873743350975487,
+      0.5487451760776098,
+      0.7925913303262093,
+      50,
+      3.8732092706486583
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.31262566490245125,
+      0.20740866967379057,
+      0.45125482392239025,
+      50,
+      3.8732092706486583
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.14708769259449322,
+      -0.27199645497875496,
+      -0.015276745655441869,
+      50,
+      3.8732092706486583
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0029,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "fwe:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 1.6589786699041724,
+     "D_both_mean": 0.033179573398083445,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5809645628759148,
+      0.541983974202424,
+      0.6167317293872947,
+      50,
+      1.6589786699041724
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.4190354371240852,
+      0.38326827061270535,
+      0.4580160257975761,
+      50,
+      1.6589786699041724
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.09725593991210929,
+      0.05454084601288173,
+      0.13847229140618025,
+      50,
+      1.6589786699041724
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "fwe:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 1.17963432893157,
+     "D_both_mean": 0.0235926865786314,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7730514808246973,
+      0.74512152069291,
+      0.797804363790462,
+      50,
+      1.17963432893157
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2269485191753027,
+      0.2021956362095379,
+      0.25487847930708996,
+      50,
+      1.17963432893157
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.07418010060384864,
+      0.03907471718018696,
+      0.10584427872249816,
+      50,
+      1.17963432893157
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 4.1686506539117545,
+     "D_both_mean": 0.0833730130782351,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.46916444142518104,
+      0.3208287056096901,
+      0.672469730697629,
+      50,
+      4.1686506539117545
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.530835558574819,
+      0.3275302693023708,
+      0.6791712943903098,
+      50,
+      4.1686506539117545
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.016130685020051393,
+      -0.3108808616873253,
+      0.155827341100449,
+      50,
+      4.1686506539117545
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.6108,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 3.986431332770735,
+     "D_both_mean": 0.0797286266554147,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7898647166657942,
+      0.6831872562105965,
+      0.8998419308274386,
+      50,
+      3.986431332770735
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2101352833342059,
+      0.10015806917256145,
+      0.31681274378940344,
+      50,
+      3.986431332770735
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.10836605632876059,
+      -0.3199094857675351,
+      0.05046483833447728,
+      50,
+      3.986431332770735
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "vt:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 1.8603126381058246,
+     "D_both_mean": 0.03720625276211649,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5808220325488217,
+      0.5559320619722208,
+      0.6116428341752086,
+      50,
+      1.8603126381058246
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.41917796745117825,
+      0.3883571658247914,
+      0.4440679380277792,
+      50,
+      1.8603126381058246
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6500062413595386,
+      0.5714652207388672,
+      0.7131662365062981,
+      50,
+      1.8603126381058246
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "vt:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 1.3683978798799217,
+     "D_both_mean": 0.027367957597598434,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6401724214689649,
+      0.6009464001698213,
+      0.6839471695069456,
+      50,
+      1.3683978798799217
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.35982757853103503,
+      0.3160528304930545,
+      0.3990535998301788,
+      50,
+      1.3683978798799217
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5493497021710151,
+      0.44837459926816586,
+      0.6380214701061447,
+      50,
+      1.3683978798799217
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 2.593344218097627,
+     "D_both_mean": 0.051866884361952546,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7800505028537045,
+      0.7315528151262051,
+      0.830251856380305,
+      50,
+      2.593344218097627
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.21994949714629555,
+      0.1697481436196951,
+      0.2684471848737948,
+      50,
+      2.593344218097627
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.0847973144427442,
+      -0.0332304186368494,
+      0.18117414915437857,
+      50,
+      2.593344218097627
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 0.6202905998798087,
+     "D_both_mean": 0.012405811997596175,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      1.1438720871135313,
+      0.9698757631768012,
+      1.3308084370074598,
+      50,
+      0.6202905998798087
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.1438720871135313,
+      -0.33080843700746,
+      0.030124236823198747,
+      50,
+      0.6202905998798087
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -3.8183587029332724,
+      -4.868581086800111,
+      -3.0406843245343884,
+      50,
+      0.6202905998798087
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 4.224980115890503,
+     "D_both_mean": 0.08449960231781006,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6109648859392214,
+      0.3555908478961874,
+      0.8050241417673486,
+      50,
+      4.224980115890503
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3890351140607786,
+      0.1949758582326514,
+      0.6444091521038124,
+      50,
+      4.224980115890503
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.05016376777260161,
+      -0.3555448634356279,
+      0.3284554221819997,
+      50,
+      4.224980115890503
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.2106,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 2.7525438126176596,
+     "D_both_mean": 0.05505087625235319,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8608684748731108,
+      0.7245764146657441,
+      0.9683346060642553,
+      50,
+      2.7525438126176596
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.13913152512688917,
+      0.03166539393574473,
+      0.2754235853342559,
+      50,
+      2.7525438126176596
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.19043669962392631,
+      -0.3139239809074173,
+      -0.07959631174625392,
+      50,
+      2.7525438126176596
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_3:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 1.5850380593910813,
+     "D_both_mean": 0.03170076118782163,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7132895088807252,
+      0.6379374100718694,
+      0.7825578745003555,
+      50,
+      1.5850380593910813
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2867104911192748,
+      0.21744212549964445,
+      0.3620625899281305,
+      50,
+      1.5850380593910813
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.036844271880606315,
+      -0.13768587482859748,
+      0.042332308474859165,
+      50,
+      1.5850380593910813
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_3:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 1.1432179808616638,
+     "D_both_mean": 0.022864359617233276,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7931393299793431,
+      0.7064097666846835,
+      0.8993106975044614,
+      50,
+      1.1432179808616638
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.20686067002065692,
+      0.10068930249553859,
+      0.2935902333153165,
+      50,
+      1.1432179808616638
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.2359497295264107,
+      -0.4310562002019976,
+      -0.08527796697368818,
+      50,
+      1.1432179808616638
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multiquery:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 1.248773661442101,
+     "D_both_mean": 0.02497547322884202,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.44793522851078316,
+      0.36044912659193123,
+      0.5325972836731665,
+      50,
+      1.248773661442101
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5520647714892168,
+      0.46740271632683345,
+      0.6395508734080687,
+      50,
+      1.248773661442101
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.018893681952713844,
+      -0.10797310682768449,
+      0.1315628093634343,
+      50,
+      1.248773661442101
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.8943,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multiquery:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 1.30804891185835,
+     "D_both_mean": 0.026160978237167,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6595109182397568,
+      0.5880840779077152,
+      0.7228074470642402,
+      50,
+      1.30804891185835
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3404890817602432,
+      0.2771925529357598,
+      0.41191592209228484,
+      50,
+      1.30804891185835
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10129753627266908,
+      -0.01413271182726002,
+      0.20759131886404691,
+      50,
+      1.30804891185835
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    }
+   },
+   "token": {
+    "cwe:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 14.611589089035988,
+     "D_both_mean": 0.29223178178071973,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.894447429212637,
+      0.8835256483369102,
+      0.905609557179019,
+      50,
+      14.611589089035988
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10555257078736306,
+      0.09439044282098097,
+      0.11647435166308982,
+      50,
+      14.611589089035988
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.1441444665487441,
+      0.12456626837343103,
+      0.16316418177832442,
+      50,
+      14.611589089035988
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "cwe:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 14.375933140516281,
+     "D_both_mean": 0.2875186628103256,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8992520847608971,
+      0.8897582698840674,
+      0.9088746106925496,
+      50,
+      14.375933140516281
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10074791523910284,
+      0.09112538930745036,
+      0.1102417301159327,
+      50,
+      14.375933140516281
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.14021809267619426,
+      0.12305049483394967,
+      0.15704088420263027,
+      50,
+      14.375933140516281
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multivalue:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 2.173531409353018,
+     "D_both_mean": 0.04347062818706036,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7672374117922579,
+      0.6684045594530305,
+      0.8552603577879412,
+      50,
+      2.173531409353018
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.23276258820774212,
+      0.14473964221205893,
+      0.3315954405469695,
+      50,
+      2.173531409353018
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.22849860195226215,
+      0.03830641815943792,
+      0.383849581105998,
+      50,
+      2.173531409353018
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multivalue:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 2.3052305914461613,
+     "D_both_mean": 0.046104611828923225,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7524680194533017,
+      0.6770442955109626,
+      0.8141354552575507,
+      50,
+      2.3052305914461613
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.24753198054669834,
+      0.1858645447424493,
+      0.3229557044890374,
+      50,
+      2.3052305914461613
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2540006568853911,
+      0.16014071503169441,
+      0.350509793299603,
+      50,
+      2.3052305914461613
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 0.8270893529988825,
+     "D_both_mean": 0.01654178705997765,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.589734208130938,
+      0.5234887646435322,
+      0.6542954404345904,
+      50,
+      0.8270893529988825
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.41026579186906204,
+      0.34570455956540946,
+      0.4765112353564678,
+      50,
+      0.8270893529988825
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.08342066814071071,
+      0.017467244583704872,
+      0.14282337126853353,
+      50,
+      0.8270893529988825
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0035,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 0.6379410061053932,
+     "D_both_mean": 0.012758820122107863,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5418222744056761,
+      0.45837638903767935,
+      0.6221045716296522,
+      50,
+      0.6379410061053932
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.45817772559432396,
+      0.3778954283703478,
+      0.5416236109623207,
+      50,
+      0.6379410061053932
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.1780759845647447,
+      -0.27825256956922323,
+      -0.08963462082564999,
+      50,
+      0.6379410061053932
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.1608,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 2.426745816366747,
+     "D_both_mean": 0.04853491632733494,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3107407233047569,
+      0.252989778178289,
+      0.37017099806750947,
+      50,
+      2.426745816366747
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6892592766952431,
+      0.6298290019324906,
+      0.7470102218217111,
+      50,
+      2.426745816366747
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.22804190907711294,
+      0.16145072477302644,
+      0.2924227848708959,
+      50,
+      2.426745816366747
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 1.3043076093308628,
+     "D_both_mean": 0.026086152186617254,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3976365677800807,
+      0.33079864202348214,
+      0.463349993236734,
+      50,
+      1.3043076093308628
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6023634322199193,
+      0.536650006763266,
+      0.6692013579765178,
+      50,
+      1.3043076093308628
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.06686392268195811,
+      -0.033366940142724476,
+      0.15505505510337908,
+      50,
+      1.3043076093308628
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.9986,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_3:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 2.938512424007058,
+     "D_both_mean": 0.05877024848014116,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6400341847264384,
+      0.5652989213367918,
+      0.699109549258114,
+      50,
+      2.938512424007058
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.35996581527356164,
+      0.300890450741886,
+      0.43470107866320806,
+      50,
+      2.938512424007058
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3009891916835328,
+      0.19971019600823126,
+      0.38010147758729745,
+      50,
+      2.938512424007058
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0001,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_3:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 2.069003970362246,
+     "D_both_mean": 0.04138007940724492,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7705202284367214,
+      0.6798068814116907,
+      0.854639277141412,
+      50,
+      2.069003970362246
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.22947977156327856,
+      0.14536072285858806,
+      0.32019311858830923,
+      50,
+      2.069003970362246
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.1291162118584858,
+      -0.05778568917637814,
+      0.27209708708617425,
+      50,
+      2.069003970362246
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 5.160051698796451,
+     "D_both_mean": 0.10320103397592902,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.4758474588832436,
+      0.32401311805270455,
+      0.6032416314077933,
+      50,
+      5.160051698796451
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5241525411167564,
+      0.39675836859220676,
+      0.6759868819472955,
+      50,
+      5.160051698796451
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.13026797301302137,
+      0.05768619560444052,
+      0.21358576895022513,
+      50,
+      5.160051698796451
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.6486,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 3.8732092706486583,
+     "D_both_mean": 0.07746418541297316,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5200462255014686,
+      0.34786638523373503,
+      0.6452282488750138,
+      50,
+      3.8732092706486583
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.47995377449853144,
+      0.35477175112498605,
+      0.652133614766265,
+      50,
+      3.8732092706486583
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.07551490583094102,
+      -0.17994894430531133,
+      0.031164519561262122,
+      50,
+      3.8732092706486583
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.4311,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "fwe:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 1.6589786699041724,
+     "D_both_mean": 0.033179573398083445,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5635110029848105,
+      0.5236531559053247,
+      0.6000708087384169,
+      50,
+      1.6589786699041724
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.43648899701518956,
+      0.39992919126158316,
+      0.4763468440946752,
+      50,
+      1.6589786699041724
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.07815466717540849,
+      0.033655675676589954,
+      0.12077522542894305,
+      50,
+      1.6589786699041724
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0009,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "fwe:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 1.17963432893157,
+     "D_both_mean": 0.0235926865786314,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7460274734445865,
+      0.7165141046327583,
+      0.7725153541934282,
+      50,
+      1.17963432893157
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2539725265554135,
+      0.22748464580657182,
+      0.2834858953672416,
+      50,
+      1.17963432893157
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.05442985695671038,
+      0.016730487683613227,
+      0.08901609945655083,
+      50,
+      1.17963432893157
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 4.1686506539117545,
+     "D_both_mean": 0.0833730130782351,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.30719254763136217,
+      0.16661177624559753,
+      0.5138505062758913,
+      50,
+      4.1686506539117545
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6928074523686378,
+      0.4861494937241087,
+      0.8333882237544024,
+      50,
+      4.1686506539117545
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.051265658704708325,
+      -0.3289816622609519,
+      0.12102516482926944,
+      50,
+      4.1686506539117545
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.9684,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 3.986431332770735,
+     "D_both_mean": 0.0797286266554147,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.49823003487248924,
+      0.3160062134044999,
+      0.6665489571613038,
+      50,
+      3.986431332770735
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5017699651275107,
+      0.3334510428386961,
+      0.6839937865954999,
+      50,
+      3.986431332770735
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.10835606816597862,
+      -0.33171845570141767,
+      0.05345530046934792,
+      50,
+      3.986431332770735
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.533,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "vt:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 1.8603126381058246,
+     "D_both_mean": 0.03720625276211649,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5255850060124685,
+      0.47650916049769376,
+      0.5693458826083936,
+      50,
+      1.8603126381058246
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.47441499398753145,
+      0.4306541173916064,
+      0.5234908395023063,
+      50,
+      1.8603126381058246
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5224578438130415,
+      0.4210921058203853,
+      0.6119854272775349,
+      50,
+      1.8603126381058246
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.1439,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "vt:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 1.3683978798799217,
+     "D_both_mean": 0.027367957597598434,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6103995167741214,
+      0.5704432273041823,
+      0.6538902268210057,
+      50,
+      1.3683978798799217
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.38960048322587865,
+      0.34610977317899416,
+      0.4295567726958177,
+      50,
+      1.3683978798799217
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.46672726940894677,
+      0.3546670877114813,
+      0.5628902670798871,
+      50,
+      1.3683978798799217
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 2.593344218097627,
+     "D_both_mean": 0.051866884361952546,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.32451922915318937,
+      0.28082421764189314,
+      0.368552646370929,
+      50,
+      2.593344218097627
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6754807708468106,
+      0.6314473536290709,
+      0.7191757823581068,
+      50,
+      2.593344218097627
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3476292787195633,
+      0.30019833907581284,
+      0.39611536333332265,
+      50,
+      2.593344218097627
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 0.6202905998798087,
+     "D_both_mean": 0.012405811997596175,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3467245179952167,
+      0.22226779285270787,
+      0.49247853667240676,
+      50,
+      0.6202905998798087
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6532754820047834,
+      0.5075214633275931,
+      0.7777322071472921,
+      50,
+      0.6202905998798087
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.22029754084167794,
+      -0.4018089120227503,
+      -0.06751621814366425,
+      50,
+      0.6202905998798087
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.9797,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 4.224980115890503,
+     "D_both_mean": 0.08449960231781006,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.23996679217973443,
+      0.028685423501122485,
+      0.38341500876124085,
+      50,
+      4.224980115890503
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7600332078202656,
+      0.6165849912387591,
+      0.9713145764988774,
+      50,
+      4.224980115890503
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.00037185886375197926,
+      -0.39418089989684524,
+      0.2720664211670234,
+      50,
+      4.224980115890503
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 2.7525438126176596,
+     "D_both_mean": 0.05505087625235319,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.40969405716002705,
+      0.33117046778955583,
+      0.4887287920537305,
+      50,
+      2.7525438126176596
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.590305942839973,
+      0.5112712079462695,
+      0.6688295322104442,
+      50,
+      2.7525438126176596
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.17385251323711098,
+      0.0736173670438375,
+      0.26955771378878496,
+      50,
+      2.7525438126176596
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.988,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_3:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 1.5850380593910813,
+     "D_both_mean": 0.03170076118782163,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.38967087947162776,
+      0.2928027253326768,
+      0.476917636299398,
+      50,
+      1.5850380593910813
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6103291205283723,
+      0.5230823637006019,
+      0.7071972746673232,
+      50,
+      1.5850380593910813
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.062138559266244765,
+      -0.15301332229596115,
+      0.014949414634514673,
+      50,
+      1.5850380593910813
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.9932,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_3:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 1.1432179808616638,
+     "D_both_mean": 0.022864359617233276,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.46498183918993935,
+      0.3791283071675181,
+      0.5611876184608469,
+      50,
+      1.1432179808616638
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5350181608100606,
+      0.43881238153915303,
+      0.6208716928324819,
+      50,
+      1.1432179808616638
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.023444711893147632,
+      -0.18475498775444285,
+      0.0985247002118435,
+      50,
+      1.1432179808616638
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.7851,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multiquery:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 1.248773661442101,
+     "D_both_mean": 0.02497547322884202,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.4500600554266902,
+      0.36350410051104587,
+      0.5348815447123693,
+      50,
+      1.248773661442101
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5499399445733099,
+      0.4651184552876306,
+      0.636495899488954,
+      50,
+      1.248773661442101
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.034297228303261186,
+      -0.08811895866263078,
+      0.1432854302362975,
+      50,
+      1.248773661442101
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.887,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multiquery:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 1.30804891185835,
+     "D_both_mean": 0.026160978237167,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6541343271522139,
+      0.5815998176442875,
+      0.7172435737508921,
+      50,
+      1.30804891185835
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.34586567284778613,
+      0.28275642624910785,
+      0.41840018235571247,
+      50,
+      1.30804891185835
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.09251930142543782,
+      -0.020742433083299684,
+      0.19721822422365012,
+      50,
+      1.30804891185835
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    }
+   }
+  },
+  "kvzip_0.875/masked_nonuniform": {
+   "scored": {
+    "cwe:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 9.33828490972519,
+     "D_both_mean": 0.18676569819450378,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8590472908942504,
+      0.8416937977877056,
+      0.8753628861649551,
+      50,
+      9.33828490972519
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.14095270910574964,
+      0.12463711383504487,
+      0.15830620221229436,
+      50,
+      9.33828490972519
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.17362752162743889,
+      0.1443213768210522,
+      0.2036528937037129,
+      50,
+      9.33828490972519
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "cwe:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 10.253805927932262,
+     "D_both_mean": 0.20507611855864524,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8518248984089858,
+      0.8368644124421243,
+      0.8655480788374886,
+      50,
+      10.253805927932262
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.14817510159101427,
+      0.13445192116251145,
+      0.16313558755787566,
+      50,
+      10.253805927932262
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.13459385131197096,
+      0.11305983210971006,
+      0.1569532360317142,
+      50,
+      10.253805927932262
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multivalue:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 2.919581877067685,
+     "D_both_mean": 0.0583916375413537,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5073668621201513,
+      0.4533641523755952,
+      0.544753812909533,
+      50,
+      2.919581877067685
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.49263313787984875,
+      0.45524618709046705,
+      0.5466358476244049,
+      50,
+      2.919581877067685
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5226323764544816,
+      0.3999533648201129,
+      0.6210690694405993,
+      50,
+      2.919581877067685
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.4057,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multivalue:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 2.9535399191081524,
+     "D_both_mean": 0.059070798382163045,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5830170722127769,
+      0.521213542645447,
+      0.6296185842120965,
+      50,
+      2.9535399191081524
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.4169829277872232,
+      0.3703814157879035,
+      0.47878645735455305,
+      50,
+      2.9535399191081524
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5188596768077175,
+      0.43360176100979314,
+      0.612036182115453,
+      50,
+      2.9535399191081524
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0004,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 0.859999225474894,
+     "D_both_mean": 0.01719998450949788,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3044029562719714,
+      0.2787056303035346,
+      0.32842883916039867,
+      50,
+      0.859999225474894
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6955970437280287,
+      0.6715711608396013,
+      0.7212943696964654,
+      50,
+      0.859999225474894
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.1279970703532655,
+      0.08622812311040139,
+      0.16569100313174204,
+      50,
+      0.859999225474894
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 0.912782191298902,
+     "D_both_mean": 0.01825564382597804,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.34806856274874853,
+      0.32883839979363244,
+      0.36840304008486274,
+      50,
+      0.912782191298902
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6519314372512515,
+      0.6315969599151372,
+      0.6711616002063675,
+      50,
+      0.912782191298902
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.22160896276296557,
+      0.19697314965734006,
+      0.244092734465472,
+      50,
+      0.912782191298902
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 1.974878509528935,
+     "D_both_mean": 0.0394975701905787,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.374086022110412,
+      0.3173156852081182,
+      0.4292277704406817,
+      50,
+      1.974878509528935
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.625913977889588,
+      0.5707722295593183,
+      0.6826843147918819,
+      50,
+      1.974878509528935
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.07510341412484954,
+      -0.03676912967008647,
+      0.16847185675700158,
+      50,
+      1.974878509528935
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 1.9095621090382338,
+     "D_both_mean": 0.038191242180764674,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.4547814449000699,
+      0.41933684511839325,
+      0.49322843573098674,
+      50,
+      1.9095621090382338
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5452185550999301,
+      0.5067715642690133,
+      0.5806631548816068,
+      50,
+      1.9095621090382338
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.16450248309054383,
+      0.08609258022307427,
+      0.23499379024778203,
+      50,
+      1.9095621090382338
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.9885,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_3:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 0.9481704328209162,
+     "D_both_mean": 0.018963408656418324,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.39569477503345113,
+      0.3727466385314315,
+      0.41947067990229175,
+      50,
+      0.9481704328209162
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6043052249665489,
+      0.5805293200977083,
+      0.6272533614685685,
+      50,
+      0.9481704328209162
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2660691619677136,
+      0.23799305120699626,
+      0.29257932098282385,
+      50,
+      0.9481704328209162
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_3:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 0.8598569883033633,
+     "D_both_mean": 0.017197139766067265,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.41161060089859786,
+      0.3842105960956432,
+      0.43869229141794275,
+      50,
+      0.8598569883033633
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5883893991014022,
+      0.5613077085820573,
+      0.6157894039043568,
+      50,
+      0.8598569883033633
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.18496555262542227,
+      0.11943748939718515,
+      0.24194634196009573,
+      50,
+      0.8598569883033633
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 7.095980607904494,
+     "D_both_mean": 0.14191961215808988,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.25034867843392516,
+      0.2022999860340493,
+      0.30678407132465485,
+      50,
+      7.095980607904494
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7496513215660748,
+      0.6932159286753452,
+      0.7977000139659507,
+      50,
+      7.095980607904494
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2659674737784904,
+      0.1880990642025007,
+      0.33936864617873896,
+      50,
+      7.095980607904494
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 4.41926296800375,
+     "D_both_mean": 0.08838525936007499,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.4056399860700431,
+      0.32295177428977984,
+      0.5113827841465669,
+      50,
+      4.41926296800375
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.594360013929957,
+      0.48861721585343304,
+      0.6770482257102203,
+      50,
+      4.41926296800375
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.14240190162119049,
+      0.01756932891217316,
+      0.24153593110430202,
+      50,
+      4.41926296800375
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.9611,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "fwe:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 12.91248145699501,
+     "D_both_mean": 0.2582496291399002,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7827476865598114,
+      0.7731291179843065,
+      0.7925014476975614,
+      50,
+      12.91248145699501
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2172523134401886,
+      0.20749855230243863,
+      0.22687088201569344,
+      50,
+      12.91248145699501
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2923370929900796,
+      0.277225875778854,
+      0.30744662746860074,
+      50,
+      12.91248145699501
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "fwe:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 9.424887493252754,
+     "D_both_mean": 0.18849774986505508,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.9026116196838881,
+      0.8937857419906615,
+      0.911297073122915,
+      50,
+      9.424887493252754
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.0973883803161118,
+      0.08870292687708502,
+      0.10621425800933848,
+      50,
+      9.424887493252754
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.11660984362490509,
+      0.10265091171275822,
+      0.13059708292307176,
+      50,
+      9.424887493252754
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "qa_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 6.077981766313314,
+     "D_both_mean": 0.12155963532626629,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3008093861598288,
+      0.24434301309106993,
+      0.3766655528128485,
+      50,
+      6.077981766313314
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6991906138401712,
+      0.6233344471871515,
+      0.75565698690893,
+      50,
+      6.077981766313314
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.17548102856261086,
+      -0.005777479542699969,
+      0.30891961344969304,
+      50,
+      6.077981766313314
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 4.197722491808236,
+     "D_both_mean": 0.08395444983616471,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.488194423935141,
+      0.37654037099919346,
+      0.5987406589571154,
+      50,
+      4.197722491808236
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.511805576064859,
+      0.4012593410428846,
+      0.6234596290008064,
+      50,
+      4.197722491808236
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.07561255993082847,
+      -0.24691665580023023,
+      0.05762213195860368,
+      50,
+      4.197722491808236
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.6009,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "vt:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 0.11180307454196736,
+     "D_both_mean": 0.002236061490839347,
+     "status": "NOT_EVALUABLE (pooled D_both below floor; shares undefined)"
+    },
+    "vt:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 0.08487450540997088,
+     "D_both_mean": 0.0016974901081994176,
+     "status": "NOT_EVALUABLE (pooled D_both below floor; shares undefined)"
+    },
+    "niah_multikey_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 0.8472037465544418,
+     "D_both_mean": 0.016944074931088834,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.41550623297140676,
+      0.334475004875843,
+      0.5109705167325881,
+      50,
+      0.8472037465544418
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5844937670285932,
+      0.4890294832674119,
+      0.665524995124157,
+      50,
+      0.8472037465544418
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.0071274870777025545,
+      -0.13669824246867182,
+      0.1276911632767165,
+      50,
+      0.8472037465544418
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.9586,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 0.9634792846627533,
+     "D_both_mean": 0.019269585693255067,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.37227000231002444,
+      0.32576968949336793,
+      0.41849257835519105,
+      50,
+      0.9634792846627533
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6277299976899755,
+      0.581507421644809,
+      0.6742303105066321,
+      50,
+      0.9634792846627533
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.22260374320297097,
+      -0.3420876436266704,
+      -0.1245107155620447,
+      50,
+      0.9634792846627533
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 1.7119014989584684,
+     "D_both_mean": 0.03423802997916937,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5604108779783972,
+      0.5332563588106768,
+      0.58898078047394,
+      50,
+      1.7119014989584684
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.4395891220216028,
+      0.41101921952605996,
+      0.4667436411893232,
+      50,
+      1.7119014989584684
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.24092053075985162,
+      0.14372211353729475,
+      0.31704791223007583,
+      50,
+      1.7119014989584684
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 0.642833246733062,
+     "D_both_mean": 0.01285666493466124,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      1.1036411304856153,
+      1.031390190263713,
+      1.1953247151912627,
+      50,
+      0.642833246733062
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.1036411304856152,
+      -0.19532471519126274,
+      -0.03139019026371298,
+      50,
+      0.642833246733062
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.8527241839931342,
+      -1.2086040752708784,
+      -0.594667140180125,
+      50,
+      0.642833246733062
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_3:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 1.3761110585182905,
+     "D_both_mean": 0.02752222117036581,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.25810636647611696,
+      0.19629121986955891,
+      0.31193629137765744,
+      50,
+      1.3761110585182905
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.741893633523883,
+      0.6880637086223425,
+      0.803708780130441,
+      50,
+      1.3761110585182905
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.06324591259640158,
+      -0.03100700052176621,
+      0.152488558374127,
+      50,
+      1.3761110585182905
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_3:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 1.3855932829901576,
+     "D_both_mean": 0.027711865659803152,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.36111510397324265,
+      0.32475464620360434,
+      0.4008560138253866,
+      50,
+      1.3855932829901576
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6388848960267574,
+      0.5991439861746134,
+      0.6752453537963956,
+      50,
+      1.3855932829901576
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.034922043825877463,
+      -0.21475040781573063,
+      0.19684744701576443,
+      50,
+      1.3855932829901576
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multiquery:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 2.4923375453799963,
+     "D_both_mean": 0.04984675090759993,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3219335286741329,
+      0.28830376953006726,
+      0.3524206393606999,
+      50,
+      2.4923375453799963
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6780664713258671,
+      0.6475793606393,
+      0.7116962304699327,
+      50,
+      2.4923375453799963
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2959366118095031,
+      0.23364831591899562,
+      0.35348501567121055,
+      50,
+      2.4923375453799963
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multiquery:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 2.4650846645236015,
+     "D_both_mean": 0.04930169329047203,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5122785680758821,
+      0.4861730547432773,
+      0.5431198291971474,
+      50,
+      2.4650846645236015
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.4877214319241179,
+      0.45688017080285265,
+      0.5138269452567226,
+      50,
+      2.4650846645236015
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.492564663597151,
+      0.44670853943952843,
+      0.5342328828834685,
+      50,
+      2.4650846645236015
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.2125,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    }
+   },
+   "token": {
+    "cwe:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 9.33828490972519,
+     "D_both_mean": 0.18676569819450378,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8516477348080882,
+      0.8339343031616907,
+      0.8682699256423632,
+      50,
+      9.33828490972519
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.1483522651919118,
+      0.13173007435763676,
+      0.16606569683830932,
+      50,
+      9.33828490972519
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.1607416646455981,
+      0.13200140219481046,
+      0.1901297625992434,
+      50,
+      9.33828490972519
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "cwe:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 10.253805927932262,
+     "D_both_mean": 0.20507611855864524,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8411228543012588,
+      0.8252607283558558,
+      0.8558134393117285,
+      50,
+      10.253805927932262
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.15887714569874126,
+      0.1441865606882715,
+      0.1747392716441442,
+      50,
+      10.253805927932262
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.11580190732878344,
+      0.09344359938643158,
+      0.1383736026554711,
+      50,
+      10.253805927932262
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multivalue:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 2.919581877067685,
+     "D_both_mean": 0.0583916375413537,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.4610342172313884,
+      0.38717688832606295,
+      0.5100962240452207,
+      50,
+      2.919581877067685
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5389657827686116,
+      0.48990377595477924,
+      0.612823111673937,
+      50,
+      2.919581877067685
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.4429127976408084,
+      0.2931569540582597,
+      0.5567467090822275,
+      50,
+      2.919581877067685
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.933,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multivalue:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 2.9535399191081524,
+     "D_both_mean": 0.059070798382163045,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5032895587657296,
+      0.4142274040959057,
+      0.5670653633333863,
+      50,
+      2.9535399191081524
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.49671044123427044,
+      0.43293463666661375,
+      0.5857725959040944,
+      50,
+      2.9535399191081524
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.40308083358559793,
+      0.2916051766972775,
+      0.5020162330252962,
+      50,
+      2.9535399191081524
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.5075,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 0.859999225474894,
+     "D_both_mean": 0.01719998450949788,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2011920197948958,
+      0.17572336409870692,
+      0.226802571740667,
+      50,
+      0.859999225474894
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7988079802051042,
+      0.773197428259333,
+      0.8242766359012931,
+      50,
+      0.859999225474894
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.08905350560707646,
+      0.05974884675580195,
+      0.11505890928057476,
+      50,
+      0.859999225474894
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 0.912782191298902,
+     "D_both_mean": 0.01825564382597804,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2196180402411338,
+      0.19617991610127547,
+      0.24432452399872187,
+      50,
+      0.912782191298902
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7803819597588663,
+      0.7556754760012782,
+      0.8038200838987245,
+      50,
+      0.912782191298902
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.1457737984075716,
+      0.12652996966954966,
+      0.1641211554661763,
+      50,
+      0.912782191298902
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 1.974878509528935,
+     "D_both_mean": 0.0394975701905787,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.33971103263706764,
+      0.2920846673387617,
+      0.3876046768724598,
+      50,
+      1.974878509528935
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6602889673629323,
+      0.6123953231275402,
+      0.7079153326612382,
+      50,
+      1.974878509528935
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10780224829516492,
+      0.011667638341434855,
+      0.18449657591454124,
+      50,
+      1.974878509528935
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 1.9095621090382338,
+     "D_both_mean": 0.038191242180764674,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.33546046478511926,
+      0.29700429683165097,
+      0.3737169440958585,
+      50,
+      1.9095621090382338
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6645395352148807,
+      0.6262830559041415,
+      0.702995703168349,
+      50,
+      1.9095621090382338
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.020755187124146323,
+      -0.05335173856612659,
+      0.09920833165844734,
+      50,
+      1.9095621090382338
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_3:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 0.9481704328209162,
+     "D_both_mean": 0.018963408656418324,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2446274852597793,
+      0.22159768650442666,
+      0.26821016821065446,
+      50,
+      0.9481704328209162
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7553725147402207,
+      0.7317898317893454,
+      0.7784023134955733,
+      50,
+      0.9481704328209162
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.09826521740091314,
+      0.06450113075784182,
+      0.12957621882855472,
+      50,
+      0.9481704328209162
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_single_3:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 0.8598569883033633,
+     "D_both_mean": 0.017197139766067265,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.256698800664591,
+      0.23272702995305206,
+      0.280336473817529,
+      50,
+      0.8598569883033633
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7433011993354091,
+      0.719663526182471,
+      0.7672729700469479,
+      50,
+      0.8598569883033633
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.056207182234819186,
+      0.003795083573765869,
+      0.10201514457338638,
+      50,
+      0.8598569883033633
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 7.095980607904494,
+     "D_both_mean": 0.14191961215808988,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.12566677700490494,
+      0.0814534415222373,
+      0.18088062207656708,
+      50,
+      7.095980607904494
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8743332229950951,
+      0.8191193779234329,
+      0.9185465584777627,
+      50,
+      7.095980607904494
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.09781470712335533,
+      0.026737918377447236,
+      0.15876507882391955,
+      50,
+      7.095980607904494
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 4.41926296800375,
+     "D_both_mean": 0.08838525936007499,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3407251099153403,
+      0.2650829416192735,
+      0.4420311809165461,
+      50,
+      4.41926296800375
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6592748900846597,
+      0.5579688190834539,
+      0.7349170583807265,
+      50,
+      4.41926296800375
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2517064273890598,
+      0.1443450716908054,
+      0.3360743332564774,
+      50,
+      4.41926296800375
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.999,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "fwe:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 12.91248145699501,
+     "D_both_mean": 0.2582496291399002,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7757599996712565,
+      0.7660104023264511,
+      0.7856405430117298,
+      50,
+      12.91248145699501
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.22424000032874344,
+      0.21435945698827022,
+      0.23398959767354888,
+      50,
+      12.91248145699501
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2925385121886342,
+      0.27720516984928484,
+      0.30778403991662734,
+      50,
+      12.91248145699501
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "fwe:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 9.424887493252754,
+     "D_both_mean": 0.18849774986505508,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8910030338545317,
+      0.8815888086303095,
+      0.9002766293768615,
+      50,
+      9.424887493252754
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10899696614546832,
+      0.0997233706231385,
+      0.11841119136969044,
+      50,
+      9.424887493252754
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.11937358272949063,
+      0.10503998174734208,
+      0.13370857225750155,
+      50,
+      9.424887493252754
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "qa_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 6.077981766313314,
+     "D_both_mean": 0.12155963532626629,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.1369563823968114,
+      0.08604505776748131,
+      0.1903759152379581,
+      50,
+      6.077981766313314
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8630436176031886,
+      0.8096240847620418,
+      0.9139549422325187,
+      50,
+      6.077981766313314
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.05311085765745068,
+      -0.11542686715222682,
+      0.17051965386621887,
+      50,
+      6.077981766313314
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "qa_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 4.197722491808236,
+     "D_both_mean": 0.08395444983616471,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.29144255181255685,
+      0.21026117474733802,
+      0.3693514145798739,
+      50,
+      4.197722491808236
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7085574481874432,
+      0.6306485854201261,
+      0.7897388252526619,
+      50,
+      4.197722491808236
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.10778430211556121,
+      0.009850520420737708,
+      0.2104362248912719,
+      50,
+      4.197722491808236
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "vt:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 0.11180307454196736,
+     "D_both_mean": 0.002236061490839347,
+     "status": "NOT_EVALUABLE (pooled D_both below floor; shares undefined)"
+    },
+    "vt:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 0.08487450540997088,
+     "D_both_mean": 0.0016974901081994176,
+     "status": "NOT_EVALUABLE (pooled D_both below floor; shares undefined)"
+    },
+    "niah_multikey_1:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 0.8472037465544418,
+     "D_both_mean": 0.016944074931088834,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3673184657743729,
+      0.2874170179619305,
+      0.4727186564938638,
+      50,
+      0.8472037465544418
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6326815342256271,
+      0.5272813435061362,
+      0.7125829820380696,
+      50,
+      0.8472037465544418
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.13447148478863238,
+      0.022119294533190736,
+      0.22639668310615485,
+      50,
+      0.8472037465544418
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.9911,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_1:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 0.9634792846627533,
+     "D_both_mean": 0.019269585693255067,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3173120031643377,
+      0.2715491353467342,
+      0.3628105811374782,
+      50,
+      0.9634792846627533
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6826879968356623,
+      0.6371894188625218,
+      0.7284508646532658,
+      50,
+      0.9634792846627533
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.023077937736967275,
+      -0.06914026455768045,
+      0.019151542355015507,
+      50,
+      0.9634792846627533
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_2:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 1.7119014989584684,
+     "D_both_mean": 0.03423802997916937,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.45727719813535794,
+      0.4230945409293566,
+      0.4924584291527142,
+      50,
+      1.7119014989584684
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5427228018646421,
+      0.5075415708472858,
+      0.5769054590706434,
+      50,
+      1.7119014989584684
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.1467813861789799,
+      0.04998408080256696,
+      0.22133699755941846,
+      50,
+      1.7119014989584684
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.9926,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_2:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 0.642833246733062,
+     "D_both_mean": 0.01285666493466124,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      1.0302071320801152,
+      0.9599362250544108,
+      1.1189773990776326,
+      50,
+      0.642833246733062
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.03020713208011512,
+      -0.11897739907763269,
+      0.04006377494558925,
+      50,
+      0.642833246733062
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.6601465546774107,
+      -0.9543498922659005,
+      -0.44477100734467256,
+      50,
+      0.642833246733062
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+     "phi_dir_claim_pvalue": 0.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_3:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 1.3761110585182905,
+     "D_both_mean": 0.02752222117036581,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.11802450606058591,
+      0.07710485966423904,
+      0.1542875448199841,
+      50,
+      1.3761110585182905
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.8819754939394141,
+      0.8457124551800159,
+      0.9228951403357609,
+      50,
+      1.3761110585182905
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      -0.018167317470319626,
+      -0.09120429320978236,
+      0.05048826916910807,
+      50,
+      1.3761110585182905
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multikey_3:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 1.3855932829901576,
+     "D_both_mean": 0.027711865659803152,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.2788984391969562,
+      0.25669542905440607,
+      0.3038388192312575,
+      50,
+      1.3855932829901576
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.7211015608030438,
+      0.6961611807687426,
+      0.7433045709455939,
+      50,
+      1.3855932829901576
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.13578258498180396,
+      -0.042796305394307864,
+      0.24321740592472565,
+      50,
+      1.3855932829901576
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multiquery:question_hidden": {
+     "n_items": 50,
+     "D_both_sum": 2.4923375453799963,
+     "D_both_mean": 0.04984675090759993,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.3065969098219149,
+      0.2737426715381465,
+      0.33691607153815634,
+      50,
+      2.4923375453799963
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.6934030901780851,
+      0.6630839284618436,
+      0.7262573284618535,
+      50,
+      2.4923375453799963
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.27813445615834514,
+      0.2168562836159509,
+      0.3362020791679341,
+      50,
+      2.4923375453799963
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 1.0,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    },
+    "niah_multiquery:question_visible": {
+     "n_items": 50,
+     "D_both_sum": 2.4650846645236015,
+     "D_both_mean": 0.04930169329047203,
+     "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+      0.4763200989679372,
+      0.4495638315755342,
+      0.5081596462526202,
+      50,
+      2.4650846645236015
+     ],
+     "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+      0.5236799010320629,
+      0.4918403537473798,
+      0.5504361684244657,
+      50,
+      2.4650846645236015
+     ],
+     "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+      0.44390473755811116,
+      0.4005608215288749,
+      0.48325710894060486,
+      50,
+      2.4650846645236015
+     ],
+     "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+     "phi_dir_claim_pvalue": 0.9401,
+     "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+     "items_min_met (>= 50)": true
+    }
+   }
+  }
+ },
+ "decision": {
+  "press": "ea_0.875/masked_nonuniform",
+  "boundary": "scored",
+  "phi_rel_rule": "point",
+  "multiplicity": "holm",
+  "claim_statistic": "answer_read_path_claim_allowed_HOLM",
+  "n_cells": 26,
+  "n_evaluable": 26,
+  "n_answer_read_path_claim_allowed": 23,
+  "n_q_position_analysis_required": 8,
+  "families_meet_50 (per family)": {
+   "aggregation": true,
+   "niah": true,
+   "qa": true,
+   "multihop": true
+  },
+  "cells": {
+   "cwe:question_hidden": {
+    "n_items": 50,
+    "D_both_sum": 28.69172415137291,
+    "D_both_mean": 0.5738344830274582,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.9114055575500422,
+     0.9026809410032697,
+     0.920114367190595,
+     50,
+     28.69172415137291
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.0885944424499578,
+     0.0798856328094049,
+     0.09731905899673024,
+     50,
+     28.69172415137291
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.10447663454323446,
+     0.08931902079554169,
+     0.11931538638466468,
+     50,
+     28.69172415137291
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "cwe:question_visible": {
+    "n_items": 50,
+    "D_both_sum": 28.29743868112564,
+    "D_both_mean": 0.5659487736225128,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.9359859525704561,
+     0.9291201293035892,
+     0.9430639052452467,
+     50,
+     28.29743868112564
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.06401404742954389,
+     0.056936094754753176,
+     0.07087987069641083,
+     50,
+     28.29743868112564
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.09657055427082754,
+     0.08392332239906074,
+     0.10907493665438278,
+     50,
+     28.29743868112564
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "niah_multivalue:question_hidden": {
+    "n_items": 50,
+    "D_both_sum": 19.544678643345833,
+    "D_both_mean": 0.39089357286691667,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.9879859204894542,
+     0.9517195000472038,
+     1.0269994880698827,
+     50,
+     19.544678643345833
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.012014079510545813,
+     -0.026999488069882796,
+     0.04828049995279613,
+     50,
+     19.544678643345833
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     -0.06191238559489228,
+     -0.13907875601489883,
+     0.007565381167777977,
+     50,
+     19.544678643345833
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "niah_multivalue:question_visible": {
+    "n_items": 50,
+    "D_both_sum": 20.933690279722214,
+    "D_both_mean": 0.4186738055944443,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.9680772169034779,
+     0.9470266594677295,
+     0.9896997186796387,
+     50,
+     20.933690279722214
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.03192278309652211,
+     0.010300281320361267,
+     0.05297334053227053,
+     50,
+     20.933690279722214
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.006049973099923892,
+     -0.03601764361827248,
+     0.04713121622466673,
+     50,
+     20.933690279722214
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "niah_single_1:question_hidden": {
+    "n_items": 50,
+    "D_both_sum": 6.7445553839206696,
+    "D_both_mean": 0.1348911076784134,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.831962852464968,
+     0.7781285759478721,
+     0.8772206919549639,
+     50,
+     6.7445553839206696
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.1680371475350319,
+     0.12277930804503605,
+     0.22187142405212784,
+     50,
+     6.7445553839206696
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.051204138280513574,
+     0.0072288447640258035,
+     0.09147574920074548,
+     50,
+     6.7445553839206696
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "niah_single_1:question_visible": {
+    "n_items": 50,
+    "D_both_sum": 5.141982784494758,
+    "D_both_mean": 0.10283965568989516,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.9175342303926945,
+     0.8536308636686785,
+     0.9757728148937108,
+     50,
+     5.141982784494758
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.08246576960730549,
+     0.02422718510628918,
+     0.1463691363313215,
+     50,
+     5.141982784494758
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     -0.14421216953505736,
+     -0.2087126548964161,
+     -0.08957852758202192,
+     50,
+     5.141982784494758
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "niah_single_2:question_hidden": {
+    "n_items": 50,
+    "D_both_sum": 28.807092435657978,
+    "D_both_mean": 0.5761418487131595,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.6967829054740781,
+     0.6387465304717317,
+     0.7514310427176856,
+     50,
+     28.807092435657978
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.3032170945259219,
+     0.24856895728231435,
+     0.36125346952826826,
+     50,
+     28.807092435657978
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.14686299620400745,
+     0.08577937023656244,
+     0.2054043740353757,
+     50,
+     28.807092435657978
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "niah_single_2:question_visible": {
+    "n_items": 50,
+    "D_both_sum": 19.682104177773,
+    "D_both_mean": 0.39364208355546,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.8676538979601145,
+     0.83738290365668,
+     0.8941403920181538,
+     50,
+     19.682104177773
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.13234610203988545,
+     0.10585960798184625,
+     0.16261709634331997,
+     50,
+     19.682104177773
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.03468848624761817,
+     -0.017906650296229506,
+     0.07797449445525356,
+     50,
+     19.682104177773
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "niah_single_3:question_hidden": {
+    "n_items": 50,
+    "D_both_sum": 81.6352111697197,
+    "D_both_mean": 1.632704223394394,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.9145873684014934,
+     0.8925552750321878,
+     0.935988171144197,
+     50,
+     81.6352111697197
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.08541263159850669,
+     0.06401182885580299,
+     0.10744472496781231,
+     50,
+     81.6352111697197
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.12734089912726795,
+     0.08304774380769532,
+     0.17202326170703908,
+     50,
+     81.6352111697197
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "niah_single_3:question_visible": {
+    "n_items": 50,
+    "D_both_sum": 77.53142523765564,
+    "D_both_mean": 1.5506285047531128,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.9378416713011684,
+     0.9188879105456413,
+     0.9582089781509282,
+     50,
+     77.53142523765564
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.06215832869883162,
+     0.0417910218490718,
+     0.08111208945435865,
+     50,
+     77.53142523765564
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.10681850258079946,
+     0.0654079809019769,
+     0.14449368713409383,
+     50,
+     77.53142523765564
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "qa_1:question_hidden": {
+    "n_items": 50,
+    "D_both_sum": 63.61658865213394,
+    "D_both_mean": 1.2723317730426789,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.3774058612471909,
+     0.3094896481400771,
+     0.4482081644400063,
+     50,
+     63.61658865213394
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.6225941387528091,
+     0.5517918355599936,
+     0.6905103518599228,
+     50,
+     63.61658865213394
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.12854535197429456,
+     0.045871117532510046,
+     0.20550633911572186,
+     50,
+     63.61658865213394
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+    "phi_dir_claim_pvalue": 0.9999,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": false
+   },
+   "qa_1:question_visible": {
+    "n_items": 50,
+    "D_both_sum": 22.359677348285913,
+    "D_both_mean": 0.4471935469657183,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.9425889395690232,
+     0.9020462713670647,
+     0.9723563550294269,
+     50,
+     22.359677348285913
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.05741106043097681,
+     0.027643644970573193,
+     0.0979537286329353,
+     50,
+     22.359677348285913
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.02322055114983315,
+     -0.021312559215671434,
+     0.07879644875551053,
+     50,
+     22.359677348285913
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "fwe:question_hidden": {
+    "n_items": 50,
+    "D_both_sum": 6.596611425280571,
+    "D_both_mean": 0.13193222850561143,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.8569903228249683,
+     0.8380237466772,
+     0.8753992074281082,
+     50,
+     6.596611425280571
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.1430096771750317,
+     0.12460079257189176,
+     0.16197625332280005,
+     50,
+     6.596611425280571
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.08732206221182685,
+     0.052398705484750126,
+     0.12206485370065263,
+     50,
+     6.596611425280571
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "fwe:question_visible": {
+    "n_items": 50,
+    "D_both_sum": 6.719407420605421,
+    "D_both_mean": 0.13438814841210842,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.8970883617672017,
+     0.8808675809811269,
+     0.9114953267766918,
+     50,
+     6.719407420605421
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.10291163823279828,
+     0.08850467322330821,
+     0.119132419018873,
+     50,
+     6.719407420605421
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.07409129232261756,
+     0.053322537266735096,
+     0.09424945822284621,
+     50,
+     6.719407420605421
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "qa_2:question_hidden": {
+    "n_items": 50,
+    "D_both_sum": 37.48454374447465,
+    "D_both_mean": 0.749690874889493,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.2967044668368834,
+     0.20791353544709906,
+     0.39128483411891013,
+     50,
+     37.48454374447465
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.7032955331631167,
+     0.6087151658810899,
+     0.7920864645529009,
+     50,
+     37.48454374447465
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.055091383100462306,
+     -0.04621227276039133,
+     0.14940384554758615,
+     50,
+     37.48454374447465
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+    "phi_dir_claim_pvalue": 1.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": false
+   },
+   "qa_2:question_visible": {
+    "n_items": 50,
+    "D_both_sum": 14.024080177769065,
+    "D_both_mean": 0.2804816035553813,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.8823033999902139,
+     0.838721185725409,
+     0.9147224047607204,
+     50,
+     14.024080177769065
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.11769660000978614,
+     0.08527759523927952,
+     0.16127881427459093,
+     50,
+     14.024080177769065
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.10832733322200426,
+     0.056686610830233596,
+     0.15972667582791783,
+     50,
+     14.024080177769065
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "vt:question_hidden": {
+    "n_items": 50,
+    "D_both_sum": 13.064287722110748,
+    "D_both_mean": 0.26128575444221497,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.7768954874734295,
+     0.7154846482414806,
+     0.8431511457127135,
+     50,
+     13.064287722110748
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.22310451252657051,
+     0.1568488542872865,
+     0.2845153517585194,
+     50,
+     13.064287722110748
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.23327015987695032,
+     0.10096583175446998,
+     0.34409461329083557,
+     50,
+     13.064287722110748
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "vt:question_visible": {
+    "n_items": 50,
+    "D_both_sum": 10.943570975214243,
+    "D_both_mean": 0.21887141950428485,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.8863323416724914,
+     0.8337987884563898,
+     0.9395159344009651,
+     50,
+     10.943570975214243
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.11366765832750855,
+     0.060484065599034825,
+     0.16620121154361023,
+     50,
+     10.943570975214243
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.13961950335572917,
+     0.03490801676225352,
+     0.24033474939520472,
+     50,
+     10.943570975214243
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "niah_multikey_1:question_hidden": {
+    "n_items": 50,
+    "D_both_sum": 32.210060492157936,
+    "D_both_mean": 0.6442012098431588,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.7103201336774057,
+     0.6533345487384211,
+     0.7682270456405169,
+     50,
+     32.210060492157936
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.2896798663225944,
+     0.23177295435948303,
+     0.34666545126157894,
+     50,
+     32.210060492157936
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.23277840977535405,
+     0.1675991986754251,
+     0.2958983646189869,
+     50,
+     32.210060492157936
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "niah_multikey_1:question_visible": {
+    "n_items": 50,
+    "D_both_sum": 18.04736590385437,
+    "D_both_mean": 0.3609473180770874,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.9746452032546865,
+     0.9384735612757645,
+     1.0158631943946475,
+     50,
+     18.04736590385437
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.02535479674531352,
+     -0.015863194394647454,
+     0.06152643872423538,
+     50,
+     18.04736590385437
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     -0.12663308197264855,
+     -0.22208928086981974,
+     -0.045902153333665374,
+     50,
+     18.04736590385437
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "niah_multikey_2:question_hidden": {
+    "n_items": 50,
+    "D_both_sum": 70.05893911421299,
+    "D_both_mean": 1.4011787822842598,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.23166135156467263,
+     0.2063395472377234,
+     0.25764751820765946,
+     50,
+     70.05893911421299
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.7683386484353274,
+     0.7423524817923406,
+     0.7936604527622766,
+     50,
+     70.05893911421299
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.3581935593085002,
+     0.3052708040950675,
+     0.41043469771830643,
+     50,
+     70.05893911421299
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": false,
+    "phi_dir_claim_pvalue": 1.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": false
+   },
+   "niah_multikey_2:question_visible": {
+    "n_items": 50,
+    "D_both_sum": 4.158689331263304,
+    "D_both_mean": 0.08317378662526607,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.8305248155824064,
+     0.7792116520872262,
+     0.8840750601052216,
+     50,
+     4.158689331263304
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.16947518441759357,
+     0.11592493989477835,
+     0.22078834791277382,
+     50,
+     4.158689331263304
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.004732607181466391,
+     -0.10086152810196351,
+     0.09694234377146255,
+     50,
+     4.158689331263304
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "niah_multikey_3:question_hidden": {
+    "n_items": 50,
+    "D_both_sum": 110.50513461232185,
+    "D_both_mean": 2.210102692246437,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.705573337533625,
+     0.6753510097908528,
+     0.7406128909257214,
+     50,
+     110.50513461232185
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.2944266624663751,
+     0.25938710907427864,
+     0.32464899020914717,
+     50,
+     110.50513461232185
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.40916187625584066,
+     0.3426799814617255,
+     0.4670624214818299,
+     50,
+     110.50513461232185
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "niah_multikey_3:question_visible": {
+    "n_items": 50,
+    "D_both_sum": 43.530661679804325,
+    "D_both_mean": 0.8706132335960866,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     1.1473775950383622,
+     1.0942304031482841,
+     1.2228824589804776,
+     50,
+     43.530661679804325
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     -0.14737759503836215,
+     -0.22288245898047754,
+     -0.0942304031482841,
+     50,
+     43.530661679804325
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     -0.35641003617016365,
+     -0.5115793046416368,
+     -0.24674139048203633,
+     50,
+     43.530661679804325
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "niah_multiquery:question_hidden": {
+    "n_items": 50,
+    "D_both_sum": 10.472254127264023,
+    "D_both_mean": 0.20944508254528046,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.6302865537861707,
+     0.5746662665585829,
+     0.6898123559482264,
+     50,
+     10.472254127264023
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.36971344621382934,
+     0.3101876440517736,
+     0.42533373344141706,
+     50,
+     10.472254127264023
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.1776594487899687,
+     0.08963644507498973,
+     0.2602326662690729,
+     50,
+     10.472254127264023
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": true,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   },
+   "niah_multiquery:question_visible": {
+    "n_items": 50,
+    "D_both_sum": 8.23596391454339,
+    "D_both_mean": 0.1647192782908678,
+    "phi_dir_share (point, lo95, hi95, n, D_both_sum)": [
+     0.8738318588347941,
+     0.8281038341605869,
+     0.9204978847495202,
+     50,
+     8.23596391454339
+    ],
+    "phi_rel_share (point, lo95, hi95, n, D_both_sum)": [
+     0.12616814116520586,
+     0.07950211525047972,
+     0.17189616583941306,
+     50,
+     8.23596391454339
+    ],
+    "interaction_share (point, lo95, hi95, n, D_both_sum)": [
+     0.023946988789087315,
+     -0.05986241902908527,
+     0.10260006709281044,
+     50,
+     8.23596391454339
+    ],
+    "answer_read_path_claim_allowed (lo95 phi_dir_share >= 0.5)": true,
+    "phi_dir_claim_pvalue": 0.0,
+    "q_position_analysis_required (phi_rel_share point >= 0.2)": false,
+    "items_min_met (>= 50)": true,
+    "answer_read_path_claim_allowed_HOLM": true
+   }
+  }
+ },
+ "G3b_verdict": "VALID (circuits classified; rule applied per cell)"
+}
