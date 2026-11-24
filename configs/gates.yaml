@@ -28,7 +28,7 @@
 # flagged commit that states the change, the reason, and that it was made before the affected
 # result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
 
-version: "2.5.0"
+version: "2.5.1"
 status: draft-unconfirmed
 supersedes: "version 2.4.1, commit 7ceba72 (v2.4: da177da) (v2.3: a29693c; v2.2: 67d4c25; v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
 model: meta-llama/Llama-3.1-8B-Instruct
@@ -304,6 +304,17 @@ gates:
     best_rival_selection_rule: unset    # endpoint (answer-token dNLL or task score) and tie rule; before the G4-residual pilot runs (S5 R23)
     multiplicity: "Holm across the hypothesis hierarchy"
     pre_declared_move: "if no 4k residual exceeds the measured fp16 floor: 0.9375 removal, or 16k fresh-seed RULER / LooGLE on pool G (LongBench as pool-P reporting only) (S5 R46)"
+    lean_pilot_2026_11_24:              # OWNER decision: run a LEAN exploratory pilot first (cost: full pilot measured at ~30-55 V100-h, above the 3-8 seat estimate). Descriptive only; the venue trigger is NOT evaluated from the lean pilot.
+      budgets: "0.875 only"             # the harder/more informative budget; 0.75 deferred to the confirmatory run
+      half: "A only"                    # exploratory; the R56 b*-on-A / residual-on-B split is for the Phase-1 confirmatory run
+      quota_per_task: 20
+      best_rival_rule: dNLL_mean        # best rival = min mean answer-token dNLL per sub-task
+      residual_endpoint: dNLL           # answer-token dNLL
+      fp16_floor: 0.00025               # candidate measured floor (B1-TF single-pass vs tokenwise, ~2.5e-4 dNLL on the smoke items); PILOT value, to be re-measured on more items for the confirmatory run
+      step0_search: firstorder_refine   # answer-aware oracle keep-set search
+      step0_tasks: "needle + QA only"   # EXCLUDE aggregation (cwe, fwe): first-order ranking concentrates budget poorly there (smoke: even random beats it) -> a reportable finding; a coverage-based search is deferred. Rival arms still measure the aggregation residual.
+      recoverable_share: 0.9
+      venue_trigger: "NOT evaluated from the lean pilot; residuals reported descriptively. The trigger decision uses the Phase-1 confirmatory residual table."
     move_order: unset                   # declared with the trigger rules before week 3; lead proposal: 0.9375 first, then 16k / LongBench (S5 R20)
     rivals_suffice_rule: "declared only after the move, and only if at least one task family has reachable n: in every such family the 95% CI upper bound of the best-rival residual is <= floor + trigger margin, at 4k AND after the move. Families without reachable n are inconclusive; if no family has reachable n the verdict is inconclusive, never rivals suffice (S5 R18, R43)"
     axis1_b_vs_c_margin: unset          # QA 2x2 contrasts; set before pool P opens

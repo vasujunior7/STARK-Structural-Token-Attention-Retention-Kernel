@@ -45,8 +45,8 @@ else
     if [ -z "${!v}" ]; then echo "MODE=full refuses to start: owner value $v is unset (sign the open values before the run)"; exit 2; fi
   done
   OUT=results/g4
-  RVARGS="--quota ${QUOTA:-50} --half $HALF"
-  S0ARGS="--quota ${QUOTA:-50} --half $HALF"
+  RVARGS="--quota ${QUOTA:-50} --half $HALF --budgets ${BUDGETS:-0.75,0.875}"
+  S0ARGS="--quota ${QUOTA:-50} --half $HALF ${STEP0_TASKS:+--tasks $STEP0_TASKS}"
   N=${NSHARDS:-4}
 fi
 RVOUT=$OUT/rivals
