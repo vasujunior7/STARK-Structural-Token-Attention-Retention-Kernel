@@ -1992,7 +1992,21 @@ declared dNLL item floor (fp16_floor x margin) before Rec/power; build the kvzip
 memory (absent from g1b.make_cells) WITHOUT re-touching the passed G1b gate; lazy context-necessary screening;
 attribution finite/non-zero guard (MLP must carry signal; inert attn may be zero).
 
-STILL OPEN (no verdict yet): all 12 owner values are UNSET (delta, recovery_floor, r_star, bands,
+STILL OPEN (no verdict yet): all 13 owner values are UNSET (delta, recovery_floor, r_star, bands,
 primary_band, strata, primary_stratum, power_rule, fp16_floor, item_margin_over_fp16_floor, n_source, n_max,
-null_failure_criterion) — the aggregate stays UNEVALUABLE until signed. GPU smoke (3 real pool-G half-A items
-for per-item Rec spread / power) NOT yet run — pending owner GPU permission. No GPU used in the build/validation.
+null_failure_criterion) — the aggregate stays UNEVALUABLE until signed. No GPU used in the build/validation.
+
+## 2026-11-24 — G3 pilot GPU SMOKE (3 real pool-G half-A items, band 18-21, k=32; owner-approved GPU use)
+
+Ran run_shard on Llama-3.1-8B (fp16, GPU 4, ~13-18s/item, no OOM; best-rival cell kvzip_plus_0.875 built in
+memory as designed). ONE item per stratum (descriptive; NOT a verdict, NOT a power estimate):
+  cwe 141 (aggregation)      dNLL_ev 0.193  Rec_a(heads) 0.144  Rec_b(neurons) 0.120  Rec_pls 0.051
+  qa_1 2641 (qa)             dNLL_ev 0.212  Rec_a 0.004  Rec_b -0.050  Rec_pls -0.017   (nothing recovers here)
+  niah_multikey_2 891 (needle) dNLL_ev 0.025  Rec_a 0.222  Rec_b 0.518  Rec_pls 0.696   (neurons+PLS dominate)
+KEY FINDING: the arm that recovers is STRATUM-DEPENDENT (heads~=neurons on aggregation; nothing in band
+18-21/k=32 for QA; neurons+PLS strong on the multikey needle). So the pilot MUST be stratified and the
+primary_stratum choice is scientifically loaded. CAVEAT: fit split was only 2 items (smoke), so the qa_1
+negatives are partly fit noise; the full run uses the proper fit split. POWER: n=1/stratum gives NO
+within-stratum sd -> n_max NOT yet estimable; a larger power-pilot (several items/stratum) is needed before
+signing n_max. Pipeline validated end-to-end. g3_smoke rec in results/g3_smoke/rec/. Verdict stays
+UNEVALUABLE (owner values unset).
