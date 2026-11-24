@@ -1960,3 +1960,39 @@ on every item -- weak for aggregation, as the smoke showed; a coverage-based sea
 Phase 0 status: G0 PASS; pools; G1 FAIL(numerics); G1b PASS; G2 option-b; G3b VALID; G4-residual pilot done
 (residual in QA+aggregation). Remaining: the G3 pilot (decisive neuron test). The residual that G3 can
 analyse lives mainly in aggregation (cwe/fwe) and QA, NOT in needles.
+
+## 2026-11-24 — G3 pilot (Axis 2) INSTRUMENT BUILT + validated (not yet a verdict; owner values unset)
+
+Built stark/paths/mediation.py (restoration arms + Rec + four-branch decide + aggregate) and organisms.py
+(hand-wired fp64 Llama-shaped models with KNOWN ground truth) and test_mediation.py (hook-transparency
+proofs). Restoration = forward_pre_hooks on down_proj (MLP-hidden) and o_proj (per-head attn output) around
+an UNMODIFIED Replay.tail; the certified oracle path is untouched.
+
+TRANSPARENCY PROOFS (test_mediation.py, CPU fp64) — 4/4 PASS: empty restore plan == gated tail BITWISE;
+full attn-restore (all layers/rows) recovers clean logits (<=1e-5, fp32-storage tol); no hook leaks after
+the context block; empty neuron set == gated tail bitwise.
+
+ORGANISM VALIDATION (results/g3/organism_validation.json; 5 seeds, CPU fp64; reproducible — seeds are
+zlib.crc32, not builtin hash()): all 6 organisms (O1 head_sparse, O2 integrator, O3 diffuse, planted_rank1,
+planted_rank16, neuron_sparse) classify to their pre-declared label on 5/5 seeds; the BROKEN-INSTRUMENT
+control (restore toward the EVICTED values) misclassifies on 5/5 seeds, so the validation genuinely CAN
+fail. Disclosed: (a) 4/5 seeds carry an extra non-contradictory label (predicates are mutually exclusive on
+b-a, so not a cross-axis error); (b) the wrong-context null is one-sided (Rec<=max; a NEGATIVE Rec = wrong
+values HURT = strongest clean-null evidence, so the earlier abs()<=0.05 was a wrong two-sided test, now
+fixed); it holds on 4/5 seeds but neuron_sparse leaks +0.075 (vs 0.05) on seed 3 — across seeds it swings
+-0.12..+0.075, i.e. n=4 noise around zero, a toy artifact (organism families share structure + linear
+mechanism make a donor-mean marginally informative). Real items with different content don't share structure
+this way; the real null uses the owner's CI-based null_failure_criterion. The gate VOID rule depends on
+classification + broken control (both 5/5), NOT on this secondary null.
+
+ADVERSARIAL FIXES before any GPU run (advisor review): real PLS1 (NIPALS+deflation, sign-aware) replacing
+SVD(y*Xw) which squared y and would have biased the headline toward 'neurons beyond heads+PLS'; device fixes
+for the restore plans (CPU tensors into CUDA activations would crash); row-safe wrong-context null; apply the
+declared dNLL item floor (fp16_floor x margin) before Rec/power; build the kvzip_plus best-rival cells in
+memory (absent from g1b.make_cells) WITHOUT re-touching the passed G1b gate; lazy context-necessary screening;
+attribution finite/non-zero guard (MLP must carry signal; inert attn may be zero).
+
+STILL OPEN (no verdict yet): all 12 owner values are UNSET (delta, recovery_floor, r_star, bands,
+primary_band, strata, primary_stratum, power_rule, fp16_floor, item_margin_over_fp16_floor, n_source, n_max,
+null_failure_criterion) — the aggregate stays UNEVALUABLE until signed. GPU smoke (3 real pool-G half-A items
+for per-item Rec spread / power) NOT yet run — pending owner GPU permission. No GPU used in the build/validation.
