@@ -28,7 +28,7 @@
 # flagged commit that states the change, the reason, and that it was made before the affected
 # result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
 
-version: "2.5.1"
+version: "2.5.2"
 status: draft-unconfirmed
 supersedes: "version 2.4.1, commit 7ceba72 (v2.4: da177da) (v2.3: a29693c; v2.2: 67d4c25; v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
 model: meta-llama/Llama-3.1-8B-Instruct
@@ -249,6 +249,29 @@ gates:
         primary_band: unset             # the headline verdict is read in this band; declared with the band-placement rule before the G3 pilot (week 4); other bands secondary (S5 R53)
         inconclusive: "anything else -> no claim in either direction, reported descriptively; pool P is analysed once at the pre-declared n; no data added (S5 R39)"
     unset_values_signed_before: "pool P opens (owner, flagged commit), except values whose comment gives an earlier event (S5 R40, R41)"
+    phase1_owner_values_2026_11_24:       # SIGNED by owner 2026-11-24 after the G3 power pilot (FLAGGED; post-pilot
+                                          # changes count as a repair under R41/E5, within the two-repair cap).
+                                          # Supersedes the `unset` markers above for the pool-P decisive run.
+      signed: true
+      estimand: "pooled dNLL-weighted Rec = sum_i(dNLL_ev_i * Rec_i) / sum_i(dNLL_ev_i) = share of TOTAL answer-token damage recovered; per-item mean-of-ratios RETIRED (too noisy, overshoots [0,1] at small dNLL; pilot n_max up to 813/cell)"
+      estimand_item_dnll_floor: 0.05      # an item enters the pooled estimand only if dNLL_ev >= 0.05 (above the small-denominator regime; stricter than item_margin*fp16_floor)
+      rec_winsorize: [-0.5, 1.5]          # per-item Rec clipped to this range before pooling (restoration can overshoot clean -> Rec > 1)
+      delta: 0.05                         # min pooled Rec(b)-Rec(a) to call 'neurons beyond heads'
+      recovery_floor: 0.10                # an arm's 95% CI lower bound must clear this (clean nulls sit ~0, sd < 0.03)
+      r_star: 32                          # matched rank reported as the headline; k_grid scanned
+      k_grid: [16, 32, 64, 128]           # k-scan checks whether neurons catch up to heads at higher rank (pilot caveat)
+      bands: "2-5,10-13,18-21"
+      primary_band: "18-21"               # residual localises to late layers (pilot)
+      strata: {aggregation: [cwe, fwe], qa: [qa_1, qa_2]}   # NEEDLES DROPPED: Rec overshoots [0,1] (tiny residual), rival-solved in G4
+      primary_stratum: aggregation        # the only cleanly measurable stratum (pilot)
+      fp16_floor: 2.1e-3                  # G1b-noise p99 (not the too-low 2.5e-4)
+      item_margin_over_fp16_floor: 3
+      n_source: "pool-P reserved, 4096"
+      n_max: 30                           # items per stratum (reachable; the clean cell needs < 15/arm for +-0.1 half-width)
+      power_rule: "half-width +-0.1 on pooled Rec at 95% (z=1.96)"
+      null_failure_criterion: "random_neurons AND random_rotated 95% CI upper < recovery_floor; wrong_context EXCLUDED (too variable, |Rec| up to ~4)"
+      pilot_basis: "results/g3_pilot (3 bands x 3 strata, 51 items); clean cell aggregation@18-21: heads 0.24 > pls 0.17 > neurons 0.11, nulls ~0, ceiling(all-neurons) 0.36"
+      disclosure: "with these values the pilot-PREDICTED primary outcome is 'heads suffice' in aggregation (neurons do NOT exceed heads); the k-scan may flip it if neurons catch up at k>=64. Values fixed and disclosed BEFORE the pool-P run, so thresholds are not chosen to steer the result (S5 E5)"
 
   G3_concentration_secondary:           # was G3_concentration (the v1 G3 decision); now SECONDARY
     test: >
@@ -488,3 +511,5 @@ changes:                                # every v1 -> v2 change; source ids refe
   - {gate: G1b_oracle_equals_harness, change: "v2.4.5 (post-hoc, after v2.4.4 run): anchor criterion is KL-based (pooled p99 per-row KL <= tau, CI upper <= tau), dropping the 100%-argmax clause that fp16 near-ties cannot meet (111/118275 rows flip argmax; only 3 exceed tau in KL); tier-1 anchor 1e-9 on physical cells, masked at tau. F7/F8 must still fail the anchor. Third strictness refinement, flagged for human sanity-check; does not loosen true-eviction exactness", source: "owner approval in session, 2026-11-24 (do 1)"}
   # ---- v2.4.2 (flagged; owner decision 2026-11-22; before G1 ran) ----
   - {gate: G1_oracle, change: "v2.4.2: top-1% stratum margin set: the 95% CI lower bound of the paired difference (first-order map minus attention x ||W_O v||) must be > 0 (was unset)", source: "owner approval in session, 2026-11-22"}
+  # ---- v2.5.2 (flagged; owner decision 2026-11-24; AFTER the G3 power pilot, BEFORE pool P opens) ----
+  - {gate: G3_mediation, change: "v2.5.2: SIGNED phase1_owner_values_2026_11_24 after the power pilot (results/g3_pilot). ESTIMAND CHANGE (repair under R41/E5): pooled dNLL-weighted Rec + item dNLL floor 0.05 + winsorise [-0.5,1.5], retiring per-item mean-of-ratios (too noisy, overshoots). delta 0.05; recovery_floor 0.10; r* 32; k_grid 16/32/64/128; bands 2-5/10-13/18-21; primary_band 18-21; strata aggregation(cwe,fwe)+qa(qa_1,qa_2) with NEEDLES DROPPED; primary_stratum aggregation; n_max 30/stratum; nulls rand_neu/rand_rot (wrong_context excluded). Pilot predicts 'heads suffice'; DISCLOSED before pool P so thresholds are not chosen to steer the verdict", source: "owner approval in session, 2026-11-24 (yes)"}

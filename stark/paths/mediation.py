@@ -685,7 +685,9 @@ def run_shard(a):
     if added:
         print(json.dumps({"added_for_mediation_cells": added}), flush=True)
     band = [int(x) for x in a.band.split(",")]
-    df, orders = read_pool(a.pools, a.length, a.half)
+    k_grid = [int(x) for x in a.k_grid.split(",")] if a.k_grid else [a.k]
+    r_star = a.r_star if (a.r_star is not None and a.r_star in k_grid) else k_grid[0]
+    df, orders = read_pool(a.pools, a.length, a.half, a.pool)
     read_tasks = (a.tasks.split(",") if a.tasks else sorted(BEST_RIVAL))
     out = a.out
     os.makedirs(os.path.join(out, "rec"), exist_ok=True)
@@ -710,20 +712,26 @@ def run_shard(a):
                 fit_items.append(_light(cap))
             if not fit_items:                                        # fall back: leave-one-out within read set
                 fit_items = []
+            I = c.R.m.config.intermediate_size
             for ri, idx in enumerate(read_idx):
                 t0 = time.time()
-                meta, cap = item_band_capture(c, df.loc[idx], band, want_grad=True)
+                meta, cap = item_band_capture(c, df.loc[idx], band, want_grad=True)   # capture ONCE (expensive)
                 use_fit = fit_items or [_light(_other(c, df, cn, idx, band))]
-                spec = fit_arms(use_fit, band, a.k, c.R.H, c.R.D, c.R.m.config.intermediate_size, hubs=set())
                 wrong = use_fit[0]["clean"]
-                rec = rec_item(c.R, _rst(c, cap, band), cap["full_cache"], cap["tail"], cap["n_q"], cap["a_ids"],
-                               cap["gate"], spec, cap["clean"], cap["ev"], cap["grad"], c.R.H, c.R.D,
-                               c.R.m.config.intermediate_size, wrong_clean=wrong, seed=idx)
-                meta["rec"], meta["k"] = rec, a.k
+                rec_by_k = {}                                                          # k-scan: refit+rescore per k
+                for k in k_grid:
+                    spec = fit_arms(use_fit, band, k, c.R.H, c.R.D, I, hubs=set())
+                    rec_by_k[str(k)] = rec_item(c.R, _rst(c, cap, band), cap["full_cache"], cap["tail"],
+                                                cap["n_q"], cap["a_ids"], cap["gate"], spec, cap["clean"],
+                                                cap["ev"], cap["grad"], c.R.H, c.R.D, I, wrong_clean=wrong, seed=idx)
+                meta["rec_by_k"] = rec_by_k
+                meta["rec"] = rec_by_k[str(r_star)]                                    # primary at r*
+                meta["k"], meta["r_star"], meta["k_grid"] = r_star, r_star, k_grid
                 meta["seconds"] = round(time.time() - t0, 1)
                 meta["item"] = int(idx)
                 _dump_atomic(meta, os.path.join(out, "rec", f"item_{idx}.json"))
-                print(json.dumps({"item": int(idx), "task": task, "k": a.k, "dNLL_ev": rec["dNLL_ev"],
+                rec = meta["rec"]
+                print(json.dumps({"item": int(idx), "task": task, "r_star": r_star, "dNLL_ev": rec["dNLL_ev"],
                                   "Rec_a": rec["a_heads"], "Rec_b": rec["b_neurons"], "Rec_d_pls": rec["d_pls"],
                                   "s": meta["seconds"]}), flush=True)
 
@@ -748,9 +756,10 @@ def _is_cn(c, row):
     return scr["context_necessary"]
 
 
-def read_pool(pool_dir, length, half):
+def read_pool(pool_dir, length, half, pool="G"):
     import pandas as pd
-    df = pd.read_parquet(os.path.join(pool_dir, f"G_{length}_{half}.parquet"))
+    fn = f"P_reserved_{length}.parquet" if pool == "P" else f"G_{length}_{half}.parquet"
+    df = pd.read_parquet(os.path.join(pool_dir, fn))
     orders = {}
     for task, g in df.groupby("task"):
         idx = np.array(sorted(g.index))
@@ -766,8 +775,10 @@ def build_argparser():
     ap.add_argument("--pools", default="/workspace/cshsi/pools")
     ap.add_argument("--length", type=int, default=4096)
     ap.add_argument("--half", default="A", choices=["A", "B"])
+    ap.add_argument("--pool", default="G", choices=["G", "P"], help="G_{len}_{half} or P_reserved_{len} (Phase-1)")
     ap.add_argument("--band", default="18,19,20,21", help="4 band layers (<=25), comma list")
     ap.add_argument("--k", type=int, default=32, help="matched rank (k scalars split over the 4 band layers)")
+    ap.add_argument("--k_grid", default="", help="comma k-scan, e.g. 16,32,64,128 (empty -> single --k)")
     ap.add_argument("--quota", type=int, default=1, help="context-necessary READ items per task")
     ap.add_argument("--fit_quota", type=int, default=2, help="disjoint FIT items per task")
     ap.add_argument("--tasks", default="", help="read tasks (default: the residual cells)")
