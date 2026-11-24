@@ -1941,3 +1941,22 @@ should sanity-check this pattern (flagged in gates.yaml G1b refinement notes).
 **Phase 0 gate status:** G0 PASS; pools built/hashed; G1 FAIL (numerics; alternative=exact knockouts);
 G2 decided (option b, community arm dropped); G1b PASS. Oracle certified. Remaining Phase 0: G3b (relay
 split), G4-residual pilot + Step 0, G3 pilot (decisive), then the decision meeting.
+
+## 2026-11-24 — G4-residual LEAN pilot (Axis 1): residual exists for QA + aggregation, not for most needles
+
+Lean pilot (gates v2.5.1): budget 0.875, pool G half A, 20 items/task, question hidden. Best-rival
+residual (answer-token dNLL) vs fp16 floor 2.5e-4 (measured candidate; p99 of B1-TF single-pass-vs-tokenwise
+noise over 260 items = 2.1e-3, max 2.9e-3). Best rival per sub-task is usually kvzip/kvzip+/lukv_ea.
+Residuals (mean): cwe 0.162, qa_1 0.115, niah_multikey_2 0.025, niah_multivalue 0.023, fwe 0.022,
+niah_multiquery 0.020, qa_2 0.025; near/at floor: niah_single_3 0.0007, niah_single_2 -0.002,
+niah_multikey_1 -0.008, vt -0.002. So AGGREGATION (cwe/fwe) and QA keep a clear residual; most single-key
+NEEDLES are solved by the strong rivals (residual ~floor) -> matches the 'rivals suffice for needles' prior.
+rivals_verdict: 12 cells' residual CI-upper exceeds the floor. NOTE: the per-cell 'exceeds_floor' flag uses
+the mean, so vt (negative) is the only False; the hi95 rule is what counts and some near-zero needles have
+hi95 just over the tiny 2.5e-4 floor -- the floor may be too low (G1b-noise p99 is 2.1e-3); flag for the
+confirmatory run. step0_verdict: VOID (positive control failed; first-order search did not beat LU-KV+EA
+on every item -- weak for aggregation, as the smoke showed; a coverage-based search is needed, deferred).
+
+Phase 0 status: G0 PASS; pools; G1 FAIL(numerics); G1b PASS; G2 option-b; G3b VALID; G4-residual pilot done
+(residual in QA+aggregation). Remaining: the G3 pilot (decisive neuron test). The residual that G3 can
+analyse lives mainly in aggregation (cwe/fwe) and QA, NOT in needles.
