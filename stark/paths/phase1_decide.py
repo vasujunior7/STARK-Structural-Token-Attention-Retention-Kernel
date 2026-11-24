@@ -140,6 +140,8 @@ def main():
     for (band, strat), items in cells.items():
         results[f"{band}|{strat}"] = {"n": len(items), "by_k": {}}
         for k in kgrid:
+            if not all(str(k) in it["rec_by_k"] for it in items):   # cell didn't compute this k (secondary bands = r* only)
+                continue
             c = cell_decide(items, k, a.delta, a.recovery_floor, winsor, a.B, a.seed)
             results[f"{band}|{strat}"]["by_k"][str(k)] = c
             if k == a.r_star:

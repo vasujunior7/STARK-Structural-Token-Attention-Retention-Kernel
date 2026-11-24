@@ -2045,3 +2045,39 @@ IMPLICATION for owner values (data-informed, to sign before Phase-1 on pool P): 
 winsorise; recovery_floor ~0.10 (nulls ~0); delta 0.05; nulls = rand_neu/rand_rot (NOT wrong_context, too
 variable); n_max ~30/stratum (feasible: the clean cell needs <15/arm). Decisive test is FEASIBLE and currently
 leans AGAINST Axis-2 in the measurable stratum. No verdict yet; Phase-1 on held-out pool P decides.
+
+## 2026-11-25 — G3_mediation PHASE-1 DECISIVE on pool P (gates v2.5.2; the verdict)
+
+Signed design run on HELD-OUT pool P (P_reserved_4096): strata aggregation(cwe,fwe)+qa(qa_1,qa_2), bands
+2-5/10-13/18-21, n=15/task (60 items/band), fit 6/task, pooled dNLL-weighted Rec + item floor 0.05 +
+winsorise [-0.5,1.5], decision at r*=32, k-scan {16,32,64,128} in the primary band. results/g3_phase1,
+verdict results/g3_phase1/g3_phase1_verdict.json (stark.paths.phase1_decide). Nulls clean: rand_neu 0.0004
+[-0.001,0.002], rand_rot 0.0001 [-0.001,0.001] (instrument sound).
+
+HEADLINE VERDICT (primary cell aggregation@18-21, r*=32): **INCONCLUSIVE (not recovered in these bands)** —
+per the pre-registered rule, no arm's 95% CI lower bound clears recovery_floor 0.10: heads 0.128 [0.089,0.168]
+(lo 0.089 < 0.10, just misses), neurons 0.122 [0.097,0.145], pls 0.109; neurons do NOT beat heads at k=32
+(b-a lo -0.045). The pilot's 'heads suffice' (heads 0.24 on pool-G half A) did NOT replicate on held-out P
+(heads 0.128) — the pilot was optimistic (small n). ALL six cells are inconclusive at r*=32. QA@18-21 shows
+~no recovery (heads 0.043, neurons -0.02).
+
+K-SCAN (SECONDARY, pre-registered + disclosed) — the real structure, primary cell aggregation@18-21:
+  k=16  heads 0.123  neu 0.096  (b-a lo -0.063)
+  k=32  heads 0.128  neu 0.122  (b-a lo -0.045)   <- r* (decision point): inconclusive
+  k=64  heads 0.143  neu 0.176  (b-a lo -0.021, p 0.11)
+  k=128 heads 0.153  neu 0.236 [0.198,0.266]  (b-a lo +0.026, p 0.0018)  <- neurons SIGNIFICANTLY beat heads
+Heads plateau ~0.15; neurons grow with rank and at k=128 significantly exceed heads AND clear the 0.10 floor.
+ceiling(all-neurons) 0.319 [0.264] (MLP collectively carries ~0.32; heads cap ~0.15). So the recoverable
+residual is RANK-DEPENDENT: neurons carry residual BEYOND heads, but are less rank-efficient (need k>=64-128).
+
+INTEGRITY: r*=32 was signed BEFORE the run (council default, disclosed), giving INCONCLUSIVE. Had r*=128 been
+chosen, the same data would read 'neurons beyond heads'. Pre-registration is exactly why the headline is the
+inconclusive r*=32 result, NOT a cherry-picked r*=128 claim. The k-dependence is a disclosed, pre-registered
+SECONDARY observation (hypothesis-generating: MLP neurons mediate the KV-eviction residual beyond heads at
+higher rank), not the decision. This is a clean negative-at-r* with a nuanced rank story — reportable as-is.
+
+Phase-0/1 COMPLETE: G0 PASS, G1 FAIL(numerics->exact), G1b PASS, G2 option-b, G3b VALID, G4-residual
+(residual in QA+aggregation), G3 pilot (instrument valid, 5/5 organisms), G3 Phase-1 pool P = INCONCLUSIVE at
+r*=32 with a disclosed rank-dependent neuron effect (k=128 neurons>heads, p 0.002). Next: decision meeting /
+venue framing (lead with: heads are rank-efficient, neurons mediate beyond heads only at high rank; the
+training-free residual is modest and lives in late-layer aggregation).
