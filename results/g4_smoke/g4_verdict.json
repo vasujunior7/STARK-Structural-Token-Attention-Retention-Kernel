@@ -1,0 +1,340 @@
+{
+ "gate": "G4_residual",
+ "gates_yaml_version": "2.5.0",
+ "spec": "S5 \u00a72.3b",
+ "mode": "smoke",
+ "venue_trigger_signed": null,
+ "rivals_verdict": "PILOT COMPLETE: 4 sub-task x budget cell(s) have a best-rival residual whose 95% CI upper bound exceeds the floor",
+ "step0_verdict": "VOID (positive control failed: the search did not recover at least as much as LU-KV+EA at the same budget on every item; gates.yaml step0.positive_control)",
+ "rivals": {
+  "gate": "G4_residual (Axis 1 pilot)",
+  "gates_yaml_version": "2.5.0",
+  "spec": "S5 \u00a72.3b",
+  "n_items_read": 3,
+  "n_items_select": 3,
+  "read_half": "A",
+  "select_half": "A",
+  "kvpress_commit": "6cf5e324be90ea9cedce66e843699b6dc655c0bd",
+  "arms": {
+   "rivals": [
+    "ea_uniform",
+    "lukv_ea",
+    "kvzip",
+    "kvzip_plus"
+   ],
+   "anchor": "adakv_ea_anchor"
+  },
+  "owner_values": {
+   "best_rival_rule": "dNLL_mean",
+   "residual_endpoint": "dNLL",
+   "fp16_floor": 0.001,
+   "match_fraction": false
+  },
+  "owner_values_missing": [],
+  "comparability_realised_fractions": {
+   "0.75": {
+    "ea_uniform": {
+     "keep_frac_mean": 0.24988918006420135,
+     "removed_mean": 0.7501108199357986
+    },
+    "lukv_ea": {
+     "keep_frac_mean": 0.24999850988388062,
+     "removed_mean": 0.7500014901161194
+    },
+    "kvzip": {
+     "keep_frac_mean": 0.25,
+     "removed_mean": 0.75
+    },
+    "kvzip_plus": {
+     "keep_frac_mean": 0.25,
+     "removed_mean": 0.75
+    },
+    "adakv_ea_anchor": {
+     "keep_frac_mean": 0.24988918006420135,
+     "removed_mean": 0.7501108199357986
+    },
+    "max_keep_frac_spread": 0.00011081993579864502
+   },
+   "0.875": {
+    "ea_uniform": {
+     "keep_frac_mean": 0.1248490959405899,
+     "removed_mean": 0.8751509040594101
+    },
+    "lukv_ea": {
+     "keep_frac_mean": 0.12000059584776561,
+     "removed_mean": 0.8799994041522344
+    },
+    "kvzip": {
+     "keep_frac_mean": 0.125,
+     "removed_mean": 0.875
+    },
+    "kvzip_plus": {
+     "keep_frac_mean": 0.125,
+     "removed_mean": 0.875
+    },
+    "adakv_ea_anchor": {
+     "keep_frac_mean": 0.1248490959405899,
+     "removed_mean": 0.8751509040594101
+    },
+    "max_keep_frac_spread": 0.004999404152234391
+   }
+  },
+  "anchor_vs_ea_uniform": {
+   "0.75": {
+    "ea_uniform": {
+     "keep_frac_mean": 0.24988918006420135,
+     "removed_mean": 0.7501108199357986
+    },
+    "adakv_ea_anchor": {
+     "keep_frac_mean": 0.24988918006420135,
+     "removed_mean": 0.7501108199357986
+    },
+    "note": "different scorer epsilon (2e-2 vs 1e-2) AND allocation (uniform pruning vs AdaKV masking)"
+   },
+   "0.875": {
+    "ea_uniform": {
+     "keep_frac_mean": 0.1248490959405899,
+     "removed_mean": 0.8751509040594101
+    },
+    "adakv_ea_anchor": {
+     "keep_frac_mean": 0.1248490959405899,
+     "removed_mean": 0.8751509040594101
+    },
+    "note": "different scorer epsilon (2e-2 vs 1e-2) AND allocation (uniform pruning vs AdaKV masking)"
+   }
+  },
+  "fp16_floor_candidates_dNLL": {
+   "n": 3,
+   "max": 0.0002548098564147949,
+   "p99": 0.00025434494018554686,
+   "median": 0.00023156404495239258
+  },
+  "residual_table": {
+   "aggregation": {
+    "cwe": {
+     "0.75": {
+      "best_rival": "kvzip_plus",
+      "select_damage_by_arm": {
+       "ea_uniform": 0.66583251953125,
+       "lukv_ea": 0.06652197241783142,
+       "kvzip": 0.05415467917919159,
+       "kvzip_plus": 0.05042727291584015
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       0.05042727291584015,
+       0.05042727291584015,
+       0.05042727291584015,
+       1
+      ],
+      "fp16_floor": 0.001,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     },
+     "0.875": {
+      "best_rival": "kvzip_plus",
+      "select_damage_by_arm": {
+       "ea_uniform": 1.05501127243042,
+       "lukv_ea": 0.3706784248352051,
+       "kvzip": 0.3444401025772095,
+       "kvzip_plus": 0.1927870810031891
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       0.1927870810031891,
+       0.1927870810031891,
+       0.1927870810031891,
+       1
+      ],
+      "fp16_floor": 0.001,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    }
+   },
+   "niah": {
+    "niah_single_3": {
+     "0.75": {
+      "best_rival": "kvzip_plus",
+      "select_damage_by_arm": {
+       "ea_uniform": 0.5167630054056644,
+       "lukv_ea": 0.022238411009311676,
+       "kvzip": 0.0013296343386173248,
+       "kvzip_plus": -0.0024834182113409042
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       -0.0024834182113409042,
+       -0.0024834182113409042,
+       -0.0024834182113409042,
+       1
+      ],
+      "fp16_floor": 0.001,
+      "residual_exceeds_floor (hi95 > floor)": false,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     },
+     "0.875": {
+      "best_rival": "kvzip_plus",
+      "select_damage_by_arm": {
+       "ea_uniform": 1.741676602512598,
+       "lukv_ea": 0.06261641904711723,
+       "kvzip": -0.0012266077101230621,
+       "kvzip_plus": -0.0027587134391069412
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       -0.0027587134391069412,
+       -0.0027587134391069412,
+       -0.0027587134391069412,
+       1
+      ],
+      "fp16_floor": 0.001,
+      "residual_exceeds_floor (hi95 > floor)": false,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    }
+   },
+   "qa": {
+    "qa_1": {
+     "0.75": {
+      "best_rival": "lukv_ea",
+      "select_damage_by_arm": {
+       "ea_uniform": 0.9275120794773102,
+       "lukv_ea": 0.025745511054992676,
+       "kvzip": 0.02850082516670227,
+       "kvzip_plus": 0.059437185525894165
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       0.025745511054992676,
+       0.025745511054992676,
+       0.025745511054992676,
+       1
+      ],
+      "fp16_floor": 0.001,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     },
+     "0.875": {
+      "best_rival": "lukv_ea",
+      "select_damage_by_arm": {
+       "ea_uniform": 1.0913532078266144,
+       "lukv_ea": 0.17817723751068115,
+       "kvzip": 0.20579728484153748,
+       "kvzip_plus": 0.21378657221794128
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       0.17817723751068115,
+       0.17817723751068115,
+       0.17817723751068115,
+       1
+      ],
+      "fp16_floor": 0.001,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    }
+   }
+  },
+  "n_cells_residual_exceeds_floor": 4,
+  "pre_declared_move_note": "if NO cell's residual exceeds the floor -> pre-declared move (0.9375 or 16k/LooGLE; gates.yaml G4_residual.pre_declared_move / move_order, owner)",
+  "G4_residual_verdict": "PILOT COMPLETE: 4 sub-task x budget cell(s) have a best-rival residual whose 95% CI upper bound exceeds the floor"
+ },
+ "step0": {
+  "gate": "G4_residual.step0",
+  "gates_yaml_version": "2.5.0",
+  "spec": "S5 \u00a72.3b",
+  "n_items": 3,
+  "read_half": "A",
+  "kvpress_commit": "6cf5e324be90ea9cedce66e843699b6dc655c0bd",
+  "owner_values": {
+   "search_procedure": "firstorder_refine",
+   "recoverable_share": 0.9,
+   "floor_guard": 0.001,
+   "control_tol": 0.0001
+  },
+  "owner_values_missing": [],
+  "cpu_toy_validation": {
+   "all_correct": true,
+   "detail": {
+    "K": 3,
+    "needed_budget": 6,
+    "D_sinks": 5.973499166847398,
+    "D_search_recoverable": -0.0010420994165181371,
+    "rec_recoverable": 1.000174453764437,
+    "D_search_budget_limited": 5.955443271086446,
+    "rec_budget_limited": 0.0030226664902140415,
+    "D_blind_at_full_budget": 5.109481284275072,
+    "checks": {
+     "recoverable (rec >= 0.9)": true,
+     "budget_limited (rec <= 0.5)": true,
+     "blind_search_loses (D_blind > D_recoverable)": true
+    }
+   }
+  },
+  "positive_control": {
+   "procedure": "firstorder_refine",
+   "n_items": 3,
+   "n_control_pass": 2,
+   "all_items_pass": false,
+   "planted_faults": {
+    "random_blind": {
+     "n_items_fault_loses_control": 3,
+     "n_items": 3
+    },
+    "antifirstorder": {
+     "n_items_fault_loses_control": 3,
+     "n_items": 3
+    }
+   }
+  },
+  "classification": {
+   "aggregation": {
+    "cwe": [
+     {
+      "item": 141,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.13923631865440278,
+      "D_arm": 1.0549795925617218,
+      "D_search": 0.9080881178379059,
+      "D_lukv": 0.3714773952960968,
+      "planted": false
+     }
+    ]
+   },
+   "niah": {
+    "niah_single_3": [
+     {
+      "item": 2391,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9833794346845249,
+      "D_arm": 1.741282444447279,
+      "D_search": 0.028941098600625992,
+      "D_lukv": 0.06260471418499947,
+      "planted": false
+     }
+    ]
+   },
+   "qa": {
+    "qa_1": [
+     {
+      "item": 2641,
+      "class": "recoverable",
+      "rec_vs_arm": 1.206430754474697,
+      "D_arm": 1.0927319824695587,
+      "D_search": -0.22557348757982254,
+      "D_lukv": 0.17873215675354004,
+      "planted": false
+     }
+    ]
+   }
+  },
+  "n_recoverable": 2,
+  "n_budget_limited": 1,
+  "step0_verdict": "VOID (positive control failed: the search did not recover at least as much as LU-KV+EA at the same budget on every item; gates.yaml step0.positive_control)"
+ },
+ "owner_values_missing": [
+  "venue_trigger_signed"
+ ]
+}
