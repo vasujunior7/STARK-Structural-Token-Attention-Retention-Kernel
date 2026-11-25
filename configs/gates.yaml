@@ -28,7 +28,7 @@
 # flagged commit that states the change, the reason, and that it was made before the affected
 # result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
 
-version: "2.5.4"
+version: "2.5.5"
 status: draft-unconfirmed
 supersedes: "version 2.4.1, commit 7ceba72 (v2.4: da177da) (v2.3: a29693c; v2.2: 67d4c25; v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
 model: meta-llama/Llama-3.1-8B-Instruct
@@ -291,6 +291,14 @@ gates:
         test: "IDENTICAL pre-registered H1/H2 as above, band 18-21, pool P aggregation (cwe+fwe), same estimand (pooled Rec, floor 0.05, winsor [-0.5,1.5]), k-scan {16,32,64,128}"
         best_rival_keepset: "reused from the Llama G4 best-rival map (fixed strong press per task); we measure mediation of the residual under that fixed eviction, not re-derive the best rival on Mistral (disclosed)"
         expectation: "If the high-rank neuron mediation is a general property, H1/H2 confirm on Mistral too. Stated BEFORE the Mistral run."
+      third_model_replication_2026_11_25:  # PRE-REGISTERED generality test BEFORE the Yi data (FLAGGED). Breaks the
+                                           # 1-1 Llama/Mistral tie. Yi is a DIFFERENT vendor/pretraining (01.AI),
+                                           # standard llama architecture -> oracle-compatible; group 8 exercises the
+                                           # group-generic oracle. OLMo-2 (reordered-norm) and Llama-3.2 (gated) were
+                                           # ruled out; Qwen2.5 aborted (fp16 NaN). fp16 verified FIRST this time.
+        model: "01-ai/Yi-1.5-6B-Chat (model_type llama, 32 layers, GQA group 8, no sliding window, no qk-norm; bf16-native but fp16-STABLE here). Oracle re-validated: anchor KL 1.3e-5, replay-vs-naive 2.4e-3 <= tau 2.5e-3 (stark.oracle.check_model -> results/yi/oracle_check.json)"
+        test: "IDENTICAL pre-registered H1/H2, band 18-21, pool-P aggregation (cwe+fwe), same estimand, Llama best-rival keep-set reused (fwe -> kvzip_plus substitute, as for Mistral)"
+        reads: "If Yi CONFIRMS -> Mistral is the outlier (2 confirm vs 1); if Yi NOT CONFIRMED -> Llama is the outlier. Either way the tie breaks. Stated BEFORE the Yi run."
 
   G3_concentration_secondary:           # was G3_concentration (the v1 G3 decision); now SECONDARY
     test: >
