@@ -108,3 +108,18 @@ def test_graph_eviction_end_to_end():
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+def test_betweenness_uses_attention_as_closeness():
+    """A strong two-hop path 0-1-2 should make node 1 central; with the old weight-as-distance
+    behaviour the weak direct edge 0-2 is 'shorter' and node 1 gets no betweenness."""
+    from memory.centrality import CentralityComputer
+    from memory.token_graph import TokenGraph
+    g = TokenGraph(chunk_size=1, edge_threshold=0.0)
+    g.G.add_nodes_from([0, 1, 2])
+    g.G.add_edge(0, 1, weight=0.9)
+    g.G.add_edge(1, 2, weight=0.9)
+    g.G.add_edge(0, 2, weight=0.01)
+    cc = CentralityComputer()
+    assert cc.compute_betweenness(g)[1] > 0
+    assert cc.compute_betweenness(g, legacy_weight_as_distance=True)[1] == 0
