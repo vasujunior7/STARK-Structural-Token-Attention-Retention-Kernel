@@ -78,7 +78,7 @@ no graph); negative is better. Full tables: `results/summary_kv_hotpotqa_b0.5.md
 | subkv_t001 | 0.552 | 0.499 | +0.107 [-0.073, +0.319] | +0.271 [-0.101, +0.652] |
 | subkv_t001_nonatomic | 0.577 | 0.485 | +0.062 [-0.068, +0.217] | +0.279 [-0.136, +0.717] |
 | subkv_t001_mean | 0.580 | 0.494 | +0.086 [-0.081, +0.282] | +0.179 [-0.172, +0.549] |
-| graph_t001 | 0.586 | 0.539 | +0.242 [+0.039, +0.481] | +0.361 [+0.020, +0.721] |
+| graph_t001 (legacy betweenness, see section 8) | 0.586 | 0.539 | +0.242 [+0.039, +0.481] | +0.361 [+0.020, +0.721] |
 | random | 0.530 | 0.000 | +0.355 [+0.143, +0.586] | +7.634 [+6.542, +8.690] |
 
 Paired F1 differences (bootstrap 95% CI):
@@ -131,7 +131,46 @@ harness (KVPress, RULER, Llama-3.1-8B) is the obvious next step.
   to configured policies; SnapKV gains its pooling step as an option.
 - LongBench download extracts only the requested tasks.
 
-## 7. Reproduce
+## 7. Running the v1 policies in a KVPress harness
+
+`eviction/kvpress_presses.py` provides `SubKVPress` and `GraphEvictionPress` (KVPress `ScorerPress`
+subclasses) and `register_v1_presses(registry)`, for handbook item E3.8 ("SubKV and GraphEviction
+ported and run once in the new harness").
+
+- Each layer chooses its own kept set from its own head-averaged attention, and that set is shared by
+  the layer's KV heads.
+- Under SDPA / FlashAttention, where no weights are returned, attention is rebuilt from the layer's
+  queries and the cached post-RoPE keys in query blocks. With eager attention the returned weights
+  are used directly.
+- The policy picks exactly `n_kept` tokens, and the scores are built so that KVPress's own top-k keeps
+  exactly that set.
+
+`tests/test_kvpress_presses.py` checks this on a tiny random Llama under both eager and SDPA. The
+rebuilt attention matches eager weights to 1e-5, and every layer's compressed cache holds exactly the
+policy's kept set. Rebuilding attention costs one S x S float32 map per layer (64 MB at 4k, about
+1 GB at 16k). It was tested with kvpress 0.5.5 and transformers 4.57.
+
+Suggested registry entries: `subkv` (published settings), `subkv_q90` (top 10% of chunk pairs as
+edges, so the graph is not empty), `subkv_q90_obs` (question-aware episode scores; under
+question-hidden eviction the observation window is the end of the context), `graph_eviction` and
+`graph_eviction_q90`.
+
+## 8. GraphEviction betweenness fix
+
+`networkx.betweenness_centrality(weight=...)` treats the weight as a path length. GraphEviction
+passed attention strengths there, so strongly attending chunks were the *farthest* apart. Paths now
+use distance = 1 / attention (`memory/centrality.py`), and there is a test with a strong two-hop path
+that only the fixed version detects. `legacy_weight_as_distance=True` (registry name
+`graph_t001_legacy`) reproduces the old behaviour. The `graph_t001` rows in section 3 and in
+`results/kv_hotpotqa_*.jsonl` were produced before this fix. At the published tau = 0.02 the graph
+has no edges, so `graph` results are unaffected. Approximate betweenness (more than 100 chunks) now
+uses a fixed seed.
+
+New options for follow-up runs: `edge_quantile` (a length-relative edge threshold) on both graph
+builders, and `node_score="obs"` on SubKV (question-aware episode scores). Registry names:
+`subkv_q90`, `subkv_q90_obs`, `subkv_q90_obs_nonatomic` and `graph_q90`.
+
+## 9. Reproduce
 
 ```powershell
 .\.venv\Scripts\Activate.ps1; $env:PYTHONPATH='.'; $env:HF_HUB_OFFLINE='1'

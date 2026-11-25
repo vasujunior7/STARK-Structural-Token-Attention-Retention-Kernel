@@ -25,7 +25,11 @@ class GraphEviction(EvictionPolicy):
         recent_window: int = 32,
         chunk_size: int = 64,
         edge_threshold: float = 0.05,
+        edge_quantile: Optional[float] = None,
+        legacy_weight_as_distance: bool = False,
     ):
+        self.edge_quantile = edge_quantile
+        self.legacy_weight_as_distance = legacy_weight_as_distance
         self.alpha = alpha
         self.beta = beta
         self.recent_window = recent_window
@@ -59,7 +63,8 @@ class GraphEviction(EvictionPolicy):
         # ── Step 1: Build token graph ───────────────────────────
         graph = TokenGraph(
             chunk_size=self.chunk_size,
-            edge_threshold=self.edge_threshold
+            edge_threshold=self.edge_threshold,
+            edge_quantile=self.edge_quantile,
         )
         try:
             graph.build(attn_matrix)
@@ -71,7 +76,8 @@ class GraphEviction(EvictionPolicy):
             )
         
         # ── Step 2: Compute centrality ──────────────────────────
-        centrality = self.centrality_computer.compute_betweenness(graph)
+        centrality = self.centrality_computer.compute_betweenness(
+            graph, legacy_weight_as_distance=self.legacy_weight_as_distance)
         
         hybrid_scores = self.centrality_computer.compute_hybrid_importance(
             graph, centrality, alpha=self.alpha, beta=self.beta

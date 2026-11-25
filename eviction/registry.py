@@ -17,8 +17,11 @@ CONTROL_POLICIES = ["random", "snapkv_pool", "chunk_global", "chunk_obs"]
 ABLATION_POLICIES = ["subkv_nonatomic", "subkv_mean"]
 # At the original tau=0.02 the chunk graph is empty for ~2k-token prompts (an edge needs 64% of a
 # chunk's attention on ONE other chunk), so SubKV == chunk_global. tau=0.001 gives a real graph.
-LIVE_GRAPH_POLICIES = ["subkv_t001", "subkv_t001_nonatomic", "subkv_t001_mean", "graph_t001"]
-ALL_POLICIES = ORIGINAL_POLICIES + CONTROL_POLICIES + ABLATION_POLICIES + LIVE_GRAPH_POLICIES
+LIVE_GRAPH_POLICIES = ["subkv_t001", "subkv_t001_nonatomic", "subkv_t001_mean", "graph_t001", "graph_t001_legacy"]
+# Length-relative threshold (top 10% of chunk pairs become edges) and question-aware episode scores.
+ADAPTIVE_POLICIES = ["subkv_q90", "subkv_q90_obs", "subkv_q90_obs_nonatomic", "graph_q90"]
+ALL_POLICIES = (ORIGINAL_POLICIES + CONTROL_POLICIES + ABLATION_POLICIES + LIVE_GRAPH_POLICIES
+                + ADAPTIVE_POLICIES)
 
 
 def make_policy(name: str, window: int = 32, chunk_size: int = 32) -> Optional[EvictionPolicy]:
@@ -52,8 +55,21 @@ def make_policy(name: str, window: int = 32, chunk_size: int = 32) -> Optional[E
         return SubKVEviction(recent_window=window, chunk_size=chunk_size, edge_threshold=0.001, atomic=False)
     if name == "subkv_t001_mean":
         return SubKVEviction(recent_window=window, chunk_size=chunk_size, edge_threshold=0.001, episode_score="mean")
-    if name == "graph_t001":
+    if name == "graph_t001":  # betweenness with distance = 1 / attention (fixed)
         return GraphEviction(alpha=0.4, beta=0.6, recent_window=window, chunk_size=chunk_size, edge_threshold=0.001)
+    if name == "graph_t001_legacy":  # original weight-as-distance betweenness (results committed 2026-11-23)
+        return GraphEviction(alpha=0.4, beta=0.6, recent_window=window, chunk_size=chunk_size, edge_threshold=0.001,
+                             legacy_weight_as_distance=True)
+    if name == "subkv_q90":
+        return SubKVEviction(recent_window=window, chunk_size=chunk_size, edge_quantile=0.9)
+    if name == "subkv_q90_obs":
+        return SubKVEviction(recent_window=window, chunk_size=chunk_size, edge_quantile=0.9,
+                             node_score="obs", obs_window=window)
+    if name == "subkv_q90_obs_nonatomic":
+        return SubKVEviction(recent_window=window, chunk_size=chunk_size, edge_quantile=0.9,
+                             node_score="obs", obs_window=window, atomic=False)
+    if name == "graph_q90":
+        return GraphEviction(alpha=0.4, beta=0.6, recent_window=window, chunk_size=chunk_size, edge_quantile=0.9)
     raise ValueError(f"Unknown policy: {name}. Choose from {ALL_POLICIES}")
 
 
