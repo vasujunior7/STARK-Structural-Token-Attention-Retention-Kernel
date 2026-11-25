@@ -35,9 +35,11 @@ class TokenGraph:
         self, 
         chunk_size: int = 64,
         edge_threshold: float = 0.05,
+        edge_quantile: Optional[float] = None,
     ):
         self.chunk_size = chunk_size
         self.edge_threshold = edge_threshold
+        self.edge_quantile = edge_quantile  # see subkv.graph.resolve_edge_threshold
         
         self.G = nx.DiGraph()
         self.nodes: Dict[int, GraphNode] = {}
@@ -97,12 +99,15 @@ class TokenGraph:
             )
         
         # ── Step 4: Create edges ────────────────────────────────
+        from subkv.graph import resolve_edge_threshold
+        threshold = resolve_edge_threshold(chunk_attn, self.edge_threshold, self.edge_quantile)
+        self.threshold_used = threshold
         for i in range(n_full_chunks):
             for j in range(n_full_chunks):
                 if i == j:
                     continue
                 weight = chunk_attn[i, j].item()
-                if weight > self.edge_threshold:
+                if weight > threshold:
                     self.G.add_edge(i, j, weight=weight)
         
         self._built = True
