@@ -87,19 +87,38 @@ def main():
     # (the residual is not recoverable in this band), NEVER 'not confirmed' (which wrongly implies heads win).
     ceil_all = pooled_ci(arm(a.k_hi, "ceiling_all_neurons"))
     hv = arm(a.k_hi, "ceiling_full_attn")
-    ceil_head = pooled_ci(hv) if not np.all(np.isnan(hv)) else (None, None, None)   # HEAD ceiling (may be absent in old files)
-    evaluable = bool(n >= a.min_items and ceil_all[1] >= a.recovery_floor)
+    ceil_head = pooled_ci(hv) if not np.all(np.isnan(hv)) else (None, None, None)   # HEAD ceiling (full attn rank)
+    # EVALUABILITY: the residual is recoverable here if EITHER family's ceiling clears the floor (head-carried
+    # OR neuron-carried). Checking only the all-neuron ceiling (old bug) misses head-carried residuals.
+    head_lo = ceil_head[1] if ceil_head[0] is not None else -9.0
+    best_ceil_lo = max(ceil_all[1], head_lo)
+    evaluable = bool(n >= a.min_items and best_ceil_lo >= a.recovery_floor)
+    # CARRIER: which family's ceiling carries the residual (non-overlapping 95% CIs). This is the cleaner,
+    # capacity-level signal; the matched-rank arm contrast (H1) is secondary.
+    carrier = None
+    if ceil_head[0] is not None:
+        if ceil_all[1] > ceil_head[2]:
+            carrier = "neurons"
+        elif ceil_head[1] > ceil_all[2]:
+            carrier = "heads"
+        else:
+            carrier = "ambiguous"
 
     H1 = bool(evaluable and (ba_hi_lo > 0) and (b_hi_ci[1] >= a.recovery_floor) and nulls_clean)
     H2 = bool(gap_lo > 0)
     if not evaluable:
-        verdict = ("UNEVALUABLE in this band (n=%d, all-neuron ceiling 95%%lo=%.3f vs floor %.2f): the residual "
-                   "is not sparsely recoverable here -- no head/neuron claim" % (n, ceil_all[1], a.recovery_floor))
-    elif H1:
-        verdict = "CONFIRMED: MLP neurons mediate the residual beyond heads at high rank (k=%d)" % a.k_hi
+        verdict = ("UNEVALUABLE in this band (n=%d, best ceiling 95%%lo=%.3f vs floor %.2f): the residual is not "
+                   "recoverable by heads OR neurons here" % (n, best_ceil_lo, a.recovery_floor))
+    elif carrier == "heads":
+        verdict = ("HEAD-MEDIATED: the residual is carried by ATTENTION HEADS (head ceiling %.2f vs all-neuron "
+                   "%.2f, non-overlapping); MLP neurons do NOT mediate it" % (ceil_head[0], ceil_all[0]))
+    elif carrier == "neurons":
+        verdict = ("NEURON-MEDIATED: the residual is carried by MLP NEURONS (all-neuron ceiling %.2f vs head %.2f, "
+                   "non-overlapping); heads cannot recover it even at full rank%s" % (ceil_all[0], ceil_head[0],
+                   " (and neurons beat heads at matched rank k=%d)" % a.k_hi if H1 else ""))
     else:
-        verdict = ("NOT CONFIRMED (evaluable band, but neurons do not beat heads past the floor): heads suffice "
-                   "or the residual is diffuse")
+        verdict = ("AMBIGUOUS/MIXED: head and all-neuron ceilings overlap -- no clean carrier (head %.2f, "
+                   "all-neuron %.2f)" % ((ceil_head[0] or 0), ceil_all[0]))
     out = {"gate": "G3_mediation phase2_curve_claim", "gates_yaml_version": "2.5.3",
            "cell": f"{a.band}|{a.stratum}", "n_items": n,
            "H1_primary": {"b_minus_a@k%d" % a.k_hi: {"point": round(ba_hi_pt, 4), "lo": round(ba_hi_lo, 4),
@@ -111,7 +130,7 @@ def main():
                                     "random_rotated": [round(x, 4) for x in rr], "clean": nulls_clean},
                           "ceiling_all_neurons": [round(x, 4) for x in ceil_all],
                           "ceiling_full_attn_HEAD": ([round(x, 4) for x in ceil_head] if ceil_head[0] is not None else None),
-                          "evaluable": evaluable, "pass": bool(H1)},
+                          "evaluable": evaluable, "carrier": carrier, "pass": bool(H1)},
            "H2_monotonicity": {"gap_k%d_minus_k%d" % (a.k_hi, a.k_lo): {"point": round(gap_pt, 4),
                                                                         "lo": round(gap_lo, 4)}, "pass": bool(H2)},
            "VERDICT": verdict, "monotone": bool(H2)}

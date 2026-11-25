@@ -2175,6 +2175,21 @@ the band was NOT the confound). But on the NATIVE pool the ceiling is only ~0.14
 pool) -> Mistral's recoverable residual is genuinely small, near the floor. Full Mistral v2 curve (band 18-21,
 native pool, n~20) running -> definitive fair verdict pending.
 
+### M1 RESULT: a clean DOUBLE DISSOCIATION (the head ceiling reveals it)
+Fair protocol (native pool, band 18-21 by the rule, kvzip_plus both, head ceiling, evaluability on BOTH
+ceilings). curve_decide 'carrier' = which family's ceiling carries the residual (non-overlapping 95% CIs):
+  LLAMA-3.1-8B (n=40): CARRIER = NEURONS. all-neuron ceiling 0.39 [0.37,0.42] vs HEAD ceiling 0.10 [0.06,0.14]
+    (non-overlapping). Heads CANNOT recover the residual even at full attn rank -> NEURON-MEDIATED.
+  MISTRAL-7B-v0.3 (n=20 cwe; fwe screening slow): CARRIER = HEADS. HEAD ceiling 0.71 [0.66,0.75] vs all-neuron
+    0.13 [0.09,0.17] (non-overlapping). Neurons cannot recover it -> HEAD-MEDIATED.
+Both EVALUABLE. The carrying mechanism FLIPS between models -> **a clean double dissociation: the training-free
+KV-eviction residual is carried by MLP NEURONS in Llama-3.1-8B and by ATTENTION HEADS in Mistral-7B-v0.3.**
+This is far stronger + cleaner than the earlier confused reading. The earlier RETRACTION of 'Mistral heads
+carry it' is itself corrected: with the head ceiling (0.71) it IS head-carried; the retraction was only because
+the sparse head arm (0.14) was ambiguous without the full-rank ceiling. Band 18-21 is Mistral's own best band
+(pilot), native pool (trunc=0) -> both confounds removed. curve_decide fix: evaluability on max(head,all-neuron)
+ceiling; 'carrier' verdict on non-overlapping ceilings. (Mistral fwe pending; cwe double-dissociation is clean.)
+
 ## 2026-11-25 — 3rd-model tie-breaker attempts: all blocked (documented)
 
 Goal: a 3rd model to break the 1-1 Llama(confirm)/Mistral(not) tie. Every candidate hit a REAL constraint:
