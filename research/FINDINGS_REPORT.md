@@ -164,10 +164,24 @@ committed pool-P rec files): pooled Rec ± 95% CI vs matched rank k, per arm, fo
 Llama panel shows neurons crossing above heads and PLS and clearing the floor by k=128; the Mistral panel shows
 all three arms bunched together with neurons never separating — the model-dependence at a glance.
 
-### 6.2 The conclusion: model-dependence `[ours]`
+### 6.2 A 3rd model to break the tie was attempted on four candidates — all blocked `[measured]`
+A 1–1 result (Llama confirm, Mistral not) cannot say which model is the rule. A 3rd model was pursued, fp16-
+checked first (the Qwen lesson). Every candidate hit a real, distinct constraint: **Qwen2.5-7B** NaNs in fp16 on
+the V100 (bf16-native); **OLMo-2-7B** has a reordered-norm + QK-norm architecture incompatible with the Llama-
+structured oracle; **Llama-3.2-3B** is gated (no access); **Yi-1.5-6B-Chat** passed the oracle (anchor 1.3e-5,
+group 8 — a third confirmation of oracle group-genericity) but found **0 context-necessary items**: its tokenizer
+inflates the Llama-tokenized 4096-token pool to ~5400 tokens, truncated back to 4096, which breaks the
+aggregation answer key. The compounding constraints — fp16-only V100, a Llama-architecture oracle, a *fixed
+Llama-tokenized* pool, and gating — leave essentially no clean independent 3rd model without re-tokenizing the
+pool and re-calibrating tasks/band/best-rivals per model (a per-model pipeline re-run). Documented limitation;
+the study rests on the two models that satisfy every constraint.
+
+### 6.3 The conclusion: model-dependence `[ours]`
 > **Whether attention heads or MLP neurons carry the training-free KV-eviction residual is model-dependent.**
 > On Llama-3.1-8B, MLP neurons mediate it beyond heads at high rank (pre-registered, held-out, p=0.002). On
 > Mistral-7B-v0.3, they do not — heads carry it. The mechanism is not a universal property of the architecture.
+> (A 3rd model to establish which is the rule vs the exception was blocked on four candidates by hardware/
+> oracle/tokenizer constraints — §6.2.)
 
 ## 7. Limitations and integrity ledger `[measured]`/`[ours]`
 
