@@ -410,7 +410,8 @@ def rec_item(R, rst: Restorer, cache, tail, n_q, a_ids, gate, spec, clean, ev, g
         oracle[li] = torch.topk(sc, min(kpl, I)).indices.tolist()
     out["ceiling_oracle_topk"] = rec_from_plan(_plan_neurons(spec, clean, oracle, band))
     out["ceiling_all_neurons"] = rec_from_plan(_plan_all_neurons(clean, band))
-    return out
+    out["ceiling_full_attn"] = rec_from_plan(_plan_full_attn(clean, band))   # HEAD ceiling: all heads at FULL
+    return out                                                               # rank (vs the rank-1-per-head arm)
 
 
 # ====================================================================== decision (pure; four branches)
@@ -679,7 +680,7 @@ def run_shard(a):
     disjoint half-A fit split). Smoke uses 1 read item/task + a small fit set; full uses the signed splits."""
     from stark.oracle import g1b
     from torch.nn.attention import SDPBackend, sdpa_kernel
-    ns = argparse.Namespace(tier=2, model=a.model, kvpress=a.kvpress)
+    ns = argparse.Namespace(tier=2, model=a.model, kvpress=a.kvpress, model_dtype=a.model_dtype)
     c = g1b.setup(ns)
     if a.rival_override:                                          # e.g. fwe=kvzip_plus_0.875/masked_nonuniform
         for kv in a.rival_override.split(","):                    # (lukv has no budget curve for non-Llama models)
@@ -796,6 +797,8 @@ def read_pool(pool_dir, length, half, pool="G"):
 def build_argparser():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="meta-llama/Llama-3.1-8B-Instruct")
+    ap.add_argument("--model_dtype", default="float16", choices=["float16", "bfloat16", "float32"],
+                    help="bf16/fp32 for bf16-native models that overflow fp16 (e.g. Qwen)")
     ap.add_argument("--kvpress", default="/workspace/cshsi/kvpress")
     ap.add_argument("--pools", default="/workspace/cshsi/pools")
     ap.add_argument("--length", type=int, default=4096)

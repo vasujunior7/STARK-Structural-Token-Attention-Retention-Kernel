@@ -378,7 +378,9 @@ def setup(a):
     c = Ctx()
     c.tier = a.tier
     c.model_id = TIER1_MODEL if a.tier == 1 else a.model
-    dtype = torch.float64 if a.tier == 1 else torch.float16
+    # tier-2 dtype: fp16 by default, but bf16/fp32 for bf16-native models that overflow fp16 (e.g. Qwen).
+    _dt = {"float16": torch.float16, "bfloat16": torch.bfloat16, "float32": torch.float32}
+    dtype = torch.float64 if a.tier == 1 else _dt.get(getattr(a, "model_dtype", None) or "float16", torch.float16)
     sa.use_gqa_in_sdpa = lambda *x, **k: False          # B0 A2 (as stark/harness/kvpress_eval.py)
     tf.ensure_harness_env()
     c.sdpa_selfcheck = None
