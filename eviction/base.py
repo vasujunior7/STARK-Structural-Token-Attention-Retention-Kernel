@@ -13,7 +13,8 @@ class EvictionPolicy(ABC):
         self,
         importance_scores: torch.Tensor,   # [seq_len] 
         budget: int,                        # how many tokens to keep
-        protected_indices: Optional[torch.Tensor] = None  # never evict these
+        protected_indices: Optional[torch.Tensor] = None,  # never evict these
+        attn_matrix: Optional[torch.Tensor] = None,        # [seq, seq] head-mean attention; ignored by score-only policies
     ) -> torch.Tensor:
         """Returns sorted tensor of token indices to KEEP."""
         pass

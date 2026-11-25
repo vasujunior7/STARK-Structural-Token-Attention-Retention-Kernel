@@ -12,7 +12,7 @@ from memory.centrality import CentralityComputer
 
 def main():
     print("Loading model for visualization...")
-    wrapper = ModelWrapper("Qwen/Qwen2.5-7B-Instruct", device="cuda:4")
+    wrapper = ModelWrapper("Qwen/Qwen2.5-7B-Instruct", device=None)
     
     text = "The quick brown fox jumps over the lazy dog. " * 8
     result = wrapper.forward(text)
@@ -21,8 +21,8 @@ def main():
     importance = result['importance']
     
     # Get attention weights from a middle layer
-    mid_layer = len(wrapper.attn_store.layer_data) // 2
-    attn_matrix = wrapper.attn_store.layer_data[mid_layer].weights[0].mean(0)
+    # only one layer is hooked; its key is the layer index, not len(layer_data)//2
+    attn_matrix = wrapper.hooked_attention()
     
     print("Building token graph...")
     graph = TokenGraph(chunk_size=8, edge_threshold=0.01)

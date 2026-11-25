@@ -153,7 +153,7 @@ def main():
     print(f"\nUsing {num_examples} built-in multi-hop QA examples")
     
     print("Loading model (Qwen/Qwen2.5-0.5B-Instruct on CUDA:4)...")
-    wrapper = ModelWrapper("Qwen/Qwen2.5-0.5B-Instruct", device="cuda:4")
+    wrapper = ModelWrapper("Qwen/Qwen2.5-0.5B-Instruct", device=None)
     
     # Use smaller chunk_size for gpt2 since sequences are shorter
     policies = {

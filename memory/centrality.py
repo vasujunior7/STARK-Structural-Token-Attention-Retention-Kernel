@@ -10,29 +10,43 @@ class CentralityComputer:
     """
     
     def compute_betweenness(
-        self, 
+        self,
         graph: TokenGraph,
         normalized: bool = True,
         k: Optional[int] = None,  # if set, use approximate (sample k nodes)
+        legacy_weight_as_distance: bool = False,
     ) -> Dict[int, float]:
         """
         Betweenness centrality: fraction of all-pairs shortest paths
         that pass through each node.
-        
+
         High betweenness = structural bridge = important to preserve.
-        
+
         k: number of pivot nodes for approximation.
            Use k = sqrt(num_nodes) for good speed/accuracy tradeoff.
+
+        networkx treats the `weight` argument as a path LENGTH. Edge weights here are attention
+        strengths, so passing them directly made strong-attention edges the *longest* paths, the
+        opposite of the intent. Paths now use distance = 1 / weight, so strongly attending chunks are
+        close. legacy_weight_as_distance=True restores the original behaviour for reproducibility.
         """
         if k is None and graph.G.number_of_nodes() > 100:
             import math
             k = max(10, int(math.sqrt(graph.G.number_of_nodes())))
-        
+
+        if legacy_weight_as_distance:
+            dist_attr = "weight"
+        else:
+            dist_attr = "distance"
+            for _, _, d in graph.G.edges(data=True):
+                d["distance"] = 1.0 / max(d["weight"], 1e-12)
+
         centrality = nx.betweenness_centrality(
             graph.G,
-            weight='weight',
+            weight=dist_attr,
             normalized=normalized,
             k=k,              # None = exact, int = approximate
+            seed=42 if k is not None else None,  # approximate mode samples pivots
         )
         
         # Update nodes in the graph object

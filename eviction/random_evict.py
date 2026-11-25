@@ -10,7 +10,8 @@ class RandomEviction(EvictionPolicy):
         self,
         importance_scores: torch.Tensor,
         budget: int,
-        protected_indices: Optional[torch.Tensor] = None
+        protected_indices: Optional[torch.Tensor] = None,
+        attn_matrix: Optional[torch.Tensor] = None,  # unused; accepted so every policy shares one signature
     ) -> torch.Tensor:
         seq_len = importance_scores.shape[0]
         if budget >= seq_len:

@@ -20,7 +20,31 @@ class SubKVEviction(EvictionPolicy):
         chunk_size: int = 64,
         edge_threshold: float = 0.05,
         resolution: float = 1.0,
+        atomic: bool = True,
+        episode_score: str = "sum",
+        edge_quantile: Optional[float] = None,
+        node_score: str = "global",
+        obs_window: int = 32,
     ):
+        """
+        Ablation switches (defaults reproduce the original policy):
+          atomic=False      an episode that does not fit is partially kept, chunk by chunk in
+                            importance order, instead of being skipped.
+          episode_score     "sum" (original; favours big episodes) or "mean" (per-chunk average).
+          edge_quantile     length-relative edge threshold (see subkv.graph.resolve_edge_threshold);
+                            overrides edge_threshold when set.
+          node_score        "global" (original: mean attention a chunk receives from all queries) or
+                            "obs" (mean attention from the last `obs_window` queries, as in SnapKV /
+                            ChunkKV). The graph and communities are unchanged; only the scores used
+                            to rank episodes, and to fill leftover budget, change.
+        """
+        assert episode_score in ("sum", "mean")
+        assert node_score in ("global", "obs")
+        self.edge_quantile = edge_quantile
+        self.node_score = node_score
+        self.obs_window = obs_window
+        self.atomic = atomic
+        self.episode_score = episode_score
         self.recent_window = recent_window
         self.chunk_size = chunk_size
         self.edge_threshold = edge_threshold
@@ -48,7 +72,8 @@ class SubKVEviction(EvictionPolicy):
         # Step 1: Build the graph
         graph = SubKVGraph(
             chunk_size=self.chunk_size,
-            edge_threshold=self.edge_threshold
+            edge_threshold=self.edge_threshold,
+            edge_quantile=self.edge_quantile,
         )
         try:
             graph.build(attn_matrix)
@@ -58,9 +83,18 @@ class SubKVEviction(EvictionPolicy):
                 importance_scores, budget
             )
             
+        if self.node_score == "obs":
+            # Question-aware scores: attention from the last obs_window queries only.
+            obs = attn_matrix[max(0, seq_len - self.obs_window):].float().mean(0).cpu()
+            for node in graph.nodes.values():
+                node.importance_score = float(obs[node.start_token:node.end_token].mean())
+            importance_scores = obs
+
         # Step 2: Detect communities (reasoning episodes)
         communities = self.community_detector.detect_episodes(graph)
         scores = self.community_detector.score_episodes(graph, communities)
+        if self.episode_score == "mean":
+            scores = {i: scores[i] / max(len(communities[i]), 1) for i in scores}
         
         # Step 3: Track which tokens we are keeping
         keep_mask = torch.zeros(seq_len, dtype=torch.bool)
@@ -108,6 +142,15 @@ class SubKVEviction(EvictionPolicy):
             if new_tokens <= remaining_budget:
                 keep_mask[community_tokens] = True
                 remaining_budget -= new_tokens
+            elif not self.atomic:
+                # Ablation: keep the episode's best chunks that still fit.
+                for node_id in sorted(community_nodes, key=lambda n: graph.nodes[n].importance_score, reverse=True):
+                    node = graph.nodes[node_id]
+                    sl = slice(node.start_token, node.end_token)
+                    new = int((~keep_mask[sl]).sum())
+                    if new <= remaining_budget:
+                        keep_mask[sl] = True
+                        remaining_budget -= new
             
             if remaining_budget <= 0:
                 break
@@ -116,7 +159,7 @@ class SubKVEviction(EvictionPolicy):
         # but to strictly test the policy, keeping fewer tokens is fine, or we can greedily fill.
         # Let's greedily fill any remaining budget with the highest remaining individual tokens
         if remaining_budget > 0:
-            remaining_scores = importance_scores.clone()
+            remaining_scores = importance_scores.float().clone()
             remaining_scores[keep_mask] = -float('inf')
             topk = torch.topk(remaining_scores, k=int(remaining_budget))
             keep_mask[topk.indices] = True
@@ -125,4 +168,6 @@ class SubKVEviction(EvictionPolicy):
     
     @property
     def name(self) -> str:
-        return f"SubKVEviction(res={self.community_detector.resolution})"
+        return (f"SubKVEviction(res={self.community_detector.resolution},"
+                f"atomic={self.atomic},score={self.episode_score},q={self.edge_quantile},"
+                f"node={self.node_score})")

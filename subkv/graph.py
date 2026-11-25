@@ -19,6 +19,23 @@ class SubKVNode:
         return self.start_token <= token_idx < self.end_token
 
 
+def resolve_edge_threshold(chunk_attn: torch.Tensor, edge_threshold: float,
+                           edge_quantile: Optional[float] = None) -> float:
+    """Fixed threshold, or (if edge_quantile is set) the quantile of the positive off-diagonal
+    chunk weights. A fixed tau does not scale with prompt length: an edge weight is
+    (fraction of chunk i's attention on chunk j) / chunk_size, so it shrinks as the prompt grows,
+    and at tau = 0.02 a ~2k-token prompt has no edges at all. A quantile keeps graph density
+    roughly constant (edge_quantile=0.9 keeps the top 10% of chunk pairs)."""
+    if edge_quantile is None:
+        return edge_threshold
+    c = chunk_attn.shape[0]
+    off = chunk_attn[~torch.eye(c, dtype=torch.bool, device=chunk_attn.device)].float()
+    off = off[off > 0]
+    if off.numel() == 0:
+        return float("inf")
+    return float(torch.quantile(off.cpu(), edge_quantile))
+
+
 class SubKVGraph:
     """
     Graph of token chunks constructed from attention patterns, 
@@ -29,9 +46,11 @@ class SubKVGraph:
         self, 
         chunk_size: int = 64,
         edge_threshold: float = 0.05,
+        edge_quantile: Optional[float] = None,
     ):
         self.chunk_size = chunk_size
         self.edge_threshold = edge_threshold
+        self.edge_quantile = edge_quantile
         
         self.G = nx.DiGraph()
         self.nodes: Dict[int, SubKVNode] = {}
@@ -61,6 +80,8 @@ class SubKVGraph:
         
         self.G.clear()
         self.nodes.clear()
+        threshold = resolve_edge_threshold(chunk_attn, self.edge_threshold, self.edge_quantile)
+        self.threshold_used = threshold
         
         for i in range(n_full_chunks):
             # importance = average attention RECEIVED by this chunk
@@ -85,7 +106,7 @@ class SubKVGraph:
                 if i == j:
                     continue
                 weight = chunk_attn[i, j].item()
-                if weight > self.edge_threshold:
+                if weight > threshold:
                     self.G.add_edge(i, j, weight=weight)
         
         self._built = True

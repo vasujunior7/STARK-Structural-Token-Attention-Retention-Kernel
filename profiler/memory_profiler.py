@@ -57,7 +57,7 @@ class MemoryProfiler:
         )
 
 
-def run_profiling(model_id: str = "Qwen/Qwen2.5-7B-Instruct", device: str = "cuda:4"):
+def run_profiling(model_id: str = "Qwen/Qwen2.5-7B-Instruct", device: str = None):
     """Run profiling on all eviction policies."""
     from engine.model_wrapper import ModelWrapper
     from eviction.h2o import H2OEviction
@@ -76,8 +76,8 @@ def run_profiling(model_id: str = "Qwen/Qwen2.5-7B-Instruct", device: str = "cud
     budget = seq_len // 2
     
     # Get attention matrix for graph-based policies
-    mid_layer = len(wrapper.attn_store.layer_data) // 2
-    attn_matrix = wrapper.attn_store.layer_data[mid_layer].weights[0].mean(0)
+    # only one layer is hooked; its key is the layer index, not len(layer_data)//2
+    attn_matrix = wrapper.hooked_attention()
     
     profiler = MemoryProfiler()
     
