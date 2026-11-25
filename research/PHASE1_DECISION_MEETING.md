@@ -121,14 +121,31 @@ positive.
 4. **Mechanism:** which late-layer neurons, and do they correspond to anything interpretable (the original
    Goodfire-community motivation) — currently unanswered (G2 dropped the community arm as primary).
 
+## 6b. UPDATE 2026-11-25 — follow-up §6.1 done: the curve claim CONFIRMED `[measured]`
+
+Follow-up #1 was executed: the high-rank neuron effect was **pre-registered as a primary claim** (gates v2.5.3,
+committed `cb0adc2` *before* any new data) and tested on **40 fresh pool-P aggregation items disjoint from the
+phase-1 run** (all 60 phase-1 indices excluded; `results/g3_phase2`, `stark.paths.curve_decide`).
+
+**VERDICT: CONFIRMED + monotone** (n=20 above floor):
+- H1: neurons−heads @ k=128 = **0.098 [0.062, 0.133]**, p=0.0; neurons @ k=128 = **0.270 [0.242, 0.295]** (clears
+  the 0.10 floor); nulls clean (0.003 / 0.002). 
+- H2: gap(k128)−gap(k16) = **0.170 [0.147, …]** > 0 (gap grows with rank).
+- Stronger than the phase-1 secondary (b−a lower 0.062 vs 0.026). 
+
+So Axis 2 is no longer "inconclusive with a disclosed secondary" — it is a **primary, pre-registered, held-out
+positive**: *MLP neurons mediate the KV-eviction residual beyond attention heads at high rank, monotone in
+rank.* The r\*=32 matched-rank decision remains inconclusive (the low-rank story coexists). Scope still
+within-pool-P-family / one model (cross-model = follow-up #2).
+
 ## 7. The decision
 
 - **Axis 1:** CONFIRMED (modest residual, late-layer aggregation + QA). `[measured]`
-- **Axis 2 at the pre-registered decision:** INCONCLUSIVE; **with a disclosed significant high-rank neuron
-  effect.** `[measured]`
-- **Go/no-go:** GO to write-up under **framing A**, treating the rank-dependence as the central finding and the
-  r\*=32 inconclusive as the pre-registered anchor that makes it credible. Run follow-up §6.1 (re-pre-registered
-  curve claim) before submission if the venue needs a positive primary verdict.
+- **Axis 2:** **CONFIRMED at high rank** (pre-registered, held-out, monotone); INCONCLUSIVE at the matched-rank
+  r\*=32 decision. The two coexist: heads are rank-efficient, neurons mediate beyond heads once given rank. `[measured]`
+- **Go/no-go:** GO to write-up under **framing A**, now with a **positive primary result** (the confirmed
+  high-rank neuron mediation) anchored by the honest r\*=32 inconclusive. Remaining lever for a top venue:
+  follow-up §6.2 (a second model) for generality.
 - **Integrity ledger carried forward:** G1b's 3 tolerance refinements and the G3 estimand change (per-item →
   pooled) are flagged repairs within the cap; disclose both in any write-up's limitations.
 

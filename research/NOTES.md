@@ -2081,3 +2081,24 @@ Phase-0/1 COMPLETE: G0 PASS, G1 FAIL(numerics->exact), G1b PASS, G2 option-b, G3
 r*=32 with a disclosed rank-dependent neuron effect (k=128 neurons>heads, p 0.002). Next: decision meeting /
 venue framing (lead with: heads are rank-efficient, neurons mediate beyond heads only at high rank; the
 training-free residual is modest and lives in late-layer aggregation).
+
+## 2026-11-25 — G3 PHASE-2 CURVE CLAIM: CONFIRMED on fresh disjoint pool-P data (gates v2.5.3)
+
+Follow-up #1 (turn the phase1 disclosed-secondary k-scan into a PRIMARY pre-registered claim). Pre-registered
+in gates.yaml v2.5.3 (commit cb0adc2) BEFORE any fresh data. Ran on 40 FRESH pool-P aggregation items (cwe+fwe,
+band 18-21, full k-scan), with ALL 60 phase1 item indices excluded via --exclude_from (provable disjointness:
+log shows excluded_prior_items=60). curve_decide (stark.paths.curve_decide), results/g3_phase2.
+
+VERDICT: **CONFIRMED + monotone** (n=20 above the 0.05 dNLL floor).
+  H1 (neurons beyond heads at high rank): b-a @ k128 = 0.098 [0.062, 0.133], p 0.0 (CI lo > 0);
+     Rec_neurons @ k128 = 0.270 [0.242, 0.295] (lo 0.242 >= 0.10 floor); nulls clean (rand_neu 0.003,
+     rand_rot 0.002, both 95% upper < 0.05). PASS.
+  H2 (monotonicity): gap(k128) - gap(k16) = 0.170 [0.147, ..] > 0. PASS.
+STRONGER than the phase1 secondary (b-a lo 0.062 vs 0.026; neurons 0.270 vs 0.236) -- more items, fresh data.
+
+So the Axis-2 finding is now a PRIMARY, pre-registered, HELD-OUT positive: **MLP neurons mediate the training-
+free KV-eviction residual BEYOND attention heads at high rank (k>=64-128), with the head-vs-neuron gap growing
+monotonically in rank**; heads are rank-efficient (plateau ~0.15), neurons reach ~0.27 at k=128, all-neuron
+ceiling ~0.32. The r*=32 matched-rank decision stays inconclusive (the low-rank story); the rank-dependent
+neuron mediation is the positive result. Scope (disclosed, pre-registered): within pool-P-family, Llama-3.1-8B,
+RULER tasks -- NOT cross-model yet (follow-up #2). This materially strengthens the paper: Axis-2 CONFIRMED.
