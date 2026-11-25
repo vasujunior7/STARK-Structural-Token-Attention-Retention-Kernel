@@ -138,14 +138,34 @@ positive**: *MLP neurons mediate the KV-eviction residual beyond attention heads
 rank.* The r\*=32 matched-rank decision remains inconclusive (the low-rank story coexists). Scope still
 within-pool-P-family / one model (cross-model = follow-up #2).
 
-## 7. The decision
+## 6c. UPDATE 2026-11-25 — follow-up #2 (generality across models): MODEL-DEPENDENT `[measured]`
+
+The confirmed Llama effect was tested on a second model. Results:
+- **Mistral-7B-v0.3** (oracle re-validated, anchor 4.5e-6; same pre-registered H1/H2, gates v2.5.4): **NOT
+  CONFIRMED** — 2-task aggregation (cwe+fwe, n=31): neurons−heads @ k=128 = +0.023 [−0.058, 0.103], **p=0.31**
+  (not significant); neurons and heads are comparable, *not* Llama's significant neuron-dominance. `results/mistral`
+- **Qwen2.5-7B**: aborted — fp16 overflow on V100 (its HF forward NaNs; a Qwen-bf16-vs-fp16 issue, not our
+  bug). Not viable on this hardware without bf16/fp32 + re-validation. `results/qwen/oracle_check.json`
+
+**So the high-rank neuron mediation does NOT generalize: it is present in Llama-3.1-8B and absent in
+Mistral-7B-v0.3 — the mechanism of the training-free KV-eviction residual is MODEL-DEPENDENT.** The methodology
+(certified oracle, organism-validated instrument) ported and re-validated across models cleanly where the
+hardware allowed.
+
+## 7. The decision (final)
 
 - **Axis 1:** CONFIRMED (modest residual, late-layer aggregation + QA). `[measured]`
-- **Axis 2:** **CONFIRMED at high rank** (pre-registered, held-out, monotone); INCONCLUSIVE at the matched-rank
-  r\*=32 decision. The two coexist: heads are rank-efficient, neurons mediate beyond heads once given rank. `[measured]`
-- **Go/no-go:** GO to write-up under **framing A**, now with a **positive primary result** (the confirmed
-  high-rank neuron mediation) anchored by the honest r\*=32 inconclusive. Remaining lever for a top venue:
-  follow-up §6.2 (a second model) for generality.
+- **Axis 2:** **MODEL-DEPENDENT.** CONFIRMED on Llama-3.1-8B (pre-registered, held-out, p=0.002, monotone in
+  rank); NOT CONFIRMED on Mistral-7B-v0.3. On Llama the matched-rank r\*=32 decision is itself inconclusive;
+  the positive is the rank-dependent neuron mediation. `[measured]`
+- **Go/no-go:** GO to write-up, but reframe from "neurons mediate the residual" to **"whether heads or neurons
+  carry the training-free KV-eviction residual is model-dependent"** — a nuanced, honest finding backed by a
+  certified cross-model methodology. Honest venue read: **workshop / short paper** scale as-is (model-dependence
+  on n=2 + the methods contribution). For a stronger venue you'd want (a) a mechanism for *why* the models
+  differ, and (b) ≥1 more fp16-stable model to characterize the pattern. Do NOT claim general neuron mediation.
+- **Integrity ledger:** disclose in limitations — G1b's 3 tolerance refinements; the per-item→pooled estimand
+  change; Mistral fwe used a substitute press (kvzip_plus; lukv has no Mistral budget curve); Mistral band 18-21
+  carried over from Llama (no Mistral band-scan); Qwen could not be run (fp16).
 - **Integrity ledger carried forward:** G1b's 3 tolerance refinements and the G3 estimand change (per-item →
   pooled) are flagged repairs within the cap; disclose both in any write-up's limitations.
 
