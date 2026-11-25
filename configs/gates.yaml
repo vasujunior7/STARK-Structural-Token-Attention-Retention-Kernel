@@ -28,7 +28,7 @@
 # flagged commit that states the change, the reason, and that it was made before the affected
 # result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
 
-version: "2.5.2"
+version: "2.5.3"
 status: draft-unconfirmed
 supersedes: "version 2.4.1, commit 7ceba72 (v2.4: da177da) (v2.3: a29693c; v2.2: 67d4c25; v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
 model: meta-llama/Llama-3.1-8B-Instruct
@@ -272,6 +272,20 @@ gates:
       null_failure_criterion: "random_neurons AND random_rotated 95% CI upper < recovery_floor; wrong_context EXCLUDED (too variable, |Rec| up to ~4)"
       pilot_basis: "results/g3_pilot (3 bands x 3 strata, 51 items); clean cell aggregation@18-21: heads 0.24 > pls 0.17 > neurons 0.11, nulls ~0, ceiling(all-neurons) 0.36"
       disclosure: "with these values the pilot-PREDICTED primary outcome is 'heads suffice' in aggregation (neurons do NOT exceed heads); the k-scan may flip it if neurons catch up at k>=64. Values fixed and disclosed BEFORE the pool-P run, so thresholds are not chosen to steer the result (S5 E5)"
+    phase2_curve_claim_2026_11_25:        # PRE-REGISTERED 2026-11-25 BEFORE any fresh data (FLAGGED). Turns the
+                                          # phase1 DISCLOSED SECONDARY k-scan observation into a PRIMARY claim by
+                                          # testing it on items DISJOINT from phase1_decisive (no double-dipping).
+      status: pre-registered
+      question: "In the primary cell (aggregation, band 18-21), do MLP neurons mediate the KV-eviction residual BEYOND heads at HIGH rank? (phase1 at r*=32 was inconclusive; the k-scan showed neurons overtaking at k=128)"
+      fresh_data: "pool-P 4096, aggregation tasks cwe+fwe, items DISJOINT from results/g3_phase1 (excluded by index via --exclude_from); n=20/task read + 6/task fit. NOT re-using any phase1 item."
+      estimand: "IDENTICAL to phase1: pooled dNLL-weighted Rec, item dNLL floor 0.05, winsorise [-0.5,1.5], k-scan {16,32,64,128}, band 18-21"
+      H1_primary: "pooled (Rec_neurons - Rec_heads) at k=128 has 95% bootstrap CI lower bound > 0 (neurons significantly exceed heads at high rank)"
+      H1_also_requires: "Rec_neurons at k=128 95% CI lower bound >= 0.10 (neurons actually RECOVER, not merely beat weak heads) AND nulls clean: random_neurons AND random_rotated 95% CI upper < 0.05"
+      H2_secondary_monotonicity: "(Rec_neurons - Rec_heads at k=128) minus (the same diff at k=16) has 95% CI lower bound > 0 (the head-vs-neuron gap INCREASES with rank)"
+      decision:
+        confirmed: "H1 holds (and H1_also_requires) -> CLAIM: MLP neurons mediate the residual beyond heads at high rank (primary, pre-registered); monotone if H2 also holds"
+        not_confirmed: "H1 fails -> no high-rank neuron claim; report descriptively; the phase1 secondary stands as hypothesis-generating only"
+      scope_disclosure: "This is a WITHIN pool-P-family held-out confirmation (disjoint items, same model Llama-3.1-8B, same RULER tasks, same eviction regime). It is NOT cross-model or cross-distribution; generality needs a second model (follow-up). The phase1 SECONDARY (different items) already showed k=128 b-a lo +0.026, p=0.002, so we EXPECT confirmation -- stated here BEFORE the fresh run so a confirm is not mistaken for an independent discovery."
 
   G3_concentration_secondary:           # was G3_concentration (the v1 G3 decision); now SECONDARY
     test: >
@@ -512,4 +526,5 @@ changes:                                # every v1 -> v2 change; source ids refe
   # ---- v2.4.2 (flagged; owner decision 2026-11-22; before G1 ran) ----
   - {gate: G1_oracle, change: "v2.4.2: top-1% stratum margin set: the 95% CI lower bound of the paired difference (first-order map minus attention x ||W_O v||) must be > 0 (was unset)", source: "owner approval in session, 2026-11-22"}
   # ---- v2.5.2 (flagged; owner decision 2026-11-24; AFTER the G3 power pilot, BEFORE pool P opens) ----
+  - {gate: G3_mediation, change: "v2.5.3: PRE-REGISTERED phase2_curve_claim_2026_11_25 BEFORE any fresh data -- turns the phase1 DISCLOSED SECONDARY k-scan (neurons overtake heads at k=128) into a PRIMARY claim, tested on pool-P items DISJOINT from phase1_decisive (--exclude_from). H1: pooled Rec(neu)-Rec(heads) at k=128 95% CI lo > 0 AND Rec(neu)@128 lo >= 0.10 AND clean nulls. H2: gap increases with k. Scope: within pool-P-family, same model/tasks; NOT cross-model. Expectation of confirmation disclosed before the run", source: "owner approval in session, 2026-11-25 (yes)"}
   - {gate: G3_mediation, change: "v2.5.2: SIGNED phase1_owner_values_2026_11_24 after the power pilot (results/g3_pilot). ESTIMAND CHANGE (repair under R41/E5): pooled dNLL-weighted Rec + item dNLL floor 0.05 + winsorise [-0.5,1.5], retiring per-item mean-of-ratios (too noisy, overshoots). delta 0.05; recovery_floor 0.10; r* 32; k_grid 16/32/64/128; bands 2-5/10-13/18-21; primary_band 18-21; strata aggregation(cwe,fwe)+qa(qa_1,qa_2) with NEEDLES DROPPED; primary_stratum aggregation; n_max 30/stratum; nulls rand_neu/rand_rot (wrong_context excluded). Pilot predicts 'heads suffice'; DISCLOSED before pool P so thresholds are not chosen to steer the verdict", source: "owner approval in session, 2026-11-24 (yes)"}
