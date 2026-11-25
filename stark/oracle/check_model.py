@@ -35,12 +35,13 @@ def main():
     tok = AutoTokenizer.from_pretrained(a.model)
     model = AutoModelForCausalLM.from_pretrained(a.model, dtype=getattr(torch, a.dtype),
                                                  attn_implementation="eager").cuda().eval()
+    import math
     R = Replay(model)
     info = {"model": a.model, "dtype": a.dtype, "layers": R.L, "q_heads": R.H, "kv_heads": R.KV,
             "group": R.H // R.KV, "head_dim": R.D}
     print(json.dumps(info), flush=True)
     words = "grass sky river stone cloud field light paper window garden road music evening market".split()
-    rows, worst_anchor, worst_rn = [], 0.0, 0.0
+    rows, worst_anchor, worst_rn, all_finite = [], 0.0, 0.0, True
     for seed in range(a.n_prompts):
         rng = random.Random(seed)
         code = "".join(rng.choice("0123456789") for _ in range(6))
@@ -58,7 +59,10 @@ def main():
             l0 = R.tail(cache, tail)
             hf = model(torch.cat([ctx, tail], 1)).logits[0, S:].to(torch.float32)
             anchor = float(R.kl(R.scored(hf, n_q), R.scored(l0, n_q)))
-            worst_anchor = max(worst_anchor, abs(anchor))
+            if not math.isfinite(anchor):
+                all_finite = False                           # NaN/inf anchor = model forward broke (e.g. fp16 overflow)
+            else:
+                worst_anchor = max(worst_anchor, abs(anchor))
             f0 = R.full(ctx, tail, None)
             g = torch.Generator(device="cuda").manual_seed(seed)
             masks = {}
@@ -76,8 +80,8 @@ def main():
                 r = {"seed": seed, "S": S, "mask": name, "anchor_kl": anchor,
                      "replay_vs_naive": abs(dr - dn)}
                 rows.append(r); print(json.dumps(r), flush=True)
-    ok = (worst_anchor <= a.anchor_max) and (worst_rn <= a.replay_naive_max)
-    summary = {"max_anchor_kl": worst_anchor, "anchor_max_thr": a.anchor_max,
+    ok = all_finite and (worst_anchor <= a.anchor_max) and (worst_rn <= a.replay_naive_max)
+    summary = {"all_anchors_finite": all_finite, "max_anchor_kl": worst_anchor, "anchor_max_thr": a.anchor_max,
                "max_replay_vs_naive": worst_rn, "replay_naive_max_thr": a.replay_naive_max,
                "ORACLE_SOUND_ON_MODEL": ok}
     print(json.dumps(summary), flush=True)
