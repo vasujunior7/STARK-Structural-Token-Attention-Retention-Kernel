@@ -2154,3 +2154,22 @@ Qwen but aborted (fp16). The study rests on TWO models: Llama-3.1-8B (CONFIRMED,
 Mistral-7B-v0.3 (NOT CONFIRMED). Conclusion: the high-rank MLP-neuron mediation of the KV-eviction residual is
 MODEL-DEPENDENT (present in Llama, absent in Mistral). Oracle validated on both usable models (Llama via G1b;
 Mistral via check_model anchor 4.5e-6, replay-vs-naive 1.5e-3).
+
+## 2026-11-25 — 3rd-model tie-breaker attempts: all blocked (documented)
+
+Goal: a 3rd model to break the 1-1 Llama(confirm)/Mistral(not) tie. Every candidate hit a REAL constraint:
+  - Qwen2.5-7B: fp16 NaN on V100 (bf16-native). ABORTED (results/qwen).
+  - OLMo-2-7B: reordered-norm + QK-norm architecture -> oracle (Llama-structured) incompatible. Ruled out.
+  - Llama-3.2-3B: GATED (403, token has no access). Ruled out.
+  - Yi-1.5-6B-Chat: oracle VALIDATED (anchor 1.3e-5, fp16-stable, group 8 -> group-generic oracle confirmed
+    a 3rd time) AND the venv was rebuilt (lost with /tmp) with the RULER deps (jieba/fuzzywuzzy/rouge/
+    bert_score). BUT the mediation found 0 context-necessary cwe items in 105 screened candidates (~11 min):
+    Yi's tokenizer inflates the Llama-tokenized 4096-token pool to ~5400 tokens -> truncated to 4096 -> the
+    aggregation answer key (computed on the full text) no longer matches -> no item is context-necessary; Yi-6B
+    is also weaker. STOPPED (no usable result).
+ROOT CONSTRAINTS (compounding): fp16-only V100 rules out bf16-native models; the oracle is Llama-architecture
+(rules out OLMo/Gemma); the FIXED Llama-tokenized pool truncates for different-tokenizer models (Yi badly;
+Mistral survived because stronger + milder inflation); Llama-family is gated. A clean, independent, strong,
+fp16-stable, oracle- AND pool-compatible 3rd model does not readily exist here. A proper 3rd model would need
+its OWN pool re-tokenization + task/band/best-rival re-calibration (i.e. re-running the pipeline per model) --
+substantial. The study rests on 2 models (Llama confirm, Mistral not) = model-dependent, which stands.
