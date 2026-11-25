@@ -2155,6 +2155,26 @@ Mistral-7B-v0.3 (NOT CONFIRMED). Conclusion: the high-rank MLP-neuron mediation 
 MODEL-DEPENDENT (present in Llama, absent in Mistral). Oracle validated on both usable models (Llama via G1b;
 Mistral via check_model anchor 4.5e-6, replay-vs-naive 1.5e-3).
 
+## 2026-11-25 — RIGOROUS REDO (M1): protocol upgrade + Llama/Mistral under a fair per-model protocol
+
+Advisor review found the earlier 2-model conclusion OVERSTATED (Mistral 'heads carry it' was wrong: the
+residual exists, ceiling 0.29, but no sparse arm clears the floor -> DIFFUSE; AND confounded by reusing Llama's
+band + the Llama-tokenized pool). Protocol upgrade (committed): head ceiling (ceiling_full_attn), bf16
+(--model_dtype), evaluability precondition (ceiling 95%lo>=floor AND n>=min -> UNEVALUABLE not 'not confirmed'),
+check_model NaN gate fixed, kvzip_plus for BOTH tasks everywhere, per-model native pools (RULER re-tokenized),
+per-model band selection (highest all-neuron ceiling 95%lo among 2-5/10-13/18-21).
+
+LLAMA v2 (fair protocol: kvzip_plus both, native pool, head ceiling, band 18-21 by the rule, n=40): CONFIRMED,
+STRENGTHENED. neu@128 0.330 [0.306,0.353]; heads@128 0.082; **HEAD CEILING (full attn rank) 0.101
+[0.061,0.143]**; all-neuron ceiling 0.395. So heads CANNOT recover the residual even at full rank (0.10 << 0.39
+all-neuron) -> 'neurons beyond heads' is NOT a rank-1-per-head artifact. b-a@128 0.248 p 0.0.
+
+MISTRAL native pool works (trunc=0, truncation fixed). Band pilot (native pool, n=8/band, all-neuron ceiling):
+band 2-5 -0.011; band 10-13 0.143[lo .006]; band 18-21 0.140[lo .095] -> selected band 18-21 (SAME as Llama;
+the band was NOT the confound). But on the NATIVE pool the ceiling is only ~0.14 (vs 0.29 on the truncated
+pool) -> Mistral's recoverable residual is genuinely small, near the floor. Full Mistral v2 curve (band 18-21,
+native pool, n~20) running -> definitive fair verdict pending.
+
 ## 2026-11-25 — 3rd-model tie-breaker attempts: all blocked (documented)
 
 Goal: a 3rd model to break the 1-1 Llama(confirm)/Mistral(not) tie. Every candidate hit a REAL constraint:
