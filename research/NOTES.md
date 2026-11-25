@@ -2128,3 +2128,12 @@ generalisation, but it removes the single clean positive -> reframe the paper ar
 Mistral is cwe-only (fwe blocked by lukv's Llama-only curve; a substitute-press fwe run would make it 2-task);
 layer band 18-21 carried over from Llama (a Mistral band-scan might find the effect elsewhere, though heads
 already dominate here). n=20, nulls clean, result decisive (p=1.0).
+
+UPDATE (fwe added, --rival_override fwe=kvzip_plus since lukv has no Mistral curve): 2-TASK Mistral aggregation
+(cwe+fwe, n=31 above the 0.05 floor): still NOT CONFIRMED. b-a @ k128 = +0.023 [-0.058, 0.103], p 0.31 (NOT
+significant, CI crosses 0); neu @ k128 = 0.123 [0.064, 0.18]; heads @ k128 = 0.100 [0.065]; nulls clean. So
+pooling both aggregation tasks, neurons and heads are COMPARABLE on Mistral at high rank -- NOT the significant
+neuron-dominance Llama shows (+0.098, p 0.0). The cwe-only 'neurons reversed' was task-specific (fwe has more
+neuron recovery); the robust 2-task statement is: the high-rank neuron-BEYOND-heads effect does NOT replicate
+on Mistral (not significant). Model-dependence stands. (fwe residual is tiny on Mistral, ~0.015 dNLL, so only
+11/20 fwe items cleared the floor; cwe carries the weight.)

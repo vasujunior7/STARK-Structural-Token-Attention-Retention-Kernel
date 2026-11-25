@@ -681,6 +681,11 @@ def run_shard(a):
     from torch.nn.attention import SDPBackend, sdpa_kernel
     ns = argparse.Namespace(tier=2, model=a.model, kvpress=a.kvpress)
     c = g1b.setup(ns)
+    if a.rival_override:                                          # e.g. fwe=kvzip_plus_0.875/masked_nonuniform
+        for kv in a.rival_override.split(","):                    # (lukv has no budget curve for non-Llama models)
+            t, cell = kv.split("=")
+            BEST_RIVAL[t] = cell
+        print(json.dumps({"rival_override": a.rival_override}), flush=True)
     added = ensure_best_rival_cells(c, a.kvpress)                 # kvzip_plus etc. not in g1b.make_cells
     if added:
         print(json.dumps({"added_for_mediation_cells": added}), flush=True)
@@ -803,6 +808,7 @@ def build_argparser():
     ap.add_argument("--fit_quota", type=int, default=2, help="disjoint FIT items per task")
     ap.add_argument("--tasks", default="", help="read tasks (default: the residual cells)")
     ap.add_argument("--exclude_from", default="", help="comma result dirs; skip their item_<idx> (disjointness)")
+    ap.add_argument("--rival_override", default="", help="task=cellkey,... override BEST_RIVAL (e.g. non-Llama)")
     ap.add_argument("--out", default="results/g3")
     ap.add_argument("--aggregate", action="store_true")
     ap.add_argument("--organisms_only", action="store_true", help="run the CPU organism validation only")
