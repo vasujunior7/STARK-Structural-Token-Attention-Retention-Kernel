@@ -28,7 +28,7 @@
 # flagged commit that states the change, the reason, and that it was made before the affected
 # result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
 
-version: "2.5.3"
+version: "2.5.4"
 status: draft-unconfirmed
 supersedes: "version 2.4.1, commit 7ceba72 (v2.4: da177da) (v2.3: a29693c; v2.2: 67d4c25; v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
 model: meta-llama/Llama-3.1-8B-Instruct
@@ -286,6 +286,11 @@ gates:
         confirmed: "H1 holds (and H1_also_requires) -> CLAIM: MLP neurons mediate the residual beyond heads at high rank (primary, pre-registered); monotone if H2 also holds"
         not_confirmed: "H1 fails -> no high-rank neuron claim; report descriptively; the phase1 secondary stands as hypothesis-generating only"
       scope_disclosure: "This is a WITHIN pool-P-family held-out confirmation (disjoint items, same model Llama-3.1-8B, same RULER tasks, same eviction regime). It is NOT cross-model or cross-distribution; generality needs a second model (follow-up). The phase1 SECONDARY (different items) already showed k=128 b-a lo +0.026, p=0.002, so we EXPECT confirmation -- stated here BEFORE the fresh run so a confirm is not mistaken for an independent discovery."
+      second_model_replication_2026_11_25:  # PRE-REGISTERED generality test BEFORE the second-model data (FLAGGED)
+        model: "mistralai/Mistral-7B-Instruct-v0.3 (near-identical arch: 32 layers, GQA group 4, no sliding window; oracle re-validated: anchor KL 4.5e-6, replay-vs-naive 1.5e-3 <= G1b tau 2.5e-3, stark.oracle.check_model -> results/mistral/oracle_check.json)"
+        test: "IDENTICAL pre-registered H1/H2 as above, band 18-21, pool P aggregation (cwe+fwe), same estimand (pooled Rec, floor 0.05, winsor [-0.5,1.5]), k-scan {16,32,64,128}"
+        best_rival_keepset: "reused from the Llama G4 best-rival map (fixed strong press per task); we measure mediation of the residual under that fixed eviction, not re-derive the best rival on Mistral (disclosed)"
+        expectation: "If the high-rank neuron mediation is a general property, H1/H2 confirm on Mistral too. Stated BEFORE the Mistral run."
 
   G3_concentration_secondary:           # was G3_concentration (the v1 G3 decision); now SECONDARY
     test: >
@@ -526,5 +531,6 @@ changes:                                # every v1 -> v2 change; source ids refe
   # ---- v2.4.2 (flagged; owner decision 2026-11-22; before G1 ran) ----
   - {gate: G1_oracle, change: "v2.4.2: top-1% stratum margin set: the 95% CI lower bound of the paired difference (first-order map minus attention x ||W_O v||) must be > 0 (was unset)", source: "owner approval in session, 2026-11-22"}
   # ---- v2.5.2 (flagged; owner decision 2026-11-24; AFTER the G3 power pilot, BEFORE pool P opens) ----
+  - {gate: G3_mediation, change: "v2.5.4: PRE-REGISTERED second_model_replication_2026_11_25 (Mistral-7B-Instruct-v0.3) BEFORE the Mistral data -- generality test of the confirmed high-rank-neuron curve claim. Oracle re-validated on Mistral (anchor KL 4.5e-6, replay-vs-naive 1.5e-3 <= tau 2.5e-3; stark.oracle.check_model). Same H1/H2, band 18-21, pool-P aggregation, same estimand; Llama best-rival keep-set reused (disclosed)", source: "owner approval in session, 2026-11-25 (sure/continue)"}
   - {gate: G3_mediation, change: "v2.5.3: PRE-REGISTERED phase2_curve_claim_2026_11_25 BEFORE any fresh data -- turns the phase1 DISCLOSED SECONDARY k-scan (neurons overtake heads at k=128) into a PRIMARY claim, tested on pool-P items DISJOINT from phase1_decisive (--exclude_from). H1: pooled Rec(neu)-Rec(heads) at k=128 95% CI lo > 0 AND Rec(neu)@128 lo >= 0.10 AND clean nulls. H2: gap increases with k. Scope: within pool-P-family, same model/tasks; NOT cross-model. Expectation of confirmation disclosed before the run", source: "owner approval in session, 2026-11-25 (yes)"}
   - {gate: G3_mediation, change: "v2.5.2: SIGNED phase1_owner_values_2026_11_24 after the power pilot (results/g3_pilot). ESTIMAND CHANGE (repair under R41/E5): pooled dNLL-weighted Rec + item dNLL floor 0.05 + winsorise [-0.5,1.5], retiring per-item mean-of-ratios (too noisy, overshoots). delta 0.05; recovery_floor 0.10; r* 32; k_grid 16/32/64/128; bands 2-5/10-13/18-21; primary_band 18-21; strata aggregation(cwe,fwe)+qa(qa_1,qa_2) with NEEDLES DROPPED; primary_stratum aggregation; n_max 30/stratum; nulls rand_neu/rand_rot (wrong_context excluded). Pilot predicts 'heads suffice'; DISCLOSED before pool P so thresholds are not chosen to steer the verdict", source: "owner approval in session, 2026-11-24 (yes)"}
