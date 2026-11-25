@@ -687,6 +687,9 @@ def run_shard(a):
     band = [int(x) for x in a.band.split(",")]
     k_grid = [int(x) for x in a.k_grid.split(",")] if a.k_grid else [a.k]
     r_star = a.r_star if (a.r_star is not None and a.r_star in k_grid) else k_grid[0]
+    excluded = excluded_indices(a.exclude_from.split(",")) if a.exclude_from else set()
+    if excluded:
+        print(json.dumps({"excluded_prior_items": len(excluded)}), flush=True)   # disjointness (pre-registered confirmation)
     df, orders = read_pool(a.pools, a.length, a.half, a.pool)
     read_tasks = (a.tasks.split(",") if a.tasks else sorted(BEST_RIVAL))
     out = a.out
@@ -698,6 +701,8 @@ def run_shard(a):
             need = a.quota + max(a.fit_quota, 1) + 1                  # read + fit + 1 leave-one-out margin
             cn = []
             for idx in orders[task]:                                  # screen LAZILY, stop once we have enough
+                if idx in excluded:                                   # disjointness: skip items used in prior runs
+                    continue
                 if _is_cn(c, df.loc[idx]):
                     cn.append(idx)
                     if len(cn) >= need:
@@ -756,6 +761,21 @@ def _is_cn(c, row):
     return scr["context_necessary"]
 
 
+def excluded_indices(dirs):
+    """Item indices already used in prior runs (disjointness for a pre-registered confirmation): parse
+    item_<idx>.json filenames under each dir's rec/ and band_*/rec/. Returns a set of ints."""
+    import re
+    ex = set()
+    for d in dirs:
+        if not d:
+            continue
+        for f in glob.glob(os.path.join(d, "**", "item_*.json"), recursive=True):
+            m = re.search(r"item_(\d+)\.json$", os.path.basename(f))
+            if m:
+                ex.add(int(m.group(1)))
+    return ex
+
+
 def read_pool(pool_dir, length, half, pool="G"):
     import pandas as pd
     fn = f"P_reserved_{length}.parquet" if pool == "P" else f"G_{length}_{half}.parquet"
@@ -782,6 +802,7 @@ def build_argparser():
     ap.add_argument("--quota", type=int, default=1, help="context-necessary READ items per task")
     ap.add_argument("--fit_quota", type=int, default=2, help="disjoint FIT items per task")
     ap.add_argument("--tasks", default="", help="read tasks (default: the residual cells)")
+    ap.add_argument("--exclude_from", default="", help="comma result dirs; skip their item_<idx> (disjointness)")
     ap.add_argument("--out", default="results/g3")
     ap.add_argument("--aggregate", action="store_true")
     ap.add_argument("--organisms_only", action="store_true", help="run the CPU organism validation only")
