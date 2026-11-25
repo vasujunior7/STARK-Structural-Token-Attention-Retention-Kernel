@@ -2102,3 +2102,29 @@ monotonically in rank**; heads are rank-efficient (plateau ~0.15), neurons reach
 ceiling ~0.32. The r*=32 matched-rank decision stays inconclusive (the low-rank story); the rank-dependent
 neuron mediation is the positive result. Scope (disclosed, pre-registered): within pool-P-family, Llama-3.1-8B,
 RULER tasks -- NOT cross-model yet (follow-up #2). This materially strengthens the paper: Axis-2 CONFIRMED.
+
+## 2026-11-25 — follow-up #2 SECOND MODEL (Mistral-7B-Instruct-v0.3): effect does NOT replicate (model-specific)
+
+Mistral-7B-Instruct-v0.3 downloaded (near-identical arch: 32 layers, GQA group 4, no sliding window); oracle
+RE-VALIDATED on it (stark.oracle.check_model, results/mistral/oracle_check.json): anchor KL 4.5e-6,
+replay-vs-naive 1.5e-3 <= tau 2.5e-3 -> ORACLE SOUND (no code change needed; group-4 hardcode matches). Pre-
+registered in gates v2.5.4 BEFORE the Mistral data (same H1/H2, band 18-21, pool-P aggregation, same estimand,
+Llama best-rival keep-set reused).
+
+Ran the Mistral mediation on pool-P cwe (band 18-21, k-scan). fwe CRASHED: the lukv press (fwe's Llama best
+rival) has NO LU-KV budget curve for Mistral (curve only exists for Llama) -> Mistral is cwe-only for now.
+
+curve_decide on 20 Mistral cwe items (results/mistral/g3_phase2/g3_phase2_verdict.json): **NOT CONFIRMED.**
+  H1: b-a @ k128 = -0.128 [-0.177, -0.083], p 1.0 -> neurons SIGNIFICANTLY BELOW heads (reverse of Llama);
+      Rec_neurons @ k128 = 0.019 [-0.012, 0.048] (far below the 0.10 floor -- neurons recover ~NOTHING);
+      Rec_heads @ k128 = 0.147 [0.104]. H2: gap(k128)-gap(k16) = -0.026 (SHRINKS). Nulls clean (0.000/-0.001).
+So on Mistral the eviction residual is carried by HEADS and MLP neurons do NOT mediate it at any rank -- the
+OPPOSITE of Llama. **The high-rank neuron mediation is MODEL-SPECIFIC (Llama-3.1-8B), NOT a general property.**
+
+IMPLICATION: the honest claim is now model-dependent -- "in Llama-3.1-8B, MLP neurons mediate the KV-eviction
+residual beyond heads at high rank; in Mistral-7B-v0.3 they do not (heads carry it)". The mechanism of the
+training-free residual is MODEL-DEPENDENT -- a more interesting and more honest finding than a clean
+generalisation, but it removes the single clean positive -> reframe the paper around model-dependence. Caveats:
+Mistral is cwe-only (fwe blocked by lukv's Llama-only curve; a substitute-press fwe run would make it 2-task);
+layer band 18-21 carried over from Llama (a Mistral band-scan might find the effect elsewhere, though heads
+already dominate here). n=20, nulls clean, result decisive (p=1.0).
