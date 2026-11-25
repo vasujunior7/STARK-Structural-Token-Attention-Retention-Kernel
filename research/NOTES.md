@@ -2137,3 +2137,20 @@ neuron-dominance Llama shows (+0.098, p 0.0). The cwe-only 'neurons reversed' wa
 neuron recovery); the robust 2-task statement is: the high-rank neuron-BEYOND-heads effect does NOT replicate
 on Mistral (not significant). Model-dependence stands. (fwe residual is tiny on Mistral, ~0.015 dNLL, so only
 11/20 fwe items cleared the floor; cwe carries the weight.)
+
+## 2026-11-25 — third model Qwen2.5-7B: ABORTED (fp16 overflow on V100, not viable)
+
+Downloaded Qwen2.5-7B-Instruct (28 layers, GQA group 7, no sliding window -- would have exercised the
+group-generic oracle). Oracle check (stark.oracle.check_model, results/qwen/oracle_check.json): the ANCHOR KL
+is NaN. The anchor = KL(HF forward || replay), and replay_vs_naive (which does NOT use the HF forward) is
+finite -- so the NaN originates in QWEN'S OWN HF forward: Qwen2.5 was trained in bf16 and overflows fp16's
+range (a documented Qwen-fp16 issue), and the V100 has no fast bf16. So Qwen2.5-7B is NOT fp16-stable on this
+hardware; its mediation numbers would be unreliable. ABORTED (integrity: no run on a model whose forward NaNs).
+To use Qwen would need bf16 (slow on V100) or fp32 (memory-heavy) + full pipeline re-validation -- deferred.
+A future 3rd model should be fp16-stable (another Llama-family or an fp16-trained model), not Qwen2.5.
+
+FINAL follow-up status: #1 (Mistral fwe) done -> 2-task Mistral NOT CONFIRMED. #2 (3rd model) attempted with
+Qwen but aborted (fp16). The study rests on TWO models: Llama-3.1-8B (CONFIRMED, pre-registered, held-out) and
+Mistral-7B-v0.3 (NOT CONFIRMED). Conclusion: the high-rank MLP-neuron mediation of the KV-eviction residual is
+MODEL-DEPENDENT (present in Llama, absent in Mistral). Oracle validated on both usable models (Llama via G1b;
+Mistral via check_model anchor 4.5e-6, replay-vs-naive 1.5e-3).
