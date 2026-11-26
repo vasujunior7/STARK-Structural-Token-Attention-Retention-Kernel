@@ -245,18 +245,18 @@ So *paired*, Qwen leans head like Mistral — but the effect is tiny and under a
 pre-registered **marginal-CI** carrier (AMBIGUOUS) as primary and report the paired Δ only as a supplement; the
 lesson is that the marginal-CI rule is conservative when both ceilings are high.
 
-**Two open validation gaps (why Qwen cannot join the headline):**
+**Validation gaps — one now CLOSED, one tested by a running control:**
 
-- **Press confound — total, not partial.** All three headline models used `kvzip_plus` on **both** cwe and fwe
-  (verified from the per-item `best_rival`); Qwen used `ea` on both. There is therefore **no** free cwe-only
-  control. Under a weaker eviction both ceilings run high and close, which is exactly the "ambiguous" we see — so
-  Qwen's ambiguity may be the **press**, not the model. The single decisive control is **Llama under Qwen's
-  protocol** (ea, 2048, ceilings-only): if Llama stays neurons ≫ heads, Qwen's both-high is a model property; if
-  Llama also goes both-high, the result is the press and Qwen leaves the model axis. (Cheap — no backward pass.)
-- **fp32 oracle not formally saved.** The only committed Qwen `oracle_check.json`s are **fp16** (NaN) and **bf16**
-  (anchor 1.85), both `ORACLE_SOUND: false`. The fp32 oracle actually used for the ceilings was validated by
-  `diag_arch` (per-layer byte-exact, anchor ≈ 1e-8) but that run's output was **not persisted**. A one-forward
-  fp32 `check_model` would close this.
+- **fp32 oracle — CLOSED `[measured]`.** A saved fp32 `check_model` now confirms the oracle is sound on Qwen in
+  the dtype actually used: **anchor KL 1.2e-8** (thr 1e-2), **replay-vs-naive 6.9e-6** (thr 2.5e-3, the G1b tau),
+  **`ORACLE_SOUND: true`** (`results/qwen_v2/oracle_check_fp32.json`). This confirms `diag_arch` and settles that
+  the committed fp16-NaN / bf16-1.85 checks were precision artifacts, not a structural replay bug.
+- **Press confound — total, and being tested.** All three headline models used `kvzip_plus` on **both** cwe and
+  fwe (verified from the per-item `best_rival`); Qwen used `ea` on both, so there is **no** free cwe-only control.
+  Under a weaker eviction both ceilings run high and close — exactly the "ambiguous" we see — so Qwen's ambiguity
+  may be the **press**, not the model. The decisive control (**Llama under Qwen's protocol**: ea / 2048 /
+  ceilings-only, band 18–21, `results/llama_ctrl_ea2048`) is running: if Llama stays neurons ≫ heads, Qwen's
+  both-high is a model property; if Llama also goes both-high, the result is the press and Qwen leaves the model axis.
 
 **Conclusion `[ours]`:** Qwen is a **caveated exploratory data point**, not a 4th leg of the dissociation. Under
 the pre-registered rule its carrier is **ambiguous**; the paired supplement leans head but trivially and under a
@@ -297,7 +297,8 @@ protocol-matched models. The two gaps above are both closable by cheap fp32 GPU 
 - **Results:** `results/{g0,g1,g1b,g2,g3b,g4}`, `results/g3` (organisms), `results/g3_pilot`,
   `results/g3_phase1` (180 items + verdict), `results/g3_phase2` (40 fresh items + verdict), `results/llama_v2`
   + `results/mistral_v2` + `results/yi9` (the 3 protocol-matched carrier runs), `results/qwen_v2` (exploratory:
-  band pilot + curve + ceilings_only verdict + bf16 oracle check).
+  band pilot + curve + ceilings_only verdict + bf16 oracle check + **passing fp32 `oracle_check_fp32.json`**),
+  `results/llama_ctrl_ea2048` (the Llama-under-Qwen-protocol press control).
 - **Log of record:** `research/NOTES.md`; decision writeup `research/PHASE1_DECISION_MEETING.md`.
 
 ## 9. What would strengthen this (future work) `[open]`
