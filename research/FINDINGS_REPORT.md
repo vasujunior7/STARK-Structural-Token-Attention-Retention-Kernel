@@ -6,8 +6,10 @@ synthesis of work already run and committed; it introduces no new numbers.
 
 **Evidence labels.** `[fact]` published/external · `[measured]` produced and committed in this project ·
 `[ours]` our interpretation of measured results · `[open]` conjecture / not tested.
-**Every `[measured]` number traces to a committed artifact** under `results/`, `configs/gates.yaml` (v2.5.4),
-and `research/NOTES.md`, on branch `research/interp-kv-eviction` (head `282bb2d` at time of writing).
+**Every `[measured]` number traces to a committed artifact** under `results/`, `configs/gates.yaml` (v2.5.5),
+and `research/NOTES.md`, on branch `research/interp-kv-eviction`. The headline finding is on **3 pre-registered,
+oracle-valid, protocol-matched models**; a 4th model (Qwen2.5-7B) was run **exploratorily** under a
+non-comparable protocol and is reported as such (§6.4), never as support for the headline.
 
 ---
 
@@ -25,8 +27,11 @@ dissociation**: in **Llama-3.1-8B** the residual is carried by **MLP neurons** (
 residual lives in MLP neurons or attention heads is a property of the model, not a universal fact — neuron-
 carried in 2 of 3 (Llama, Yi), head-carried in Mistral.** The methodology (a certified replay oracle + an
 organism-validated mediation instrument + per-model native pools) was ported and re-validated across all three.
-A fourth model (Qwen2.5-7B) and others could not be added (oracle-incompatible or gated on the fp16/bf16 V100 +
-Llama-structured oracle). See Figure (`results/figures/carrier_dissociation.png`).
+A **4th model, Qwen2.5-7B, was added exploratorily** (fp32 replay to bypass the bf16 outlier problem; §6.4): its
+carrier is **AMBIGUOUS** by the pre-registered rule (both ceilings high, ~0.71 neurons / ~0.77 heads, CIs
+overlap) — but it ran under a **weaker, non-comparable press** (`ea`, not `kvzip_plus`) and carries two open
+validation gaps, so it does **not** count toward the headline. See Figure
+(`results/figures/carrier_dissociation.png`).
 
 ---
 
@@ -50,8 +55,10 @@ gate on all three before reading any mechanism result.
 ## 2. Setup `[measured]`
 
 - **Model:** `meta-llama/Llama-3.1-8B-Instruct` (32 layers, 32 query / 8 KV heads, head-dim 128), fp16.
-- **Second model (generality):** `mistralai/Mistral-7B-Instruct-v0.3` (32 layers, 32/8 heads, no sliding
-  window), fp16. A third, `Qwen/Qwen2.5-7B-Instruct`, was attempted but aborted (§7.3).
+- **Generality models:** `mistralai/Mistral-7B-Instruct-v0.3` (32 layers, 32/8 heads, no sliding window) and
+  `01-ai/Yi-1.5-9B-Chat` (48 layers), both fp16, protocol-matched. A 4th, `Qwen/Qwen2.5-7B-Instruct`, was run
+  **exploratorily in fp32** under a non-comparable protocol (§6.4) — bf16-native, so fp16 NaNs and bf16 mangles
+  its activation outliers.
 - **Hardware:** shared V100 32 GB (sm_70), fp16 only, no FlashAttention; SDPA run in efficient-only backend
   with a GQA patch.
 - **Tasks:** RULER synthetic tasks; aggregation = `cwe`,`fwe`; QA = `qa_1`,`qa_2`; needles = `niah_multikey_*`.
@@ -178,13 +185,15 @@ Each on its own native pool, own ceiling-selected band, kvzip_plus eviction for 
 0.33), heads carry it in Mistral (neurons can't — 0.22). See **Figure**
 (`results/figures/carrier_dissociation.png`, `stark/paths/plot_carrier.py`).
 
-### 6.2 Models that could not be added `[measured]`
-**Qwen2.5-7B**: fp16 forward NaNs (bf16-native); in bf16 the oracle anchor is 1.85 — a *structural* mismatch with
-the Llama-structured replay (not precision) → oracle-incompatible. **OLMo-2-7B** (reordered-norm + QK-norm),
-**Phi-3.5 / InternLM2.5** (fused QKV), **Falcon** (parallel blocks): non-standard attention the oracle does not
-model. **Gemma-2, Llama-2/3.2**: gated (no token access). The compounding constraints (fp16/bf16-only V100 +
-Llama-structured oracle + gating) cap the reachable set at these three; extending it needs per-architecture
-oracle work (and re-validation) per model.
+### 6.2 Models that could not be added (and Qwen, which could — in fp32) `[measured]`
+**Qwen2.5-7B** was initially filed here: fp16 forward NaNs (bf16-native), and in bf16 the oracle anchor is 1.85.
+A per-layer diagnosis (`stark/oracle/diag_arch.py`) **refuted the "structural mismatch" reading**: in **fp32**
+the replay is byte-exact with the HF forward through layer 26 (the apparent layer-27 spike is a diagnostic
+artifact — comparing replay's pre-final-norm hidden against HF's post-norm `hidden_states`), anchor ≈ 1e-8. So
+the 1.85 is **bf16 mangling Qwen's large activation outliers**, not a structure the replay gets wrong. Qwen is
+therefore **reachable in fp32** and was run exploratorily (§6.4). The genuinely unreachable set remains:
+**OLMo-2-7B** (reordered-norm + QK-norm), **Phi-3.5 / InternLM2.5** (fused QKV), **Falcon** (parallel blocks) —
+non-standard attention the oracle does not model; **Gemma-2, Llama-2/3.2** — gated (no token access).
 
 ### 6.3 The conclusion `[ours]`
 > **Whether the training-free KV-eviction residual is carried by MLP neurons or by attention heads is model-
@@ -193,6 +202,66 @@ oracle work (and re-validation) per model.
 > more common pattern (2 of 3); **Mistral is the head-mediated outlier.** (Yi is pilot-scale, n=11, with a
 > disclosed 48-layer oracle caveat — replay-vs-naive 0.014 vs the fp16 tau; its anchor is 2.45e-6 and point
 > ceilings are well separated. Llama and Mistral are full runs, n≈40.)
+
+### 6.4 Qwen2.5-7B — an exploratory 4th point, NOT pre-registered and NOT comparable `[measured]`/`[ours]`
+
+At the owner's request ("run Qwen even with a small oracle/precision change, unless it affects the others"), we
+added Qwen2.5-7B-Instruct (28 layers, 28/4 heads). It required **four deviations** from the matched 3-model
+protocol, all forced by the bf16-native model on an fp16-only 32 GB V100, so its result is kept strictly separate:
+
+1. **fp32** replay (fp16 NaNs; bf16 anchor 1.85 from activation outliers — §6.2). fp32 is the *clean* path (anchor ≈ 1e-8).
+2. **2048** context, not 4096 (fp32 weights + activations OOM at 4096 on 32 GB).
+3. **`ea_0.875` press on both tasks**, not the strongest rival `kvzip_plus` the other three used — because `kvzip_plus`
+   runs an internal backward that OOMs in fp32. `ea` is a **weaker** eviction, so there is **less residual to carry**.
+4. **`--ceilings_only`** (no arms/attributions/nulls — the matched-rank H1/H2 arm tests did not run; only the two capacity ceilings).
+
+**Band selection and per-band picture.** Pilot over 3 depth-scaled bands, band chosen by the pre-registered rule
+(highest ceiling 95% lo). Point estimates are band-dependent; by the marginal-CI rule the carrier is ambiguous at
+every band:
+
+| Qwen band (of 28 layers) | all-neuron ceiling | head ceiling | carrier (marginal-CI rule) |
+|---|---|---|---|
+| 10–13 (early) | −0.02 [−0.19, 0.14] | 0.07 [−0.07, 0.19] | ambiguous (both ≈ floor) |
+| 16–19 (mid) | 0.08 [−0.05, 0.19] | 0.34 [0.16, 0.50] | ambiguous (head-leaning point) |
+| **22–25 (late, selected)** | **0.71 [0.63, 0.78]** | **0.77 [0.70, 0.85]** | **AMBIGUOUS** |
+
+**Selected-band result (n=28, band 22–25):** all-neuron ceiling **0.71 [0.63, 0.78]**, head ceiling
+**0.77 [0.70, 0.85]** → **carrier AMBIGUOUS** (CIs overlap); both families recover the residual well
+(`results/qwen_v2/g3_phase2_verdict.json`, `mode: ceilings_only`).
+
+**Robustness (free on-disk checks).** (a) *Band selection is not circular:* recomputed on the 13 items **not** in
+the band-selection pilot, the ceilings are 0.76 / 0.80 — still ambiguous, slightly higher. (b) *Paired supplement
+(descriptive, NOT the pre-registered rule):* a paired head−neuron bootstrap on the same resample (removes item
+variance, so it is less conservative than the marginal-CI rule) gives, for **all four** models, CIs that exclude 0:
+
+| model | press | paired Δ(head − neuron) @k128 | direction |
+|---|---|---|---|
+| Llama-3.1-8B | kvzip_plus | −0.29 [−0.34, −0.24] | neurons |
+| Yi-1.5-9B | kvzip_plus | −0.24 [−0.47, −0.06] | neurons |
+| Mistral-7B-v0.3 | kvzip_plus | +0.42 [+0.31, +0.52] | heads |
+| **Qwen2.5-7B** | **ea (weaker)** | **+0.07 [+0.03, +0.11]** | **heads (but ~6× smaller than Mistral)** |
+
+So *paired*, Qwen leans head like Mistral — but the effect is tiny and under a different press. We keep the
+pre-registered **marginal-CI** carrier (AMBIGUOUS) as primary and report the paired Δ only as a supplement; the
+lesson is that the marginal-CI rule is conservative when both ceilings are high.
+
+**Two open validation gaps (why Qwen cannot join the headline):**
+
+- **Press confound — total, not partial.** All three headline models used `kvzip_plus` on **both** cwe and fwe
+  (verified from the per-item `best_rival`); Qwen used `ea` on both. There is therefore **no** free cwe-only
+  control. Under a weaker eviction both ceilings run high and close, which is exactly the "ambiguous" we see — so
+  Qwen's ambiguity may be the **press**, not the model. The single decisive control is **Llama under Qwen's
+  protocol** (ea, 2048, ceilings-only): if Llama stays neurons ≫ heads, Qwen's both-high is a model property; if
+  Llama also goes both-high, the result is the press and Qwen leaves the model axis. (Cheap — no backward pass.)
+- **fp32 oracle not formally saved.** The only committed Qwen `oracle_check.json`s are **fp16** (NaN) and **bf16**
+  (anchor 1.85), both `ORACLE_SOUND: false`. The fp32 oracle actually used for the ceilings was validated by
+  `diag_arch` (per-layer byte-exact, anchor ≈ 1e-8) but that run's output was **not persisted**. A one-forward
+  fp32 `check_model` would close this.
+
+**Conclusion `[ours]`:** Qwen is a **caveated exploratory data point**, not a 4th leg of the dissociation. Under
+the pre-registered rule its carrier is **ambiguous**; the paired supplement leans head but trivially and under a
+non-comparable press. It neither confirms nor refutes the model-dependence; the headline stands on the three
+protocol-matched models. The two gaps above are both closable by cheap fp32 GPU runs.
 
 ## 7. Limitations and integrity ledger `[measured]`/`[ours]`
 
@@ -203,39 +272,52 @@ oracle work (and re-validation) per model.
    accumulation; anchor 2.45e-6 is perfect and the mediation uses only the anchor-validated R.tail). Llama and
    Mistral are full runs (n≈40). Two of the three (Llama, Yi) are Llama-*architecture* models (different
    pretraining); Mistral is close but distinct — so the dissociation is within a family of similar architectures.
-3. **The reachable model set is capped** by the fp16/bf16-only V100 + the Llama-structured oracle: Qwen2.5-7B is
-   oracle-incompatible (fp16 NaN; bf16 structural anchor 1.85), OLMo-2/Phi/InternLM/Falcon have non-standard
-   attention, and Gemma/Llama-2/3.2 are gated. A broader set needs per-architecture oracle generalization + per-
-   model re-validation.
-4. **Flagged repairs** (all in `configs/gates.yaml`, within the discipline's cap): G1b's three post-hoc
+3. **Qwen2.5-7B is exploratory only (§6.4):** run in fp32 / 2048 ctx / weaker `ea` press / ceilings-only — a
+   non-comparable protocol — and carrying two unclosed validation gaps (total press confound, no saved fp32 oracle
+   check). Its ambiguous carrier is NOT counted toward the headline and needs the Llama-under-Qwen-protocol control
+   (§9.2) before it means anything about the model axis.
+4. **The pre-registered model set is capped at 3** by the fp16/bf16-only V100 + Llama-structured oracle: Qwen is
+   fp16-NaN/bf16-mangled (fp32-only, hence exploratory), OLMo-2/Phi/InternLM/Falcon have non-standard attention,
+   and Gemma/Llama-2/3.2 are gated. A broader set needs per-architecture oracle generalization + per-model re-validation.
+5. **Flagged repairs** (all in `configs/gates.yaml`, within the discipline's cap): G1b's three post-hoc
    tolerance refinements; the per-item→pooled estimand change; the Mistral fwe press substitution.
-5. **Not claimed:** general MLP-neuron mediation; any community/Goodfire-neuron bridge (G2 dropped the community
-   arm as primary); needle behavior (rival-solved, unstable).
+6. **Not claimed:** general MLP-neuron mediation; any community/Goodfire-neuron bridge (G2 dropped the community
+   arm as primary); needle behavior (rival-solved, unstable); anything about Qwen's carrier beyond "ambiguous,
+   exploratory, pending control" (§6.4).
 
 ## 8. Reproducibility `[measured]`
 
-- **Config:** `configs/gates.yaml` v2.5.4 — every owner value and every pre-registration is a dated, flagged
-  entry with a `changes:` line.
-- **Code:** `stark/oracle/replay.py` (oracle), `check_model.py` (second-model oracle check), `stark/paths/`
-  `mediation.py` + `organisms.py` + `test_mediation.py` (instrument + proofs), `phase1_decide.py` +
-  `curve_decide.py` (decision), `pilot_summary.py`. Launchers `run_g3_phase1.sh`.
+- **Config:** `configs/gates.yaml` v2.5.5 — every owner value and every pre-registration is a dated, flagged
+  entry with a `changes:` line. (Qwen was NOT pre-registered — it is exploratory, §6.4.)
+- **Code:** `stark/oracle/replay.py` (oracle), `check_model.py` (per-model oracle check), `diag_arch.py`
+  (per-layer oracle localization, used to clear Qwen in fp32), `stark/paths/` `mediation.py` (with
+  `--ceilings_only`) + `organisms.py` + `test_mediation.py` (instrument + proofs), `phase1_decide.py` +
+  `curve_decide.py` (decision, nan-safe for ceilings_only) + `run_model_pilot.py` (per-model driver) +
+  `plot_carrier.py` (figure). Launchers `run_g3_phase1.sh`, `launch_qwen.sh`.
 - **Results:** `results/{g0,g1,g1b,g2,g3b,g4}`, `results/g3` (organisms), `results/g3_pilot`,
-  `results/g3_phase1` (180 items + verdict), `results/g3_phase2` (40 fresh items + verdict),
-  `results/mistral` (oracle check + 40 items + verdict), `results/qwen` (oracle check).
+  `results/g3_phase1` (180 items + verdict), `results/g3_phase2` (40 fresh items + verdict), `results/llama_v2`
+  + `results/mistral_v2` + `results/yi9` (the 3 protocol-matched carrier runs), `results/qwen_v2` (exploratory:
+  band pilot + curve + ceilings_only verdict + bf16 oracle check).
 - **Log of record:** `research/NOTES.md`; decision writeup `research/PHASE1_DECISION_MEETING.md`.
 
 ## 9. What would strengthen this (future work) `[open]`
 
 1. **Mechanism — the interesting question:** *why* does Llama mediate via neurons and Mistral via heads? Which
    late-layer neurons, and do they correspond to anything interpretable (the original motivation)?
-2. **≥1 more fp16-stable model** to characterize the model-dependence (Qwen is out on this hardware).
-3. **A Mistral band-scan** and a Mistral-native best-rival map (instead of reusing Llama's).
-4. **Cross-distribution** eviction regimes / context lengths.
+2. **Close out Qwen (two cheap fp32 runs, no backward):** (a) **Llama under Qwen's protocol** (ea / 2048 /
+   ceilings-only) — the decisive control that tells whether Qwen's both-high ceilings are the *model* or the
+   *weaker press*; (b) a **saved fp32 `check_model`** on Qwen to replace the failed bf16 oracle artifact. Then, if
+   it survives, promote Qwen from exploratory to a pre-registered 4th model (ideally also at `kvzip_plus`/4096 on
+   larger-memory hardware).
+3. **≥1 more fp16-stable model** to further characterize the model-dependence beyond the current 3.
+4. **A Mistral/Yi native best-rival map** (instead of reusing Llama's BEST_RIVAL table).
+5. **Cross-distribution** eviction regimes / context lengths.
 
 ---
 
 ### Honest venue read `[ours]`
 As it stands this is a **workshop / short-paper** contribution: a certified, cross-model-portable methodology
 plus a model-dependent mechanism finding, obtained under pre-registration with clean nulls. For a stronger venue
-it needs the mechanism (§9.1) and more models (§9.2). The paper must be framed as *"what carries the KV-eviction
-residual is model-dependent"* — **not** a general "MLP neurons mediate" claim, which the Mistral result refutes.
+it needs the mechanism (§9.1), the Qwen close-out (§9.2), and more models (§9.3). The paper must be framed as
+*"what carries the KV-eviction residual is model-dependent"* — **not** a general "MLP neurons mediate" claim,
+which the Mistral result refutes — and Qwen must be presented as exploratory until its press confound is controlled.

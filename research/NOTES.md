@@ -2237,3 +2237,53 @@ Mistral survived because stronger + milder inflation); Llama-family is gated. A 
 fp16-stable, oracle- AND pool-compatible 3rd model does not readily exist here. A proper 3rd model would need
 its OWN pool re-tokenization + task/band/best-rival re-calibration (i.e. re-running the pipeline per model) --
 substantial. The study rests on 2 models (Llama confirm, Mistral not) = model-dependent, which stands.
+
+## 2026-11-26 — Qwen2.5-7B ENABLED in fp32 (SUPERSEDES the same-day "ABORTED/structural" entry above)
+
+The earlier "Qwen oracle structurally incompatible (bf16 anchor 1.85)" call was WRONG and is retracted.
+`stark/oracle/diag_arch.py` (new; per-layer localization of replay-vs-HF divergence) shows that in **fp32** the
+replay is byte-exact with the HF forward through layer 26, and the apparent layer-27 spike is a DIAGNOSTIC
+ARTIFACT (diag_arch compared replay's pre-final-norm hidden against HF's post-norm `hidden_states`). fp32 anchor
+≈ 1e-8. So the bf16 1.85 is **bf16 mangling Qwen's large activation outliers**, NOT a structure the replay gets
+wrong. Qwen IS reachable — in fp32.
+
+Ran Qwen EXPLORATORILY (owner asked: "run Qwen even with a small oracle/precision change unless it affects the
+others"). Four forced deviations from the matched 3-model protocol (all from bf16-native model on fp16-only 32GB
+V100): (1) fp32 replay; (2) 2048 ctx (4096 fp32 OOMs); (3) `ea_0.875` press on BOTH tasks (kvzip_plus's internal
+backward OOMs in fp32; ea is WEAKER = less residual to carry); (4) `--ceilings_only` (new mediation flag: only
+the two capacity ceilings, no arms/attributions/nulls, no my-backward -> fits). Driver `launch_qwen.sh` ->
+`run_model_pilot` (fp32/ceilings_only/sequential, most-free GPU). Native Qwen-tokenizer 2048 pool.
+
+RESULT (band pilot 10-13/16-19/22-25 -> band 22-25 selected by highest ceiling lo; full curve n=28, k=128):
+  all-neuron ceiling 0.71 [0.63,0.78] vs HEAD ceiling 0.77 [0.70,0.85] -> CARRIER = **AMBIGUOUS** (CIs overlap;
+  both families recover the residual well). `results/qwen_v2/g3_phase2_verdict.json` (mode: ceilings_only).
+Per-band: 10-13 both ~0 (≈floor); 16-19 allneu 0.08 / head 0.34 (head-leaning point, ambiguous); 22-25 both high.
+
+FREE ON-DISK CHECKS (no GPU):
+  - Band selection NOT circular: recomputed on the 13 NON-pilot items -> 0.76 / 0.80, still ambiguous.
+  - PAIRED head-neuron bootstrap (same resample; descriptive supplement, NOT the pre-registered marginal rule),
+    all 4 models' CIs exclude 0: Llama -0.29 [-.34,-.24], Yi -0.24 [-.47,-.06] (neurons); Mistral +0.42
+    [+.31,+.52], Qwen +0.07 [+.03,+.11] (heads). So PAIRED, Qwen leans head like Mistral but ~6x smaller, under a
+    different press. Lesson: marginal-CI rule is conservative when both ceilings are high. Kept marginal (AMBIGUOUS)
+    as primary per pre-registration.
+  - Press confound is TOTAL: the per-item `best_rival` shows all 3 headline models used kvzip_plus on BOTH cwe+fwe;
+    Qwen used ea on both -> no free cwe-only control.
+
+TWO OPEN VALIDATION GAPS (why Qwen stays EXPLORATORY, out of the headline):
+  (1) Press confound -> decisive control = Llama under Qwen's protocol (ea/2048/ceilings_only). If Llama stays
+      neurons>>heads, Qwen's both-high is a MODEL property; if Llama also both-high, it's the PRESS and Qwen leaves
+      the model axis. Cheap (no backward).
+  (2) No SAVED fp32 oracle check: committed `results/qwen*/oracle_check.json` are fp16 (NaN) + bf16 (1.85), both
+      ORACLE_SOUND=false. fp32 oracle (used for the ceilings) validated only by the unsaved diag_arch run. A
+      one-forward fp32 check_model would close it.
+
+Also fixed `curve_decide.py`: ceilings_only runs have all-NaN arms; it was emitting p_le0:0.0 / nulls.clean:false /
+pass:false for H1/H2 tests that NEVER RAN (misleading, reads as a failed pre-registered test) + NaN literals in
+JSON. Now emits mode:"ceilings_only", null / "not_run", pass:null. Regenerated the Qwen verdict (valid JSON).
+Reverted stale bootstrap-jitter diffs on results/g3_phase2 + results/mistral verdicts (superseded by _v2 dirs).
+Figure `plot_carrier.py` updated: 4th model Qwen as a HATCHED, set-apart EXPLORATORY group; carriers now derived
+from the CIs (not hard-coded); paired Δ annotated; protocol footnote on the figure.
+
+FINAL PICTURE: 3 protocol-matched oracle-valid models = Llama NEURONS, Yi NEURONS, Mistral HEADS (the
+model-dependent carrier dissociation, unchanged). + Qwen EXPLORATORY = ambiguous (both ~0.7) under weaker ea
+press, NOT counted toward the headline, pending the Llama-under-Qwen-protocol control.

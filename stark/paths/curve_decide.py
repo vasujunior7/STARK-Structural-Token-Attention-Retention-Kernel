@@ -65,6 +65,10 @@ def main():
     # within-k diffs b-a and the arms, at k_lo and k_hi, on the SAME resample
     a_lo, b_lo = arm(a.k_lo, "a_heads"), arm(a.k_lo, "b_neurons")
     a_hi, b_hi = arm(a.k_hi, "a_heads"), arm(a.k_hi, "b_neurons")
+    # ceilings_only runs capture NO arms/attributions, so the matched-rank arm tests (H1/H2, nulls) never
+    # ran. Emit them as null / "not_run" below instead of NaN-derived False, which falsely reads as a failed
+    # pre-registered test. The carrier verdict (ceiling-based) is still fully valid in this mode.
+    ceilings_only = bool(np.all(np.isnan(b_hi)) and np.all(np.isnan(a_hi)))
     ba_lo_bs = _pooled(w, b_lo, idx) - _pooled(w, a_lo, idx)
     ba_hi_bs = _pooled(w, b_hi, idx) - _pooled(w, a_hi, idx)
     ba_hi_pt = float(_pooled(w, b_hi, full)[0] - _pooled(w, a_hi, full)[0])
@@ -104,8 +108,8 @@ def main():
         else:
             carrier = "ambiguous"
 
-    H1 = bool(evaluable and (ba_hi_lo > 0) and (b_hi_ci[1] >= a.recovery_floor) and nulls_clean)
-    H2 = bool(gap_lo > 0)
+    H1 = None if ceilings_only else bool(evaluable and (ba_hi_lo > 0) and (b_hi_ci[1] >= a.recovery_floor) and nulls_clean)
+    H2 = None if ceilings_only else bool(gap_lo > 0)
     if not evaluable:
         verdict = ("UNEVALUABLE in this band (n=%d, best ceiling 95%%lo=%.3f vs floor %.2f): the residual is not "
                    "recoverable by heads OR neurons here" % (n, best_ceil_lo, a.recovery_floor))
@@ -119,21 +123,29 @@ def main():
     else:
         verdict = ("AMBIGUOUS/MIXED: head and all-neuron ceilings overlap -- no clean carrier (head %.2f, "
                    "all-neuron %.2f)" % ((ceil_head[0] or 0), ceil_all[0]))
+    # arm/null/monotonicity blocks are null ("not_run") in ceilings_only mode; only the ceilings+carrier are real
+    ba_blk = None if ceilings_only else {"point": round(ba_hi_pt, 4), "lo": round(ba_hi_lo, 4),
+                                         "hi": round(ba_hi_hi, 4), "p_le0": round(p_ba_hi, 4)}
+    recn_blk = None if ceilings_only else {"point": round(b_hi_ci[0], 4), "lo": round(b_hi_ci[1], 4),
+                                           "hi": round(b_hi_ci[2], 4)}
+    rech_blk = None if ceilings_only else {"point": round(a_hi_ci[0], 4), "lo": round(a_hi_ci[1], 4)}
+    nulls_blk = "not_run (ceilings_only)" if ceilings_only else {"random_neurons": [round(x, 4) for x in rn],
+                                                                 "random_rotated": [round(x, 4) for x in rr],
+                                                                 "clean": nulls_clean}
+    h2_blk = "not_run (ceilings_only)" if ceilings_only else {"gap_k%d_minus_k%d" % (a.k_hi, a.k_lo):
+                                                              {"point": round(gap_pt, 4), "lo": round(gap_lo, 4)}}
     out = {"gate": "G3_mediation phase2_curve_claim", "gates_yaml_version": "2.5.3",
+           "mode": "ceilings_only" if ceilings_only else "full",
            "cell": f"{a.band}|{a.stratum}", "n_items": n,
-           "H1_primary": {"b_minus_a@k%d" % a.k_hi: {"point": round(ba_hi_pt, 4), "lo": round(ba_hi_lo, 4),
-                                                     "hi": round(ba_hi_hi, 4), "p_le0": round(p_ba_hi, 4)},
-                          "Rec_neurons@k%d" % a.k_hi: {"point": round(b_hi_ci[0], 4), "lo": round(b_hi_ci[1], 4),
-                                                       "hi": round(b_hi_ci[2], 4)},
-                          "Rec_heads@k%d" % a.k_hi: {"point": round(a_hi_ci[0], 4), "lo": round(a_hi_ci[1], 4)},
-                          "nulls": {"random_neurons": [round(x, 4) for x in rn],
-                                    "random_rotated": [round(x, 4) for x in rr], "clean": nulls_clean},
+           "H1_primary": {"b_minus_a@k%d" % a.k_hi: ba_blk,
+                          "Rec_neurons@k%d" % a.k_hi: recn_blk,
+                          "Rec_heads@k%d" % a.k_hi: rech_blk,
+                          "nulls": nulls_blk,
                           "ceiling_all_neurons": [round(x, 4) for x in ceil_all],
                           "ceiling_full_attn_HEAD": ([round(x, 4) for x in ceil_head] if ceil_head[0] is not None else None),
-                          "evaluable": evaluable, "carrier": carrier, "pass": bool(H1)},
-           "H2_monotonicity": {"gap_k%d_minus_k%d" % (a.k_hi, a.k_lo): {"point": round(gap_pt, 4),
-                                                                        "lo": round(gap_lo, 4)}, "pass": bool(H2)},
-           "VERDICT": verdict, "monotone": bool(H2)}
+                          "evaluable": evaluable, "carrier": carrier, "pass": H1},
+           "H2_monotonicity": {"result": h2_blk, "pass": H2},
+           "VERDICT": verdict, "monotone": H2}
     os.makedirs(a.root, exist_ok=True)
     json.dump(out, open(os.path.join(a.root, "g3_phase2_verdict.json"), "w"), indent=1)
     print(json.dumps(out, indent=1))
