@@ -28,6 +28,6 @@
   "result": "not_run (ceilings_only)",
   "pass": null
  },
- "VERDICT": "NEURON-MEDIATED: the residual is carried by MLP NEURONS (all-neuron ceiling 0.43 vs head -0.01, non-overlapping); heads cannot recover it even at full rank",
+ "VERDICT": "NEURON-MEDIATED: MLP neurons have the higher ceiling (all-neuron 0.43 vs head -0.01, non-overlapping 95% CI); heads recover less at full capacity",
  "monotone": null
 }

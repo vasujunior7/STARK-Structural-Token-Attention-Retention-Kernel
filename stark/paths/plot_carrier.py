@@ -115,8 +115,8 @@ def main():
                        Patch(color=COL["heads"], label="head ceiling (full attn)"),
                        Patch(facecolor="#bbbbbb", hatch="///", edgecolor="#333333", label="ea press (exploratory)")],
               frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), fontsize=8.5, ncol=3)
-    fig.suptitle("What carries the training-free KV-eviction residual is model-dependent (press- & depth-controlled)\n"
-                 "all-neuron vs head ceiling (own native pool, own band, 95% CI); non-overlapping CI = carrier",
+    fig.suptitle("What carries the training-free KV-eviction residual is model-dependent\n"
+                 "all-neuron vs head ceiling (own native pool, 95% CI); non-overlapping CI = carrier (pre-set rule)",
                  fontsize=12, y=1.02)
     fig.text(0.5, -0.13,
              "Left: 3 protocol-matched models (strongest rival kvzip_plus, fp16, 4096) — a clean dissociation "

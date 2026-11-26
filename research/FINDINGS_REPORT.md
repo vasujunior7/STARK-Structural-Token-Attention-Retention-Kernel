@@ -7,8 +7,10 @@ synthesis of work already run and committed; it introduces no new numbers.
 **Evidence labels.** `[fact]` published/external · `[measured]` produced and committed in this project ·
 `[ours]` our interpretation of measured results · `[open]` conjecture / not tested.
 **Every `[measured]` number traces to a committed artifact** under `results/`, `configs/gates.yaml` (v2.5.6),
-and `research/NOTES.md`, on branch `research/interp-kv-eviction`. The clean core is **3 pre-registered,
-oracle-valid, protocol-matched models**; a **4th (Qwen2.5-7B)** adds a late-band both-recover observation under a
+and `research/NOTES.md`, on branch `research/interp-kv-eviction`. The clean core is **3 oracle-valid,
+protocol-matched models**, each a pre-registered generality test (the Yi slot pre-registered Yi-1.5-*6B*; the
+reported Yi-1.5-9B was a documented substitution after 6B's pool truncated, §7.2); a **4th (Qwen2.5-7B)** adds a
+late-band both-recover observation under a
 different press/depth, with its oracle validated and the press ruled out as the cause (depth not fully
 controlled), though its absolute ceilings stay non-comparable (§6.4). Qwen was not pre-registered.
 
@@ -21,8 +23,8 @@ repairs (rival presses), concentrated in late-layer aggregation, not single-key 
 We then asked **which internal component carries that residual** — MLP neurons or attention heads (**Axis 2**) —
 measured as the fraction of the eviction damage each family can recover at full capacity (its *ceiling*),
 certified by a replay oracle and validated per model on organisms. Across **three oracle-valid models, each on
-its own native-tokenized pool and its own ceiling-selected band**, the carrier is **model-dependent, as a
-dissociation**: in **Llama-3.1-8B** the residual is carried by **MLP neurons** (all-neuron ceiling 0.39 vs head
+its own native-tokenized pool** (band 18–21 pre-registered for Llama/Mistral, ceiling-selected for Yi), the
+carrier is **model-dependent, as a dissociation**: in **Llama-3.1-8B** the residual is carried by **MLP neurons** (all-neuron ceiling 0.39 vs head
 0.10) and in **Yi-1.5-9B** likewise by **neurons** (0.57 vs 0.33), but in **Mistral-7B-v0.3** it is carried by
 **attention heads** (head ceiling 0.65 vs all-neuron 0.22). **Conclusion: whether the training-free KV-eviction
 residual lives in MLP neurons or attention heads is a property of the model, not a universal fact — neuron-
@@ -186,9 +188,10 @@ the gate).
 | **Yi-1.5-9B** (n=11, pilot) | 36–39 | **0.57** [0.50, 0.66] | 0.33 [0.18, 0.46] | **neurons** |
 | **Mistral-7B-v0.3** (n=37) | 18–21 | 0.22 [0.18, 0.27] | **0.65** [0.56, 0.72] | **heads** |
 
-Each on its own native pool, own ceiling-selected band, kvzip_plus eviction for both tasks, 95% CI. The carrier
-**flips**: neurons carry the residual in Llama and Yi (heads can't recover it even at full attn rank — 0.10,
-0.33), heads carry it in Mistral (neurons can't — 0.22). See **Figure**
+Each on its own native pool, kvzip_plus eviction for both tasks, 95% CI. Band 18–21 was the **pre-registered
+primary band** for Llama and Mistral (fixed before the runs, gates v2.5.2); Yi's band 36–39 was **ceiling-selected**
+from its band pilot. The carrier **flips**: neurons have the higher ceiling in Llama and Yi (heads recover less at
+full attn rank — 0.10, 0.33), heads have the higher ceiling in Mistral (neurons recover less — 0.22). See **Figure**
 (`results/figures/carrier_dissociation.png`, `stark/paths/plot_carrier.py`).
 
 ### 6.2 Models that could not be added (and Qwen, which could — in fp32) `[measured]`
@@ -270,6 +273,7 @@ under `ea`/2048; the carrier column is the pre-registered **marginal-CI** rule, 
 |---|---|---|---|---|---|
 | Llama band 18–21 | 56–69% | 0.43 [0.41, 0.46] | **−0.01** [−0.06, 0.03] | −0.45 [−0.49, −0.40] | **neurons** |
 | Llama band 25–28 | 78–91% | 0.36 [0.31, 0.41] | **0.27** [0.25, 0.29] | −0.09 [−0.15, −0.04] | neurons (margin 0.03) |
+| Qwen band 16–19 *(pilot, n=15)* | 57–71% | 0.08 *(below floor)* | 0.34 [0.16, 0.50] | **+0.26** [+0.10, +0.39] | ambiguous |
 | **Qwen band 22–25** | 79–93% | 0.71 [0.63, 0.78] | 0.77 [0.70, 0.85] | **+0.07** [+0.03, +0.11] | **ambiguous** |
 
 Two things fall out. **(i) A general late-depth effect on the head ceiling:** in Llama too, heads recover much
@@ -299,11 +303,14 @@ magnitude, not a separate mechanism.
 
 1. **Scope.** 3 models, aggregation (cwe/fwe), one eviction regime (kvzip_plus 0.875), one context length (4096),
    RULER synthetic tasks. Not cross-distribution; not a claim about *why* the carrier differs (the mechanism).
-2. **Yi-1.5-9B is pilot-scale** (n=11, from the band-pilot quota; the full curve was impractically slow at 48
-   layers) and carries a disclosed oracle caveat (replay-vs-naive 0.014 > the fp16 tau 2.5e-3, from 48-layer
-   accumulation; anchor 2.45e-6 is perfect and the mediation uses only the anchor-validated R.tail). Its neuron
-   carrier is **clean only at its selected (highest-ceiling) band 36–39**; its earlier pilot bands are near-zero or
-   unstable (ceilings negative), so the Yi label rests on one evaluable band. Llama and Mistral are full runs
+2. **Yi-1.5-9B is pilot-scale and a substitution.** The third-model slot *pre-registered* **Yi-1.5-6B**; 6B failed
+   (its tokenizer inflated the Llama-tokenized 4096 pool past 4096 → truncation → 0 context-necessary items), so
+   **Yi-1.5-9B on a Yi-native pool was substituted** (documented, gates v2.5.5). It is pilot-scale (n=11, band-pilot
+   quota; the full curve was impractically slow at 48 layers) with a disclosed oracle caveat (replay-vs-naive 0.014
+   > the fp16 tau 2.5e-3, from 48-layer accumulation; anchor 2.45e-6 is perfect and the mediation uses only the
+   anchor-validated R.tail). Its neuron carrier is **clean only at its selected (highest-ceiling) band 36–39**;
+   earlier pilot bands are near-zero or unstable (ceilings negative), so the Yi label rests on one evaluable band.
+   Llama and Mistral are full runs
    (n≈40). Two of the three (Llama, Yi) are Llama-*architecture* models (different pretraining); Mistral is close
    but distinct — so the dissociation is within a family of similar architectures.
 3. **Qwen2.5-7B (§6.4) is exploratory / not pre-registered:** fp32 / 2048 ctx / `ea` press / ceilings-only. By the
@@ -349,7 +356,9 @@ magnitude, not a separate mechanism.
    ceilings directly comparable to the other three and add a pre-registered entry. (The fp32 oracle, the press
    control, and the depth control — late-band Llama·ea — are all done; the model-dependent carrier is established.)
 3. **≥1 more fp16-stable model** to further characterize the model-dependence beyond the current 3.
-4. **A Mistral/Yi native best-rival map** (instead of reusing Llama's BEST_RIVAL table).
+4. **A Mistral (and Yi) band-scan** — their headline carrier was read in the *pre-registered* band 18–21 (Llama's
+   primary band), not a per-model ceiling-selected band; a band-scan would confirm the Mistral head-carrier is
+   band-stable (cf. the Yi band-stability caveat, §7.2) — plus a per-model native best-rival map (vs Llama's table).
 5. **Cross-distribution** eviction regimes / context lengths.
 
 ---

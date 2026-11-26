@@ -115,11 +115,11 @@ def main():
         verdict = ("UNEVALUABLE in this band (n=%d, best ceiling 95%%lo=%.3f vs floor %.2f): the residual is not "
                    "recoverable by heads OR neurons here" % (n, best_ceil_lo, a.recovery_floor))
     elif carrier == "heads":
-        verdict = ("HEAD-MEDIATED: the residual is carried by ATTENTION HEADS (head ceiling %.2f vs all-neuron "
-                   "%.2f, non-overlapping); MLP neurons do NOT mediate it" % (ceil_head[0], ceil_all[0]))
+        verdict = ("HEAD-MEDIATED: attention heads have the higher ceiling (head %.2f vs all-neuron %.2f, "
+                   "non-overlapping 95%% CI); MLP neurons recover less at full capacity" % (ceil_head[0], ceil_all[0]))
     elif carrier == "neurons":
-        verdict = ("NEURON-MEDIATED: the residual is carried by MLP NEURONS (all-neuron ceiling %.2f vs head %.2f, "
-                   "non-overlapping); heads cannot recover it even at full rank%s" % (ceil_all[0], ceil_head[0],
+        verdict = ("NEURON-MEDIATED: MLP neurons have the higher ceiling (all-neuron %.2f vs head %.2f, "
+                   "non-overlapping 95%% CI); heads recover less at full capacity%s" % (ceil_all[0], ceil_head[0],
                    " (and neurons beat heads at matched rank k=%d)" % a.k_hi if H1 else ""))
     else:
         verdict = ("AMBIGUOUS/MIXED: head and all-neuron ceilings overlap -- no clean carrier (head %.2f, "
