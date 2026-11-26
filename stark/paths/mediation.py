@@ -371,14 +371,15 @@ def _plan_all_neurons(clean, band):
 
 # ====================================================================== Rec for one item, all arms
 def rec_item(R, rst: Restorer, cache, tail, n_q, a_ids, gate, spec, clean, ev, grad, H, D, I,
-             wrong_clean=None, seed=0):
+             wrong_clean=None, seed=0, ceilings_only=False):
     """Rec = (dNLL_ev - dNLL_restored)/dNLL_ev for every arm/null/ceiling. `clean`/`ev` = this item's clean
-    and evicted acts; `wrong_clean` = another item's clean acts (wrong-context null)."""
+    and evicted acts; `wrong_clean` = another item's clean acts (wrong-context null). ceilings_only computes
+    ONLY the all-neuron and head (full-attn) ceilings -- the carrier verdict needs just these, and they need no
+    attributions or arm-fitting, so a memory-light path (e.g. fp32 Qwen on a 32GB GPU) can run without a backward."""
     nll_clean, _ = _nll_scored(R, cache, tail, None, n_q, a_ids)
     nll_ev, _ = _nll_scored(R, cache, tail, gate, n_q, a_ids)
     dnll_ev = nll_ev - nll_clean
-    band = spec["band"]; kpl = spec["kpl"]; k = spec["k"]
-    rng = np.random.default_rng(seed)
+    band = spec["band"]
 
     @torch.no_grad()
     def rec_from_plan(plan):
@@ -388,6 +389,12 @@ def rec_item(R, rst: Restorer, cache, tail, n_q, a_ids, gate, spec, clean, ev, g
         return (dnll_ev - (nll_r - nll_clean)) / dnll_ev if abs(dnll_ev) > 0 else None
 
     out = {"dNLL_ev": dnll_ev, "nll_clean": nll_clean}
+    if ceilings_only:                                                    # carrier-only, no arms/attributions
+        out["ceiling_all_neurons"] = rec_from_plan(_plan_all_neurons(clean, band))
+        out["ceiling_full_attn"] = rec_from_plan(_plan_full_attn(clean, band))
+        return out
+    kpl = spec["kpl"]; k = spec["k"]
+    rng = np.random.default_rng(seed)
     out["a_heads"] = rec_from_plan(_plan_heads(spec, clean, D, band))
     out["b_neurons"] = rec_from_plan(_plan_neurons(spec, clean, spec["neurons"], band))
     out["d_pls"] = rec_from_plan(_plan_dirs(spec, clean, "pls", band))
@@ -718,23 +725,29 @@ def run_shard(a):
             fit_idx = cn[a.quota:a.quota + max(a.fit_quota, 1)]       # disjoint fit items (after the read ones)
             read_idx = cn[:a.quota]
             fit_items = []
-            for idx in fit_idx:
-                _, cap = item_band_capture(c, df.loc[idx], band, want_grad=True)
-                fit_items.append(_light(cap))
-            if not fit_items:                                        # fall back: leave-one-out within read set
-                fit_items = []
+            if not a.ceilings_only:                                  # ceilings need no fitted arms / fit split
+                for idx in fit_idx:
+                    _, cap = item_band_capture(c, df.loc[idx], band, want_grad=True)
+                    fit_items.append(_light(cap))
             I = c.R.m.config.intermediate_size
             for ri, idx in enumerate(read_idx):
                 t0 = time.time()
-                meta, cap = item_band_capture(c, df.loc[idx], band, want_grad=True)   # capture ONCE (expensive)
-                use_fit = fit_items or [_light(_other(c, df, cn, idx, band))]
-                wrong = use_fit[0]["clean"]
-                rec_by_k = {}                                                          # k-scan: refit+rescore per k
-                for k in k_grid:
-                    spec = fit_arms(use_fit, band, k, c.R.H, c.R.D, I, hubs=set())
-                    rec_by_k[str(k)] = rec_item(c.R, _rst(c, cap, band), cap["full_cache"], cap["tail"],
-                                                cap["n_q"], cap["a_ids"], cap["gate"], spec, cap["clean"],
-                                                cap["ev"], cap["grad"], c.R.H, c.R.D, I, wrong_clean=wrong, seed=idx)
+                meta, cap = item_band_capture(c, df.loc[idx], band, want_grad=not a.ceilings_only)
+                rec_by_k = {}
+                if a.ceilings_only:                                                    # carrier-only, no backward
+                    rc = rec_item(c.R, _rst(c, cap, band), cap["full_cache"], cap["tail"], cap["n_q"],
+                                  cap["a_ids"], cap["gate"], {"band": band}, cap["clean"], cap["ev"], None,
+                                  c.R.H, c.R.D, I, ceilings_only=True)
+                    for k in k_grid:
+                        rec_by_k[str(k)] = rc                                          # ceilings are k-independent
+                else:
+                    use_fit = fit_items or [_light(_other(c, df, cn, idx, band))]
+                    wrong = use_fit[0]["clean"]
+                    for k in k_grid:                                                   # k-scan: refit+rescore per k
+                        spec = fit_arms(use_fit, band, k, c.R.H, c.R.D, I, hubs=set())
+                        rec_by_k[str(k)] = rec_item(c.R, _rst(c, cap, band), cap["full_cache"], cap["tail"],
+                                                    cap["n_q"], cap["a_ids"], cap["gate"], spec, cap["clean"],
+                                                    cap["ev"], cap["grad"], c.R.H, c.R.D, I, wrong_clean=wrong, seed=idx)
                 meta["rec_by_k"] = rec_by_k
                 meta["rec"] = rec_by_k[str(r_star)]                                    # primary at r*
                 meta["k"], meta["r_star"], meta["k_grid"] = r_star, r_star, k_grid
@@ -743,7 +756,8 @@ def run_shard(a):
                 _dump_atomic(meta, os.path.join(out, "rec", f"item_{idx}.json"))
                 rec = meta["rec"]
                 print(json.dumps({"item": int(idx), "task": task, "r_star": r_star, "dNLL_ev": rec["dNLL_ev"],
-                                  "Rec_a": rec["a_heads"], "Rec_b": rec["b_neurons"], "Rec_d_pls": rec["d_pls"],
+                                  "Rec_a": rec.get("a_heads"), "Rec_b": rec.get("b_neurons"),
+                                  "ceil_allneu": rec.get("ceiling_all_neurons"), "ceil_head": rec.get("ceiling_full_attn"),
                                   "s": meta["seconds"]}), flush=True)
 
 
@@ -812,6 +826,7 @@ def build_argparser():
     ap.add_argument("--tasks", default="", help="read tasks (default: the residual cells)")
     ap.add_argument("--exclude_from", default="", help="comma result dirs; skip their item_<idx> (disjointness)")
     ap.add_argument("--rival_override", default="", help="task=cellkey,... override BEST_RIVAL (e.g. non-Llama)")
+    ap.add_argument("--ceilings_only", action="store_true", help="compute only all-neuron + head ceilings (carrier verdict), no arms/attributions -> memory-light (fp32 on 32GB)")
     ap.add_argument("--out", default="results/g3")
     ap.add_argument("--aggregate", action="store_true")
     ap.add_argument("--organisms_only", action="store_true", help="run the CPU organism validation only")

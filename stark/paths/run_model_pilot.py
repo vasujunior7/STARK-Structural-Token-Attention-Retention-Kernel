@@ -42,9 +42,11 @@ def _env(gpu):
 def _run_band(a, band, gpu, out, quota, kgrid, rstar, logname):
     tag = band.replace(",", "-")
     cmd = MED + ["--model", a.model, "--tasks", "cwe,fwe", "--quota", str(quota), "--fit_quota", str(a.fit_quota),
-                 "--k_grid", kgrid, "--r_star", str(rstar), "--half", "A", "--pool", "P", "--length", "4096",
-                 "--pools", a.pools, "--model_dtype", a.dtype, "--band", band, "--rival_override", RIVAL,
+                 "--k_grid", kgrid, "--r_star", str(rstar), "--half", "A", "--pool", "P", "--length", str(a.length),
+                 "--pools", a.pools, "--model_dtype", a.dtype, "--band", band, "--rival_override", a.rival_override,
                  "--out", os.path.join(out, "band_" + tag)]
+    if a.ceilings_only:
+        cmd.append("--ceilings_only")
     lf = open(os.path.join(a.out, logname + "_" + tag + ".log"), "w")
     return subprocess.Popen(cmd, stdout=lf, stderr=lf, env=_env(gpu))
 
@@ -72,6 +74,9 @@ def main():
     ap.add_argument("--gpus", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--pilot_quota", type=int, default=8); ap.add_argument("--quota", type=int, default=20)
     ap.add_argument("--fit_quota", type=int, default=4); ap.add_argument("--recovery_floor", type=float, default=0.10)
+    ap.add_argument("--length", type=int, default=4096); ap.add_argument("--ceilings_only", action="store_true")
+    ap.add_argument("--sequential", action="store_true", help="run bands one at a time (fp32 uses a whole GPU)")
+    ap.add_argument("--rival_override", default=RIVAL, help="press override; use a no-backward press (ea) for fp32")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     bands = a.bands.split(";")                     # e.g. "12,13,14,15;24,25,26,27;36,37,38,39"
@@ -79,10 +84,14 @@ def main():
     pilot_out = os.path.join(a.out, "pilot")
 
     # ---- band pilot (parallel) ----
-    _status(a.out, step="band_pilot_launch", bands=bands, gpus=gpus)
-    procs = [_run_band(a, b, gpus[i % len(gpus)], pilot_out, a.pilot_quota, "128", 128, "pilot") for i, b in enumerate(bands)]
-    for p in procs:
-        p.wait()
+    _status(a.out, step="band_pilot_launch", bands=bands, gpus=gpus, sequential=a.sequential)
+    if a.sequential:                                               # fp32: one band at a time on gpus[0]
+        for b in bands:
+            _run_band(a, b, gpus[0], pilot_out, a.pilot_quota, "128", 128, "pilot").wait()
+    else:
+        procs = [_run_band(a, b, gpus[i % len(gpus)], pilot_out, a.pilot_quota, "128", 128, "pilot") for i, b in enumerate(bands)]
+        for p in procs:
+            p.wait()
     # ---- select band by max ceiling lo ----
     sel, best = None, -9.0
     cinfo = {}
