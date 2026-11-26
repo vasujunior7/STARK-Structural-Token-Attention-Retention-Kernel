@@ -2190,6 +2190,21 @@ the sparse head arm (0.14) was ambiguous without the full-rank ceiling. Band 18-
 (pilot), native pool (trunc=0) -> both confounds removed. curve_decide fix: evaluability on max(head,all-neuron)
 ceiling; 'carrier' verdict on non-overlapping ceilings. (Mistral fwe pending; cwe double-dissociation is clean.)
 
+## 2026-11-26 — M2 third model Yi-1.5-9B-Chat: NEURON-mediated (like Llama) -> Mistral is the outlier
+
+Yi-1.5-9B (model_type llama, 48 layers, group 8, fp16). Oracle: anchor 2.45e-6 all finite (R.tail faithful),
+replay-vs-naive 0.0139 > tau 2.5e-3 (CAVEAT: 48-layer fp16 accumulation; anchor perfect, mediation uses only the
+anchor-validated R.tail; carrier relies on large non-overlapping ceiling gaps). Native pool (Yi tokenizer, trunc=0,
+fixed the Yi-6B failure). Per-model driver (stark.paths.run_model_pilot) band pilot over 12-15/24-27/36-39:
+band 36-39 selected (highest ceiling lo; late band ~75% depth). Yi-9B IS slow at 48 layers (full curve
+impractical) but the pilot (n=11) gives the carrier at k=128:
+  band 36-39: all-neuron ceiling 0.57 [0.50,0.66] vs HEAD ceiling 0.33 [0.18,0.46] -> CARRIER = NEURONS.
+(other bands ambiguous/negative.) So **Yi-1.5-9B is NEURON-mediated, like Llama-3.1-8B.** Pilot-scale (n=11),
+point estimates well-separated.
+
+3-MODEL PICTURE: Llama-3.1-8B NEURONS; Yi-1.5-9B NEURONS; Mistral-7B-v0.3 HEADS. -> Neuron-mediation looks like
+the RULE; Mistral (head-mediated) is the OUTLIER. Qwen2.5-7B (bf16) next to confirm the pattern.
+
 ## 2026-11-25 — 3rd-model tie-breaker attempts: all blocked (documented)
 
 Goal: a 3rd model to break the 1-1 Llama(confirm)/Mistral(not) tie. Every candidate hit a REAL constraint:
