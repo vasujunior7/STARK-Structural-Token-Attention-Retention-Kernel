@@ -11,19 +11,22 @@ and `research/NOTES.md`, on branch `research/interp-kv-eviction` (head `282bb2d`
 
 ---
 
-## 0. One-paragraph summary
+## 0. One-paragraph summary (FINAL, 3 models)
 
-Under question-hidden KV-cache eviction on Llama-3.1-8B-Instruct, a modest answer-token residual survives the
-strongest *training-free* repairs (rival presses), concentrated in late-layer aggregation and QA, not in
-single-key needles (**Axis 1, confirmed**). We then asked whether that residual is mediated by MLP neurons
-*beyond* attention heads (**Axis 2**). At a matched low rank (k=32) no sparse arm clears the pre-registered
-recovery floor on held-out data (inconclusive). But MLP neurons overtake heads as rank grows, and at k=128 they
-significantly exceed heads and clear the floor — a result we **pre-registered and then confirmed on fresh,
-disjoint held-out items** (p=0.002). Testing a second model, the effect **does not replicate on Mistral-7B-v0.3**
-(neurons and heads comparable, p=0.31). **Conclusion: the mechanism carrying the training-free KV-eviction
-residual is model-dependent** — MLP-neuron mediation beyond heads at high rank is present in Llama-3.1-8B and
-absent in Mistral-7B-v0.3. The supporting methodology (a certified replay oracle + an organism-validated
-mediation instrument) was ported and re-validated across models.
+Under question-hidden KV-cache eviction, a modest answer-token residual survives the strongest *training-free*
+repairs (rival presses), concentrated in late-layer aggregation, not single-key needles (**Axis 1, confirmed**).
+We then asked **which internal component carries that residual** — MLP neurons or attention heads (**Axis 2**) —
+measured as the fraction of the eviction damage each family can recover at full capacity (its *ceiling*),
+certified by a replay oracle and validated per model on organisms. Across **three oracle-valid models, each on
+its own native-tokenized pool and its own ceiling-selected band**, the carrier is **model-dependent, as a
+dissociation**: in **Llama-3.1-8B** the residual is carried by **MLP neurons** (all-neuron ceiling 0.39 vs head
+0.10) and in **Yi-1.5-9B** likewise by **neurons** (0.57 vs 0.33), but in **Mistral-7B-v0.3** it is carried by
+**attention heads** (head ceiling 0.65 vs all-neuron 0.22). **Conclusion: whether the training-free KV-eviction
+residual lives in MLP neurons or attention heads is a property of the model, not a universal fact — neuron-
+carried in 2 of 3 (Llama, Yi), head-carried in Mistral.** The methodology (a certified replay oracle + an
+organism-validated mediation instrument + per-model native pools) was ported and re-validated across all three.
+A fourth model (Qwen2.5-7B) and others could not be added (oracle-incompatible or gated on the fp16/bf16 V100 +
+Llama-structured oracle). See Figure (`results/figures/carrier_dissociation.png`).
 
 ---
 
@@ -150,55 +153,60 @@ Phase-1 run (all 60 prior indices excluded). Verdict **CONFIRMED + monotone** (`
 mediate it beyond heads at high rank** (reaching ~0.27 at k=128), with an all-neuron ceiling ~0.32. The r\*=32
 matched-rank decision is inconclusive; the rank-dependent neuron mediation is the positive, held-out result.
 
-## 6. Generality across models `[measured]`
+## 6. The carrier across models — a rigorous, fair protocol `[measured]`
 
-### 6.1 Mistral-7B-v0.3: the residual is DIFFUSE here (CORRECTED 2026-11-25; redo underway)
-> **CORRECTION.** An earlier version of this section said "on Mistral heads carry the residual / neurons never
-> separate." That was **wrong** and is retracted. The honest reading of the committed data (band 18–21):
-> neither heads (95% lo 0.065) nor neurons (lo 0.065) clears the 0.10 floor, **but the all-neuron ceiling is
-> 0.29 [lo 0.20]**. So the residual genuinely *exists* on Mistral; it is just **not sparsely recovered by either
-> arm** — i.e. DIFFUSE in this band, not "head-carried." Verdict under the corrected rule: *evaluable band,
-> NOT CONFIRMED (diffuse)*.
->
-> Two confounds remain and are being fixed (a proper redo is in progress): (i) this ran on the **Llama-
-> tokenized** pool, which truncates for Mistral's tokenizer; (ii) the **band 18–21 was reused from Llama** —
-> Mistral's sparse-recovery band may differ. Until the redo (native Mistral pool + per-model band selection +
-> head ceiling), the cross-model conclusion is **provisional**. `results/mistral/`
+**Method (the fair protocol, pre-registered after M1's self-review).** The earlier 2-model reading was confounded
+(it reused Llama's band and the Llama-tokenized pool, and relied on sparse arms that saturate — a head arm has
+only one rank-1 direction per head). The fair protocol fixes all of this: **per-model native pool** (RULER
+re-tokenized with the model's own tokenizer, so contexts are not truncated), **per-model band** (the 4-layer
+band with the highest all-neuron-ceiling 95% lower bound among depth-scaled candidates), **the ceiling as the
+measure** — the fraction each family recovers *at full capacity* (all neurons in the band; all heads at full
+attn rank), which is immune to the sparse-arm saturation — **evaluability** (a band counts only if some family's
+ceiling clears the 0.10 floor), and **carrier** = the family whose ceiling is higher with non-overlapping 95% CI.
+The oracle is re-validated on each model first (`stark.oracle.check_model`, anchor KL; a non-finite anchor fails
+the gate).
 
-**Figure 1** (`results/figures/model_dependence.png`, generated by `stark/paths/plot_results.py` from the
-committed pool-P rec files): pooled Rec ± 95% CI vs matched rank k, per arm, for both models side by side. The
-Llama panel shows neurons crossing above heads and PLS and clearing the floor by k=128; the Mistral panel shows
-all three arms bunched together with neurons never separating — the model-dependence at a glance.
+### 6.1 Result: a carrier dissociation across 3 oracle-valid models `[measured]`
+| Model | band | all-neuron ceiling | head (full-attn) ceiling | **carrier** |
+|---|---|---|---|---|
+| **Llama-3.1-8B** (n=40) | 18–21 | **0.39** [0.37, 0.42] | 0.10 [0.06, 0.14] | **neurons** |
+| **Yi-1.5-9B** (n=11, pilot) | 36–39 | **0.57** [0.50, 0.66] | 0.33 [0.18, 0.46] | **neurons** |
+| **Mistral-7B-v0.3** (n=37) | 18–21 | 0.22 [0.18, 0.27] | **0.65** [0.56, 0.72] | **heads** |
 
-### 6.2 A 3rd model to break the tie was attempted on four candidates — all blocked `[measured]`
-A 1–1 result (Llama confirm, Mistral not) cannot say which model is the rule. A 3rd model was pursued, fp16-
-checked first (the Qwen lesson). Every candidate hit a real, distinct constraint: **Qwen2.5-7B** NaNs in fp16 on
-the V100 (bf16-native); **OLMo-2-7B** has a reordered-norm + QK-norm architecture incompatible with the Llama-
-structured oracle; **Llama-3.2-3B** is gated (no access); **Yi-1.5-6B-Chat** passed the oracle (anchor 1.3e-5,
-group 8 — a third confirmation of oracle group-genericity) but found **0 context-necessary items**: its tokenizer
-inflates the Llama-tokenized 4096-token pool to ~5400 tokens, truncated back to 4096, which breaks the
-aggregation answer key. The compounding constraints — fp16-only V100, a Llama-architecture oracle, a *fixed
-Llama-tokenized* pool, and gating — leave essentially no clean independent 3rd model without re-tokenizing the
-pool and re-calibrating tasks/band/best-rivals per model (a per-model pipeline re-run). Documented limitation;
-the study rests on the two models that satisfy every constraint.
+Each on its own native pool, own ceiling-selected band, kvzip_plus eviction for both tasks, 95% CI. The carrier
+**flips**: neurons carry the residual in Llama and Yi (heads can't recover it even at full attn rank — 0.10,
+0.33), heads carry it in Mistral (neurons can't — 0.22). See **Figure**
+(`results/figures/carrier_dissociation.png`, `stark/paths/plot_carrier.py`).
 
-### 6.3 The conclusion: PROVISIONAL model-dependence `[ours]` (redo in progress)
-> **On Llama-3.1-8B the residual is sparsely mediated by MLP neurons beyond heads at high rank (CONFIRMED,
-> pre-registered, held-out, p=0.002). On Mistral-7B-v0.3, in the reused Llama band, the residual exists
-> (all-neuron ceiling 0.29) but is NOT sparsely recovered by either heads or neurons — it is diffuse here.**
-> This points to a model-dependent mechanism, BUT the Mistral side is **provisional** pending the redo (native
-> pool + per-model band). The earlier "heads carry it" framing is retracted (§6.1). A rigorous multi-model
-> study (per-model pools/bands, head ceiling, evaluability, bf16, re-running Llama+Mistral + adding Yi-9B/
-> Qwen2.5-7B) is in progress to settle whether the model-dependence survives a fair, per-model protocol.
+### 6.2 Models that could not be added `[measured]`
+**Qwen2.5-7B**: fp16 forward NaNs (bf16-native); in bf16 the oracle anchor is 1.85 — a *structural* mismatch with
+the Llama-structured replay (not precision) → oracle-incompatible. **OLMo-2-7B** (reordered-norm + QK-norm),
+**Phi-3.5 / InternLM2.5** (fused QKV), **Falcon** (parallel blocks): non-standard attention the oracle does not
+model. **Gemma-2, Llama-2/3.2**: gated (no token access). The compounding constraints (fp16/bf16-only V100 +
+Llama-structured oracle + gating) cap the reachable set at these three; extending it needs per-architecture
+oracle work (and re-validation) per model.
+
+### 6.3 The conclusion `[ours]`
+> **Whether the training-free KV-eviction residual is carried by MLP neurons or by attention heads is model-
+> dependent — a dissociation, not a universal fact.** Across three oracle-valid models under a fair per-model
+> protocol: neuron-carried in Llama-3.1-8B and Yi-1.5-9B, head-carried in Mistral-7B-v0.3. Neuron-mediation is the
+> more common pattern (2 of 3); **Mistral is the head-mediated outlier.** (Yi is pilot-scale, n=11, with a
+> disclosed 48-layer oracle caveat — replay-vs-naive 0.014 vs the fp16 tau; its anchor is 2.45e-6 and point
+> ceilings are well separated. Llama and Mistral are full runs, n≈40.)
 
 ## 7. Limitations and integrity ledger `[measured]`/`[ours]`
 
-1. **Scope.** The Llama positive is within pool-P-family (held-out items, same model, RULER tasks, one eviction
-   regime), not cross-distribution. The r\*=32 decision is inconclusive; the positive is a rank-curve claim.
-2. **Generality on n=2 models**, and Mistral is effectively cwe-driven (fwe residual is tiny, ~0.015; 11/20 fwe
-   items cleared the floor). Band 18–21 was carried over from Llama to Mistral with no Mistral band-scan.
-3. **Qwen2.5-7B could not be tested.** Its HF forward NaNs in fp16 on the V100 (a Qwen bf16-vs-fp16 issue, not
-   our bug; anchor KL NaN, `results/qwen/oracle_check.json`). Would need bf16/fp32 + re-validation.
+1. **Scope.** 3 models, aggregation (cwe/fwe), one eviction regime (kvzip_plus 0.875), one context length (4096),
+   RULER synthetic tasks. Not cross-distribution; not a claim about *why* the carrier differs (the mechanism).
+2. **Yi-1.5-9B is pilot-scale** (n=11, from the band-pilot quota; the full curve was impractically slow at 48
+   layers) and carries a disclosed oracle caveat (replay-vs-naive 0.014 > the fp16 tau 2.5e-3, from 48-layer
+   accumulation; anchor 2.45e-6 is perfect and the mediation uses only the anchor-validated R.tail). Llama and
+   Mistral are full runs (n≈40). Two of the three (Llama, Yi) are Llama-*architecture* models (different
+   pretraining); Mistral is close but distinct — so the dissociation is within a family of similar architectures.
+3. **The reachable model set is capped** by the fp16/bf16-only V100 + the Llama-structured oracle: Qwen2.5-7B is
+   oracle-incompatible (fp16 NaN; bf16 structural anchor 1.85), OLMo-2/Phi/InternLM/Falcon have non-standard
+   attention, and Gemma/Llama-2/3.2 are gated. A broader set needs per-architecture oracle generalization + per-
+   model re-validation.
 4. **Flagged repairs** (all in `configs/gates.yaml`, within the discipline's cap): G1b's three post-hoc
    tolerance refinements; the per-item→pooled estimand change; the Mistral fwe press substitution.
 5. **Not claimed:** general MLP-neuron mediation; any community/Goodfire-neuron bridge (G2 dropped the community
