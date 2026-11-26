@@ -2319,5 +2319,25 @@ UPSHOT (scoped) -- 3 protocol-matched models = clean dissociation (Llama/Yi neur
 NOT pre-registered, late-band both-recover observation (AMBIGUOUS by the pre-set rule); its fp32 oracle is
 validated and the ea press is ruled out as the cause, but its both-high is depth-confounded. The carrier is
 MODEL-dependent (3 matched + a depth+press-matched Qwen/Llama contrast); the stronger "set by the model not
-press/depth, spanning a third both-recover pattern" reading is suggested but not fully controlled. Figure retitled
-"model-dependent" (5 bars). curve_decide nan-safe for ceilings_only. Report + figure + NOTES rescoped.
+press/depth" reading needed a depth control (next). Figure retitled "model-dependent". curve_decide nan-safe +
+--pre_registered flag (Qwen+controls stamped false). gates.yaml v2.5.6 documents the exploratory runs.
+
+## 2026-11-27 (cont.) — DEPTH CONTROL closes it: carrier is model-dependent holding press AND depth fixed
+
+Llama ea/2048 at a LATE band (25-28 of 32 = 78-91% depth, matching Qwen's late-band depth), results/llama_ctrl_ea2048_late, n=60:
+  all-neuron 0.36 [0.31,0.41] vs HEAD 0.27 [0.25,0.29] -> CARRIER NEURONS (paired h-n -0.09 [-0.15,-0.04]).
+Depth-resolved picture, ALL under ea/2048:
+  Llama MID 18-21  (56-69%): allneu 0.43 head -0.01  paired -0.45  NEURONS
+  Llama LATE 25-28 (78-91%): allneu 0.36 head  0.27  paired -0.09  NEURONS
+  Qwen  LATE 22-25 (79-93%): allneu 0.71 head  0.77  paired +0.07  AMBIGUOUS
+TWO conclusions: (i) a GENERAL late-depth effect -- head ceilings rise with depth in Llama too (head -0.01 -> 0.27
+mid->late; paired gap -0.45 -> -0.09). So Qwen's high ABSOLUTE head ceiling is PARTLY depth, NOT a unique Qwen
+"both-recover" mechanism. (ii) BUT at MATCHED late depth (78-91%) the CARRIER still differs by model: Llama
+neuron-dominant (-0.09, CI excl 0) vs Qwen head-leaning (+0.07, CI excl 0) -- sign flip. Same at mid depth. So the
+carrier is MODEL-DEPENDENT holding press AND depth fixed -- the clean, fully-controlled cross-model claim.
+
+FINAL: the carrier of the training-free KV-eviction residual is model-dependent (Llama/Yi neurons, Mistral heads
+on the matched protocol), and this SURVIVES controlling the eviction press (ea vs kvzip_plus) AND the layer depth
+(mid vs late). Qwen's absolute "both-high" is a depth-inflated magnitude, not a separate mechanism; its absolute
+ceilings stay non-comparable (different press/ctx, not pre-registered). Figure = 6 bars (3 matched | Qwen-late,
+Llama-ea-late, Llama-ea-mid). Report/figure/NOTES finalized.

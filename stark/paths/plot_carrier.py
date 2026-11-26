@@ -2,10 +2,11 @@
 pooled all-neuron ceiling vs the head (full-attn) ceiling at k=128 (95% CI) in its selected band on its native
 pool; the non-overlapping 95% CI names the carrier (neurons/heads), overlap=ambiguous. LEFT group: 3
 protocol-matched models (same strongest rival kvzip_plus, fp16, 4096) -- a clean dissociation. RIGHT group
-(hatched, ea press): Qwen2.5-7B (fp32/2048, late band, both families recover) next to the Llama-ea CONTROL
-(fp16/2048, band 18-21) which STAYS neuron-dominant -- so ea does not flip Llama's carrier. Qwen's both-high is
-at greater depth than the control (depth-confounded); a depth+press-matched contrast (report Sec 6.4) still
-separates the models. Carriers derived from the CIs here. Reads committed rec files; numpy+matplotlib, no GPU.
+(hatched, ea press, depth-resolved): Qwen2.5-7B (fp32/2048, late band, both recover) next to Llama-ea at the
+MATCHED late band (25-28) and at mid (18-21) -- Llama stays neuron-dominant at BOTH depths. Head ceilings rise
+with depth in every model, so Qwen's high absolute head ceiling is partly a late-depth effect; but the carrier
+still differs by model holding press AND depth fixed (report Sec 6.4). Carriers derived from the CIs here.
+Reads committed rec files; numpy+matplotlib, no GPU.
 """
 from __future__ import annotations
 
@@ -21,11 +22,12 @@ from stark.paths.phase1_decide import STRATA, _pooled, _winsor
 COL = {"neurons": "#D55E00", "heads": "#0072B2"}  # Okabe-Ito (CVD-safe)
 # (label, rec-dir, band-tag, band-text, k (None=flat 'rec'), group)  group: "matched" (kvzip_plus) | "ea"
 MODELS = [
-    ("Llama-3.1-8B", "results/llama_v2", "18-21", "18–21", 128, "matched"),
-    ("Yi-1.5-9B", "results/yi9/pilot", "36-37-38-39", "36–39", None, "matched"),
-    ("Mistral-7B-v0.3", "results/mistral_v2", "18-21", "18–21", 128, "matched"),
-    ("Qwen2.5-7B", "results/qwen_v2", "22-23-24-25", "22–25", 128, "ea"),
-    ("Llama·ea (ctrl)", "results/llama_ctrl_ea2048", "18-19-20-21", "18–21", 128, "ea"),
+    ("Llama-3.1-8B", "results/llama_v2", "18-21", "18–21 (56–69%)", 128, "matched"),
+    ("Yi-1.5-9B", "results/yi9/pilot", "36-37-38-39", "36–39 (75–83%)", None, "matched"),
+    ("Mistral-7B-v0.3", "results/mistral_v2", "18-21", "18–21 (56–69%)", 128, "matched"),
+    ("Qwen2.5-7B", "results/qwen_v2", "22-23-24-25", "22–25 (79–93%)", 128, "ea"),
+    ("Llama·ea late", "results/llama_ctrl_ea2048_late", "25-26-27-28", "25–28 (78–91%)", 128, "ea"),
+    ("Llama·ea mid", "results/llama_ctrl_ea2048", "18-19-20-21", "18–21 (56–69%)", 128, "ea"),
 ]
 WIN = (-0.5, 1.5)
 
@@ -77,9 +79,9 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--out", default="results/figures/carrier_dissociation.png")
     a = ap.parse_args()
 
-    xpos = [0.0, 1.0, 2.0, 3.4, 4.4]   # 3 matched | gap | 2 ea (Qwen, Llama-ea control)
+    xpos = [0.0, 1.0, 2.0, 3.4, 4.4, 5.4]   # 3 matched | gap | 3 ea (Qwen, Llama-ea late, Llama-ea mid)
     wbar = 0.36
-    fig, ax = plt.subplots(figsize=(11.5, 5.4))
+    fig, ax = plt.subplots(figsize=(13.0, 5.6))
     rows = []
     for (name, root, tag, band, k, grp), x in zip(MODELS, xpos):
         recs = _recs(root, tag, k)
@@ -97,11 +99,11 @@ def main():
                 xytext=(0, 4), textcoords="offset points")
     ax.axhline(0, color="#999999", lw=0.8)
     ax.axvline(2.7, color="#cccccc", lw=1, ls=":")
-    ax.annotate("same ea press (depth differs) →", (3.9, 1.0), ha="center", fontsize=8.5, color="#777777", style="italic")
+    ax.annotate("ea press (depth-resolved) →", (4.4, 1.0), ha="center", fontsize=8.5, color="#777777", style="italic")
     for r in rows:
         c = COL["neurons"] if r["car"] == "NEURONS" else (COL["heads"] if r["car"] == "HEADS" else "#555555")
         ax.annotate(f"carrier:\n{r['car']}", (r["x"], 0.905), ha="center", fontsize=9, fontweight="bold", color=c)
-        ax.annotate(f"band {r['band']}", (r["x"], -0.085), ha="center", fontsize=7.5, color="#777777")
+        ax.annotate(r['band'], (r["x"], -0.085), ha="center", fontsize=6.8, color="#777777")
         p = r["pr"]
         ax.annotate(f"paired Δ(h−n)={p[0]:+.2f}\n[{p[1]:+.2f},{p[2]:+.2f}]", (r["x"], -0.175), ha="center",
                     fontsize=6.6, color="#999999")
@@ -113,16 +115,17 @@ def main():
                        Patch(color=COL["heads"], label="head ceiling (full attn)"),
                        Patch(facecolor="#bbbbbb", hatch="///", edgecolor="#333333", label="ea press (exploratory)")],
               frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), fontsize=8.5, ncol=3)
-    fig.suptitle("What carries the training-free KV-eviction residual is model-dependent\n"
+    fig.suptitle("What carries the training-free KV-eviction residual is model-dependent — robust to press & depth\n"
                  "all-neuron vs head ceiling (own native pool, own band, 95% CI); non-overlapping CI = carrier",
                  fontsize=12, y=1.02)
-    fig.text(0.5, -0.12,
-             "Left: 3 protocol-matched models (strongest rival kvzip_plus, fp16, 4096) — a clean carrier "
-             "dissociation (Llama/Yi neurons, Mistral heads).   Right (ea press): Qwen (fp32/2048, late band 22–25, "
-             "79–93% depth) recovers via BOTH; the Llama·ea CONTROL (fp16/2048, band 18–21, 56–69% depth) stays "
-             "neuron-dominant → ea does not flip Llama's carrier. Qwen's both-high is depth-confounded, but at "
-             "matched depth+press Qwen (band 16–19) is head-leaning while Llama is neuron-only (see report §6.4). "
-             "Qwen exploratory / not pre-registered; its absolute ceilings are not comparable to the matched three.",
+    fig.text(0.5, -0.13,
+             "Left: 3 protocol-matched models (strongest rival kvzip_plus, fp16, 4096) — a clean dissociation "
+             "(Llama/Yi neurons, Mistral heads).   Right (ea press, depth-resolved control): at MATCHED late depth "
+             "(~79–91%) Qwen recovers via BOTH (ambiguous) while Llama·ea stays NEURON-dominant; Llama·ea is "
+             "neuron-dominant at mid depth too. Head ceilings rise with depth in every model (Llama head −0.01→0.27 "
+             "mid→late), so Qwen's high absolute head ceiling is partly a late-depth effect — but the CARRIER still "
+             "differs by model holding press AND depth fixed. Qwen exploratory / not pre-registered; its absolute "
+             "ceilings are not comparable to the matched three.",
              ha="center", fontsize=7.0, color="#666666", wrap=True)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     fig.savefig(a.out, dpi=150, bbox_inches="tight")
