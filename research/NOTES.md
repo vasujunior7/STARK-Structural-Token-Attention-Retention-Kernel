@@ -2287,3 +2287,29 @@ from the CIs (not hard-coded); paired Δ annotated; protocol footnote on the fig
 FINAL PICTURE: 3 protocol-matched oracle-valid models = Llama NEURONS, Yi NEURONS, Mistral HEADS (the
 model-dependent carrier dissociation, unchanged). + Qwen EXPLORATORY = ambiguous (both ~0.7) under weaker ea
 press, NOT counted toward the headline, pending the Llama-under-Qwen-protocol control.
+
+## 2026-11-27 — Qwen's two gaps CLOSED: fp32 oracle PASSES + press-confound control REFUTES the press
+
+(1) fp32 Qwen oracle check (stark.oracle.check_model, fp32, launch_qwen_oracle_fp32.sh): ORACLE_SOUND=true,
+anchor KL 1.2e-8 (thr 1e-2), replay-vs-naive 6.9e-6 (thr 2.5e-3 = G1b tau). results/qwen_v2/oracle_check_fp32.json.
+Confirms diag_arch; the fp16-NaN / bf16-1.85 checks were precision artifacts, not a structural replay bug. GAP CLOSED.
+
+(2) PRESS-CONFOUND CONTROL (the decisive one): Llama-3.1-8B run under QWEN'S EXACT protocol -- ea press on both
+tasks, 2048 ctx, fp16, ceilings_only, band 18-21 (launch_llama_ctrl.sh -> run_model_pilot). n=60:
+  all-neuron ceiling 0.43 [0.41,0.46] vs HEAD ceiling -0.02 [-0.06,0.03] -> CARRIER = NEURONS (paired h-n -0.45).
+Llama STAYS cleanly neuron-dominant under ea -- in fact MORE so than under kvzip_plus (head ceiling 0.10 -> ~0).
+So the weaker ea press does NOT inflate the head ceiling / does NOT manufacture ambiguity. Under the very press
+that gives QWEN a 0.77 head ceiling, LLAMA's heads recover NOTHING. => Qwen's both-high ceilings are a GENUINE
+MODEL PROPERTY, not a press artifact. GAP CLOSED (press refuted). results/llama_ctrl_ea2048.
+
+Server logistics: Llama + Mistral weights had been cleaned off the server (gone); Qwen's weights (15G) were the
+only large thing on the ~20G cshsi quota, and the Llama re-download hit "Disk quota exceeded". With owner approval,
+deleted the finished Qwen weights via huggingface_hub.scan_cache_dir().delete_revisions (freed 15.2G; all Qwen
+RESULTS already committed), then re-downloaded Llama and ran the control.
+
+UPSHOT -- Qwen PROMOTED from exploratory to a CONTROL-VALIDATED 4th data point = a THIRD carrier pattern
+"BOTH-RECOVER" (neurons 0.71 AND heads 0.77 both clear). The carrier of the KV-eviction residual spans
+neuron-dominant (Llama, Yi) -> head-dominant (Mistral) -> both-recover (Qwen), is MODEL-dependent, and (per the
+control) is set by the MODEL not the eviction press. Qwen's ABSOLUTE ceilings stay non-comparable (weaker press,
+2048, ceilings_only, not pre-registered); its CARRIER VERDICT is sound + press-robust. Figure updated to 5 bars
+(3 matched + Qwen + Llama-ea control). curve_decide nan-safe for ceilings_only. Report + figure + NOTES updated.
