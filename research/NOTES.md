@@ -2205,6 +2205,20 @@ point estimates well-separated.
 3-MODEL PICTURE: Llama-3.1-8B NEURONS; Yi-1.5-9B NEURONS; Mistral-7B-v0.3 HEADS. -> Neuron-mediation looks like
 the RULE; Mistral (head-mediated) is the OUTLIER. Qwen2.5-7B (bf16) next to confirm the pattern.
 
+## 2026-11-26 — Qwen2.5-7B (bf16) ABORTED: oracle structurally incompatible (anchor 1.85)
+
+bf16 FIXED the fp16 NaN (all_anchors_finite true), but the ANCHOR KL is 1.85 (replay does NOT reproduce Qwen's
+forward) and replay-vs-naive 1.03 -> a STRUCTURAL oracle mismatch (not precision, not overflow). Qwen2.5 is
+oracle-incompatible on this Llama-structured replay even in bf16 (like OLMo-2). The NaN gate fix correctly
+reports all-finite; the anchor gate correctly fails (1.85 >> 2.5e-3). ABORTED (no mediation on a model whose
+oracle fails). check_model bf16 path validated (finite, and correctly rejects the structural mismatch).
+
+FINAL M1+M2: 3 ORACLE-VALID models. Llama-3.1-8B NEURONS; Yi-1.5-9B NEURONS; Mistral-7B-v0.3 HEADS.
+-> The carrier of the training-free KV-eviction residual is MODEL-DEPENDENT; neuron-mediation is the more common
+pattern (2/3) and Mistral is the head-mediated outlier. Oracle-incompatible (OLMo/Phi/InternLM/Falcon:
+non-standard attn; Qwen: structural mismatch) and gated (Gemma, Llama-2/3.2) models could not be added on this
+Llama-structured oracle + fp16/bf16 V100.
+
 ## 2026-11-25 — 3rd-model tie-breaker attempts: all blocked (documented)
 
 Goal: a 3rd model to break the 1-1 Llama(confirm)/Mistral(not) tie. Every candidate hit a REAL constraint:

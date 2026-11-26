@@ -1,0 +1,126 @@
+{
+ "info": {
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "dtype": "bfloat16",
+  "layers": 28,
+  "q_heads": 28,
+  "kv_heads": 4,
+  "group": 7,
+  "head_dim": 128
+ },
+ "rows": [
+  {
+   "seed": 0,
+   "S": 962,
+   "mask": "rand50",
+   "anchor_kl": 0.16249433159828186,
+   "replay_vs_naive": 0.041144341230392456
+  },
+  {
+   "seed": 0,
+   "S": 962,
+   "mask": "rand875",
+   "anchor_kl": 0.16249433159828186,
+   "replay_vs_naive": 0.4390500485897064
+  },
+  {
+   "seed": 0,
+   "S": 962,
+   "mask": "sinks_only",
+   "anchor_kl": 0.16249433159828186,
+   "replay_vs_naive": 0.23505067825317383
+  },
+  {
+   "seed": 1,
+   "S": 963,
+   "mask": "rand50",
+   "anchor_kl": 0.08448775112628937,
+   "replay_vs_naive": 0.11328746750950813
+  },
+  {
+   "seed": 1,
+   "S": 963,
+   "mask": "rand875",
+   "anchor_kl": 0.08448775112628937,
+   "replay_vs_naive": 0.6820268779993057
+  },
+  {
+   "seed": 1,
+   "S": 963,
+   "mask": "sinks_only",
+   "anchor_kl": 0.08448775112628937,
+   "replay_vs_naive": 1.0338175296783447
+  },
+  {
+   "seed": 2,
+   "S": 962,
+   "mask": "rand50",
+   "anchor_kl": 0.8406702280044556,
+   "replay_vs_naive": 0.07776213018223643
+  },
+  {
+   "seed": 2,
+   "S": 962,
+   "mask": "rand875",
+   "anchor_kl": 0.8406702280044556,
+   "replay_vs_naive": 0.18813079595565796
+  },
+  {
+   "seed": 2,
+   "S": 962,
+   "mask": "sinks_only",
+   "anchor_kl": 0.8406702280044556,
+   "replay_vs_naive": 0.408750057220459
+  },
+  {
+   "seed": 3,
+   "S": 962,
+   "mask": "rand50",
+   "anchor_kl": 1.853001356124878,
+   "replay_vs_naive": 0.05236080591566861
+  },
+  {
+   "seed": 3,
+   "S": 962,
+   "mask": "rand875",
+   "anchor_kl": 1.853001356124878,
+   "replay_vs_naive": 0.62982577085495
+  },
+  {
+   "seed": 3,
+   "S": 962,
+   "mask": "sinks_only",
+   "anchor_kl": 1.853001356124878,
+   "replay_vs_naive": 0.953869104385376
+  },
+  {
+   "seed": 4,
+   "S": 962,
+   "mask": "rand50",
+   "anchor_kl": 0.19035939872264862,
+   "replay_vs_naive": 0.018184681423008442
+  },
+  {
+   "seed": 4,
+   "S": 962,
+   "mask": "rand875",
+   "anchor_kl": 0.19035939872264862,
+   "replay_vs_naive": 0.5128884315490723
+  },
+  {
+   "seed": 4,
+   "S": 962,
+   "mask": "sinks_only",
+   "anchor_kl": 0.19035939872264862,
+   "replay_vs_naive": 0.5163559913635254
+  }
+ ],
+ "summary": {
+  "all_anchors_finite": true,
+  "max_anchor_kl": 1.853001356124878,
+  "anchor_max_thr": 0.0025,
+  "max_replay_vs_naive": 1.0338175296783447,
+  "replay_naive_max_thr": 0.015,
+  "ORACLE_SOUND_ON_MODEL": false
+ }
+}
