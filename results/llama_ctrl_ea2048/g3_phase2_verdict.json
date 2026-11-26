@@ -1,6 +1,7 @@
 {
  "gate": "G3_mediation phase2_curve_claim",
  "gates_yaml_version": "2.5.3",
+ "pre_registered": false,
  "mode": "ceilings_only",
  "cell": "18-19-20-21|aggregation",
  "n_items": 60,

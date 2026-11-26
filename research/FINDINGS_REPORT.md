@@ -6,15 +6,15 @@ synthesis of work already run and committed; it introduces no new numbers.
 
 **Evidence labels.** `[fact]` published/external · `[measured]` produced and committed in this project ·
 `[ours]` our interpretation of measured results · `[open]` conjecture / not tested.
-**Every `[measured]` number traces to a committed artifact** under `results/`, `configs/gates.yaml` (v2.5.5),
+**Every `[measured]` number traces to a committed artifact** under `results/`, `configs/gates.yaml` (v2.5.6),
 and `research/NOTES.md`, on branch `research/interp-kv-eviction`. The clean core is **3 pre-registered,
-oracle-valid, protocol-matched models**; a **4th (Qwen2.5-7B)** adds a third carrier pattern under a weaker press,
-with its carrier verdict **control-validated** (the press is refuted as the cause) though its absolute ceilings
-stay non-comparable (§6.4). Qwen was not pre-registered.
+oracle-valid, protocol-matched models**; a **4th (Qwen2.5-7B)** adds a late-band both-recover observation under a
+different press/depth, with its oracle validated and the press ruled out as the cause (depth not fully
+controlled), though its absolute ceilings stay non-comparable (§6.4). Qwen was not pre-registered.
 
 ---
 
-## 0. One-paragraph summary (FINAL, 3 matched models + Qwen control-validated)
+## 0. One-paragraph summary (FINAL, 3 matched models + Qwen exploratory)
 
 Under question-hidden KV-cache eviction, a modest answer-token residual survives the strongest *training-free*
 repairs (rival presses), concentrated in late-layer aggregation, not single-key needles (**Axis 1, confirmed**).
@@ -28,15 +28,15 @@ dissociation**: in **Llama-3.1-8B** the residual is carried by **MLP neurons** (
 residual lives in MLP neurons or attention heads is a property of the model, not a universal fact — neuron-
 carried in 2 of 3 (Llama, Yi), head-carried in Mistral.** The methodology (a certified replay oracle + an
 organism-validated mediation instrument + per-model native pools) was ported and re-validated across all three.
-A **4th model, Qwen2.5-7B** (fp32 replay to bypass the bf16 outlier problem; §6.4) adds a **third carrier
-pattern — "both-recover":** both families recover its residual well (all-neuron 0.71, head 0.77). Qwen ran under
-a weaker press (`ea`, not `kvzip_plus`, forced by fp32 memory), but a **control refutes the press as the cause**:
-Llama run under Qwen's exact `ea`/2048 protocol stays cleanly neuron-dominant (head ceiling ≈0), so Qwen's
-both-recover is a **model property, not a press artifact**. Its fp32 oracle is separately validated
-(`ORACLE_SOUND: true`, anchor 1.2e-8). So across the models the carrier spans **neuron-dominant (Llama, Yi),
-head-dominant (Mistral), and both-recover (Qwen)** — model-dependent, and (per the control) set by the model, not
-the eviction press. Qwen's *absolute ceilings* stay non-comparable to the matched three (weaker press, not
-pre-registered); its *carrier verdict* is control-validated. See Figure (`results/figures/carrier_dissociation.png`).
+A **4th model, Qwen2.5-7B** (fp32 replay to bypass the bf16 outlier problem; §6.4, not pre-registered) adds a
+late-band observation where **both** families recover its residual (all-neuron 0.71, head 0.77 — AMBIGUOUS by the
+pre-set rule). Its fp32 oracle is validated (`ORACLE_SOUND: true`, anchor 1.2e-8), and a control shows the `ea`
+press is **not** the cause of the ambiguity: Llama run under Qwen's `ea`/2048 protocol stays cleanly
+neuron-dominant (head ceiling ≈0). The remaining uncontrolled factor is **depth** (Qwen's both-high is at 79–93%
+depth), but even holding depth *and* press fixed the models still differ — at ~57–71% depth under `ea`, Qwen is
+head-leaning while Llama is neuron-only. So the carrier is **model-dependent** (3 matched models + a
+depth+press-matched Qwen/Llama contrast); Qwen's absolute ceilings stay non-comparable (weaker/larger-residual
+press, not pre-registered). See Figure (`results/figures/carrier_dissociation.png`).
 
 ---
 
@@ -206,15 +206,18 @@ non-standard attention the oracle does not model; **Gemma-2, Llama-2/3.2** — g
 > fair per-model protocol: neuron-carried in Llama-3.1-8B and Yi-1.5-9B, head-carried in Mistral-7B-v0.3. (Yi is
 > pilot-scale, n=11, with a disclosed 48-layer oracle caveat — replay-vs-naive 0.014 vs the fp16 tau; its anchor
 > is 2.45e-6 and point ceilings are well separated. Llama and Mistral are full runs, n≈40.) **A 4th model
-> (Qwen2.5-7B, §6.4) adds a third pattern — "both-recover" — control-validated as a model property**, so the
-> carrier spans neuron-dominant → head-dominant → both, and is set by the model, not the eviction press.
+> (Qwen2.5-7B, §6.4, not pre-registered) adds a late-band both-recover observation**; its oracle is validated and
+> the `ea` press is ruled out as the cause, and a depth+press-matched contrast still separates it from Llama
+> (Qwen head-leaning vs Llama neuron) — so the model-dependence survives controlling press and depth, though
+> Qwen's both-high *per se* is depth-confounded.
 
 ### 6.4 Qwen2.5-7B — a 4th pattern (both-recover), press-confound CONTROLLED, not pre-registered `[measured]`/`[ours]`
 
 At the owner's request ("run Qwen even with a small oracle/precision change, unless it affects the others"), we
 added Qwen2.5-7B-Instruct (28 layers, 28/4 heads). It required **four deviations** from the matched 3-model
 protocol, all forced by the bf16-native model on an fp16-only 32 GB V100, so its *absolute ceilings* are not
-directly comparable to the other three (though its *carrier verdict* is now control-validated — see below):
+directly comparable to the other three (its fp32 oracle is validated and the `ea` press is ruled out as the cause
+of its ambiguity, but depth is not fully controlled — see below):
 
 1. **fp32** replay (fp16 NaNs; bf16 anchor 1.85 from activation outliers — §6.2). fp32 is the *clean* path (anchor ≈ 1e-8).
 2. **2048** context, not 4096 (fp32 weights + activations OOM at 4096 on 32 GB).
@@ -237,43 +240,45 @@ every band:
 (`results/qwen_v2/g3_phase2_verdict.json`, `mode: ceilings_only`).
 
 **Robustness (free on-disk checks).** (a) *Band selection is not circular:* recomputed on the 13 items **not** in
-the band-selection pilot, the ceilings are 0.76 / 0.80 — still ambiguous, slightly higher. (b) *Paired supplement
-(descriptive, NOT the pre-registered rule):* a paired head−neuron bootstrap on the same resample (removes item
-variance, so it is less conservative than the marginal-CI rule) gives, for **all four** models, CIs that exclude 0:
+the band-selection pilot, the ceilings are 0.76 / 0.80 — still ambiguous. (b) *Paired supplement (descriptive,
+NOT the pre-registered rule):* a paired head−neuron bootstrap on the same resample (less conservative than the
+marginal-CI rule) gives, for all four models, CIs that exclude 0:
 
-| model | press | paired Δ(head − neuron) @k128 | direction |
-|---|---|---|---|
-| Llama-3.1-8B | kvzip_plus | −0.29 [−0.34, −0.24] | neurons |
-| Yi-1.5-9B | kvzip_plus | −0.24 [−0.47, −0.06] | neurons |
-| Mistral-7B-v0.3 | kvzip_plus | +0.42 [+0.31, +0.52] | heads |
-| **Qwen2.5-7B** | **ea (weaker)** | **+0.07 [+0.03, +0.11]** | **heads (but ~6× smaller than Mistral)** |
-| *Llama·ea (control)* | *ea (weaker)* | *−0.45 [−0.49, −0.40]* | *neurons (see below)* |
+| model | press | depth | paired Δ(head − neuron) @k128 | direction |
+|---|---|---|---|---|
+| Llama-3.1-8B | kvzip_plus | 56–69% | −0.29 [−0.34, −0.24] | neurons |
+| Yi-1.5-9B | kvzip_plus | 75–83% | −0.24 [−0.47, −0.06] | neurons |
+| Mistral-7B-v0.3 | kvzip_plus | 56–69% | +0.42 [+0.31, +0.52] | heads |
+| **Qwen2.5-7B (band 22–25)** | **ea** | **79–93%** | **+0.07 [+0.03, +0.11]** | **slightly heads** |
 
-So *paired*, Qwen leans very slightly head; we keep the pre-registered **marginal-CI** carrier (AMBIGUOUS, i.e.
-both families recover) as primary and report the paired Δ only as a supplement. The lesson is that the marginal-CI
-rule is conservative when both ceilings are high.
+By the pre-registered **marginal-CI** rule Qwen's late band is **AMBIGUOUS** (both recover); we keep that as primary.
 
-**Both validation gaps now CLOSED `[measured]`:**
+**Oracle gap — CLOSED `[measured]`.** A saved fp32 `check_model` confirms the oracle is sound on Qwen in the
+dtype actually used: **anchor KL 1.2e-8** (thr 1e-2), **replay-vs-naive 6.9e-6** (thr 2.5e-3, the G1b tau),
+**`ORACLE_SOUND: true`** (`results/qwen_v2/oracle_check_fp32.json`). Settles that the committed fp16-NaN /
+bf16-1.85 checks were precision artifacts, not a structural replay bug.
 
-- **fp32 oracle — CLOSED.** A saved fp32 `check_model` confirms the oracle is sound on Qwen in the dtype actually
-  used: **anchor KL 1.2e-8** (thr 1e-2), **replay-vs-naive 6.9e-6** (thr 2.5e-3, the G1b tau), **`ORACLE_SOUND:
-  true`** (`results/qwen_v2/oracle_check_fp32.json`). This confirms `diag_arch` and settles that the committed
-  fp16-NaN / bf16-1.85 checks were precision artifacts, not a structural replay bug.
-- **Press confound — CLOSED (refuted) by the Llama·ea control.** We ran **Llama under Qwen's exact protocol**
-  (ea press both tasks, 2048 ctx, ceilings-only, band 18–21, n=60, `results/llama_ctrl_ea2048`). Llama **stays
-  cleanly neuron-dominant**: all-neuron ceiling **0.43 [0.41, 0.46]** vs head **−0.02 [−0.06, 0.03]**, carrier
-  **NEURONS**, paired Δ **−0.45** — in fact *more* neuron-dominant than under kvzip_plus (head ceiling drops from
-  0.10 to ≈0). So the weaker `ea` press does **not** inflate the head ceiling or manufacture ambiguity; under the
-  very press that gives Qwen a 0.77 head ceiling, Llama's heads recover **nothing**. Therefore **Qwen's both-high
-  ceilings are a genuine model property, not a press artifact.**
+**Press/depth control `[measured]`/`[ours]`.** We ran **Llama under Qwen's press and context length** (ea press
+both tasks, 2048 ctx, fp16, ceilings-only, band 18–21, n=60, `results/llama_ctrl_ea2048`). Llama **stays cleanly
+neuron-dominant**: all-neuron **0.43 [0.41, 0.46]** vs head **−0.02 [−0.06, 0.03]**, paired Δ **−0.45** — *more*
+neuron-dominant than under kvzip_plus (head 0.10 → ≈0). So **`ea`/2048 does not flip Llama's carrier** and does
+not inflate its head ceiling. (`[open]` note: `ea`/2048 is not a *weaker* eviction — its answer-token residual is
+*larger*, median ΔNLL 0.47 vs 0.22 for kvzip_plus/4096 — so "ambiguity from a weaker press" is not the mechanism.)
+The one thing this does **not** control is **depth**: Qwen's both-high is at 79–93% depth, the Llama control at
+56–69%, and no matched model was measured that deep. A **depth-and-press-matched** contrast does, however, still
+separate the models: at ~57–71% depth under the **same `ea` press**, Qwen's band 16–19 is **head-leaning** (paired
+**+0.26 [+0.10, +0.39]**, n=15) while Llama's band 18–21 is **neuron-only** (−0.45). So the carrier differs by
+**model** even holding press *and* depth fixed — but Qwen's specific "both-high" (late band) is depth-confounded.
 
-**Conclusion `[ours]`:** With both gaps closed, Qwen is a **control-validated 4th data point** exhibiting a
-**third carrier pattern — "both-recover":** its late-band residual is recoverable at full capacity by *either*
-MLP neurons (0.71) or attention heads (0.77), where Llama/Yi are neuron-only and Mistral is head-only. Its
-*absolute ceilings* remain non-comparable to the matched three (weaker press, 2048 ctx, ceilings-only, not
-pre-registered), but its *carrier verdict* is sound and press-robust. So the carrier of the KV-eviction residual
-is not merely a binary neuron/head switch — it spans **neuron-dominant (Llama, Yi), head-dominant (Mistral), and
-both-recover (Qwen)** — and (per the control) is set by the **model**, not the eviction press.
+**Conclusion `[ours]`:** The clean 3-model dissociation stands. Qwen adds, under a non-pre-registered protocol, a
+late-band observation where **both** families recover (ambiguous by the pre-set rule) — a *post-hoc* "both-recover"
+pattern. Two things are established: its fp32 oracle is sound, and the `ea`/2048 press does **not** flip a neuron
+carrier (Llama stays neuron-only under it, at matched depth too). What remains **uncontrolled** is whether Qwen's
+*both-high at late depth* is model-specific or a general late-depth effect — the depth-matched contrast shows the
+model still matters (Qwen head-leaning vs Llama neuron at matched depth+press), but a late-band Llama·ea run would
+settle the both-high directly. Qwen's absolute ceilings stay non-comparable to the matched three. Net: the carrier
+is model-dependent (3 matched models + a depth+press-matched Qwen/Llama contrast); the stronger "set by the model,
+not the press/depth, spanning a third both-recover pattern" reading is suggested but not fully controlled.
 
 ## 7. Limitations and integrity ledger `[measured]`/`[ours]`
 
@@ -284,10 +289,11 @@ both-recover (Qwen)** — and (per the control) is set by the **model**, not the
    accumulation; anchor 2.45e-6 is perfect and the mediation uses only the anchor-validated R.tail). Llama and
    Mistral are full runs (n≈40). Two of the three (Llama, Yi) are Llama-*architecture* models (different
    pretraining); Mistral is close but distinct — so the dissociation is within a family of similar architectures.
-3. **Qwen2.5-7B (§6.4) is control-validated on the carrier but not magnitude-comparable:** run in fp32 / 2048 ctx /
-   weaker `ea` press / ceilings-only, not pre-registered. Both its validation gaps are now closed (fp32 oracle
-   `ORACLE_SOUND: true`; press confound refuted by the Llama·ea control). What remains non-comparable is its
-   *absolute* ceilings (weaker press), not its *carrier verdict* (both-recover), which is sound and press-robust.
+3. **Qwen2.5-7B (§6.4) is exploratory / not pre-registered:** fp32 / 2048 ctx / `ea` press / ceilings-only. Its
+   fp32 oracle is validated (`ORACLE_SOUND: true`) and the `ea` press is ruled out as the cause of its ambiguity
+   (Llama·ea control stays neuron-only). Still uncontrolled: **depth** — Qwen's both-high is at 79–93% depth and no
+   matched model was measured that deep (a depth+press-matched contrast separates Qwen/Llama, but the both-high
+   *per se* needs a late-band Llama·ea run). Its absolute ceilings are not comparable to the matched three.
 4. **The pre-registered model set is capped at 3** by the fp16/bf16-only V100 + Llama-structured oracle: Qwen is
    fp16-NaN/bf16-mangled (fp32-only, hence exploratory), OLMo-2/Phi/InternLM/Falcon have non-standard attention,
    and Gemma/Llama-2/3.2 are gated. A broader set needs per-architecture oracle generalization + per-model re-validation.
@@ -299,7 +305,7 @@ both-recover (Qwen)** — and (per the control) is set by the **model**, not the
 
 ## 8. Reproducibility `[measured]`
 
-- **Config:** `configs/gates.yaml` v2.5.5 — every owner value and every pre-registration is a dated, flagged
+- **Config:** `configs/gates.yaml` v2.5.6 — every owner value and every pre-registration is a dated, flagged
   entry with a `changes:` line. (Qwen was NOT pre-registered — it is exploratory, §6.4.)
 - **Code:** `stark/oracle/replay.py` (oracle), `check_model.py` (per-model oracle check), `diag_arch.py`
   (per-layer oracle localization, used to clear Qwen in fp32), `stark/paths/` `mediation.py` (with
@@ -318,10 +324,12 @@ both-recover (Qwen)** — and (per the control) is set by the **model**, not the
 
 1. **Mechanism — the interesting question:** *why* does Llama mediate via neurons and Mistral via heads? Which
    late-layer neurons, and do they correspond to anything interpretable (the original motivation)?
-2. **Promote Qwen to pre-registered / magnitude-comparable (its carrier is already control-validated):** re-run
-   Qwen at the matched `kvzip_plus`/4096 protocol on larger-memory hardware (its fp32 + kvzip_plus internal
-   backward OOMs on a 32 GB V100), to make its *absolute* ceilings directly comparable to the other three and to
-   add a pre-registered entry. The carrier verdict (both-recover) and the press-robustness control are done.
+2. **Finish controlling Qwen (two cheap runs):** (a) a **late-band Llama·ea run** (band ~25–28 of 32, 78–91%
+   depth, weights + 2048 pool already on the server) to settle whether Qwen's *both-high* is model-specific or a
+   general late-depth effect — the one factor the current control does not hold fixed; (b) re-run Qwen at the
+   matched `kvzip_plus`/4096 protocol on larger-memory hardware (fp32 + kvzip_plus's internal backward OOMs on a
+   32 GB V100) to make its *absolute* ceilings comparable and add a pre-registered entry. The fp32 oracle and the
+   press (depth-unmatched) control are done.
 3. **≥1 more fp16-stable model** to further characterize the model-dependence beyond the current 3.
 4. **A Mistral/Yi native best-rival map** (instead of reusing Llama's BEST_RIVAL table).
 5. **Cross-distribution** eviction regimes / context lengths.
@@ -330,9 +338,9 @@ both-recover (Qwen)** — and (per the control) is set by the **model**, not the
 
 ### Honest venue read `[ours]`
 As it stands this is a **workshop / short-paper** contribution: a certified, cross-model-portable methodology
-plus a model-dependent mechanism finding (three carrier patterns — neuron / head / both — across four models,
-with a press-robustness control), obtained under pre-registration with clean nulls. For a stronger venue it needs
-the mechanism (§9.1), Qwen at the matched protocol on bigger hardware (§9.2), and more models (§9.3). The paper
-must be framed as *"what carries the KV-eviction residual is model-dependent — and set by the model, not the
-eviction press"* — **not** a general "MLP neurons mediate" claim, which the Mistral result refutes. Qwen's
-carrier verdict is control-validated, but its absolute ceilings remain under a weaker, non-pre-registered press.
+plus a model-dependent mechanism finding (a clean neuron/head dissociation across 3 matched models, plus a 4th
+depth+press-matched contrast), obtained under pre-registration with clean nulls. For a stronger venue it needs
+the mechanism (§9.1), Qwen at the matched protocol / a late-band Llama·ea depth control (§9.2), and more models
+(§9.3). The paper must be framed as *"what carries the KV-eviction residual is model-dependent"* — **not** a
+general "MLP neurons mediate" claim, which the Mistral result refutes. Qwen is exploratory: its oracle is
+validated and the `ea` press ruled out, but its late-band both-high is depth-confounded and not pre-registered.

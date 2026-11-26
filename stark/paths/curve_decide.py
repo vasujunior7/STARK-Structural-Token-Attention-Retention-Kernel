@@ -34,6 +34,7 @@ def main():
     ap.add_argument("--min_items", type=int, default=8, help="evaluability: min items above floor")
     ap.add_argument("--B", type=int, default=10000)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--pre_registered", default="true", help="false for exploratory runs not in gates.yaml (Qwen, controls)")
     a = ap.parse_args()
     wlo, whi = (float(x) for x in a.winsor.split(","))
 
@@ -134,7 +135,9 @@ def main():
                                                                  "clean": nulls_clean}
     h2_blk = "not_run (ceilings_only)" if ceilings_only else {"gap_k%d_minus_k%d" % (a.k_hi, a.k_lo):
                                                               {"point": round(gap_pt, 4), "lo": round(gap_lo, 4)}}
+    pre_reg = a.pre_registered.lower() == "true"
     out = {"gate": "G3_mediation phase2_curve_claim", "gates_yaml_version": "2.5.3",
+           "pre_registered": pre_reg,
            "mode": "ceilings_only" if ceilings_only else "full",
            "cell": f"{a.band}|{a.stratum}", "n_items": n,
            "H1_primary": {"b_minus_a@k%d" % a.k_hi: ba_blk,

@@ -2294,22 +2294,30 @@ press, NOT counted toward the headline, pending the Llama-under-Qwen-protocol co
 anchor KL 1.2e-8 (thr 1e-2), replay-vs-naive 6.9e-6 (thr 2.5e-3 = G1b tau). results/qwen_v2/oracle_check_fp32.json.
 Confirms diag_arch; the fp16-NaN / bf16-1.85 checks were precision artifacts, not a structural replay bug. GAP CLOSED.
 
-(2) PRESS-CONFOUND CONTROL (the decisive one): Llama-3.1-8B run under QWEN'S EXACT protocol -- ea press on both
-tasks, 2048 ctx, fp16, ceilings_only, band 18-21 (launch_llama_ctrl.sh -> run_model_pilot). n=60:
+(2) PRESS CONTROL: Llama-3.1-8B run under QWEN's press+ctx -- ea press on both tasks, 2048 ctx, fp16,
+ceilings_only, band 18-21 (launch_llama_ctrl.sh -> run_model_pilot). n=60:
   all-neuron ceiling 0.43 [0.41,0.46] vs HEAD ceiling -0.02 [-0.06,0.03] -> CARRIER = NEURONS (paired h-n -0.45).
-Llama STAYS cleanly neuron-dominant under ea -- in fact MORE so than under kvzip_plus (head ceiling 0.10 -> ~0).
-So the weaker ea press does NOT inflate the head ceiling / does NOT manufacture ambiguity. Under the very press
-that gives QWEN a 0.77 head ceiling, LLAMA's heads recover NOTHING. => Qwen's both-high ceilings are a GENUINE
-MODEL PROPERTY, not a press artifact. GAP CLOSED (press refuted). results/llama_ctrl_ea2048.
+Llama STAYS cleanly neuron-dominant under ea (head 0.10 -> ~0). So ea/2048 does NOT flip Llama's carrier / does
+NOT inflate its head ceiling. results/llama_ctrl_ea2048.
 
 Server logistics: Llama + Mistral weights had been cleaned off the server (gone); Qwen's weights (15G) were the
 only large thing on the ~20G cshsi quota, and the Llama re-download hit "Disk quota exceeded". With owner approval,
 deleted the finished Qwen weights via huggingface_hub.scan_cache_dir().delete_revisions (freed 15.2G; all Qwen
 RESULTS already committed), then re-downloaded Llama and ran the control.
 
-UPSHOT -- Qwen PROMOTED from exploratory to a CONTROL-VALIDATED 4th data point = a THIRD carrier pattern
-"BOTH-RECOVER" (neurons 0.71 AND heads 0.77 both clear). The carrier of the KV-eviction residual spans
-neuron-dominant (Llama, Yi) -> head-dominant (Mistral) -> both-recover (Qwen), is MODEL-dependent, and (per the
-control) is set by the MODEL not the eviction press. Qwen's ABSOLUTE ceilings stay non-comparable (weaker press,
-2048, ceilings_only, not pre-registered); its CARRIER VERDICT is sound + press-robust. Figure updated to 5 bars
-(3 matched + Qwen + Llama-ea control). curve_decide nan-safe for ceilings_only. Report + figure + NOTES updated.
+**CORRECTION (2026-11-27, after adversarial review of commit 2479a55 -- the first readout OVER-CLAIMED):**
+Two over-claims retracted: (i) "ea is a WEAKER press -> less residual" is FALSE -- Llama ea/2048 median dNLL_ev
+0.47 > kvzip_plus/4096 0.22 (ea/2048 residual is LARGER). (ii) "set by the MODEL not the press" is too strong --
+the control holds PRESS+ctx but NOT DEPTH: Qwen's both-high is at band 22-25 (79-93% depth), the Llama control at
+18-21 (56-69%), and Qwen's OWN band 16-19 (mid depth) is head-leaning (0.08/0.34), NOT both-high. So the both-high
+is depth-confounded. BUT a DEPTH+PRESS-MATCHED contrast still separates the models: at ~57-71% depth under ea,
+Qwen band 16-19 paired h-n = +0.26 [+0.10,+0.39] (head-leaning) vs Llama band 18-21 -0.45 (neuron-only). So the
+MODEL still matters holding press AND depth fixed; what stays uncontrolled is whether Qwen's both-high SPECIFICALLY
+is model-specific or a general late-depth effect (needs a late-band Llama ea run, band ~25-28).
+
+UPSHOT (scoped) -- 3 protocol-matched models = clean dissociation (Llama/Yi neurons, Mistral heads). Qwen = a 4th,
+NOT pre-registered, late-band both-recover observation (AMBIGUOUS by the pre-set rule); its fp32 oracle is
+validated and the ea press is ruled out as the cause, but its both-high is depth-confounded. The carrier is
+MODEL-dependent (3 matched + a depth+press-matched Qwen/Llama contrast); the stronger "set by the model not
+press/depth, spanning a third both-recover pattern" reading is suggested but not fully controlled. Figure retitled
+"model-dependent" (5 bars). curve_decide nan-safe for ceilings_only. Report + figure + NOTES rescoped.

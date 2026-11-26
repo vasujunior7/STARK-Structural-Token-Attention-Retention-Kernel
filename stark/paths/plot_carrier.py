@@ -1,11 +1,11 @@
-"""Final figure: the CARRIER of the training-free KV-eviction residual is set by the MODEL, not the eviction
-press. For each model, the pooled all-neuron ceiling vs the head (full-attn) ceiling at k=128 (95% CI) in its
-selected band on its native pool; the non-overlapping 95% CI names the carrier (neurons/heads), overlap=ambiguous.
-LEFT group: 3 protocol-matched models (same strongest rival kvzip_plus, fp16, 4096). RIGHT group (hatched, ea
-press): Qwen2.5-7B (both families recover) next to the Llama-ea CONTROL -- Llama run under Qwen's exact weaker-ea
-protocol, which STAYS cleanly neuron-dominant (heads ~0). Same press, different carrier => the carrier is the
-model, not the press, so Qwen's both-recover is a genuine model property. Carriers derived from the CIs here.
-Reads committed rec files; numpy+matplotlib, no GPU.
+"""Final figure: the CARRIER of the training-free KV-eviction residual is MODEL-dependent. For each model, the
+pooled all-neuron ceiling vs the head (full-attn) ceiling at k=128 (95% CI) in its selected band on its native
+pool; the non-overlapping 95% CI names the carrier (neurons/heads), overlap=ambiguous. LEFT group: 3
+protocol-matched models (same strongest rival kvzip_plus, fp16, 4096) -- a clean dissociation. RIGHT group
+(hatched, ea press): Qwen2.5-7B (fp32/2048, late band, both families recover) next to the Llama-ea CONTROL
+(fp16/2048, band 18-21) which STAYS neuron-dominant -- so ea does not flip Llama's carrier. Qwen's both-high is
+at greater depth than the control (depth-confounded); a depth+press-matched contrast (report Sec 6.4) still
+separates the models. Carriers derived from the CIs here. Reads committed rec files; numpy+matplotlib, no GPU.
 """
 from __future__ import annotations
 
@@ -97,7 +97,7 @@ def main():
                 xytext=(0, 4), textcoords="offset points")
     ax.axhline(0, color="#999999", lw=0.8)
     ax.axvline(2.7, color="#cccccc", lw=1, ls=":")
-    ax.annotate("same weaker ea press →", (3.9, 1.0), ha="center", fontsize=8.5, color="#777777", style="italic")
+    ax.annotate("same ea press (depth differs) →", (3.9, 1.0), ha="center", fontsize=8.5, color="#777777", style="italic")
     for r in rows:
         c = COL["neurons"] if r["car"] == "NEURONS" else (COL["heads"] if r["car"] == "HEADS" else "#555555")
         ax.annotate(f"carrier:\n{r['car']}", (r["x"], 0.905), ha="center", fontsize=9, fontweight="bold", color=c)
@@ -111,17 +111,19 @@ def main():
     ax.spines[["top", "right"]].set_visible(False); ax.grid(axis="y", color="#eeeeee", lw=0.8)
     ax.legend(handles=[Patch(color=COL["neurons"], label="all-neuron ceiling"),
                        Patch(color=COL["heads"], label="head ceiling (full attn)"),
-                       Patch(facecolor="#bbbbbb", hatch="///", edgecolor="#333333", label="ea press (weaker rival)")],
+                       Patch(facecolor="#bbbbbb", hatch="///", edgecolor="#333333", label="ea press (exploratory)")],
               frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), fontsize=8.5, ncol=3)
-    fig.suptitle("What carries the training-free KV-eviction residual is set by the MODEL, not the eviction press\n"
+    fig.suptitle("What carries the training-free KV-eviction residual is model-dependent\n"
                  "all-neuron vs head ceiling (own native pool, own band, 95% CI); non-overlapping CI = carrier",
                  fontsize=12, y=1.02)
-    fig.text(0.5, -0.11,
+    fig.text(0.5, -0.12,
              "Left: 3 protocol-matched models (strongest rival kvzip_plus, fp16, 4096) — a clean carrier "
-             "dissociation (Llama/Yi neurons, Mistral heads).   Right (ea press, fp32/2048): Qwen recovers via "
-             "BOTH; the Llama·ea CONTROL (Llama under Qwen's exact ea/2048 protocol) STAYS neuron-dominant "
-             "(heads≈0) → the weaker press does not flip the carrier, so Qwen's both-recover is a model property.",
-             ha="center", fontsize=7.2, color="#666666", wrap=True)
+             "dissociation (Llama/Yi neurons, Mistral heads).   Right (ea press): Qwen (fp32/2048, late band 22–25, "
+             "79–93% depth) recovers via BOTH; the Llama·ea CONTROL (fp16/2048, band 18–21, 56–69% depth) stays "
+             "neuron-dominant → ea does not flip Llama's carrier. Qwen's both-high is depth-confounded, but at "
+             "matched depth+press Qwen (band 16–19) is head-leaning while Llama is neuron-only (see report §6.4). "
+             "Qwen exploratory / not pre-registered; its absolute ceilings are not comparable to the matched three.",
+             ha="center", fontsize=7.0, color="#666666", wrap=True)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     fig.savefig(a.out, dpi=150, bbox_inches="tight")
     print(json.dumps({"saved": a.out, "carriers": {r["name"]: r["car"] for r in rows},
