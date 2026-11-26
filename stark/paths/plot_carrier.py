@@ -4,8 +4,8 @@ pool; the non-overlapping 95% CI names the carrier (neurons/heads), overlap=ambi
 protocol-matched models (same strongest rival kvzip_plus, fp16, 4096) -- a clean dissociation. RIGHT group
 (hatched, ea press, depth-resolved): Qwen2.5-7B (fp32/2048, late band, both recover) next to Llama-ea at the
 MATCHED late band (25-28) and at mid (18-21) -- Llama stays neuron-dominant at BOTH depths. Head ceilings rise
-with depth in every model, so Qwen's high absolute head ceiling is partly a late-depth effect; but the carrier
-still differs by model holding press AND depth fixed (report Sec 6.4). Carriers derived from the CIs here.
+with depth in both models tested, so Qwen's high absolute head ceiling is partly a late-depth effect; a paired
+supplement shows the Qwen-Llama difference persists at both bands but narrows with depth (report Sec 6.4).
 Reads committed rec files; numpy+matplotlib, no GPU.
 """
 from __future__ import annotations
@@ -115,17 +115,17 @@ def main():
                        Patch(color=COL["heads"], label="head ceiling (full attn)"),
                        Patch(facecolor="#bbbbbb", hatch="///", edgecolor="#333333", label="ea press (exploratory)")],
               frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), fontsize=8.5, ncol=3)
-    fig.suptitle("What carries the training-free KV-eviction residual is model-dependent — robust to press & depth\n"
+    fig.suptitle("What carries the training-free KV-eviction residual is model-dependent (press- & depth-controlled)\n"
                  "all-neuron vs head ceiling (own native pool, own band, 95% CI); non-overlapping CI = carrier",
                  fontsize=12, y=1.02)
     fig.text(0.5, -0.13,
              "Left: 3 protocol-matched models (strongest rival kvzip_plus, fp16, 4096) — a clean dissociation "
              "(Llama/Yi neurons, Mistral heads).   Right (ea press, depth-resolved control): at MATCHED late depth "
-             "(~79–91%) Qwen recovers via BOTH (ambiguous) while Llama·ea stays NEURON-dominant; Llama·ea is "
-             "neuron-dominant at mid depth too. Head ceilings rise with depth in every model (Llama head −0.01→0.27 "
-             "mid→late), so Qwen's high absolute head ceiling is partly a late-depth effect — but the CARRIER still "
-             "differs by model holding press AND depth fixed. Qwen exploratory / not pre-registered; its absolute "
-             "ceilings are not comparable to the matched three.",
+             "(~79–91%) Qwen recovers via BOTH (ambiguous by the pre-set rule) while Llama·ea stays NEURON-dominant "
+             "at both depths. Head ceilings rise with depth in both models tested (Llama head −0.01→0.27 mid→late), "
+             "so Qwen's high absolute head ceiling is partly a late-depth effect. A paired supplement (descriptive) "
+             "shows the Qwen−Llama difference persists at both bands (Δ +0.70 mid, +0.16 late, CIs exclude 0) but "
+             "narrows with depth. Qwen exploratory / not pre-registered; absolute ceilings not comparable (report §6.4).",
              ha="center", fontsize=7.0, color="#666666", wrap=True)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     fig.savefig(a.out, dpi=150, bbox_inches="tight")
