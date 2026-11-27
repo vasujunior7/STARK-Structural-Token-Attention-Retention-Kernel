@@ -19,7 +19,28 @@ pages, so quoted lines there are agent-reported.
 
 ---
 
-## 1. Recommendation
+## 0. CURRENT PLAN — post-results, owner-confirmed 2026-11-27 (supersedes the §1 recommendation)
+
+The experiments are done, so the conditional §1 rule below is resolved: the project produced a **rigorous
+diagnostic finding but no method win** (no carrier-aware eviction yet). The "Phase 0 trigger" for a NeurIPS main
+track therefore did **not** fire. Owner chose a **2-paper plan**:
+
+| Paper | Contribution | Status | Target |
+|---|---|---|---|
+| **P1** | Certified mediation audit + finding: *the carrier of the training-free KV-eviction residual is model-dependent* (Llama/Yi neurons, Mistral heads; Qwen ambiguous, press+depth-controlled) | **Writable now** from committed results — outline in `research/P1_WORKSHOP_OUTLINE.md` | **Non-archival** workshop (mech-interp / efficient-inference) |
+| **P2** | *Carrier-aware* eviction/repair that beats the best training-free rival, with a memory/accuracy number | Needs new experiments | Main track (NeurIPS / ICML / ICLR / MLSys) |
+
+**Rule that makes the split legitimate:** publish P1 at a **non-archival** venue so it is not prior publication;
+P2 is then free to build on it. If P1 goes archival, P2 must be a substantially different contribution (the
+method win clears that bar). Never have the same core result under review at two venues at once.
+
+A mechanism paper (*why* the carrier differs; "P3") is upside only — pursue it only if the mechanism is clean, to
+avoid salami-slicing. The early venue research below (§2–§7) still applies for picking concrete deadlines;
+re-verify every date.
+
+---
+
+## 1. Recommendation (original, pre-results — superseded by §0)
 
 **Venue rule** (`review/S5_CHANGE_SPEC.md` §1, from the Stage 4 council — an in-project AI
 reading, not peer review; adopted as the default, owner sign-off pending). It replaces the
