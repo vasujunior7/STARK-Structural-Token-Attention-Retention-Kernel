@@ -2,6 +2,10 @@
 % P1 — Workshop draft (DRAFT 1, 2026-12-03)
 %
 % WHAT CARRIES THE KV-CACHE EVICTION RESIDUAL IS MODEL-DEPENDENT
+% Title: Neurons or Heads? A Certified Mediation Audit of Training-Free KV-Cache Eviction
+% NOTE: the title deliberately names the QUESTION + INSTRUMENT, not the answer
+% (the answer is "it depends on the model"). The ABSTRACT and the first sentence
+% of the CONCLUSION must therefore carry the dissociation, since the title cannot.
 %
 % Every number in this draft traces to a committed artifact on branch
 % research/interp-kv-eviction (research/FINDINGS_REPORT.md, results/,
@@ -10,7 +14,7 @@
 %
 % COMPILATION:
 %   pdflatex main && pdflatex main
-% (no bibtex yet: references are inline \cite{} placeholders -> bib.bib TODO)
+% (References: VERIFIED 2026-12-03 against each arXiv abstract page; see bib.bib)
 %
 % VENUE: placeholder. Written to be venue-agnostic at 4 pages.
 % ICLR 2027 workshop paper deadline ceiling: 1 Feb 2027.
@@ -52,7 +56,7 @@
 
 \begin{document}
 
-\title{\vspace{-1.2em}\textbf{What Carries the KV-Cache Eviction Residual\\Is Model-Dependent}\vspace{0.3em}}
+\title{\vspace{-1.2em}\textbf{Neurons or Heads? A Certified Mediation Audit\\of Training-Free KV-Cache Eviction}\vspace{0.3em}}
 
 \author{\an}
 \date{}
@@ -83,7 +87,7 @@ eviction'' story: the carrier is a property of the model. We release the oracle 
 
 KV-cache eviction is the standard memory lever for long-context inference. Rather than approximating
 attention, \emph{training-free} presses score and retain a subset of cached entries, keeping the
-model otherwise untouched~\cite{snapkv,h2o,kvzip,lukv}. The strongest of these methods have
+model otherwise untouched~\cite{snapkv,h2o,kvzip,kvzip_plus,lukv}. The strongest of these methods have
 improved substantially, and it is tempting to treat the problem as largely solved.
 
 It is not, but the residual is small. Our first axis (\textbf{Axis~1}) asks whether any measurable
