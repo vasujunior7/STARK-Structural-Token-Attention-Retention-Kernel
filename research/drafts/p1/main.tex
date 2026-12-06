@@ -1,0 +1,424 @@
+% ============================================================
+% P1 — Workshop draft (DRAFT 1, 2026-12-03)
+%
+% WHAT CARRIES THE KV-CACHE EVICTION RESIDUAL IS MODEL-DEPENDENT
+%
+% Every number in this draft traces to a committed artifact on branch
+% research/interp-kv-eviction (research/FINDINGS_REPORT.md, results/,
+% configs/gates.yaml v2.5.6). No new runs. See STATUS blocks marked
+% [UNVERIFIED] for the two items that still need checking before submission.
+%
+% COMPILATION:
+%   pdflatex main && pdflatex main
+% (no bibtex yet: references are inline \cite{} placeholders -> bib.bib TODO)
+%
+% VENUE: placeholder. Written to be venue-agnostic at 4 pages.
+% ICLR 2027 workshop paper deadline ceiling: 1 Feb 2027.
+% Workshop list announced 7 Dec 2026 -> swap \documentclass / style file then.
+% ============================================================
+
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1.1in, top=1.0in, bottom=1.1in]{geometry}
+\usepackage{times}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}[{\titlerule[0.4pt]}]
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titlespacing*{\section}{0pt}{1.4ex plus 0.4ex minus 0.2ex}{0.8ex plus 0.2ex}
+\titlespacing*{\subsection}{0pt}{1.0ex plus 0.3ex minus 0.1ex}{0.5ex plus 0.1ex}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.15em,topsep=0.2em}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=0.15em,topsep=0.2em}
+
+% ---- ANONYMIZATION: workshop is double-blind. Keep this until camera-ready.
+\newcommand{\an}{\Anonymous}
+
+\begin{document}
+
+\title{\vspace{-1.2em}\textbf{What Carries the KV-Cache Eviction Residual\\Is Model-Dependent}\vspace{0.3em}}
+
+\author{\an}
+\date{}
+\maketitle
+\vspace{-2.2em}
+
+% ============================================================
+\begin{abstract}
+\noindent
+Training-free KV-cache eviction (SnapKV, H2O, KVzip, LU-KV, \dots) drops key--value entries to save
+memory during long-context generation. Even the strongest such ``rival'' presses leave a small but
+measurable answer-token residual. We ask \emph{which internal component carries that residual}---MLP
+neurons or attention heads---using a certified instrument: a replay oracle that reproduces the
+model's tail forward under the eviction gate and is validated to equal the HuggingFace forward; a
+mediation measure that restores each family's units to their clean values and reads the fraction of
+eviction damage recovered at full capacity (its \emph{ceiling}); and a battery of hand-wired
+``organism'' models with known ground truth on which the instrument is validated (6/6 correct on 5/5
+seeds, while a deliberately broken instrument fails on all 5). Thresholds are pre-registered. Across
+three protocol-matched, oracle-validated models the carrier \textbf{dissociates}: MLP neurons in
+Llama-3.1-8B (ceiling 0.39 vs 0.10) and Yi-1.5-9B (0.57 vs 0.33), attention heads in
+Mistral-7B-v0.3 (0.65 vs 0.22). A fourth model (Qwen2.5-7B), run under a non-pre-registered protocol
+with press and depth controlled, is ambiguous. There is therefore no universal ``neurons mediate
+eviction'' story: the carrier is a property of the model. We release the oracle and the instrument.
+\end{abstract}
+
+% ============================================================
+\section{Introduction}
+
+KV-cache eviction is the standard memory lever for long-context inference. Rather than approximating
+attention, \emph{training-free} presses score and retain a subset of cached entries, keeping the
+model otherwise untouched~\cite{snapkv,h2o,kvzip,lukv}. The strongest of these methods have
+improved substantially, and it is tempting to treat the problem as largely solved.
+
+It is not, but the residual is small. Our first axis (\textbf{Axis~1}) asks whether any measurable
+answer-token error survives the \emph{best} training-free press. It does---concentrated in
+late-layer aggregation and QA, and absent on single-key needles (Section~\ref{sec:axis1}).
+
+That residual is the entry point for our actual question. If damage remains, \textbf{which internal
+component carries it}? The two candidate families are those the mechanistic-interpretability
+literature most often contrasts~\cite{retrievalhead,duoattention}: attention heads, whose outputs
+are read directly, and MLP neurons, which the head-level view treats as downstream computation
+(Section~\ref{sec:axis2}). Answering this is what connects interpretability to eviction: if the
+residual is neuron-carried beyond heads, then head-level scoring methods are structurally blind to
+part of the damage.
+
+Our headline result is that this is not a universal fact. Under a per-model fair protocol the carrier
+\textbf{dissociates across models}: neurons carry the residual in Llama-3.1-8B and Yi-1.5-9B,
+but heads carry it in Mistral-7B-v0.3 (Section~\ref{sec:carrier}). We consider this the honest and
+useful form of the claim: a methodological result (a portable, certified audit) plus a diagnostic
+finding (the carrier is model-specific), rather than a mechanisms claim.
+
+\paragraph{Contributions.}
+\begin{enumerate}[nosep]
+\item A \textbf{certified replay oracle} that reproduces a model's tail forward bit-comparably under
+      an eviction log-gate, validated per model against the HuggingFace forward (Section~\ref{sec:oracle}).
+\item A \textbf{mediation instrument} with a capacity \emph{ceiling} measure that is immune to
+      sparse-arm saturation, validated on six hand-wired organisms with known ground truth plus a
+      broken-instrument control (Section~\ref{sec:instrument}).
+\item The \textbf{diagnostic finding}: the carrier of the training-free eviction residual is
+      model-dependent, a dissociation across three matched models (Section~\ref{sec:carrier}).
+\end{enumerate}
+
+% ============================================================
+\section{Setup}
+\label{sec:setup}
+
+\paragraph{Models.} Three protocol-matched models, each oracle-validated: Llama-3.1-8B-Instruct (32
+layers, 32 query / 8 KV heads, head-dim 128), Mistral-7B-Instruct-v0.3 (32 layers, 32/8), and
+Yi-1.5-9B-Chat (48 layers). All fp16 on a V100~32\,GB (sm\_70; no FlashAttention, SDPA in
+efficient-only mode with a GQA patch). A fourth model, Qwen2.5-7B-Instruct (28 layers, 28/4), was run
+exploratorily in fp32 under a deliberately non-comparable protocol (Section~\ref{sec:qwen}).
+
+\paragraph{Tasks and regime.} RULER synthetic long-context tasks~\cite{ruler}: aggregation
+(\texttt{cwe}, \texttt{fwe}), QA (\texttt{qa\_1}, \texttt{qa\_2}), and needles
+(\texttt{niah\_multikey\_*}). Contexts are 4096 tokens, budget 0.875, in the \textbf{question-hidden}
+regime: the context is compressed \emph{before} the question is seen. The best rival per sub-task is
+\texttt{kvzip\_plus} for the three matched models.
+
+\paragraph{Pools and discipline.} Data pools are frozen by hash: gate and threshold development on
+pool~G, the decisive test on held-out pool~P. Every owner value (effect margin $\delta{=}0.05$,
+recovery floor $0.10$, rank $r^*{=}32$, $k$-grid $\{16,32,64,128\}$, bands, strata, null criteria) was
+fixed and flagged in a versioned config \emph{before} any held-out run, with the pilot-predicted
+outcome disclosed, so thresholds cannot be chosen to steer a verdict.
+
+% ============================================================
+\section{Method}
+\label{sec:method}
+
+\subsection{The certified replay oracle}
+\label{sec:oracle}
+
+Eviction is modelled as an additive log-gate on attention logits over context keys,
+$\boldsymbol{\gamma}\in\mathbb{R}^{L\times KV\times S}$ with $0$ = keep and $-\infty$ = evict
+(equivalent to eviction with renormalisation). The oracle~\texttt{stark/oracle/replay.py} replays
+only the \emph{tail}: the cached prefix is prefilled once by the real HuggingFace forward, and the
+question/template rows plus the teacher-forced answer are replayed under the gate at every layer,
+reusing the model's own projections, RoPE and norms. It is group-generic (the GQA group
+$G{=}H/KV$ is computed, not hard-coded), so the same code serves models with different head
+configurations.
+
+\paragraph{Validation.} On Llama, the certified replay equals the harness within a pre-registered
+fp16 tolerance. Per-model re-validation is mandatory before any mediation is read: an anchor-KL
+against the full-cache forward (Llama anchor $\approx 10^{-6}$; Mistral anchor
+$4.5\times10^{-6}$, replay-vs-naive $1.5\times10^{-3}\le\tau{=}2.5\times10^{-3}$). A non-finite or
+out-of-tolerance anchor fails the gate and blocks the model. Three post-hoc tolerance refinements were
+applied and are disclosed (Section~\ref{sec:limitations}).
+
+\subsection{The mediation instrument}
+\label{sec:instrument}
+
+For a context-necessary item under the best-rival keep-set, let $\Delta\mathrm{NLL}$ be the
+teacher-forced answer-token NLL under the evicted cache minus that under the full cache. For an arm
+(unit family) $a$ we define the \emph{recovery}
+\begin{equation}
+\mathrm{Rec}(a) \;=\; \frac{\Delta\mathrm{NLL}_{\text{evicted}} - \Delta\mathrm{NLL}_{\text{restored}(a)}}{\Delta\mathrm{NLL}_{\text{evicted}}},
+\end{equation}
+the fraction of eviction damage removed by restoring the arm's units to their \textbf{clean
+(full-cache)} values at the scored rows within a four-layer band. Arms at matched rank
+$k\in\{16,32,64,128\}$:
+\begin{itemize}[nosep]
+\item \texttt{a\_heads}: per-head attention-output directions (rank-1 principal direction of each
+      head's clean-minus-evicted output, fitted on a disjoint split);
+\item \texttt{b\_neurons} (primary): attribution-selected MLP neurons (\texttt{down\_proj} input
+      scalars, fixed on the fit split);
+\item \texttt{d\_pls}/\texttt{d\_pca}: same-space PLS1 (NIPALS, sign-aware) / PCA directions of the
+      MLP-hidden delta, with per-feature whitening declared. PLS is the decision competitor, because
+      it controls for fan-in; PCA is reported but is never maximised over.
+\end{itemize}
+Three nulls must fail for a result to read: random neurons at matched depth, random rotated
+directions, and wrong-context restoration (clean activations taken from a different item), which must
+give $\mathrm{Rec}\le 0.05$.
+
+\paragraph{Why a ceiling, not a sparse arm.} A sparse arm saturates: the head arm has only one rank-1
+direction per head, so it cannot express what full attention rank could recover. We therefore also
+measure the \textbf{ceiling}: all neurons in the band, and all heads at full attention rank. The
+ceiling is the capacity of a family, not the skill of a selection rule, and is therefore the
+measurement on which the carrier verdict is read. The carrier is the family whose ceiling is higher
+with non-overlapping 95\% confidence intervals.
+
+\paragraph{Implementation without touching the correctness path.} Restoration is implemented as
+\texttt{forward\_pre\_hook}s on \texttt{down\_proj} (MLP hidden) and \texttt{o\_proj} (per-head
+attention output), installed around an \emph{unmodified} oracle tail call. The gate, softmax,
+attention, RoPE and the entire tail ladder are the oracle's, byte for byte; the hooks only read and
+overwrite two activation tensors. Three proofs accompany this: an empty arm is bitwise identical to
+the gated tail (hooks are transparent); a full attention restore over every layer and row reproduces
+the clean logits; and no hook leaks across calls. We do \emph{not} claim that restoring all neurons
+yields a clean forward, since attention still reads the evicted cache---that gap is exactly what the
+ceiling measures.
+
+\subsection{Validation on known ground truth}
+\label{sec:organisms}
+
+A measurement instrument is only trustworthy if it recovers ground truth it was not told. We built six
+hand-wired fp64 Llama-shaped models with \emph{known} mechanisms (head-sparse, cross-head integrator,
+diffuse, planted rank-1, planted rank-16, neuron-sparse) and a broken-instrument control that restores
+toward the \emph{evicted} values instead of the clean ones. Across \textbf{five independent seeds} the
+instrument classified \textbf{6/6 organisms correctly on 5/5 seeds}, and the broken control
+mis-classified on 5/5. When the instrument says ``heads'' or ``neurons'', it is therefore reading
+something real.
+
+% ============================================================
+\section{Axis 1: the residual exists}
+\label{sec:axis1}
+
+Under the best training-free rival at budget 0.875 (question-hidden), the best-rival answer-token
+$\Delta\mathrm{NLL}$ against a measured fp16 floor is: aggregation \texttt{cwe} $0.162$,
+\texttt{fwe} $0.022$; QA \texttt{qa\_1} $0.115$, \texttt{qa\_2} $0.025$. On needles the residual sits
+at or near the floor (\texttt{niah\_single\_3} $0.0007$, \texttt{niah\_single\_2} $-0.002$), i.e.\
+single-key needle retrieval is \emph{rival-solved}.
+
+A modest residual therefore survives the strongest training-free repairs, concentrated in late-layer
+aggregation and QA rather than in single-key retrieval. This is the ``modest but not empty'' outcome
+that makes Axis 2 worth asking; had the rivals closed the residual to the floor, there would be
+nothing to attribute.
+
+% ============================================================
+\section{Axis 2: what carries the residual}
+\label{sec:axis2}
+
+\subsection{Localisation, and a rank effect on Llama}
+
+A three-band $\times$ three-stratum pilot (51 items, $k{=}32$) found the residual cleanly measurable
+only in aggregation at the late band (layers 18--21). On a held-out pool the single pre-registered
+matched-rank decision at $r^*{=}32$ was \textbf{inconclusive}: neurons $0.122$ [0.097, 0.145] did not
+separate from heads $0.128$ [0.089, 0.168]. Nulls were clean.
+
+A $k$-scan revealed that the two families differ in \emph{rank efficiency} rather than in their
+limited-rank capacity, and this became the positive result. Because reading the effect off the data
+that generated it would be circular, we \emph{pre-registered} the curve claim and confirmed it on 40
+fresh, provably disjoint pool-P items: neurons${}-{}$heads at $k{=}128$ is
+$0.098$ [0.062, 0.133] ($p{=}0.0$), neurons at $k{=}128$ reach $0.270$ [0.242, 0.295], nulls stay
+clean ($0.003$/$0.002$), and the gap grows monotonically with rank (gap$(k128)-$gap$(k16) =
+0.170$ [0.147, \dots]). On Llama, heads therefore carry the residual rank-\emph{efficiently} (plateau
+$\approx0.15$) while MLP neurons mediate it \emph{beyond} heads at high rank.
+
+\subsection{A per-model fair protocol}
+\label{sec:fair}
+
+The rank-dependent picture above is a property of \emph{one} model under \emph{one} band. Comparing
+models naively is confounded: an earlier two-model reading reused Llama's band and a Llama-tokenised
+pool, and relied on sparse arms that saturate. We therefore fixed a protocol before the cross-model
+runs:
+\begin{enumerate}[nosep]
+\item \textbf{per-model native pool}---RULER re-tokenised with each model's own tokeniser, so
+      contexts are never truncated by a foreign vocabulary;
+\item \textbf{per-model band}---the four-layer depth-scaled band with the highest all-neuron-ceiling
+      lower bound;
+\item \textbf{the ceiling as the measure}---immune to sparse-arm saturation;
+\item \textbf{evaluability}---a band counts only if some family's ceiling clears the 0.10 floor;
+\item \textbf{carrier rule}---the family with the higher ceiling and non-overlapping 95\% CI.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{The carrier dissociates across three oracle-valid, protocol-matched models. Ceilings are the
+fraction of eviction damage recovered at full capacity (all neurons in the band; all heads at full
+attention rank); 95\% CIs. Band 18--21 was the pre-registered primary band for Llama and Mistral;
+Yi's band 36--39 was ceiling-selected from its band pilot.}
+\label{tab:carrier}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Model} & $n$ & \textbf{band} & \textbf{all-neuron ceiling} & \textbf{head ceiling} & \textbf{carrier}\\
+\midrule
+Llama-3.1-8B  & 40 & 18--21 & \textbf{0.39} [0.37, 0.42] & 0.10 [0.06, 0.14] & \textbf{neurons}\\
+Yi-1.5-9B (pilot) & 11 & 36--39 & \textbf{0.57} [0.50, 0.66] & 0.33 [0.18, 0.46] & \textbf{neurons}\\
+Mistral-7B-v0.3 & 37 & 18--21 & 0.22 [0.18, 0.27] & \textbf{0.65} [0.56, 0.72] & \textbf{heads}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\linewidth]{../../results/figures/carrier_dissociation.png}
+\caption{Carrier dissociation across the three matched models. Each pair of bars is the all-neuron
+ceiling versus the full-attention-rank head ceiling within the model's band; the carrier is the
+family with the higher ceiling and non-overlapping 95\% CI. Neurons carry the residual in
+Llama-3.1-8B and Yi-1.5-9B; heads carry it in Mistral-7B-v0.3.}
+\label{fig:carrier}
+\end{figure}
+
+\subsection{Result: a dissociation}
+\label{sec:carrier}
+
+Table~\ref{tab:carrier} is the headline. The carrier \emph{flips}: neurons have the higher ceiling in
+Llama-3.1-8B (0.39 vs 0.10) and in Yi-1.5-9B (0.57 vs 0.33), while in Mistral-7B-v0.3 the heads do
+(0.65 vs 0.22). The confidence intervals do not overlap in any of the three, and nulls remain at the
+floor throughout. A paired, same-resample bootstrap---less conservative than the marginal-CI rule and
+reported descriptively---agrees in direction for all four models we ran (Llama
+$-0.29$ [$-0.34,-0.24$]; Yi $-0.24$ [$-0.47,-0.06$]; Mistral $+0.42$ [$+0.31,+0.52$]).
+
+There is consequently \textbf{no universal ``MLP neurons mediate eviction''} claim available from these
+data. Mistral refutes it directly. The correct statement is the dissociation: the carrier is a
+property of the model.
+
+% ============================================================
+\section{Controls: press and depth}
+\label{sec:qwen}
+
+A natural objection is that the dissociation merely reflects a difference in eviction press or model
+depth rather than a genuine model property. To probe this we added Qwen2.5-7B-Instruct, which required
+four deviations from the matched protocol---fp32 (it is bf16-native, and bf16 mangles its activation
+outliers), 2048 context (fp32 at 4096 exceeds 32\,GB), the \texttt{ea} press rather than
+\texttt{kvzip\_plus}, and ceilings-only---so its \emph{absolute} ceilings are not comparable to the
+other three. Its fp32 oracle is nonetheless validated (anchor $1.2\times10^{-8}$, replay-vs-naive
+$6.9\times10^{-6}$, sound; this settles that the earlier fp16-NaN / bf16-$1.85$ readings were
+precision artifacts, not a replay bug).
+
+By the pre-registered marginal-CI rule Qwen is \textbf{ambiguous} at its selected late band 22--25:
+all-neuron $0.71$ [0.63, 0.78] versus head $0.77$ [0.70, 0.85], overlapping. Recomputing on the 13
+items excluded from band selection gives $0.76/0.80$---still ambiguous, so band selection is not
+circular.
+
+We then ran \emph{Llama} under Qwen's press and context length at two depths, which separates two
+effects:
+\begin{enumerate}[nosep]
+\item \textbf{heads recover more at late depth in general.} Llama's head ceiling rises from $-0.01$
+      [$-0.06,0.03$] at layers 18--21 to $0.27$ [0.25, 0.29] at layers 25--28 (paired gap
+      $-0.45\to-0.09$). So Qwen's high absolute head ceiling is partly a depth effect, not a unique
+      Qwen mechanism.
+\item \textbf{the between-model contrast persists but converges.} The paired Qwen${}-{}$Llama
+      $\Delta(\text{head}-\text{neuron})$ is $+0.70$ [$+0.54,+0.85$] at mid depth and $+0.16$
+      [$+0.09,+0.23$] at late depth---excluding zero at both tested bands, but shrinking roughly
+      fourfold with depth.
+\end{enumerate}
+What is robust at \emph{rule} level is Llama's neuron label: it holds under \texttt{kvzip\_plus}/4096
+at 18--21, and under \texttt{ea}/2048 at both 18--21 and 25--28. Under the pre-set rule Qwen stays
+ambiguous; the Qwen--Llama contrast rests on the descriptive paired supplement, which we label as
+such. We report this control because it is what stops us from over-claiming: the dissociation is real
+across the three matched models, and the fourth model's divergence survives matched press and depth
+while narrowing with it.
+
+% ============================================================
+\section{Related work}
+
+\paragraph{Training-free eviction.} SnapKV~\cite{snapkv} selects by attention mass over an
+observation window; H2O~\cite{h2o} retains heavy hitters; KVzip~\cite{kvzip} scores by
+reconstruction; LU-KV~\cite{lukv} allocates per-head budgets offline. All are head-level or
+head-derived: they choose \emph{which entries to keep}. None asks which \emph{component} carries what
+they leave behind.
+
+\paragraph{Interpretability of long context.} The retrieval-head account~\cite{retrievalhead} and its
+descendants~\cite{duoattention} localise long-context factuality to particular heads, and form the
+strongest existing head-level explanation. Our result is consistent with that literature on Mistral
+and inconsistent with it on Llama and Yi---which is precisely the diagnostic contribution: the
+head-level account is not uniformly correct, and the difference is measurable.
+
+\paragraph{What we are not claiming.} We do not claim a new eviction score or any accuracy or memory
+win; that is future work. We do not claim a mechanism explaining \emph{why} the carrier differs, and
+we do not claim any community- or dictionary-level neuron bridge.
+
+% ============================================================
+\section{Limitations}
+\label{sec:limitations}
+
+\begin{enumerate}[nosep]
+\item \textbf{Scope.} Three models, aggregation (\texttt{cwe}/\texttt{fwe}), one eviction regime
+      (\texttt{kvzip\_plus} at 0.875), one context length (4096), and RULER synthetic tasks. This is
+      not a cross-distribution result, and it is not a mechanism.
+\item \textbf{Yi is pilot-scale and a substitution.} The third slot pre-registered Yi-1.5-\emph{6B};
+      6B failed because its tokeniser inflated the Llama-tokenised 4096 pool past 4096, truncating
+      away every context-necessary item. Yi-1.5-9B on a Yi-native pool was substituted, documented,
+      and is pilot-scale ($n{=}11$) with a disclosed oracle caveat (replay-vs-naive $0.014$ exceeds
+      the fp16 $\tau{=}2.5\times10^{-3}$ from 48-layer accumulation, though the anchor $2.45\times10^{-6}$
+      is clean and mediation uses only the anchor-validated tail). Its label rests on one evaluable
+      band (36--39); earlier bands are near-zero or unstable.
+\item \textbf{Two of three are Llama-architecture.} Llama and Yi share the Llama architecture (though
+      not pretraining), and Mistral is close but distinct. The dissociation is therefore observed
+      \emph{within} a family of similar architectures---stronger than a single-model claim, weaker than
+      a cross-family one.
+\item \textbf{Qwen is exploratory.} Not pre-registered, fp32 / 2048 / \texttt{ea} / ceilings-only. Its
+      carrier is ambiguous by the pre-set rule; its absolute ceilings are non-comparable; its
+      divergence is reported through a descriptive paired supplement.
+\item \textbf{Model set capped at three.} On fp16/bf16-only V100 with a Llama-structured oracle, Qwen
+      is fp32-only, and OLMo-2/Phi/InternLM/Falcon have non-standard attention that the oracle does not
+      cover. A broader set needs per-architecture oracle generalization and per-model re-validation.
+\item \textbf{Flagged repairs.} Three post-hoc tolerance refinements in oracle validation, one
+      estimand change (per-item to pooled), and one press substitution for a Mistral sub-task are
+      disclosed in the released artifact log.
+\item \textbf{Not claimed.} General MLP-neuron mediation; any community/dictionary neuron bridge;
+      needle behaviour (rival-solved and unstable); magnitude comparability of Qwen's ceilings;
+      \emph{why} the carrier differs.
+\end{enumerate}
+
+% ============================================================
+\section{Conclusion}
+
+The strongest training-free KV-eviction repairs leave a small answer-token residual in late-layer
+aggregation and QA, and what carries that residual is \textbf{model-dependent}: MLP neurons in
+Llama-3.1-8B and Yi-1.5-9B, attention heads in Mistral-7B-v0.3. A fourth model, under a controlled
+but non-comparable protocol, is ambiguous. The instrument that produced this---a certified replay
+oracle plus a capacity-ceiling mediation measure, validated on organisms with known ground truth---is
+portable across architectures at the cost of a per-model re-validation.
+
+The immediate next step this finding licenses is \emph{carrier-aware} eviction: if damage is
+neuron-carried in one model and head-carried in another, a repair placed at the model's actual carrier
+should beat a fixed placement. We regard that as future work and make no claim about it here.
+
+\paragraph{Release.} The replay oracle and the mediation instrument, with the pre-registered
+threshold configuration and the organism suite, are released to support independent replication.
+
+% ============================================================
+% BIBLIOGRAPHY: placeholder. TODO before submission: build bib.bib with the
+% verifiable entries. Do NOT invent venue/year details for any reference.
+% Required keys: snapkv, h2o, kvzip, lukv, ruler, retrievalhead, duoattention.
+\bibliographystyle{plainnat}
+\bibliography{bib}
+
+\end{document}
