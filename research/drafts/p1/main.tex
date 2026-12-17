@@ -1,7 +1,8 @@
 % ============================================================================
 % P1 -- workshop paper (DRAFT 2, 2026-12-17)
 %
-% Neurons or Heads? A Certified Mediation Audit of Training-Free KV-Cache Eviction
+% Where It Lives, How It Travels, What Carries It:
+% A Certified Audit of the KV-Cache Eviction Residual
 %
 % PROVENANCE. Every number traces to a committed artifact on branch
 % research/interp-kv-eviction:
@@ -52,7 +53,7 @@
 \newcommand{\dNLL}{\Delta\mathrm{NLL}}
 \newcommand{\ci}[2]{\,[#1,\,#2]}
 
-\title{\textbf{Neurons or Heads? A Certified Mediation Audit\\of Training-Free KV-Cache Eviction}}
+\title{\textbf{Where It Lives, How It Travels, What Carries It:\\A Certified Audit of the KV-Cache Eviction Residual}}
 \author{Anonymous Authors\\Paper under double-blind review}
 \date{}
 
@@ -63,21 +64,22 @@
 \begin{abstract}
 \noindent
 The strongest training-free KV-cache eviction presses leave a small answer-token residual.
-We ask which internal component carries that residual: MLP neurons or attention heads.
-To answer it we build a certified measurement chain.
+We audit that residual with three questions: where it lives, how it travels through the
+network, and which component carries it, MLP neurons or attention heads.
+To answer them we build a certified measurement chain.
 It reproduces the public KVPress leaderboard, uses a replay oracle validated to equal the
 eviction harness, and uses a restoration-based mediation instrument validated on hand-wired
 models with known mechanisms (6/6 correct on 5/5 seeds; a deliberately broken instrument
 fails 5/5).
 Decision thresholds are fixed in a versioned configuration before held-out data are read.
-The residual is concentrated in aggregation (\tsk{cwe}) and QA (\tsk{qa\_1}), not in
-single-needle retrieval.
-For question-hidden QA, 62--70\% of the damage relays through the question tokens.
+\emph{Where:} the residual is concentrated in aggregation (\tsk{cwe}) and QA (\tsk{qa\_1}),
+not in single-needle retrieval.
+\emph{How:} for question-hidden QA, 62--70\% of the damage relays through the question tokens.
 On Llama-3.1-8B a pre-registered matched-rank test at $r^*{=}32$ is inconclusive.
 A rank scan, then confirmed on fresh held-out items, shows MLP neurons overtaking heads only
 at high rank.
-Measured at full capacity, under one per-model protocol on native-tokenized pools, the carrier
-\emph{dissociates} across three models.
+\emph{What:} measured at full capacity, under one per-model protocol on native-tokenized
+pools, the carrier \emph{dissociates} across three models.
 It is MLP neurons in Llama-3.1-8B (ceiling 0.39 vs.\ 0.10) and Yi-1.5-9B (0.57 vs.\ 0.33),
 but attention heads in Mistral-7B-v0.3 (0.65 vs.\ 0.22), with non-overlapping 95\% CIs in
 each.
@@ -85,7 +87,8 @@ A fourth, exploratory model, Qwen2.5-7B (fp32 replay, oracle anchor $1.2\times10
 ambiguous by the pre-set rule.
 Press- and depth-matched Llama controls show that the eviction press does not produce this
 both-recover pattern, while head ceilings rise with depth in both models.
-The carrier of the eviction residual is a property of the model, not a universal fact.
+On Llama the residual has a clear location and route; which component carries it is a
+property of the model, not a universal fact.
 \end{abstract}
 
 % ============================================================================
@@ -97,12 +100,14 @@ Training-free \emph{presses} score cached key--value entries and keep a budgeted
 leaving the weights untouched~\cite{snapkv,h2o,kvzip,kvzip_plus,lukv}.
 The best presses now score close to the full cache on public leaderboards, so it is natural
 to treat the problem as solved.
-This paper asks a narrower and more mechanistic question.
-\emph{When the strongest press still loses information, where inside the network does the
-damage travel?}
+This paper audits what the strongest press still loses, through three mechanistic
+questions.
+\emph{Where} does the residual live: in which tasks, and at which layers?
+\emph{How} does it travel: directly to the answer, or relayed through other tokens?
+\emph{What} carries it inside the network?
 
-The two candidate carriers are the ones mechanistic interpretability most often
-contrasts~\cite{retrievalhead,duoattention,geva2021ffn,meng2022rome}.
+For the last question, the two candidate carriers are the ones mechanistic interpretability
+most often contrasts~\cite{retrievalhead,duoattention,geva2021ffn,meng2022rome}.
 One is attention heads, which read the cache directly.
 The other is MLP neurons, which a head-level view treats as downstream computation.
 The answer matters for repair.
@@ -114,31 +119,31 @@ The intervention must act on the \emph{evicted} forward exactly as the harness c
 The instrument must be shown to recover ground truth.
 Thresholds must not be chosen after the data are seen.
 We therefore build and gate a full measurement chain before reading any mechanism result
-(\cref{sec:chain}), then report five findings.
+(\cref{sec:chain}), then answer the three questions in turn.
 
 \begin{enumerate}[leftmargin=1.5em]
-\item \textbf{The carrier is model-dependent (main result, \cref{sec:carrier}).}
-      Across three protocol-matched, oracle-validated models, the residual is carried by MLP
-      neurons in Llama-3.1-8B and Yi-1.5-9B and by attention heads in Mistral-7B-v0.3.
-\item \textbf{The residual is not where needle benchmarks look (\cref{sec:residual}).}
-      The best presses bring single-needle retrieval to the fp16 noise floor.
-      The largest residuals are in aggregation and QA.
-      Under question-hidden eviction, 62--70\% of QA damage relays through question tokens.
-\item \textbf{Low rank is inconclusive; capacity is not (\cref{sec:rank}).}
-      On Llama a fixed-rank test at $r^*{=}32$ is inconclusive.
-      A rank scan, pre-registered and confirmed on fresh held-out items, shows neurons
-      overtaking heads monotonically.
-      This is consistent with distributed neuron damage, and it motivates measuring
-      \emph{ceilings} rather than sparse arms.
-\item \textbf{A controlled exploratory fourth model (\cref{sec:qwen}).}
-      We diagnose why Qwen2.5-7B fails in fp16 and bf16: activation outliers, not a replay
-      bug.
-      We certify an fp32 replay and run press- and depth-matched Llama controls.
 \item \textbf{A portable, certified audit (\cref{sec:chain}).}
       The chain consists of leaderboard reproduction, a certified replay oracle, an
       organism-validated mediation instrument, hash-frozen data pools, and pre-registered
       gates.
       It ports across architectures at the cost of a per-model oracle re-validation.
+\item \textbf{Where and how: not where needle benchmarks look (\cref{sec:residual}).}
+      The best presses bring single-needle retrieval to the fp16 noise floor.
+      The largest residuals are in aggregation and QA, at late layers.
+      Under question-hidden eviction, 62--70\% of QA damage relays through question tokens.
+\item \textbf{How, within the network: distributed, not low-rank (\cref{sec:rank}).}
+      On Llama a fixed-rank test at $r^*{=}32$ is inconclusive.
+      A rank scan, pre-registered and confirmed on fresh held-out items, shows neurons
+      overtaking heads monotonically.
+      This is consistent with damage spread across many neurons, and it motivates measuring
+      \emph{ceilings} rather than sparse arms.
+\item \textbf{What: the carrier is model-dependent (\cref{sec:carrier}).}
+      Across three protocol-matched, oracle-validated models, the residual is carried by MLP
+      neurons in Llama-3.1-8B and Yi-1.5-9B and by attention heads in Mistral-7B-v0.3.
+\item \textbf{Controls from an exploratory fourth model (\cref{sec:qwen}).}
+      We diagnose why Qwen2.5-7B fails in fp16 and bf16: activation outliers, not a replay
+      bug.
+      We certify an fp32 replay and run press- and depth-matched Llama controls.
 \end{enumerate}
 
 % ============================================================================
@@ -466,11 +471,12 @@ Our results agree with the head account on Mistral and contradict it on Llama an
 \section{Conclusion}
 \label{sec:conclusion}
 
-What carries the training-free KV-eviction residual is \textbf{model-dependent}: MLP neurons in
-Llama-3.1-8B and Yi-1.5-9B, and attention heads in Mistral-7B-v0.3.
-The residual lives in aggregation and question-relayed QA, not in the single-needle retrieval
-that strong presses already solve.
-On Llama it is recovered only by restoring many neurons at once.
+On Llama, the training-free KV-eviction residual \textbf{lives} in aggregation and QA at late layers, not
+in the single-needle retrieval that strong presses already solve.
+It \textbf{travels} through the question tokens for QA, and on Llama it is recovered only by
+restoring many neurons at once.
+What \textbf{carries} it is model-dependent: MLP neurons in Llama-3.1-8B and Yi-1.5-9B, and
+attention heads in Mistral-7B-v0.3.
 An exploratory fourth model shows that the press alone does not create a both-families regime,
 and that head ceilings rise with depth.
 The certified chain that produced these results ports across architectures with one oracle
