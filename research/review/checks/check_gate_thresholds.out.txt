@@ -1,0 +1,33 @@
+oracle_contexts = 300: unchanged
+gates/G0_harness/reference_cells/no_press = 95.69: unchanged
+gates/G0_harness/reference_cells/snapkv_0.50_hidden = 69.66: unchanged
+gates/G0_harness/reference_cells/snapkv_0.50_visible = 88.9: unchanged
+gates/G0_harness/reference_cells/expected_attention_0.75 = 75.94: unchanged
+gates/G0_harness/reference_cells/kvzip_0.88 = 92.8: unchanged
+gates/G0_harness/reference_cells/keydiff_0.75 = 72.9: retired (kept in retired:)
+gates/G1_oracle/pass/replay_kl_abs_diff_max = 0.001: unchanged
+gates/G1_oracle/pass/first_order_vs_exact_spearman_min = 0.7: unchanged
+gates/G2a_precision/pass/share_reproducing_source_necessity_min = 0.8: unchanged
+gates/G2b_transfer/pass/share_passing_necessity_on_half_their_prompts_min = 0.6: retired (kept in retired:)
+gates/G2b_transfer/on_fail_below = 0.3: retired (kept in retired:)
+gates/G3_concentration/pass/top10pct_share_of_longrange_attribution_min = 0.5: unchanged
+gates/G3_concentration/pass/mean_kl_recovered_by_restoration_min = 0.3: unchanged
+gates/G5_function_conditioning/pass/spearman_gain_over_expected_attention_on_context_reading_heads_min = 0.1: retired (kept in retired:)
+gates/G5_function_conditioning/pass/spearman_gain_over_each_proxy_control_min = 0.03: retired (kept in retired:)
+gates/G5_function_conditioning/pass/precision_at_k_gain_points_min = 10: retired (kept in retired:)
+gates/G6_mlp_path/pass/r2_minus_r1_spearman_overall_min = 0.05: unchanged
+gates/G6_mlp_path/pass/r2_minus_r1_spearman_layers_0_15_min = 0.1: unchanged
+gates/G6_mlp_path/pass/community_claim/r5_minus_r3_min = 0.03: unchanged
+gates/G6_mlp_path/pass/community_claim/r5_minus_r4_min = -0.01: retired (kept in retired:)
+gates/G7_writer_side/pass/added_auroc_min = 0.02: unchanged
+gates/G8_decode_state/pass/detection_auroc_min = 0.8: unchanged
+gates/G8_decode_state/pass/lag64_autocorrelation_min = 0.3: unchanged
+gates/G8_decode_state/pass/lag64_autocorrelation_vs_shuffled_ratio_min = 2.0: unchanged
+success_criteria/fork_A/budgets_removed = (0.75, 0.875): unchanged
+success_criteria/fork_A/min_gain_ruler_points_on_subtasks_host_fails = 3: retired (kept in retired:)
+success_criteria/fork_A/max_loss_elsewhere_points = 0.5: retired (kept in retired:)
+success_criteria/fork_B/budgets_removed = (0.75, 0.9): unchanged
+success_criteria/fork_B/min_gain_over_behavior_preserving_ruler8k_points = 1.5: retired (kept in retired:)
+
+v1 numeric leaves: 30; unflagged changes: 0
+CONTROL silent change caught: True

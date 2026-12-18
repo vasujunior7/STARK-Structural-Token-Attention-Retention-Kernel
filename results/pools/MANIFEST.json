@@ -1,0 +1,55 @@
+{
+ "files": {
+  "D_4096.parquet": "6d6010ee453ddce430c88249c7bafa9d951100b4569172c63254ce4452a54c22",
+  "G_16384_A.parquet": "687f654e0ec7ee06ea3a1d02228643fc825945d426f7b6d786930e92072588a5",
+  "G_16384_B.parquet": "c1b74eb88f3f2f113616ba65734b58ff9dbd9abc0e7864dbd8028318879ae9d7",
+  "G_16384_B_reserve_1.parquet": "8c05bbcc21e49ba7fb8d74c8390f5c8ff12fc858f09929e1d2337338a895dc53",
+  "G_16384_B_reserve_2.parquet": "010ee89f2e4d416c6425655aea597fa4af2fae80f2c319d0effc824a2f40bb0f",
+  "G_4096_A.parquet": "bed2655663e95748798de833a0d27444b581f6f864c4181cee13f903c3cb0263",
+  "G_4096_B.parquet": "401fdd532ecd9715efba825affc77bbf81c804df24fceb1a43a653bc1839d3e5",
+  "G_4096_B_reserve_1.parquet": "0b8ebc796ab9f71741dc9cdd0fef74134f870920dd38504238632bf9ab4bdbb7",
+  "G_4096_B_reserve_2.parquet": "68dd455ae72e05ed62546b17e6dfdc8f4620234a1372c193ce4b5eda9b3a7861",
+  "G_8192_A.parquet": "3bcd6bb10e03d79ff25e50c2d71f325a685a25bdc961638e79f51d1ad7773b1e",
+  "G_8192_B.parquet": "87db1881bb1c3dba75cebd79d4e08be3e7586e17ffbc1e9fde0c7588723f3b81",
+  "G_8192_B_reserve_1.parquet": "746bf3e0bc0191dd215f544fa9aac4266e1eca8dd5618c6b029c1939aa631373",
+  "G_8192_B_reserve_2.parquet": "8c41c28e4a4179cfe6a41a39eebc28f9ba28a10a1d389012efac22a6b5e62bdf",
+  "P_reserved_16384.parquet": "f2a3b69b38bff8a6dcc905b7bbba522656f2c0ca635817b4e3c6630e16d5958f",
+  "P_reserved_4096.parquet": "141ed266eb6f4d7783b589ec696e882f836951601bce3929677a97056fe9cb06"
+ },
+ "counts": {
+  "D_4096.parquet": 6500,
+  "G_16384_A.parquet": 3250,
+  "G_16384_B.parquet": 1950,
+  "G_16384_B_reserve_1.parquet": 650,
+  "G_16384_B_reserve_2.parquet": 650,
+  "G_4096_A.parquet": 3250,
+  "G_4096_B.parquet": 1950,
+  "G_4096_B_reserve_1.parquet": 650,
+  "G_4096_B_reserve_2.parquet": 650,
+  "G_8192_A.parquet": 3250,
+  "G_8192_B.parquet": 1950,
+  "G_8192_B_reserve_1.parquet": 650,
+  "G_8192_B_reserve_2.parquet": 650,
+  "P_reserved_16384.parquet": 6500,
+  "P_reserved_4096.parquet": 6500
+ },
+ "overlap_counts": {
+  "D&G": 0,
+  "D&P_reserved": 0,
+  "G&P_reserved": 0
+ },
+ "qa_question_overlap_counts": {
+  "D&G": 0,
+  "D&P_reserved": 0,
+  "G&P_reserved": 0
+ },
+ "overlap_check_pass": true,
+ "planted_duplicate_caught": true,
+ "qa_question_ranges": {
+  "leaderboard (pool P)": "0-499 (RULER default)",
+  "G": "500-999",
+  "D": "1000-1499",
+  "P_reserved 4k": "1500-1999",
+  "P_reserved 16k": "2000-2499"
+ }
+}

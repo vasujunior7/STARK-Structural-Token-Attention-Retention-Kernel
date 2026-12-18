@@ -1,0 +1,1515 @@
+{
+ "gate": "G1b_oracle_equals_harness",
+ "gates_yaml_version": "2.4.2",
+ "owner_values": {
+  "anchor_tolerance": null,
+  "context_necessary_definition": null,
+  "tau_rows": null,
+  "fault_precondition_reading": null
+ },
+ "owner_values_missing": [
+  "anchor_tolerance",
+  "context_necessary_definition",
+  "tau_rows",
+  "fault_precondition_reading"
+ ],
+ "tier1": {
+  "n_items": 2,
+  "clean_max_per_row_kl": 2.4245e-13,
+  "threshold": 1e-10,
+  "clean_pass": true,
+  "clean_max_by_budget_mode": {
+   "masked_nonuniform": 1.7857e-13,
+   "uniform_physical": 2.4245e-13
+  },
+  "per_cell": {
+   "sinks_only/masked_nonuniform": {
+    "max": 1.7857e-13,
+    "n_rows": 78
+   },
+   "sinks_only/uniform_physical": {
+    "max": 1.7857e-13,
+    "n_rows": 78
+   },
+   "ea_0.75/masked_nonuniform": {
+    "max": 1.655e-13,
+    "n_rows": 78
+   },
+   "ea_0.75/uniform_physical": {
+    "max": 1.0749e-13,
+    "n_rows": 78
+   },
+   "ea_0.875/masked_nonuniform": {
+    "max": 1.2051e-13,
+    "n_rows": 78
+   },
+   "ea_0.875/uniform_physical": {
+    "max": 1.9184e-13,
+    "n_rows": 78
+   },
+   "lukv_ea_0.875/masked_nonuniform": {
+    "not_applicable": "no LU-KV budget curve for this model"
+   },
+   "kvzip_0.875/masked_nonuniform": {
+    "not_applicable": "RuntimeError: value cannot be converted to type float without overflow"
+   },
+   "snapkv_0.50/uniform_physical": {
+    "max": 2.4245e-13,
+    "n_rows": 78
+   },
+   "f4_ea_0.875_layers0-7/uniform_physical": {
+    "max": 2.0509e-13,
+    "n_rows": 78
+   }
+  },
+  "tw_vs_tf_max": 1.3382e-20,
+  "planted_faults": {
+   "F1": {
+    "caught": 2,
+    "n_items_with_precondition": 2,
+    "min_stat": 3.6615,
+    "per_cell": {
+     "question_hidden:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.26374
+     },
+     "question_hidden:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.30104
+     },
+     "question_hidden:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 1.1584
+     },
+     "question_hidden:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 1.1217
+     },
+     "question_hidden:sinks_only/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 1.6911
+     },
+     "question_hidden:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 1.6911
+     },
+     "question_hidden:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.054369
+     },
+     "question_visible:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.17584
+     },
+     "question_visible:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.0698
+     },
+     "question_visible:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.76283
+     },
+     "question_visible:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.15628
+     },
+     "question_visible:sinks_only/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 3.6615
+     },
+     "question_visible:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 3.6615
+     },
+     "question_visible:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.0072505
+     }
+    },
+    "pass (every item)": true
+   },
+   "F2": {
+    "caught": 2,
+    "n_items_with_precondition": 2,
+    "min_stat": 6.3424,
+    "per_cell": {
+     "question_hidden:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.50505
+     },
+     "question_hidden:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.38695
+     },
+     "question_hidden:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 1.6478
+     },
+     "question_hidden:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 1.3791
+     },
+     "question_hidden:sinks_only/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.42078
+     },
+     "question_hidden:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.42078
+     },
+     "question_hidden:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.054369
+     },
+     "question_visible:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.13945
+     },
+     "question_visible:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.047222
+     },
+     "question_visible:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.64643
+     },
+     "question_visible:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.093154
+     },
+     "question_visible:sinks_only/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 2.5275
+     },
+     "question_visible:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 2.5275
+     },
+     "question_visible:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.00012991
+     }
+    },
+    "pass (every item)": true
+   },
+   "F3": {
+    "caught": 2,
+    "n_items_with_precondition": 2,
+    "min_stat": 0.43243,
+    "per_cell": {
+     "question_hidden:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.26777
+     },
+     "question_hidden:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.16012
+     },
+     "question_hidden:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.43243
+     },
+     "question_hidden:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.14077
+     },
+     "question_hidden:sinks_only/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.092385
+     },
+     "question_hidden:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.092385
+     },
+     "question_hidden:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 3.7925e-05
+     },
+     "question_visible:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.13735
+     },
+     "question_visible:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.15914
+     },
+     "question_visible:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.18145
+     },
+     "question_visible:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.11305
+     },
+     "question_visible:sinks_only/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.10335
+     },
+     "question_visible:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.10335
+     },
+     "question_visible:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 9.8688e-06
+     }
+    },
+    "pass (every item)": true
+   },
+   "F5": {
+    "caught": 2,
+    "n_items_with_precondition": 2,
+    "min_stat": 10.486,
+    "per_cell": {
+     "question_hidden:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 6.9641
+     },
+     "question_hidden:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 10.486
+     },
+     "question_hidden:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.056824
+     },
+     "question_hidden:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 6.3841
+     },
+     "question_visible:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 7.5945
+     },
+     "question_visible:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 8.7989
+     },
+     "question_visible:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.51709
+     },
+     "question_visible:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 5.2129
+     }
+    },
+    "pass (every item)": true
+   },
+   "F6": {
+    "caught": 2,
+    "n_items_with_precondition": 2,
+    "min_stat": 12.247,
+    "per_cell": {
+     "question_hidden:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 12.247
+     },
+     "question_hidden:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.37612
+     },
+     "question_hidden:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.91412
+     },
+     "question_hidden:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 1.1187
+     },
+     "question_hidden:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.27399
+     },
+     "question_visible:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 7.6801
+     },
+     "question_visible:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.35849
+     },
+     "question_visible:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 7.937
+     },
+     "question_visible:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 6.9703
+     },
+     "question_visible:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.11395
+     }
+    },
+    "pass (every item)": true
+   },
+   "F4": {
+    "caught": 2,
+    "n_items_with_precondition": 2,
+    "min_stat": 0.1441,
+    "per_cell": {
+     "question_hidden:f4_ea_0.875_layers0-7/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.1441
+     },
+     "question_visible:f4_ea_0.875_layers0-7/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.13611
+     }
+    },
+    "pass (every item)": true
+   }
+  },
+  "sdpa": {
+   "replaced_by": "sdpa_reference + exact fp64 softmax",
+   "torch_fp64_defect_selfcheck": {
+    "sdpa_math": {
+     "key_len_1005": 0.06464671468095481,
+     "key_len_1006": 6.938893903907228e-17,
+     "key_len_1007": 0.04719324757765566
+    },
+    "softmax": {
+     "len_1005x45": 0.7859325847423808,
+     "len_1006x45": 8.881784197001252e-16
+    }
+   }
+  },
+  "b1_tf_dtypes": [
+   "torch.float32"
+  ],
+  "anchor": {
+   "status": "UNEVALUABLE: anchor.tolerance unset in gates.yaml (R45); anchor files not opened",
+   "n_files": 2
+  }
+ },
+ "tier2": {
+  "n_items": 3,
+  "items_min": 200,
+  "items_min_met": false,
+  "items_per_task": {
+   "niah_multikey_3": 1,
+   "niah_single_3": 1,
+   "qa_1": 1
+  },
+  "n_needle_lost": 2,
+  "tau": {
+   "rows_used": "answer (proposed default; owner value pending)",
+   "answer_rows": {
+    "q99.9": 0.0005961360900000075,
+    "tau": 0.005961360900000075,
+    "max": 0.0017119,
+    "n_rows": 1224
+   },
+   "all_tail_rows": {
+    "q99.9": 0.0006088766700000194,
+    "tau": 0.006088766700000194,
+    "max": 0.0017119,
+    "n_rows": 3150
+   },
+   "tau": 0.005961360900000075,
+   "direction": "KL(B1-TF-tokenwise || B1-TF)"
+  },
+  "endpoint_p99_clean_kl (point, lo95, hi95, n_items)": [
+   0.00012159889999999986,
+   9.4829e-05,
+   0.00016694,
+   3
+  ],
+  "endpoint_n_rows": 1224,
+  "tier2_pass (hi95 <= tau)": true,
+  "tier2_pass_point (p99 <= tau)": true,
+  "tier2_pass_under_each_tau": {
+   "answer": true,
+   "all": true
+  },
+  "per_cell": {
+   "question_hidden:sinks_only/masked_nonuniform": {
+    "p99": 8.138224999999991e-05,
+    "max": 0.00011577,
+    "n_rows": 68
+   },
+   "question_hidden:sinks_only/uniform_physical": {
+    "p99": 0.00034818793999999865,
+    "max": 0.00088219,
+    "n_rows": 68
+   },
+   "question_hidden:ea_0.75/masked_nonuniform": {
+    "p99": 0.0006540019999999986,
+    "max": 0.0012231,
+    "n_rows": 68
+   },
+   "question_hidden:ea_0.75/uniform_physical": {
+    "p99": 0.0002640882999999997,
+    "max": 0.00037565,
+    "n_rows": 68
+   },
+   "question_hidden:ea_0.875/masked_nonuniform": {
+    "p99": 7.545418999999993e-05,
+    "max": 0.00010034,
+    "n_rows": 68
+   },
+   "question_hidden:ea_0.875/uniform_physical": {
+    "p99": 9.590049999999993e-05,
+    "max": 0.00012729,
+    "n_rows": 68
+   },
+   "question_hidden:lukv_ea_0.875/masked_nonuniform": {
+    "p99": 3.7080459999999955e-05,
+    "max": 5.3805e-05,
+    "n_rows": 68
+   },
+   "question_hidden:kvzip_0.875/masked_nonuniform": {
+    "p99": 4.742702999999999e-05,
+    "max": 5.2915e-05,
+    "n_rows": 68
+   },
+   "question_hidden:snapkv_0.50/uniform_physical": {
+    "p99": 0.00010011922999999997,
+    "max": 0.00011086,
+    "n_rows": 68
+   },
+   "question_hidden:f4_ea_0.875_layers0-7/uniform_physical": {
+    "p99": 7.206738999999986e-05,
+    "max": 0.00012512,
+    "n_rows": 68
+   },
+   "question_visible:sinks_only/masked_nonuniform": {
+    "p99": 3.068169e-05,
+    "max": 3.1079e-05,
+    "n_rows": 68
+   },
+   "question_visible:sinks_only/uniform_physical": {
+    "p99": 3.0294549999999996e-05,
+    "max": 3.139e-05,
+    "n_rows": 68
+   },
+   "question_visible:ea_0.75/masked_nonuniform": {
+    "p99": 3.5673169999999994e-05,
+    "max": 3.8587e-05,
+    "n_rows": 68
+   },
+   "question_visible:ea_0.75/uniform_physical": {
+    "p99": 0.00010169618999999997,
+    "max": 0.00011345,
+    "n_rows": 68
+   },
+   "question_visible:ea_0.875/masked_nonuniform": {
+    "p99": 0.0001343859199999997,
+    "max": 0.0002546,
+    "n_rows": 68
+   },
+   "question_visible:ea_0.875/uniform_physical": {
+    "p99": 0.0001575874,
+    "max": 0.00015811,
+    "n_rows": 68
+   },
+   "question_visible:lukv_ea_0.875/masked_nonuniform": {
+    "p99": 3.8968349999999954e-05,
+    "max": 5.6251e-05,
+    "n_rows": 68
+   },
+   "question_visible:kvzip_0.875/masked_nonuniform": {
+    "p99": 2.2900849999999996e-05,
+    "max": 2.3735e-05,
+    "n_rows": 68
+   },
+   "question_visible:snapkv_0.50/uniform_physical": {
+    "p99": 4.130373e-05,
+    "max": 4.1961e-05,
+    "n_rows": 68
+   },
+   "question_visible:f4_ea_0.875_layers0-7/uniform_physical": {
+    "p99": 3.043832999999999e-05,
+    "max": 3.2516e-05,
+    "n_rows": 68
+   }
+  },
+  "planted_faults": {
+   "F1": {
+    "needle_lost (share, lo95, hi95, n)": [
+     1.0,
+     0.3423802239546494,
+     1.0,
+     2
+    ],
+    "pass (lo95 >= 0.90)": false,
+    "needle_lost_per_cell": {
+     "question_hidden:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.9101108000000003
+     },
+     "question_hidden:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 1.1662102
+     },
+     "question_hidden:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.8794548000000003
+     },
+     "question_hidden:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 1.2075804000000006
+     },
+     "question_hidden:kvzip_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.08139640000000001
+     },
+     "question_hidden:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.13037783000000003
+     },
+     "question_hidden:sinks_only/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 3.0503760000000004
+     },
+     "question_hidden:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 3.0541740000000006
+     },
+     "question_hidden:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.06996877000000001
+     },
+     "question_visible:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.26989540000000006
+     },
+     "question_visible:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.4398527000000001
+     },
+     "question_visible:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.9320304
+     },
+     "question_visible:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.5023307000000001
+     },
+     "question_visible:kvzip_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.08388554000000001
+     },
+     "question_visible:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.06728949000000001
+     },
+     "question_visible:sinks_only/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 4.014800000000001
+     },
+     "question_visible:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 4.016011000000001
+     },
+     "question_visible:snapkv_0.50/uniform_physical": {
+      "caught": 0,
+      "n_items": 2,
+      "min_stat": 0.0006992890000000002
+     }
+    },
+    "all_items": {
+     "caught": 3,
+     "n_items_with_precondition": 3,
+     "min_stat": 2.4269099999999817
+    },
+    "all_items_per_cell": {
+     "question_hidden:ea_0.75/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.9101108000000003
+     },
+     "question_hidden:ea_0.75/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 1.1662102
+     },
+     "question_hidden:ea_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.8794548000000003
+     },
+     "question_hidden:ea_0.875/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 1.2075804000000006
+     },
+     "question_hidden:kvzip_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.08139640000000001
+     },
+     "question_hidden:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.13037783000000003
+     },
+     "question_hidden:sinks_only/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 3.0503760000000004
+     },
+     "question_hidden:sinks_only/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 3.0541740000000006
+     },
+     "question_hidden:snapkv_0.50/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.06996877000000001
+     },
+     "question_visible:ea_0.75/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.26989540000000006
+     },
+     "question_visible:ea_0.75/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.4398527000000001
+     },
+     "question_visible:ea_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.9320304
+     },
+     "question_visible:ea_0.875/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.5023307000000001
+     },
+     "question_visible:kvzip_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.08388554000000001
+     },
+     "question_visible:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.06728949000000001
+     },
+     "question_visible:sinks_only/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 4.014800000000001
+     },
+     "question_visible:sinks_only/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 4.016011000000001
+     },
+     "question_visible:snapkv_0.50/uniform_physical": {
+      "caught": 1,
+      "n_items": 3,
+      "min_stat": 0.0006992890000000002
+     }
+    },
+    "min_stat_needle_lost": 2.4269099999999817,
+    "fault_rule_feasible (wilson lo95 of n/n >= 0.90)": false
+   },
+   "F2": {
+    "needle_lost (share, lo95, hi95, n)": [
+     1.0,
+     0.3423802239546494,
+     1.0,
+     2
+    ],
+    "pass (lo95 >= 0.90)": false,
+    "needle_lost_per_cell": {
+     "question_hidden:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 1.1719024000000002
+     },
+     "question_hidden:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 9.333471000000003
+     },
+     "question_hidden:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 7.188349000000002
+     },
+     "question_hidden:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 5.728496000000001
+     },
+     "question_hidden:kvzip_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.07408196000000003
+     },
+     "question_hidden:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.1188299
+     },
+     "question_hidden:sinks_only/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 7.8950000000000005
+     },
+     "question_hidden:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 7.88209
+     },
+     "question_hidden:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.1180408
+     },
+     "question_visible:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.6335678000000002
+     },
+     "question_visible:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 4.408105000000001
+     },
+     "question_visible:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 5.737075000000002
+     },
+     "question_visible:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 5.944482000000001
+     },
+     "question_visible:kvzip_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.08102624000000001
+     },
+     "question_visible:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.18258865000000007
+     },
+     "question_visible:sinks_only/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 7.9215230000000005
+     },
+     "question_visible:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 7.931449
+     },
+     "question_visible:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.3345769000000002
+     }
+    },
+    "all_items": {
+     "caught": 3,
+     "n_items_with_precondition": 3,
+     "min_stat": 6.5916349999999975
+    },
+    "all_items_per_cell": {
+     "question_hidden:ea_0.75/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 1.1719024000000002
+     },
+     "question_hidden:ea_0.75/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 1.1851465
+     },
+     "question_hidden:ea_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 6.321460000000003
+     },
+     "question_hidden:ea_0.875/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 1.308272
+     },
+     "question_hidden:kvzip_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.07408196000000003
+     },
+     "question_hidden:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.1188299
+     },
+     "question_hidden:sinks_only/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 5.982853000000001
+     },
+     "question_hidden:sinks_only/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 5.991098000000002
+     },
+     "question_hidden:snapkv_0.50/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.1180408
+     },
+     "question_visible:ea_0.75/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.6335678000000002
+     },
+     "question_visible:ea_0.75/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.4073859000000001
+     },
+     "question_visible:ea_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.7471092000000001
+     },
+     "question_visible:ea_0.875/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.7690619000000001
+     },
+     "question_visible:kvzip_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.08102624000000001
+     },
+     "question_visible:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.12235904000000004
+     },
+     "question_visible:sinks_only/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 6.360884000000001
+     },
+     "question_visible:sinks_only/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 6.360897000000001
+     },
+     "question_visible:snapkv_0.50/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.03450561000000002
+     }
+    },
+    "min_stat_needle_lost": 8.302209999999997,
+    "fault_rule_feasible (wilson lo95 of n/n >= 0.90)": false
+   },
+   "F3": {
+    "needle_lost (share, lo95, hi95, n)": [
+     1.0,
+     0.3423802239546494,
+     1.0,
+     2
+    ],
+    "pass (lo95 >= 0.90)": false,
+    "needle_lost_per_cell": {
+     "question_hidden:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.008087964999999999
+     },
+     "question_hidden:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.016071470000000004
+     },
+     "question_hidden:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.1943917
+     },
+     "question_hidden:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.020209880000000003
+     },
+     "question_hidden:kvzip_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.008165611000000003
+     },
+     "question_hidden:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 1,
+      "n_items": 2,
+      "min_stat": 0.005475602
+     },
+     "question_hidden:sinks_only/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.04066605000000001
+     },
+     "question_hidden:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.04081752000000001
+     },
+     "question_hidden:snapkv_0.50/uniform_physical": {
+      "caught": 0,
+      "n_items": 2,
+      "min_stat": 6.637193000000003e-05
+     },
+     "question_visible:ea_0.75/masked_nonuniform": {
+      "caught": 1,
+      "n_items": 2,
+      "min_stat": 0.004857550000000001
+     },
+     "question_visible:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.07480204000000004
+     },
+     "question_visible:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.039143960000000005
+     },
+     "question_visible:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.01494612
+     },
+     "question_visible:kvzip_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.027643120000000004
+     },
+     "question_visible:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.007115395
+     },
+     "question_visible:sinks_only/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.06132264
+     },
+     "question_visible:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.06134243000000001
+     },
+     "question_visible:snapkv_0.50/uniform_physical": {
+      "caught": 0,
+      "n_items": 2,
+      "min_stat": 4.969508e-05
+     }
+    },
+    "all_items": {
+     "caught": 3,
+     "n_items_with_precondition": 3,
+     "min_stat": 0.09880316999999936
+    },
+    "all_items_per_cell": {
+     "question_hidden:ea_0.75/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.008087964999999999
+     },
+     "question_hidden:ea_0.75/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.00957609
+     },
+     "question_hidden:ea_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.05539042000000002
+     },
+     "question_hidden:ea_0.875/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.020209880000000003
+     },
+     "question_hidden:kvzip_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.008165611000000003
+     },
+     "question_hidden:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 3,
+      "min_stat": 0.005475602
+     },
+     "question_hidden:sinks_only/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.04066605000000001
+     },
+     "question_hidden:sinks_only/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.04081752000000001
+     },
+     "question_hidden:snapkv_0.50/uniform_physical": {
+      "caught": 0,
+      "n_items": 3,
+      "min_stat": 6.637193000000003e-05
+     },
+     "question_visible:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 3,
+      "min_stat": 0.004857550000000001
+     },
+     "question_visible:ea_0.75/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.007972255000000001
+     },
+     "question_visible:ea_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.01620694
+     },
+     "question_visible:ea_0.875/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.01494612
+     },
+     "question_visible:kvzip_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.027643120000000004
+     },
+     "question_visible:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.007115395
+     },
+     "question_visible:sinks_only/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.06132264
+     },
+     "question_visible:sinks_only/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.06134243000000001
+     },
+     "question_visible:snapkv_0.50/uniform_physical": {
+      "caught": 0,
+      "n_items": 3,
+      "min_stat": 4.969508e-05
+     }
+    },
+    "min_stat_needle_lost": 0.09880316999999936,
+    "fault_rule_feasible (wilson lo95 of n/n >= 0.90)": false
+   },
+   "F5": {
+    "needle_lost (share, lo95, hi95, n)": [
+     1.0,
+     0.3423802239546494,
+     1.0,
+     2
+    ],
+    "pass (lo95 >= 0.90)": false,
+    "needle_lost_per_cell": {
+     "question_hidden:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 6.730151000000002
+     },
+     "question_hidden:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.7047453000000001
+     },
+     "question_hidden:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.2681672000000001
+     },
+     "question_hidden:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 3.935433
+     },
+     "question_visible:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 5.993049000000002
+     },
+     "question_visible:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 2.7985880000000005
+     },
+     "question_visible:sinks_only/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.27279230000000004
+     },
+     "question_visible:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 3.135504000000001
+     }
+    },
+    "all_items": {
+     "caught": 3,
+     "n_items_with_precondition": 3,
+     "min_stat": 1.2697549999999937
+    },
+    "all_items_per_cell": {
+     "question_hidden:ea_0.75/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.5909462000000001
+     },
+     "question_hidden:ea_0.875/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.4301516000000002
+     },
+     "question_hidden:sinks_only/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.03207179
+     },
+     "question_hidden:snapkv_0.50/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.6397713000000002
+     },
+     "question_visible:ea_0.75/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.9467892000000001
+     },
+     "question_visible:ea_0.875/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.7169907000000002
+     },
+     "question_visible:sinks_only/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.1185905
+     },
+     "question_visible:snapkv_0.50/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 3.127079000000001
+     }
+    },
+    "min_stat_needle_lost": 6.055826000000021,
+    "fault_rule_feasible (wilson lo95 of n/n >= 0.90)": false
+   },
+   "F6": {
+    "needle_lost (share, lo95, hi95, n)": [
+     1.0,
+     0.3423802239546494,
+     1.0,
+     2
+    ],
+    "pass (lo95 >= 0.90)": false,
+    "needle_lost_per_cell": {
+     "question_hidden:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 11.588610000000001
+     },
+     "question_hidden:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 2.710091600000001
+     },
+     "question_hidden:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 3.3751780000000005
+     },
+     "question_hidden:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.3104648
+     },
+     "question_hidden:kvzip_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 21.19738
+     },
+     "question_hidden:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 23.96862
+     },
+     "question_hidden:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 1.8227630000000006
+     },
+     "question_visible:ea_0.75/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 16.88394
+     },
+     "question_visible:ea_0.75/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 6.79166
+     },
+     "question_visible:ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 4.563811000000001
+     },
+     "question_visible:ea_0.875/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 3.1167360000000004
+     },
+     "question_visible:kvzip_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 23.078550000000003
+     },
+     "question_visible:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 26.733320000000003
+     },
+     "question_visible:snapkv_0.50/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 1.3935927000000006
+     }
+    },
+    "all_items": {
+     "caught": 3,
+     "n_items_with_precondition": 3,
+     "min_stat": 8.452076000000012
+    },
+    "all_items_per_cell": {
+     "question_hidden:ea_0.75/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 1.6830870000000002
+     },
+     "question_hidden:ea_0.75/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 2.390271200000001
+     },
+     "question_hidden:ea_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.9045484000000003
+     },
+     "question_hidden:ea_0.875/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.3104648
+     },
+     "question_hidden:kvzip_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 7.634295000000002
+     },
+     "question_hidden:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 7.381417000000001
+     },
+     "question_hidden:snapkv_0.50/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.9684479000000001
+     },
+     "question_visible:ea_0.75/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 3.578803
+     },
+     "question_visible:ea_0.75/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 2.8005550000000006
+     },
+     "question_visible:ea_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 1.903276
+     },
+     "question_visible:ea_0.875/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 3.1167360000000004
+     },
+     "question_visible:kvzip_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 11.183670000000003
+     },
+     "question_visible:lukv_ea_0.875/masked_nonuniform": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 9.010508000000002
+     },
+     "question_visible:snapkv_0.50/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 1.3935927000000006
+     }
+    },
+    "min_stat_needle_lost": 22.489999999999945,
+    "fault_rule_feasible (wilson lo95 of n/n >= 0.90)": false
+   },
+   "F4": {
+    "needle_lost (share, lo95, hi95, n)": [
+     1.0,
+     0.3423802239546494,
+     1.0,
+     2
+    ],
+    "pass (lo95 >= 0.90)": false,
+    "needle_lost_per_cell": {
+     "question_hidden:f4_ea_0.875_layers0-7/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.9243507800000006
+     },
+     "question_visible:f4_ea_0.875_layers0-7/uniform_physical": {
+      "caught": 2,
+      "n_items": 2,
+      "min_stat": 0.22925050000000002
+     }
+    },
+    "all_items": {
+     "caught": 3,
+     "n_items_with_precondition": 3,
+     "min_stat": 0.28521089999999993
+    },
+    "all_items_per_cell": {
+     "question_hidden:f4_ea_0.875_layers0-7/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.29591130000000004
+     },
+     "question_visible:f4_ea_0.875_layers0-7/uniform_physical": {
+      "caught": 3,
+      "n_items": 3,
+      "min_stat": 0.038611050000000015
+     }
+    },
+    "min_stat_needle_lost": 1.1905500000000004,
+    "fault_rule_feasible (wilson lo95 of n/n >= 0.90)": false
+   }
+  },
+  "power": {
+   "reading": "item statistic pooled over the item's cells (default; owner decision pending)",
+   "min_F1_stat_needle_lost": 2.4269099999999817,
+   "ratio_to_tau": 407.1067061214078,
+   "ok (>= 10x)": true,
+   "per_cell_reading": {
+    "min_F1_stat": 0.0006992890000000002,
+    "at_cell": "question_visible:snapkv_0.50/uniform_physical",
+    "ratio_to_tau": 0.1173035841530734,
+    "ok (>= 10x)": false
+   },
+   "note": "if not ok, gates.yaml requires tier 2 to be redone in fp32 (not done automatically)"
+  },
+  "b1_tf_dtypes": [
+   "torch.float32"
+  ],
+  "seconds_per_item_mean": 240.23333333333335,
+  "anchor": {
+   "status": "UNEVALUABLE: anchor.tolerance unset in gates.yaml (R45); anchor files not opened",
+   "n_files": 3
+  }
+ },
+ "G1b_verdict": "UNEVALUABLE"
+}

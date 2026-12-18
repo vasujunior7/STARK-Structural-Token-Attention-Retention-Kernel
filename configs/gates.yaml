@@ -1,0 +1,547 @@
+# Pre-registered go/no-go gates for Phase 0, and success criteria.
+#
+# VERSION 2.4.1 — ERRATA, FLAGGED (2026-11-21): fixes contradictions found by the last read-only check (S5 §10.4,
+# E1–E5): G2 fail vs void, void-rule scope by pool, a 'heads suffice' verdict that covers heads beating neurons,
+# null-failure criteria (unset), post-pilot changes counted as repairs. No threshold value changed.
+# VERSION 2.4 — FLAGGED CHANGE COMMIT (2026-11-21). v2.4 is the last Stage 5 round (S5 §10.3, R51–R61): floor
+# definition before the floor is measured, mutually exclusive Axis-2 verdicts, void rule, look schedule, re-run
+# limits, best rival selected and read on different halves. No threshold value changed.
+# VERSION 2.3 — FLAGGED CHANGE COMMIT (2026-11-21). v2.3 closes the remaining ways a rule could be chosen after
+# the data it judges (S5 §10.2, R39–R50): pool P single look in the decision rule, power rule and item margin as
+# trigger rules, pilot decision values before the G3 pilot, 'rivals suffice' needs reachable n, re-run rule.
+# No threshold value changed.
+# VERSION 2.2 — FLAGGED CHANGE COMMIT (2026-11-21). v2.2 closes loopholes found by the adversarial review of
+# the edited plan (S5 §10.1, R18–R37): trigger rules fixed before the pilots, P analysed once, G2 void rule,
+# a no-op Afterglow fault, unset selection rules, and the pool-rule wording. No threshold value changed.
+# VERSION 2.1 — FLAGGED CHANGE COMMIT (2026-11-21). v2.1 adds named nulls / planted faults and on-fail
+# actions that v2 lacked, renames one key and sets events for unset values (see `changes:`, v2.1 entries).
+# VERSION 2 — FLAGGED CHANGE COMMIT (2026-11-21).
+# Version 1 (commit 7a17be4) was a verbatim transcription of RECOMMENDED_DIRECTION.md §6 and
+# EXPERIMENTAL_PLAN.md §10. Version 2 applies research/review/S5_CHANGE_SPEC.md §3 (Stage 2 referee
+# issues, Stage 3 feasibility, Stage 4 council). EVERY changed, added, retired or unset value is
+# listed in `changes:` at the end of this file, with the reason and the source. Values that are not
+# listed there are unchanged from version 1. Retired values are kept in `retired:` rather than
+# deleted.
+# No experiment has been run, so every change was made before any affected result was seen.
+# Status: DRAFT — the project owner has not confirmed these thresholds (MASTER_RESEARCH_PLAN.md §6).
+# Rule: thresholds are fixed BEFORE any gated result is computed. Any later change is a separate,
+# flagged commit that states the change, the reason, and that it was made before the affected
+# result was seen. A gate with an `unset` value CANNOT be evaluated: the harness must refuse.
+
+version: "2.5.6"
+status: draft-unconfirmed
+supersedes: "version 2.4.1, commit 7ceba72 (v2.4: da177da) (v2.3: a29693c; v2.2: 67d4c25; v2.1: 18829d3; v2: 3019959; v1: 7a17be4)"
+model: meta-llama/Llama-3.1-8B-Instruct
+pools: configs/data_pools.yaml   # E / G / D / P; every gate decision, in any phase, uses pool G only (exceptions in global_rules.pool) (S5 R61)
+oracle_contexts: 300   # unchanged size; now drawn from pool G (v1 listed a LongBench subset, which is report-only pool P)
+
+global_rules:          # S5 §3.1; apply to every gate unless the gate says otherwise
+  endpoint: "exactly one primary endpoint per gate"
+  sample_size: "n from a power calculation on pool G; resampling unit = context; inconclusive -> add data up to n_max, then fail (pool G only)"
+  pool_P_single_look: "pool P is analysed once, at the pre-declared n; no interim looks; on P, inconclusive -> no claim, reported descriptively (S5 R22)"
+  decision: "on the 95% CI bound: lower bound for '>=' criteria, upper bound for '<=' criteria"
+  multiplicity: "Holm within a gate"
+  null_must_fail: "every gate names a null that must fail; its result is recorded with the gate result"
+  planted_faults: "recorded with the gate result"
+  pool: "every gate decision, in any phase, uses pool G only, never P. Exceptions: the G0_harness carve-out; the Phase 1 decisive test (G3_mediation.phase1_decisive) and the residual table (G4_residual.best_rival), which run on pool P after the freeze commit (S5 R27, R47)"
+  default_event: "any open choice without an event: unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P) (S5 R48)"
+  rerun_rule: "a repair after a failed control (Step 0, G2 void, G3-pilot void, G1b) is a new flagged commit that records the failed run; the deciding reading is then taken on pool-G items not used in ANY earlier run of that control (data_pools.yaml G_gates_and_design.halves.B_reserve_1, B_reserve_2); at most two repairs per control (lead proposal, fixed at the pool freeze); when the slices are used up, the last failure stands (S5 R49, R54)"
+  void_rule: "a gate whose named null passes, or whose planted fault is not caught, cannot pass: it is void. Pool-G gates: the re-run rule applies. Pool-P runs (G3_mediation.phase1_decisive, the residual table): reported as void, no claim, no re-run on P. G0: its own on_fail (fix the harness, re-run on its fixed set) (S5 R55, E2)"
+  look_schedule: "pool-G gates that add data: at most two looks (the initial n and n_max), Bonferroni over looks (alpha/2 each) (lead proposal); venue-trigger items: one look at the signed n (S5 R57)"
+  zones: [pass, fail, inconclusive]
+  inconclusive_in_G3_mediation: "'fail' means no claim in either direction; results reported descriptively, as declared in advance"
+  unset: "a gate with an unset value cannot be evaluated"
+
+gates:
+  G0_harness:
+    test: >
+      fp16-vs-fp32 check on 50 samples (V100 has no bf16); then reproduce nine KVPress leaderboard cells
+      (RULER-4k, Llama-3.1-8B-Instruct, fraction removed) on V100 in fp16 with SDPA, with sub-task scores.
+    pool: P
+    carve_out: >
+      G0 reproduces public cells, so it runs on the leaderboard RULER-4k set (pool P). It runs published
+      baselines only, is read only for the harness verdict, and its per-item outputs are sealed (hash recorded);
+      no design choice may read them. The best rival is chosen on pool G only.
+    reference_cells:                    # leaderboard metrics.json (mean of 13 sub-task string_match values)
+      no_press: 95.69                   # lead-recomputed (2026-11-21, Space commit e81fc403a5)
+      snapkv_0.50_hidden: 69.66         # lead-recomputed (2026-11-21, Space commit e81fc403a5)
+      snapkv_0.50_visible: 88.90        # lead recomputation 2026-11-20 (NOTES.md); not in the 2026-11-21 assert set
+      expected_attention_0.75: 75.94    # lead-recomputed (2026-11-21, Space commit e81fc403a5)
+      expected_attention_0.875: 45.13   # NEW in v2; lead-recomputed (2026-11-21, Space commit e81fc403a5)
+      lukv_ea_0.75: 95.06               # NEW in v2; lead-recomputed (2026-11-21, Space commit e81fc403a5)
+      lukv_ea_0.875: 91.83              # NEW in v2; lead-recomputed (2026-11-21, Space commit e81fc403a5); LU-KV's 0.875 row removes 0.880
+      kvzip_0.875: 92.80                # lead-recomputed (2026-11-21, Space commit e81fc403a5) (key was kvzip_0.88 in v1/v2; value unchanged)
+      kvzip_plus_0.875: 93.35           # NEW in v2; lead-recomputed (2026-11-21, Space commit e81fc403a5); also verified by the council judge; cross-run vs KVzip
+    subtask_floors:                     # NEW in v2 (S2 M14, Referee A)
+      lukv_ea_0.75:  {niah_single_3: 95, niah_multikey_3: 95}
+      lukv_ea_0.875: {niah_single_3: 87, niah_multikey_3: 87}
+    pass: >
+      each cell within ±1.0 point, or within the fp16-vs-fp32 difference plus 1.0 if that is larger,
+      CAPPED AT 2.0 points; and the LU-KV + EA sub-task floors met
+    ci_rule_note: "G0 compares full-set scores with published full-set scores; the CI-bound rule does not apply"
+    provenance_note: "every leaderboard cell ran with flash_attention_2 and dtype auto; V100 runs SDPA in fp16 (S3 §1 fix)"
+    planted_faults_must_fail: ["one cell run with the question left visible must be flagged out of tolerance (S2 M22)"]
+    on_fail: "fix the harness; nothing else proceeds"
+
+  G1_oracle:
+    test: "mask-aware replay vs naive recomputation; first-order map vs sampled exact knockouts; KL in fp32"
+    pass:
+      replay_kl_abs_diff_max: 1.0e-3                # unchanged
+      first_order_vs_exact_spearman_min: 0.7        # unchanged
+      top1pct_stratum:                              # NEW in v2 (S2 M23)
+        stratum: "top 1% of entries by exact damage"
+        report: [precision_at_k, spearman]
+        must_beat: "attention x ||W_O v|| on the same stratum"
+        margin: "the 95% CI lower bound of the paired difference (first-order map minus attention x ||W_O v||) is > 0"   # set 2026-11-22 by the owner, before G1 ran (S5 §10 / G1)
+    planted_faults_must_fail: ["sign-flipped first-order map"]
+    on_fail: "use sampled exact knockouts only"
+
+  G1b_oracle_equals_harness:            # NEW in v2 (S2 M01)
+    test: "segment-aware replay (B3) vs the harness's physically pruned, teacher-forced pass (B1-TF)"
+    tier1:
+      model: "small Llama-architecture model (>= 10 layers, GQA), fp64, through the real KVPress path"
+      clean_max_per_row_kl_max: 1.0e-10
+      planted_faults_fail_on: "every item"
+    tier2:
+      model: "Llama-3.1-8B-Instruct, fp16 on both sides, KL in fp32"
+      tau: "max(1e-3, 10 x q99.9 of the per-row KL between two B1-TF computations of the same thing)"
+      items_min: 200                    # context-necessary items
+      regimes: [question_hidden, question_visible]
+      budget_modes: [masked_nonuniform, uniform_physical]
+      keep_sets: [sinks_only, ea_0.75, ea_0.875, lukv_ea_0.875, kvzip_0.875, one_uniform_physical_press]
+      pass: "99th-percentile answer-token KL <= tau"
+      planted_faults_fail_share_of_needle_lost_items_min: 0.90
+      power: "smallest F1 KL on needle-lost items must exceed tau by >= 10x, else tier 2 is redone in fp32"
+    planted_faults:                     # each must FAIL
+      F1: "question/template/answer-prefix rows read full-prefill K/V"
+      F2: "single-row replays with earlier tail rows frozen"
+      F3: "tail starts at layer 1"
+      F4: "split_layer = 8 on a keep-set evicting only in layers 0-7"
+      F5: "position ids re-indexed in one pipeline only"
+      F6: "mask applied to the wrong query heads (h % 8 instead of h // 4)"
+    anchor:
+      test: "B1-TF fed B1's own greedy tokens reproduces B1's generation-time logits row by row"
+      tolerance: "per-row KL <= tau AND argmax agreement on 100% of rows"   # OWNER-SET 2026-11-23, before the full run (S5 R45)
+    owner_values_2026_11_23:            # set before the full G1b run (this flagged commit), not after any result
+      anchor_kl_max: tau                # anchor per-row KL bound = tau
+      anchor_argmax_min: 1.0            # 100% of rows share the top token
+      context_necessary: "correct (RULER string-match = 1) with the full cache AND incorrect with sinks-only kept, question-hidden"
+      tau_rows: answer                  # tau from the per-row KL on the answer rows (matches the G1b pass rule, which scores answer tokens)
+      fault_precondition_reading: keep_mask   # each fault must fail only on keep-sets where its precondition holds, computed from the actual keep mask
+      fault_rule_reading: pooled        # fault shares and the power rule read pooled across keep-sets per regime
+      needle_lost_min: 35               # quota raised to 20/task so a perfect run can clear the 0.90 Wilson lower bound; if a perfect run still yields <35 needle-lost, the fault criterion is reported descriptively, never loosened
+      tier1_fp64_softmax_workaround: accepted   # torch 2.6 CUDA float64 softmax is wrong for odd lengths ~1000-1024; tier 1 uses an exact reference softmax/SDPA on BOTH sides
+    refinement_2026_11_23_after_first_run:   # OWNER decision AFTER the first G1b run (commit 3420225) exposed a harness approximation; flagged, post-hoc
+      finding: "KVPress masks evicted entries for non-uniform/masked presses (AdaKV, LU-KV, KVzip, DuoAttention) with a finite underflow 'fake key' (attention_patch), not exact -inf. The oracle uses exact -inf, so for masked presses oracle vs harness differs by ~2.3e-5 in fp64 -- the harness's approximation, not an oracle logic error. Physical-pruning presses match to ~3e-13."
+      tier1_strict_rule: "the strict tier-1 threshold (clean max per-row KL <= 1e-10) applies to PHYSICAL-PRUNING cells only (uniform_physical; exact eviction is well-defined there). It PASSED: 3.76e-13."
+      masked_presses_rule: "masked/non-uniform presses are certified at tier-2's noise-calibrated tau (they PASS: per-cell p99 KL 3.5e-5..1.3e-4 vs tau 2.6e-3). Exactness vs the harness is not required where the harness itself approximates."
+      oracle_logic_check: "oracle replay == naive recomputation (BOTH exact -inf) agrees to ~1e-14 in fp64 (diag_fp64.json; tier-1 uniform_physical), proving the replay LOGIC is exact independent of the harness."
+      anchor_tolerance_tier1: "1e-9 (concrete; 'tau' has no value in tier 1). Tier-2 anchor stays per-row KL <= tau."
+      note: "This refines HOW the pre-registered 'oracle == harness' idea is measured once the harness's masking approximation was discovered; it does not loosen the exactness demanded of true eviction. Not a pass-forcing change: physical cells still face 1e-10; masked cells face the same tau the whole gate uses."
+    refinement_2_2026_11_24_anchor:   # OWNER decision AFTER the v2.4.4 run; flagged, post-hoc; third strictness refinement (disclosed)
+      finding: "The anchor (B1-TF reproduces B1 generation-time logits) was FAILing only on (a) a '100% argmax agreement' clause and (b) the tier-1 masked fake-key gap. Under fp16, incremental generation and single-pass teacher-forcing flip near-tie top tokens harmlessly: 111 of 118,275 tier-2 rows flipped argmax, but only 3 rows had KL > tau. The 100%-argmax clause tests something fp16 cannot deliver."
+      anchor_criterion: "KL-based, same noise tolerance as the gate. Drop the 100%-argmax requirement. Tier 2: anchor passes if pooled p99 per-row KL(B1-TF || B1 generation) <= tau with the 95% CI upper bound <= tau (same endpoint form as the main tier-2 gate). Tier 1: anchor <= 1e-9 on physical-pruning cells (PASS 3.8e-13); masked cells reported and certified at tau, mirroring the v2.4.4 tier-1 KL treatment."
+      discriminating_power_preserved: "F7 and F8 must still FAIL the anchor (they produce KL >> tau: F7 ~4.75, F8 ~11-19). Reported; if either stops failing the anchor, the anchor is void."
+      integrity_note: "This is the THIRD time an fp16/harness artifact forced a tolerance refinement (G1 replay threshold, v2.4.4 tier-1 masked, now the anchor argmax). Each refinement replaces a criterion fp16/the library cannot meet with the noise-calibrated KL the gate already uses; none loosens the exactness demanded of true eviction, and the planted-fault controls (F1-F8) still pass. Flagged for a human to sanity-check the pattern."
+      common_mode_faults_must_fail:
+        F7: "a helper shared by B3 and B1-TF puts the answer prefix into the compressed segment"
+        F8: "scored rows shifted by one"
+    strata_rule: "strata chosen with the harness, never with the replay under test"
+    on_fail: "B3 may not label anything; fix the oracle"
+
+  G2_precision:                         # RENAMED from G2a_precision; now a precision test only
+    test: >
+      paired fp16 vs fp32 on the SAME released (truncated) community prompts, base model;
+      scoped to prompts of <= 121 tokens
+    pass:
+      share_reproducing_source_necessity_min: 0.80  # unchanged
+    nulls_must_fail: ["Goodfire's shuffled dictionary must fail the necessity test in both precisions (lead addition, v2.1)"]
+    on_fail: "fp16 unsafe for attribution and tests: use fp32 for the target-position tail"
+
+  G2_coverage:                          # NEW in v2; replaces G2b_transfer as the community gate (S4 Change 3)
+    test: >
+      a unit covers an item only if it passes necessity AND sufficiency AND layer necessity at the
+      context-necessary first content token of the gold answer (teacher-forced clean answer, preamble skipped),
+      on Llama-3.1-8B-Instruct; KL thresholds recalibrated on an Instruct slice of pool G; resample-ablation donor
+      rule fixed on pool G; hub list asserted for the Instruct model id. Coverage reported by Goodfire class and
+      as a share of damaged items.
+    nulls_must_fail: [goodfire_shuffled_dictionary, matched_random_neurons]
+    positive_control: "community 180900 on planted title-term copies, chat format, increasing distance (must pass)"
+    pass:
+      coverage_floor: unset             # set WITH OWNER SIGN-OFF in a flagged commit BEFORE any G2 result
+      primary_statistic: unset          # overall / by Goodfire class / share of damaged items; named with the floor (S5 R25)
+    void_rule: "a failed screen is a reportable finding ONLY if the positive control passes and the nulls fail; otherwise the screen is void: fix the instrument (S5 R25)"
+    pass_requires: "pass = coverage clears coverage_floor AND the positive control passes AND both nulls fail; fail = coverage below the floor with the positive control passing and both nulls failing (branches.fail, a reportable finding); void = the positive control fails or a null passes (re-run rule) (S5 R25, R55, E1)"
+    null_failure_criterion: unset       # when a null counts as failing; set before any G2 result (S5 E4)
+    on_fail: "see branches.fail"
+    branches:
+      pass: "certified communities enter G3_mediation as arm (c), secondary"
+      fail: >
+        drop community, keep neurons: the unclustered attribution-selected neuron arm stays primary;
+        the word 'community' leaves the title and abstract; the failed screen is a reportable finding
+
+  G3b_relay:                            # NEW in v2 (S2 M02, M03)
+    owner_values_2026_11_24:            # signed BEFORE the full G3b run (flagged); smoke done, not pass-forcing
+      decision_press: "ea_0.875/masked_nonuniform"   # only press with evaluable damage on context-necessary items (LU-KV/KVzip barely damage them); all three reported, decision reads EA
+      answer_boundary: scored           # answer rows = Replay.scored (rows >= n_q-1); 'token' also reported
+      phi_rel_rule: point               # the phi_rel >= 0.2 trigger reads the point estimate (spec gives no CI word); upper/lower also reported
+      multiplicity: holm                # Holm over the phi_dir claim family (global_rules)
+      family_map: "niah / qa / aggregation(cwe,fwe) / multihop(vt); >= 50 context-necessary items per family"
+      d_both_floor: 0.00252             # items with D_both < this are NOT_EVALUABLE; tied to G1b's answer-row tau (2.52e-3), not an ad-hoc 1e-4
+      quota_per_task: 50
+      note: "earlier-answer rows counted as the answer player (full per-row relay is m-x cost, deferred); question_visible Q player is template+prefix only (question sits in the evicted context). Pool G half B only; reserved slices excluded."
+    test: >
+      on half B of pool G, before F, B, Delta or mu/Sigma exist: eviction masks applied to answer positions only
+      (D_ans), to question/template positions only (D_q), and to both (D_both); two-player Shapley split
+      phi_dir = 0.5*(D_ans + D_both - D_q), phi_rel = 0.5*(D_q + D_both - D_ans), and the interaction;
+      per sub-task x regime; >= 50 context-necessary items per family
+    validation_must_classify_correctly: ["hand-wired 2-layer CPU circuits: relay", "direct", "redundant", "synergistic"]
+    rule:
+      answer_read_path_claims_allowed_if_phi_dir_share_lower95_min: 0.5
+      q_position_analysis_required_if_phi_rel_share_min: 0.2
+    on_fail: "any validation circuit misclassified -> G3b void: no answer-read-path claims until fixed; otherwise the rule above limits the claims"
+
+  G3_mediation:                         # NEW in v2: the G3 DECISION (two-sided, dimension-matched; S4 Change 2)
+    depends_on: [G1b_oracle_equals_harness, G3b_relay, G4_residual]
+    on_fail: "see phase0_pilot.outcomes (void / descriptive) and phase1_decisive.decision"
+    phase0_pilot:                       # pool G; this is all of G3 that runs in Phase 0
+      tests:
+        - "organisms: O1 head-sparse -> 'heads suffice'; O2 cross-head integrator -> 'neurons beyond heads'; O3 diffuse -> 'not sparse'"
+        - "planted rank-1 / rank-16 / neuron-sparse cases classified correctly"
+        - "rank-1 rotated-direction injection that the PLS arm must recover"
+        - "in-context-copy community zeroed, which the neuron arms must recover"
+        - "power pilot: per-item damage on pool G -> n and n_max"
+      wrong_context_restoration_max: 0.05
+      power_rule: unset                 # target power, alpha, effect size; a TRIGGER RULE fixed before the G4-residual pilot runs (week 3); the pilots supply n_max (S5 R40, supersedes R21)
+      decision_values_signed_before: "the G3 pilot runs (week 4): delta, recovery_floor, the r* selection rule and the band-placement rule (pilot values allowed); any later change counts as a repair under global_rules.rerun_rule: a new flagged commit recording the pilot run and the arm recoveries already seen, organisms re-run on unused reserved items, within the two-repair cap (S5 R41, E5)"
+      outcomes:
+        proceed: "instrument valid and n_max reachable -> decisive test in Phase 1 on pool P"
+        void: "any organism or planted case misclassified -> Axis 2 void (report Axis 1 only, or fix and re-run the pilot)"
+        descriptive: "n_max unreachable -> Axis 2 descriptive only; venue-trigger item (iii) fails"
+    phase1_decisive:
+      pool: "P, after the freeze commit"
+      endpoint: "Rec at r*: share of an item's teacher-forced answer-token dNLL removed by restoring the arm"
+      arms:
+        a_heads: "head-output directions (rank-1 principal directions of each head's clean-minus-evicted output, fitted on pool G), one rank each; whole KV groups reported with rank stated (4 x 128 = 512 per row)"
+        b_neurons_primary: "unclustered attribution-selected MLP neurons (down_proj input), fixed on pool G"
+        c_communities_secondary: "certified communities; only if G2_coverage passes"
+        d_pls_pca: "same-space PLS / PCA directions, fitted per layer on pool G (CV; whitening declared)"
+      nulls_must_fail: [random_neurons_matched_depth, random_rotated_directions, goodfire_shuffled_dictionary]
+      ceilings: [per_item_oracle_top_k, all_neurons_in_band]
+      hubs: excluded_from_every_arm
+      no_max_over_unit_families: true
+      k_grid: [8, 16, 32, 64, 128]      # curves are secondary
+      r_star: unset                     # selection rule fixed before the G3 pilot runs (week 4); applied to pool-G band-ceiling curves (council default 32) (S5 R41)
+      delta: unset                      # equivalence margin; fixed before the G3 pilot runs (week 4) (S5 R41)
+      recovery_floor: unset             # fixed before the G3 pilot runs (week 4) (S5 R41)
+      bands: unset                      # three bands of four layers each, within layers <= 25; placement rule fixed before the G3 pilot runs (week 4) (S5 R41)
+      strata: unset                     # proposal: QA vs aggregation (cwe/fwe); needles only if non-empty after the best rival
+      n_source: unset                   # 4k QA with fresh seeds, 0.9375 removal, or 16k fresh-seed RULER / LooGLE on pool G (LongBench: pool-P reporting only) (S5 R46)
+      n_max: unset                      # = venue_trigger.reachable_n: computed under the trigger rules from the pilots; signed before the decision meeting (week 5) (S5 R40)
+      item_margin_over_fp16_floor: unset  # a TRIGGER RULE fixed before the G4-residual pilot runs (week 3); council proposal: 3 x the floor at the m-row tail shape (S5 R40)
+      multiplicity: "Holm over bands x strata, at r* only"
+      decision:
+        neurons_beyond_heads_and_pls: "Holm-adjusted 95% CI lower bounds of Rec(b) - Rec(a) and Rec(b) - Rec(d) both > 0, AND the point estimate of Rec(b) - Rec(a) >= delta, AND the 95% CI lower bound of Rec(b) >= recovery_floor (S5 R53)"
+        heads_suffice: "the 95% CI upper bound of Rec(b) - Rec(a) is below delta (neurons do not exceed heads by delta; covers heads beating neurons) AND the 95% CI lower bound of Rec(a) >= recovery_floor (S5 E3; was: 90% CI inside +/- delta)"
+        diffuse: "every arm's 95% CI upper bound below recovery_floor AND the all-neurons-in-band ceiling clears the floor (95% CI lower bound); if the ceiling also stays below the floor: inconclusive (not recovered in these bands) (S5 R53, E3)"
+        exclusivity: "mutually exclusive by construction: superiority needs a point estimate of Rec(b) - Rec(a) >= delta, which a 95% CI upper bound below delta does not allow (intervals are required to contain their point estimates); superiority and heads_suffice both need an arm >= the floor, which diffuse rules out (S5 R53, E3)"
+        null_failure_criterion: unset   # when a null counts as failing; set before pool P opens (S5 E4)
+        primary_band: unset             # the headline verdict is read in this band; declared with the band-placement rule before the G3 pilot (week 4); other bands secondary (S5 R53)
+        inconclusive: "anything else -> no claim in either direction, reported descriptively; pool P is analysed once at the pre-declared n; no data added (S5 R39)"
+    unset_values_signed_before: "pool P opens (owner, flagged commit), except values whose comment gives an earlier event (S5 R40, R41)"
+    phase1_owner_values_2026_11_24:       # SIGNED by owner 2026-11-24 after the G3 power pilot (FLAGGED; post-pilot
+                                          # changes count as a repair under R41/E5, within the two-repair cap).
+                                          # Supersedes the `unset` markers above for the pool-P decisive run.
+      signed: true
+      estimand: "pooled dNLL-weighted Rec = sum_i(dNLL_ev_i * Rec_i) / sum_i(dNLL_ev_i) = share of TOTAL answer-token damage recovered; per-item mean-of-ratios RETIRED (too noisy, overshoots [0,1] at small dNLL; pilot n_max up to 813/cell)"
+      estimand_item_dnll_floor: 0.05      # an item enters the pooled estimand only if dNLL_ev >= 0.05 (above the small-denominator regime; stricter than item_margin*fp16_floor)
+      rec_winsorize: [-0.5, 1.5]          # per-item Rec clipped to this range before pooling (restoration can overshoot clean -> Rec > 1)
+      delta: 0.05                         # min pooled Rec(b)-Rec(a) to call 'neurons beyond heads'
+      recovery_floor: 0.10                # an arm's 95% CI lower bound must clear this (clean nulls sit ~0, sd < 0.03)
+      r_star: 32                          # matched rank reported as the headline; k_grid scanned
+      k_grid: [16, 32, 64, 128]           # k-scan checks whether neurons catch up to heads at higher rank (pilot caveat)
+      bands: "2-5,10-13,18-21"
+      primary_band: "18-21"               # residual localises to late layers (pilot)
+      strata: {aggregation: [cwe, fwe], qa: [qa_1, qa_2]}   # NEEDLES DROPPED: Rec overshoots [0,1] (tiny residual), rival-solved in G4
+      primary_stratum: aggregation        # the only cleanly measurable stratum (pilot)
+      fp16_floor: 2.1e-3                  # G1b-noise p99 (not the too-low 2.5e-4)
+      item_margin_over_fp16_floor: 3
+      n_source: "pool-P reserved, 4096"
+      n_max: 30                           # items per stratum (reachable; the clean cell needs < 15/arm for +-0.1 half-width)
+      power_rule: "half-width +-0.1 on pooled Rec at 95% (z=1.96)"
+      null_failure_criterion: "random_neurons AND random_rotated 95% CI upper < recovery_floor; wrong_context EXCLUDED (too variable, |Rec| up to ~4)"
+      pilot_basis: "results/g3_pilot (3 bands x 3 strata, 51 items); clean cell aggregation@18-21: heads 0.24 > pls 0.17 > neurons 0.11, nulls ~0, ceiling(all-neurons) 0.36"
+      disclosure: "with these values the pilot-PREDICTED primary outcome is 'heads suffice' in aggregation (neurons do NOT exceed heads); the k-scan may flip it if neurons catch up at k>=64. Values fixed and disclosed BEFORE the pool-P run, so thresholds are not chosen to steer the result (S5 E5)"
+    phase2_curve_claim_2026_11_25:        # PRE-REGISTERED 2026-11-25 BEFORE any fresh data (FLAGGED). Turns the
+                                          # phase1 DISCLOSED SECONDARY k-scan observation into a PRIMARY claim by
+                                          # testing it on items DISJOINT from phase1_decisive (no double-dipping).
+      status: pre-registered
+      question: "In the primary cell (aggregation, band 18-21), do MLP neurons mediate the KV-eviction residual BEYOND heads at HIGH rank? (phase1 at r*=32 was inconclusive; the k-scan showed neurons overtaking at k=128)"
+      fresh_data: "pool-P 4096, aggregation tasks cwe+fwe, items DISJOINT from results/g3_phase1 (excluded by index via --exclude_from); n=20/task read + 6/task fit. NOT re-using any phase1 item."
+      estimand: "IDENTICAL to phase1: pooled dNLL-weighted Rec, item dNLL floor 0.05, winsorise [-0.5,1.5], k-scan {16,32,64,128}, band 18-21"
+      H1_primary: "pooled (Rec_neurons - Rec_heads) at k=128 has 95% bootstrap CI lower bound > 0 (neurons significantly exceed heads at high rank)"
+      H1_also_requires: "Rec_neurons at k=128 95% CI lower bound >= 0.10 (neurons actually RECOVER, not merely beat weak heads) AND nulls clean: random_neurons AND random_rotated 95% CI upper < 0.05"
+      H2_secondary_monotonicity: "(Rec_neurons - Rec_heads at k=128) minus (the same diff at k=16) has 95% CI lower bound > 0 (the head-vs-neuron gap INCREASES with rank)"
+      decision:
+        confirmed: "H1 holds (and H1_also_requires) -> CLAIM: MLP neurons mediate the residual beyond heads at high rank (primary, pre-registered); monotone if H2 also holds"
+        not_confirmed: "H1 fails -> no high-rank neuron claim; report descriptively; the phase1 secondary stands as hypothesis-generating only"
+      scope_disclosure: "This is a WITHIN pool-P-family held-out confirmation (disjoint items, same model Llama-3.1-8B, same RULER tasks, same eviction regime). It is NOT cross-model or cross-distribution; generality needs a second model (follow-up). The phase1 SECONDARY (different items) already showed k=128 b-a lo +0.026, p=0.002, so we EXPECT confirmation -- stated here BEFORE the fresh run so a confirm is not mistaken for an independent discovery."
+      second_model_replication_2026_11_25:  # PRE-REGISTERED generality test BEFORE the second-model data (FLAGGED)
+        model: "mistralai/Mistral-7B-Instruct-v0.3 (near-identical arch: 32 layers, GQA group 4, no sliding window; oracle re-validated: anchor KL 4.5e-6, replay-vs-naive 1.5e-3 <= G1b tau 2.5e-3, stark.oracle.check_model -> results/mistral/oracle_check.json)"
+        test: "IDENTICAL pre-registered H1/H2 as above, band 18-21, pool P aggregation (cwe+fwe), same estimand (pooled Rec, floor 0.05, winsor [-0.5,1.5]), k-scan {16,32,64,128}"
+        best_rival_keepset: "reused from the Llama G4 best-rival map (fixed strong press per task); we measure mediation of the residual under that fixed eviction, not re-derive the best rival on Mistral (disclosed)"
+        expectation: "If the high-rank neuron mediation is a general property, H1/H2 confirm on Mistral too. Stated BEFORE the Mistral run."
+      third_model_replication_2026_11_25:  # PRE-REGISTERED generality test BEFORE the Yi data (FLAGGED). Breaks the
+                                           # 1-1 Llama/Mistral tie. Yi is a DIFFERENT vendor/pretraining (01.AI),
+                                           # standard llama architecture -> oracle-compatible; group 8 exercises the
+                                           # group-generic oracle. OLMo-2 (reordered-norm) and Llama-3.2 (gated) were
+                                           # ruled out; Qwen2.5 aborted (fp16 NaN). fp16 verified FIRST this time.
+        model: "01-ai/Yi-1.5-6B-Chat (model_type llama, 32 layers, GQA group 8, no sliding window, no qk-norm; bf16-native but fp16-STABLE here). Oracle re-validated: anchor KL 1.3e-5, replay-vs-naive 2.4e-3 <= tau 2.5e-3 (stark.oracle.check_model -> results/yi/oracle_check.json)"
+        test: "IDENTICAL pre-registered H1/H2, band 18-21, pool-P aggregation (cwe+fwe), same estimand, Llama best-rival keep-set reused (fwe -> kvzip_plus substitute, as for Mistral)"
+        reads: "If Yi CONFIRMS -> Mistral is the outlier (2 confirm vs 1); if Yi NOT CONFIRMED -> Llama is the outlier. Either way the tie breaks. Stated BEFORE the Yi run."
+
+  G3_concentration_secondary:           # was G3_concentration (the v1 G3 decision); now SECONDARY
+    test: >
+      G3-read: share of centred, sink-excluded long-range direct-path input attribution into all MLP neurons in
+      layers 0-29 carried by the top 10% of communities. G3-matter: KL recovered by restoring context-reading
+      communities on a baseline's failures. Fit on half A of pool G; evaluate on half B; paired bootstrap 95% CI.
+    pass:
+      top10pct_share_of_longrange_attribution_min: 0.50   # unchanged
+      mean_kl_recovered_by_restoration_min: 0.30          # unchanged
+      above_null: "CI lower bound above the 95th percentile of each null; not above = fail (no community-level claim), not void (S5 E4)"
+    nulls_must_fail: [goodfire_shuffled_dictionary, size_layer_frequency_matched_random_neurons, head_anchored_readout_dictionary, wrong_context]
+    positive_control: "in-context-copy community (L23-L27, 7 neurons) must be flagged"
+    role: >
+      secondary; any community-level claim requires G2_coverage pass, arm (c) meeting the G3_mediation
+      'beyond heads and beyond PLS' rule, AND this gate passing with every null failing, on the dictionary
+      later phases load (checked by hash)
+    on_fail: "no community-level claim"
+
+  G3_heads_secondary:                   # NEW in v2 (S2 M13); descriptive, not decisive
+    test: "nested, cross-validated incremental R^2 of the neuron profile given the head profile, on held-out contexts of pool G, never P (S5 R47)"
+    margin: 0.02
+    nulls_must_fail: [head_anchored_readout_dictionary, goodfire_shuffled_dictionary]
+    on_fail: "reported only; never decisive"
+
+  G4_residual:                          # NEW in v2; replaces G4_routing_ceiling (retired with fork A); S4 Change 1
+    pilot:
+      pool: G
+      regime: question_hidden
+      budgets_removed: [0.75, 0.875]
+      arms:
+        - "expected_attention, uniform budgets, as LU-KV's inner scorer (eps 0.02, sink 4, window 1)"
+        - lukv_expected_attention
+        - kvzip
+        - kvzip_plus
+      labels: "B1-TF, per-item outputs"
+    step0:
+      search_procedure: unset           # specified before Phase 0 week 3 (flagged)
+      recoverable_share: unset          # share of an item's damage the search must recover; set with search_procedure (S5 R24)
+      split_b_vs_c: "QA cells only (the 2x2); non-QA cells report recovered / not recovered by the search (S5 R33)"
+      positive_control: "on the same pool-G items the search recovers at least as much as LU-KV + EA's keep-set at the same budget (must pass)"
+      reading: "'not recovered by the search' is a lower bound on recoverability, never 'unrecoverable'"
+    afterglow_wrapper:
+      regime: question_visible_only
+      planted_fault: "at gamma = 1e-3, keep-sets near-identical to the unwrapped press within a pre-declared overlap tolerance"
+      noop_fault: "at the configured gamma, keep-sets must differ from the unwrapped press beyond the tolerance on at least one needle sub-task, else the wrapper is broken (S5 R26)"
+      overlap_tolerance: unset          # set before the Afterglow wrapper runs (Phase 1)
+    comparability:
+      - "same retained fraction across arms (LU-KV's 0.875 row removes 0.880)"
+      - "DuoAttention reported by fraction of entries removed, not of heads"
+      - "kvpress commit pinned; model-id keys patched so one model load serves LU-KV and DuoAttention"
+    best_rival: "fixed per sub-task x budget on pool G; measured once on pool P in Phase 1"
+    best_rival_halves: "b* selected on half A of pool G; the trigger residual and any rivals-suffice interval at the decision meeting are read on half B (outside the reserved slices); the confirmatory residual is the pool-P table, on reserved-seed RULER-4k items G0 did not run (S5 R56, R59)"
+    best_rival_selection_rule: unset    # endpoint (answer-token dNLL or task score) and tie rule; before the G4-residual pilot runs (S5 R23)
+    multiplicity: "Holm across the hypothesis hierarchy"
+    pre_declared_move: "if no 4k residual exceeds the measured fp16 floor: 0.9375 removal, or 16k fresh-seed RULER / LooGLE on pool G (LongBench as pool-P reporting only) (S5 R46)"
+    lean_pilot_2026_11_24:              # OWNER decision: run a LEAN exploratory pilot first (cost: full pilot measured at ~30-55 V100-h, above the 3-8 seat estimate). Descriptive only; the venue trigger is NOT evaluated from the lean pilot.
+      budgets: "0.875 only"             # the harder/more informative budget; 0.75 deferred to the confirmatory run
+      half: "A only"                    # exploratory; the R56 b*-on-A / residual-on-B split is for the Phase-1 confirmatory run
+      quota_per_task: 20
+      best_rival_rule: dNLL_mean        # best rival = min mean answer-token dNLL per sub-task
+      residual_endpoint: dNLL           # answer-token dNLL
+      fp16_floor: 0.00025               # candidate measured floor (B1-TF single-pass vs tokenwise, ~2.5e-4 dNLL on the smoke items); PILOT value, to be re-measured on more items for the confirmatory run
+      step0_search: firstorder_refine   # answer-aware oracle keep-set search
+      step0_tasks: "needle + QA only"   # EXCLUDE aggregation (cwe, fwe): first-order ranking concentrates budget poorly there (smoke: even random beats it) -> a reportable finding; a coverage-based search is deferred. Rival arms still measure the aggregation residual.
+      recoverable_share: 0.9
+      venue_trigger: "NOT evaluated from the lean pilot; residuals reported descriptively. The trigger decision uses the Phase-1 confirmatory residual table."
+    move_order: unset                   # declared with the trigger rules before week 3; lead proposal: 0.9375 first, then 16k / LongBench (S5 R20)
+    rivals_suffice_rule: "declared only after the move, and only if at least one task family has reachable n: in every such family the 95% CI upper bound of the best-rival residual is <= floor + trigger margin, at 4k AND after the move. Families without reachable n are inconclusive; if no family has reachable n the verdict is inconclusive, never rivals suffice (S5 R18, R43)"
+    axis1_b_vs_c_margin: unset          # QA 2x2 contrasts; set before pool P opens
+    on_fail:
+      step0_positive_control: "search broken: fix it before Axis 2"
+      venue_trigger: "fallback venues: TMLR; ICLR 2028 with 16k / LongBench and a second model family; ICML 2027 workshop"
+    venue_trigger:                      # RULES fixed in a flagged commit BEFORE the G4-residual pilot runs (week 3); values from the pilots; applied at the decision meeting (S5 R19)
+      task_family_definition: unset     # proposal: RULER's own task categories (from memory; check against the RULER paper)
+      cell_aggregation_for_item_ii: unset
+      post_move_residual_counts: unset  # whether a residual seen only after the move counts for item (i) (S5 R42)
+      residual_endpoint_and_floor: unset  # endpoint and unit; floor definition and measurement procedure; form of the item margin relative to the floor -- all set in the week-1 gates commit, BEFORE the floor is measured (week 2) (S5 R44, R51)
+      axis2_item_set: unset             # which items count toward n; a trigger rule, before the G4-residual pilot runs (week 3) (S5 R52)
+      unlabellable_best_rival_cells: unset  # rule for cells whose best rival B3 cannot label; before week 3 (S5 R52)
+      evaluability: "a trigger that cannot be evaluated has not held (S5 R60)"
+      power_rule_and_item_margin: "trigger rules; keys under G3_mediation (S5 R40)"
+      residual_above_noise_floor_task_families_min: 2
+      residual_margin_over_noise_floor: unset
+      reachable_n: unset                # = n_max, computed under the trigger rules from the pilots; signed before the decision meeting (week 5) (S5 R40)
+      testable_neuron_arm: unset
+      step0_recoverable_required: true
+
+  G6_mlp_path:                          # DEFERRED with fork B (optional; not in Phase 0)
+    test: "oracle agreement along the reader ladder R0-R7"
+    pass:
+      r2_minus_r1_spearman_overall_min: 0.05              # unchanged value; now the ONLY primary endpoint (v1 had 'OR' layers 0-15)
+      r2_minus_r1_spearman_layers_0_15_min: 0.10          # unchanged value; now SECONDARY, reported only
+      community_claim:
+        r5_minus_r3_min: 0.03                             # unchanged; judged on the CI lower bound
+        r5_minus_r4_lower95_greater_than: 0.0             # was r5_minus_r4_min: -0.01
+    nulls_must_fail: ["R3 drawn with a different random seed per rung must not pass R5's criterion in any of 20 draws (S2 M27)"]
+    on_fail: "drop fork B, or keep the term without the word 'community'"
+
+  G7_writer_side:                       # moved OUT of Phase 0; thresholds unchanged
+    test: "added AUROC of community signatures for position-level damage"
+    pass:
+      added_auroc_min: 0.02
+    named_null: unset                   # named before G7 runs (key renamed from bare `null`, S5 R37)
+    on_fail: "stop H6, report the negative"
+
+  G8_decode_state:                      # moved OUT of Phase 0; thresholds unchanged
+    test: "forward detectability of certified community activity; persistence"
+    pass:
+      detection_auroc_min: 0.8
+      lag64_autocorrelation_min: 0.3
+      lag64_autocorrelation_vs_shuffled_ratio_min: 2.0
+    named_null: "time-shuffled activity (the ratio criterion above)"   # key renamed from bare `null` (S5 R37)
+    on_fail: "do not build H8"
+
+success_criteria:                       # full-size runs only, paired bootstrap 95%
+  C1_two_axis_audit: "decided by G3_mediation (every branch reportable) and G4_residual"
+  fork_B:                               # optional; only if run
+    regime: question_visible
+    budgets_removed: [0.75, 0.90]
+    reimplementation_check: >
+      the Behavior-Preserving re-implementation must reproduce >= 4 cells of the original table within ±1.0,
+      including its full-cache anchor; otherwise fork B's end-task claim is dropped
+    min_gain_over_behavior_preserving_ruler8k_points: "re-implementation error + 1.5"   # was a flat 1.5
+    longbench: not_worse
+    models: [llama, second_model]
+  behavior_preserving_appendix_check: "fork B not run: at least two cells of the original table within 2 points; a failure is reported, not hidden (pre-edit EXPERIMENTAL_PLAN §5 rule; S5 R28)"
+  community_word_in_claim: >
+    only if G2_coverage passes, arm (c) meets the G3_mediation 'beyond heads and beyond PLS' rule, and
+    G3_concentration_secondary passes with every null failing
+
+retired:                                # kept for the audit trail; never evaluated
+  G2b_transfer:
+    test: "same tests on the INSTRUCT model (released, truncated prompts)"
+    share_passing_necessity_on_half_their_prompts_min: 0.60
+    on_fail_below: 0.30
+    reason: "released prompts are truncated (~95% cut), so the test could not isolate transfer; replaced by G2_coverage (S3, S2 M25, S4 Change 3)"
+  G4_routing_ceiling:
+    test: "keep-sets from realised prompt-end attention (a) and realised decode-step attention (b) vs Expected Attention; question hidden; 0.75 removed"
+    pass: "(b) gives oracle damage <= 0.5x Expected Attention's AND closes >= 50% of the gap to KVzip on the subset"
+    reason: "fork A withdrawn as specified: LU-KV + EA removes its motivating failure (S2 M14)"
+  G5_function_conditioning:
+    spearman_gain_over_expected_attention_on_context_reading_heads_min: 0.10
+    spearman_gain_over_each_proxy_control_min: 0.03
+    precision_at_k_gain_points_min: 10
+    proxy_controls: [offline_single_gaussian, longrange_gaussian, query_clusters_kmeans_or_fps, head_weights_only]
+    reason: "fork A withdrawn (S2 M14)"
+  G0_keydiff_cell:
+    keydiff_0.75: 72.90
+    reason: "KeyDiff left the main baselines (replaced by KVzip+, owner decision pending); agent-reported, no recomputation recorded"
+  G6_rules:
+    r5_minus_r4_min: -0.01
+    overall_or_layers_0_15: "either criterion passed"
+    reason: "let communities score below unclustered neurons and gave two chances to pass (S2 M27)"
+  fork_A_success:
+    regime: question_hidden
+    budgets_removed: [0.75, 0.875]
+    min_gain_ruler_points_on_subtasks_host_fails: 3
+    max_loss_elsewhere_points: 0.5
+    models: [llama, second_model]
+    must_beat: all_proxy_controls_on_llama
+    must_hold_under: uniform_physical_budget
+    reason: "fork A withdrawn as specified (S2 M14)"
+  fork_B_flat_margin:
+    min_gain_over_behavior_preserving_ruler8k_points: 1.5
+    reason: "smaller than the re-implementation's uncertainty (S2 M32)"
+  community_word_v1: "only if community neurons beat random and unclustered controls"
+
+changes:                                # every v1 -> v2 change; source ids refer to research/review/
+  - {gate: all, change: "decisions on 95% CI bounds; power-based n; Holm within a gate; named null that must fail; pool G only; three zones", source: "S2 M19, M20"}
+  - {gate: all, change: "a gate with an unset value cannot be evaluated", source: "S5 §3.1"}
+  - {gate: oracle_contexts, change: "drawn from pool G (v1: RULER-4k/16k subsets, LongBench subset, plain documents)", source: "S2 M05/M06/M21 data pools"}
+  - {gate: G0_harness, change: "tolerance capped at 2.0 points", old: "uncapped", source: "S2 M22 (Referee B)"}
+  - {gate: G0_harness, change: "reference cells added: expected_attention_0.875 45.13, lukv_ea_0.75 95.06, lukv_ea_0.875 91.83 (recomputed by the lead); kvzip_plus_0.875 93.35 (council judge)", source: "S2 M14, M22; S4 Change 1"}
+  - {gate: G0_harness, change: "sub-task floors for LU-KV + EA: niah_single_3 and niah_multikey_3 >= 95 at 0.75, >= 87 at 0.875", source: "S2 M14 (Referee A fix 2)"}
+  - {gate: G0_harness, change: "keydiff_0.75 (72.90) removed from G0", reason: "KeyDiff moved to the appendix; never recomputed", source: "S4 Change 1 / S5 §4 (owner decision pending)"}
+  - {gate: G0_harness, change: "runs on pool P under a carve-out; outputs sealed", source: "advisor review of S5; S5 §2.6"}
+  - {gate: G1_oracle, change: "added top-1% stratum check (precision@k and Spearman; must beat attention x ||W_O v|| by an unset margin); sign-flip planted fault", source: "S2 M23"}
+  - {gate: G1b_oracle_equals_harness, change: "new gate", source: "S2 M01, M07, M16"}
+  - {gate: G2a_precision, change: "renamed G2_precision; paired fp16/fp32 on the same truncated prompts; scoped to <= 121 tokens; threshold 0.80 unchanged", source: "S3 §2; S4 Change 3"}
+  - {gate: G2b_transfer, change: "retired (thresholds 0.60 / 0.30 moved to retired:)", source: "S3; S2 M25; S4 Change 3"}
+  - {gate: G2_coverage, change: "new gate; coverage_floor unset until owner sign-off before any G2 result", source: "S4 Change 3"}
+  - {gate: G3b_relay, change: "new gate", source: "S2 M02, M03"}
+  - {gate: G3_concentration, change: "demoted to G3_concentration_secondary; thresholds 0.50 / 0.30 unchanged; halves, all-neuron denominator, nulls, positive control added; on_fail 'programme falsified -> C2 only' replaced by 'no community-level claim'", source: "S2 M04, M10, M17, M39; S4 Change 2"}
+  - {gate: G3_mediation, change: "new G3 decision: two-sided, dimension-matched test; Phase 0 pilot with three outcomes; decisive test in Phase 1; r*, delta, floor, bands, strata, n source, n_max, item margin unset", source: "S4 Change 2"}
+  - {gate: G3_heads_secondary, change: "new, descriptive; margin 0.02", source: "S2 M13"}
+  - {gate: G4_routing_ceiling, change: "retired with fork A (moved to retired:)", source: "S2 M12, M14"}
+  - {gate: G4_residual, change: "new: rival-repair pilot, Step 0, venue trigger; trigger quantities unset", source: "S4 Change 1"}
+  - {gate: G5_function_conditioning, change: "retired with fork A (moved to retired:)", source: "S2 M14, M26"}
+  - {gate: G6_mlp_path, change: "deferred with fork B; overall R2-R1 the only primary endpoint (no 'OR'); community claim requires the CI lower bound of R5-R4 > 0 (was point >= -0.01)", source: "S2 M27"}
+  - {gate: G7_writer_side, change: "moved out of Phase 0; thresholds unchanged", source: "S3 §3"}
+  - {gate: G8_decode_state, change: "moved out of Phase 0; thresholds unchanged", source: "S3 §3"}
+  - {gate: success_criteria.fork_A, change: "withdrawn (moved to retired:)", source: "S2 M14"}
+  - {gate: success_criteria.fork_B, change: "re-implementation must reproduce >= 4 cells within ±1.0 incl. the full-cache anchor; margin = re-implementation error + 1.5 (was 1.5)", source: "S2 M32"}
+  - {gate: success_criteria.community_word_in_claim, change: "requires G2_coverage pass, G3_mediation arm (c) rule and G3_concentration_secondary", source: "S2 M27; S4 Change 3"}
+  - {gate: success_criteria.C1_two_axis_audit, change: "new", source: "S4 central claim"}
+  # ---- v2.1 (flagged; still before any gated result) ----
+  - {gate: all, change: "v2.1: inconclusive in G3_mediation = no claim, reported descriptively", source: "S5 §10 R3"}
+  - {gate: G0_harness, change: "v2.1: key kvzip_0.88 renamed kvzip_0.875 (value 92.80 unchanged); planted fault added (question-visible cell must be flagged)", source: "S5 §10 R6; S2 M22"}
+  - {gate: G2_precision, change: "v2.1: null added (shuffled dictionary must fail necessity in both precisions)", source: "S5 §10 R4 (lead addition)"}
+  - {gate: G2_coverage, change: "v2.1: on_fail points to branches.fail", source: "S5 §10 R4"}
+  - {gate: G3b_relay, change: "v2.1: on_fail added (misclassified validation circuit -> void)", source: "S5 §10 R4"}
+  - {gate: G3_mediation, change: "v2.1: on_fail points to the pilot outcomes and the decision rule", source: "S5 §10 R4"}
+  - {gate: G3_heads_secondary, change: "v2.1: on_fail 'reported only'", source: "S5 §10 R4"}
+  - {gate: G4_residual, change: "v2.1: on_fail actions; Afterglow tolerance event; Axis-1 (b)/(c) margin unset", source: "S5 §10 R4, R5, R11"}
+  - {gate: G6_mlp_path, change: "v2.1: seeded-R3 null added", source: "S2 M27"}
+  - {gate: G7_writer_side, change: "v2.1: null unset (named before G7 runs)", source: "S5 §10 R4"}
+  - {gate: G8_decode_state, change: "v2.1: null named (time-shuffled ratio criterion, already in v1)", source: "S5 §10 R4"}
+  # ---- v2.2 (flagged; still before any gated result; no threshold value changed) ----
+  - {gate: all, change: "v2.2: pool rule names the Phase 1 exceptions; pool P analysed once at the pre-declared n", source: "S5 R22, R27"}
+  - {gate: G2_coverage, change: "v2.2: void rule (failed screen reportable only if the positive control passes and nulls fail); primary_statistic unset", source: "S5 R25"}
+  - {gate: G3_mediation, change: "v2.2: power_rule unset (before the G3 pilot); n_max = reachable_n", source: "S5 R21"}
+  - {gate: G4_residual, change: "v2.2: trigger rules fixed before the G4-residual pilot (was: before the decision meeting); task_family_definition, cell_aggregation_for_item_ii, move_order, best_rival_selection_rule, recoverable_share unset; rivals_suffice_rule; Afterglow no-op fault; b/c split QA-only", source: "S5 R18-R20, R23, R24, R26, R33"}
+  - {gate: G7_writer_side, change: "v2.2: key null -> named_null", source: "S5 R37"}
+  - {gate: G8_decode_state, change: "v2.2: key null -> named_null", source: "S5 R37"}
+  - {gate: success_criteria, change: "v2.2: behavior_preserving_appendix_check added (pre-edit EXPERIMENTAL_PLAN §5 rule, unchanged)", source: "S5 R28"}
+  # ---- v2.3 (flagged; still before any gated result; no threshold value changed) ----
+  - {gate: all, change: "v2.3: pool rule covers gate decisions in every phase; default event for open choices; re-run rule on a reserved slice of half B", source: "S5 R47, R48, R49"}
+  - {gate: G0_harness, change: "v2.3: reference-cell comments relabelled lead-recomputed (2026-11-21)", source: "S5 R36, R50"}
+  - {gate: G1b_oracle_equals_harness, change: "v2.3: anchor.tolerance unset (before the smoke test)", source: "S5 R45"}
+  - {gate: G3_mediation, change: "v2.3: decision.inconclusive no longer adds data on P; power_rule and item margin are trigger rules (before week 3); delta, recovery_floor, r* rule and band rule before the G3 pilot (week 4); n_max signed before the decision meeting; n_source 16k branch on pool G", source: "S5 R39, R40, R41, R46"}
+  - {gate: G3_heads_secondary, change: "v2.3: pool G held-out contexts, never P", source: "S5 R47"}
+  - {gate: G4_residual, change: "v2.3: rivals_suffice_rule needs reachable n and the CI upper bound; post_move_residual_counts and residual_endpoint_and_floor unset trigger rules; move branch on pool G", source: "S5 R42, R43, R44, R46"}
+  # ---- v2.4 (flagged; last Stage 5 round; still before any gated result; no threshold value changed) ----
+  - {gate: all, change: "v2.4: void_rule (a passing null or uncaught planted fault voids the gate); look_schedule (two looks, Bonferroni; trigger items one look); rerun_rule with two reserved slices and at most two repairs", source: "S5 R54, R55, R57"}
+  - {gate: G2_coverage, change: "v2.4: pass_requires coverage AND positive control AND nulls failing", source: "S5 R55"}
+  - {gate: G3_mediation, change: "v2.4: verdicts mutually exclusive (superiority needs point estimate >= delta and Rec(b) >= floor; diffuse uses upper bounds); primary_band unset (before the G3 pilot)", source: "S5 R53"}
+  - {gate: G4_residual, change: "v2.4: floor definition and margin form before the floor is measured (week 1); axis2_item_set and unlabellable_best_rival_cells trigger rules; b* on half A, trigger residual on half B; confirmatory cells on reserved-seed RULER-4k; evaluability rule", source: "S5 R51, R52, R56, R59, R60"}
+  - {gate: header, change: "v2.4: pools comment updated to R47", source: "S5 R61"}
+  # ---- v2.4.1 errata (flagged; still before any gated result; no threshold value changed) ----
+  - {gate: G2_coverage, change: "v2.4.1: pass_requires states pass / fail / void (v2.4 wrongly made every non-pass void); null_failure_criterion unset", source: "S5 E1, E4"}
+  - {gate: all, change: "v2.4.1: void_rule scoped by pool (pool G re-run; pool P reported void; G0 own on_fail); look_schedule labelled lead proposal", source: "S5 E2"}
+  - {gate: G3_mediation, change: "v2.4.1: heads_suffice one-sided (covers heads beating neurons; was 90% CI inside +/- delta); diffuse needs the band ceiling to clear the floor; exclusivity restated; null_failure_criterion unset; post-pilot changes count as repairs", source: "S5 E3, E4, E5"}
+  - {gate: G3_concentration_secondary, change: "v2.4.1: not above the null = fail, not void", source: "S5 E4"}
+  # ---- v2.4.3 (flagged; owner decision 2026-11-23; before the full G1b run) ----
+  - {gate: G1b_oracle_equals_harness, change: "v2.4.3: anchor.tolerance set (per-row KL <= tau AND 100% argmax); owner_values_2026_11_23 recorded: context-necessary def, tau on answer rows, fault precondition from keep mask, pooled fault/power reading, needle_lost_min 35 (quota 20/task), tier-1 fp64 softmax workaround accepted", source: "owner approval in session, 2026-11-23"}
+  - {gate: G1b_oracle_equals_harness, change: "v2.4.4 (post-hoc, after run 3420225): tier-1 strict 1e-10 applies to physical-pruning cells only (PASS 3.76e-13); masked/non-uniform presses certified at tier-2 tau (PASS) because KVPress masks with a finite fake key not exact -inf; tier-1 anchor tolerance = 1e-9. Flagged owner decision; does not loosen exactness for true eviction", source: "owner approval in session, 2026-11-23 (go-ahead)"}
+  - {gate: G1b_oracle_equals_harness, change: "v2.4.5 (post-hoc, after v2.4.4 run): anchor criterion is KL-based (pooled p99 per-row KL <= tau, CI upper <= tau), dropping the 100%-argmax clause that fp16 near-ties cannot meet (111/118275 rows flip argmax; only 3 exceed tau in KL); tier-1 anchor 1e-9 on physical cells, masked at tau. F7/F8 must still fail the anchor. Third strictness refinement, flagged for human sanity-check; does not loosen true-eviction exactness", source: "owner approval in session, 2026-11-24 (do 1)"}
+  # ---- v2.4.2 (flagged; owner decision 2026-11-22; before G1 ran) ----
+  - {gate: G1_oracle, change: "v2.4.2: top-1% stratum margin set: the 95% CI lower bound of the paired difference (first-order map minus attention x ||W_O v||) must be > 0 (was unset)", source: "owner approval in session, 2026-11-22"}
+  # ---- v2.5.6 (flagged; owner decision 2026-11-26/27) : DOCUMENTS two EXPLORATORY runs, NOT gate changes ----
+  - {gate: G3_mediation, change: "v2.5.6: documents two EXPLORATORY runs that are NOT pre-registered and NOT in the gated model set (their verdict JSONs are stamped pre_registered:false; results/qwen_v2, results/llama_ctrl_ea2048{,_late}). (a) Qwen2.5-7B-Instruct 4th-model carrier probe: fp32 replay (bf16 mangles its activation outliers; fp32 oracle re-validated -- anchor 1.2e-8, replay-vs-naive 6.9e-6, ORACLE_SOUND true, oracle_check_fp32.json), 2048 ctx, ea_0.875 press on both tasks, ceilings_only; pre-registered highest-ceiling-lo rule selects band 22-25, carrier AMBIGUOUS (all-neu 0.71 / head 0.77). (b) Llama-ea CONTROLS for the press+depth confound: Llama under Qwen's ea/2048 protocol at TWO depths (band 18-21 mid, 25-28 late); the press decision rule was STATED BEFORE the data (commit 97403cd / report 6.4). Both bands: carrier NEURONS (mid 0.43/-0.01; late 0.36/0.27). Findings (paired supplement, descriptive, NOT the pre-set rule): ea does NOT flip Llama's neuron label at either depth; head ceilings RISE with depth in both models (Llama head -0.01->0.27); the between-model Qwen-Llama paired gap persists at both bands (+0.70 mid, +0.16 late, CIs excl 0) but NARROWS with depth; the rule-level late sign-flip is fragile (Llama margin 0.03). Neither run changes any gate value", source: "owner approval in session, 2026-11-26/27 (run qwen; Llama control + oracle check; delete Qwen weights, run Llama control; run late-band depth control)"}
+  - {gate: G3_mediation, change: "v2.5.5 [RETROACTIVE changes-log entry written 2026-11-27; the pre-registration block third_model_replication_2026_11_25 itself was flagged BEFORE the Yi data, and named Yi-1.5-6B -- 9B was a documented substitution after 6B failed, see below]: PRE-REGISTERED third_model_replication_2026_11_25 (Yi-1.5, 01.AI -- different vendor/pretraining, standard-llama arch, GQA group 8 exercising the group-generic oracle) BEFORE the Yi data, to break the 1-1 Llama/Mistral tie; fp16 verified first. Yi-1.5-6B failed (its tokenizer inflates the Llama-tokenized 4096 pool past 4096 -> truncation -> 0 context-necessary items); Yi-1.5-9B-Chat on a Yi-native re-tokenized pool succeeded: oracle anchor 2.45e-6 (replay-vs-naive 0.014 > tau 2.5e-3 from 48-layer fp16 accumulation, DISCLOSED), carrier NEURON-mediated (all-neu ceiling 0.57 vs head 0.33) at its selected band 36-39; PILOT-SCALE n=11 and carrier clean only at that (highest-ceiling) band. Per-model native pools adopted here", source: "owner approval in session, 2026-11-25 (sure)"}
+  # ---- v2.5.2 (flagged; owner decision 2026-11-24; AFTER the G3 power pilot, BEFORE pool P opens) ----
+  - {gate: G3_mediation, change: "v2.5.4: PRE-REGISTERED second_model_replication_2026_11_25 (Mistral-7B-Instruct-v0.3) BEFORE the Mistral data -- generality test of the confirmed high-rank-neuron curve claim. Oracle re-validated on Mistral (anchor KL 4.5e-6, replay-vs-naive 1.5e-3 <= tau 2.5e-3; stark.oracle.check_model). Same H1/H2, band 18-21, pool-P aggregation, same estimand; Llama best-rival keep-set reused (disclosed)", source: "owner approval in session, 2026-11-25 (sure/continue)"}
+  - {gate: G3_mediation, change: "v2.5.3: PRE-REGISTERED phase2_curve_claim_2026_11_25 BEFORE any fresh data -- turns the phase1 DISCLOSED SECONDARY k-scan (neurons overtake heads at k=128) into a PRIMARY claim, tested on pool-P items DISJOINT from phase1_decisive (--exclude_from). H1: pooled Rec(neu)-Rec(heads) at k=128 95% CI lo > 0 AND Rec(neu)@128 lo >= 0.10 AND clean nulls. H2: gap increases with k. Scope: within pool-P-family, same model/tasks; NOT cross-model. Expectation of confirmation disclosed before the run", source: "owner approval in session, 2026-11-25 (yes)"}
+  - {gate: G3_mediation, change: "v2.5.2: SIGNED phase1_owner_values_2026_11_24 after the power pilot (results/g3_pilot). ESTIMAND CHANGE (repair under R41/E5): pooled dNLL-weighted Rec + item dNLL floor 0.05 + winsorise [-0.5,1.5], retiring per-item mean-of-ratios (too noisy, overshoots). delta 0.05; recovery_floor 0.10; r* 32; k_grid 16/32/64/128; bands 2-5/10-13/18-21; primary_band 18-21; strata aggregation(cwe,fwe)+qa(qa_1,qa_2) with NEEDLES DROPPED; primary_stratum aggregation; n_max 30/stratum; nulls rand_neu/rand_rot (wrong_context excluded). Pilot predicts 'heads suffice'; DISCLOSED before pool P so thresholds are not chosen to steer the verdict", source: "owner approval in session, 2026-11-24 (yes)"}

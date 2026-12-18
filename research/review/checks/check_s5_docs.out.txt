@@ -1,0 +1,25 @@
+PASS numbers-provenance: 0 numerals on added lines not found in sources
+PASS CONTROL numbers-provenance catches a planted number
+PASS CONTROL numbers-provenance accepts sourced numbers: []
+PASS phase0-table present in spec: 7 rows
+PASS phase0-table MASTER_RESEARCH_PLAN
+PASS phase0-table EXPERIMENTAL_PLAN
+PASS phase0-table ARCHITECTURE
+PASS phase0-table RECOMMENDED_DIRECTION
+PASS CONTROL phase0-table detects a mutated cell
+PASS baselines present in spec: ['StreamingLLM', 'SnapKV', 'Expected Attention', 'LU-KV + Expected Attention', 'DuoAttention', 'KVzip', 'KVzip+', 'Behavior-Preserving KV']
+PASS baselines RECOMMENDED_DIRECTION
+PASS baselines EXPERIMENTAL_PLAN
+PASS baselines ARCHITECTURE
+PASS baselines KV_CACHE_SOTA
+PASS baselines PUBLICATION_STRATEGY
+PASS CONTROL baselines detects a dropped row
+PASS priority-wording: 0 hits
+PASS CONTROL priority-wording catches a planted sentence
+PASS gate-names: 0 problems
+PASS CONTROL gate-names catches a retired gate used live
+PASS lead-resolutions R1-R13 applied: 0 hits
+PASS CONTROL lead-resolutions catches planted violations: ['R1 DuoAttention by head fraction: Report DuoAttention by its head-fraction budget.', 'R12 no G5-G8: Nothing else (no method work, no G5–G8) sits here.', "R9 Afterglow leaderboard cell: Use the leaderboard's `critical_adakv_snapkv_afterglow` cell.", 'R19 trigger set after pilots: The trigger margin is set before the decision meeting.', 'R31 retired discovery bracket: Discovery costs 50–200 V100-h per model.', 'R37 bare null key: See G7_writer_side.null for the null.', 'R50 Phase 0 share: Phase 0 uses ≤ 19% of capacity.', 'config version citation: Sign configs/gates.yaml version 2.3 now.', 'pools version citation: Freeze configs/data_pools.yaml version 1.3 first.']
+PASS scope (only the nine docs changed): []
+
+23 checks, 0 failing

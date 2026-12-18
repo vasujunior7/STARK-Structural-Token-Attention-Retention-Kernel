@@ -1,0 +1,301 @@
+{
+ "n_seeds": 5,
+ "floor": 0.5,
+ "all_classified_correctly_every_seed": true,
+ "broken_control_fails_every_seed": true,
+ "wrong_context_all_le_max_every_seed": false,
+ "per_organism_pass_rate": {
+  "O1_head_sparse": "5/5",
+  "O2_integrator": "5/5",
+  "O3_diffuse": "5/5",
+  "planted_rank1": "5/5",
+  "planted_rank16": "5/5",
+  "neuron_sparse": "5/5"
+ },
+ "last_seed_detail": {
+  "floor": 0.5,
+  "k": 32,
+  "seed_salt": 4,
+  "organisms": {
+   "O1_head_sparse": {
+    "expected": "heads suffice",
+    "labels": [
+     "heads suffice"
+    ],
+    "ok": true,
+    "exact": true,
+    "decide_verdict": "heads_suffice",
+    "Rec": {
+     "a_heads": 1.0,
+     "b_neurons": 0.1835,
+     "d_pls": 1.0,
+     "d_pca": 1.0,
+     "ceiling_all_neurons": 1.0
+    },
+    "nulls": {
+     "random_neurons": 0.0262,
+     "random_rotated": 0.0199,
+     "wrong_context": 0.014366310182008618,
+     "wrong_context_le_max": true
+    },
+    "b_minus_a (mean,lo,hi,n)": [
+     -0.8164560252786224,
+     -0.8164560270955938,
+     -0.8164560238129474,
+     4
+    ]
+   },
+   "O2_integrator": {
+    "expected": "neurons beyond heads",
+    "labels": [
+     "neurons beyond heads"
+    ],
+    "ok": true,
+    "exact": true,
+    "decide_verdict": "inconclusive (not recovered in these bands)",
+    "Rec": {
+     "a_heads": -0.2264,
+     "b_neurons": 1.0,
+     "d_pls": 1.0,
+     "d_pca": 1.0,
+     "ceiling_all_neurons": 1.0
+    },
+    "nulls": {
+     "random_neurons": 0.0,
+     "random_rotated": 0.0252,
+     "wrong_context": -1.3089703567198614,
+     "wrong_context_le_max": true
+    },
+    "b_minus_a (mean,lo,hi,n)": [
+     1.2263790750520964,
+     0.9151043856746379,
+     1.6849779410742647,
+     4
+    ]
+   },
+   "O3_diffuse": {
+    "expected": "not sparse",
+    "labels": [
+     "not sparse"
+    ],
+    "ok": true,
+    "exact": true,
+    "decide_verdict": "diffuse",
+    "Rec": {
+     "a_heads": 0.033,
+     "b_neurons": 0.024,
+     "d_pls": 0.0308,
+     "d_pca": 0.0432,
+     "ceiling_all_neurons": 1.0
+    },
+    "nulls": {
+     "random_neurons": 0.0206,
+     "random_rotated": 0.0231,
+     "wrong_context": -0.0009672434496918101,
+     "wrong_context_le_max": true
+    },
+    "b_minus_a (mean,lo,hi,n)": [
+     -0.00890329628520355,
+     -0.02167901634410771,
+     0.006052771136953105,
+     4
+    ]
+   },
+   "planted_rank1": {
+    "expected": "pls recovers",
+    "labels": [
+     "pls recovers"
+    ],
+    "ok": true,
+    "exact": true,
+    "decide_verdict": "inconclusive (not recovered in these bands)",
+    "Rec": {
+     "a_heads": 0.4967,
+     "b_neurons": 0.1716,
+     "d_pls": 1.0,
+     "d_pca": 1.0,
+     "ceiling_all_neurons": 1.0
+    },
+    "nulls": {
+     "random_neurons": 0.0178,
+     "random_rotated": 0.0244,
+     "wrong_context": 0.002054517144988767,
+     "wrong_context_le_max": true
+    },
+    "b_minus_a (mean,lo,hi,n)": [
+     -0.32513613620686543,
+     -0.32513613842868505,
+     -0.32513613290051147,
+     4
+    ]
+   },
+   "planted_rank16": {
+    "expected": "pls recovers",
+    "labels": [
+     "pls recovers"
+    ],
+    "ok": true,
+    "exact": true,
+    "decide_verdict": "inconclusive (not recovered in these bands)",
+    "Rec": {
+     "a_heads": 0.04,
+     "b_neurons": 0.0767,
+     "d_pls": 1.0,
+     "d_pca": 1.0,
+     "ceiling_all_neurons": 1.0
+    },
+    "nulls": {
+     "random_neurons": 0.0192,
+     "random_rotated": 0.0216,
+     "wrong_context": 0.0013373243274126436,
+     "wrong_context_le_max": true
+    },
+    "b_minus_a (mean,lo,hi,n)": [
+     0.03666907756613894,
+     -0.0504991483389538,
+     0.1238373034712317,
+     4
+    ]
+   },
+   "neuron_sparse": {
+    "expected": "neurons beyond heads",
+    "labels": [
+     "neurons beyond heads"
+    ],
+    "ok": true,
+    "exact": true,
+    "decide_verdict": "inconclusive (not recovered in these bands)",
+    "Rec": {
+     "a_heads": -0.0309,
+     "b_neurons": 1.0,
+     "d_pls": 1.0,
+     "d_pca": 1.0,
+     "ceiling_all_neurons": 1.0
+    },
+    "nulls": {
+     "random_neurons": 0.076,
+     "random_rotated": 0.026,
+     "wrong_context": -0.12283404528740806,
+     "wrong_context_le_max": true
+    },
+    "b_minus_a (mean,lo,hi,n)": [
+     1.0309286900372496,
+     0.9215858286877758,
+     1.1009775639087591,
+     4
+    ]
+   }
+  },
+  "all_classified_correctly": true,
+  "all_exact_match": true,
+  "broken_instrument_control": {
+   "O1_head_sparse": {
+    "labels": [],
+    "expected_dropped": true
+   },
+   "O2_integrator": {
+    "labels": [],
+    "expected_dropped": true
+   }
+  },
+  "swapped_arm_control": {
+   "O1_head_sparse": {
+    "labels": [
+     "neurons beyond heads"
+    ],
+    "expected_flipped": true
+   },
+   "O2_integrator": {
+    "labels": [
+     "heads suffice"
+    ],
+    "expected_flipped": true
+   },
+   "neuron_sparse": {
+    "labels": [
+     "heads suffice"
+    ],
+    "expected_flipped": true
+   }
+  },
+  "broken_instrument_control_misclassifies": true,
+  "wrong_context_all_le_max": true
+ },
+ "seeds": [
+  {
+   "seed_salt": 0,
+   "all_classified_correctly": true,
+   "all_exact_match": false,
+   "broken_control_fails": true,
+   "wrong_context_all_le_max": true,
+   "per_organism_ok": {
+    "O1_head_sparse": true,
+    "O2_integrator": true,
+    "O3_diffuse": true,
+    "planted_rank1": true,
+    "planted_rank16": true,
+    "neuron_sparse": true
+   }
+  },
+  {
+   "seed_salt": 1,
+   "all_classified_correctly": true,
+   "all_exact_match": false,
+   "broken_control_fails": true,
+   "wrong_context_all_le_max": true,
+   "per_organism_ok": {
+    "O1_head_sparse": true,
+    "O2_integrator": true,
+    "O3_diffuse": true,
+    "planted_rank1": true,
+    "planted_rank16": true,
+    "neuron_sparse": true
+   }
+  },
+  {
+   "seed_salt": 2,
+   "all_classified_correctly": true,
+   "all_exact_match": false,
+   "broken_control_fails": true,
+   "wrong_context_all_le_max": true,
+   "per_organism_ok": {
+    "O1_head_sparse": true,
+    "O2_integrator": true,
+    "O3_diffuse": true,
+    "planted_rank1": true,
+    "planted_rank16": true,
+    "neuron_sparse": true
+   }
+  },
+  {
+   "seed_salt": 3,
+   "all_classified_correctly": true,
+   "all_exact_match": false,
+   "broken_control_fails": true,
+   "wrong_context_all_le_max": false,
+   "per_organism_ok": {
+    "O1_head_sparse": true,
+    "O2_integrator": true,
+    "O3_diffuse": true,
+    "planted_rank1": true,
+    "planted_rank16": true,
+    "neuron_sparse": true
+   }
+  },
+  {
+   "seed_salt": 4,
+   "all_classified_correctly": true,
+   "all_exact_match": true,
+   "broken_control_fails": true,
+   "wrong_context_all_le_max": true,
+   "per_organism_ok": {
+    "O1_head_sparse": true,
+    "O2_integrator": true,
+    "O3_diffuse": true,
+    "planted_rank1": true,
+    "planted_rank16": true,
+    "neuron_sparse": true
+   }
+  }
+ ]
+}

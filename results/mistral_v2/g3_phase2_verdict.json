@@ -1,0 +1,58 @@
+{
+ "gate": "G3_mediation phase2_curve_claim",
+ "gates_yaml_version": "2.5.3",
+ "cell": "18-21|aggregation",
+ "n_items": 37,
+ "H1_primary": {
+  "b_minus_a@k128": {
+   "point": -0.1055,
+   "lo": -0.1647,
+   "hi": -0.0512,
+   "p_le0": 1.0
+  },
+  "Rec_neurons@k128": {
+   "point": 0.0389,
+   "lo": 0.0103,
+   "hi": 0.0645
+  },
+  "Rec_heads@k128": {
+   "point": 0.1444,
+   "lo": 0.1043
+  },
+  "nulls": {
+   "random_neurons": [
+    -0.0018,
+    -0.0035,
+    -0.0001
+   ],
+   "random_rotated": [
+    -0.0001,
+    -0.0013,
+    0.0012
+   ],
+   "clean": true
+  },
+  "ceiling_all_neurons": [
+   0.224,
+   0.1811,
+   0.2682
+  ],
+  "ceiling_full_attn_HEAD": [
+   0.6467,
+   0.5621,
+   0.7185
+  ],
+  "evaluable": true,
+  "carrier": "heads",
+  "pass": false
+ },
+ "H2_monotonicity": {
+  "gap_k128_minus_k16": {
+   "point": -0.0375,
+   "lo": -0.0668
+  },
+  "pass": false
+ },
+ "VERDICT": "HEAD-MEDIATED: the residual is carried by ATTENTION HEADS (head ceiling 0.65 vs all-neuron 0.22, non-overlapping); MLP neurons do NOT mediate it",
+ "monotone": false
+}

@@ -1,0 +1,18 @@
+{
+ "step": "DONE",
+ "selected_band": "22,23,24,25",
+ "carrier": "ambiguous",
+ "verdict": "AMBIGUOUS/MIXED: head and all-neuron ceilings overlap -- no clean carrier (head 0.77, all-neuron 0.71)",
+ "head_ceiling": [
+  0.7737,
+  0.7032,
+  0.8438
+ ],
+ "allneu_ceiling": [
+  0.7075,
+  0.6339,
+  0.782
+ ],
+ "n": 28,
+ "t": "08:55:45"
+}

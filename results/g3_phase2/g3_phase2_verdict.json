@@ -1,0 +1,46 @@
+{
+ "gate": "G3_mediation phase2_curve_claim",
+ "gates_yaml_version": "2.5.3",
+ "cell": "18-21|aggregation",
+ "n_items": 20,
+ "H1_primary": {
+  "b_minus_a@k128": {
+   "point": 0.0975,
+   "lo": 0.0615,
+   "hi": 0.1332,
+   "p_le0": 0.0
+  },
+  "Rec_neurons@k128": {
+   "point": 0.2703,
+   "lo": 0.2417,
+   "hi": 0.2952
+  },
+  "Rec_heads@k128": {
+   "point": 0.1729,
+   "lo": 0.1464
+  },
+  "nulls": {
+   "random_neurons": [
+    0.0012,
+    -0.0003,
+    0.0031
+   ],
+   "random_rotated": [
+    0.0009,
+    -0.0003,
+    0.0021
+   ],
+   "clean": true
+  },
+  "pass": true
+ },
+ "H2_monotonicity": {
+  "gap_k128_minus_k16": {
+   "point": 0.1698,
+   "lo": 0.1475
+  },
+  "pass": true
+ },
+ "VERDICT": "CONFIRMED: MLP neurons mediate the residual beyond heads at high rank (k=128)",
+ "monotone": true
+}

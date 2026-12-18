@@ -1,0 +1,16 @@
+Space commit: e81fc403a50302632134b2a350f0da8ab5bfa6f5
+Llama RULER-4k metrics files: 135
+no_press: n_subtasks=13 mean=95.69 | niah_single_3=100.00 niah_multikey_3=99.80 cwe=99.62 qa_1=87.80 | benchmark/ruler__4096__meta-llama--Llama-3.1-8B-Instruct__no_press__0.00/metrics.json
+expected_attention__0.75: n_subtasks=13 mean=75.94 | niah_single_3=11.40 niah_multikey_3=28.20 cwe=95.86 qa_1=58.80 | benchmark/ruler__4096__meta-llama--Llama-3.1-8B-Instruct__expected_attention__0.75/metrics.json
+expected_attention__0.88: n_subtasks=13 mean=45.13 | niah_single_3=0.00 niah_multikey_3=0.20 cwe=45.66 qa_1=30.80 | benchmark/ruler__4096__meta-llama--Llama-3.1-8B-Instruct__expected_attention__0.88/metrics.json
+lukv__0.75: n_subtasks=13 mean=95.06 | niah_single_3=100.00 niah_multikey_3=99.80 cwe=98.66 qa_1=84.80 | benchmark/ruler__4096__meta-llama--Llama-3.1-8B-Instruct__lukv__0.75/metrics.json
+lukv__0.88: n_subtasks=13 mean=91.83 | niah_single_3=92.60 niah_multikey_3=95.20 cwe=83.26 qa_1=78.80 | benchmark/ruler__4096__meta-llama--Llama-3.1-8B-Instruct__lukv__0.88/metrics.json
+kvzip__0.88: n_subtasks=13 mean=92.80 | niah_single_3=100.00 niah_multikey_3=97.80 cwe=84.34 qa_1=79.80 | benchmark/ruler__4096__meta-llama--Llama-3.1-8B-Instruct__kvzip__0.88/metrics.json
+kvzip__0.94: n_subtasks=13 mean=74.37 | niah_single_3=97.60 niah_multikey_3=49.00 cwe=10.76 qa_1=56.80 | benchmark/ruler__4096__meta-llama--Meta-Llama-3.1-8B-Instruct__kvzip__0.94/metrics.json
+kvzip_plus__0.88: n_subtasks=13 mean=93.35 | niah_single_3=100.00 niah_multikey_3=97.80 cwe=93.94 qa_1=79.20 | benchmark/ruler__4096__meta-llama--Meta-Llama-3.1-8B-Instruct__kvzip_plus__0.88/metrics.json
+kvzip_plus__0.94: n_subtasks=13 mean=74.16 | niah_single_3=93.60 niah_multikey_3=32.80 cwe=26.56 qa_1=45.80 | benchmark/ruler__4096__meta-llama--Meta-Llama-3.1-8B-Instruct__kvzip_plus__0.94/metrics.json
+duo_attention__0.75: n_subtasks=13 mean=73.20 | niah_single_3=96.20 niah_multikey_3=25.80 cwe=96.00 qa_1=85.00 | benchmark/ruler__4096__meta-llama--Llama-3.1-8B-Instruct__duo_attention__0.75/metrics.json
+duo_attention__0.88: n_subtasks=13 mean=26.50 | niah_single_3=12.00 niah_multikey_3=6.80 cwe=43.14 qa_1=78.80 | benchmark/ruler__4096__meta-llama--Llama-3.1-8B-Instruct__duo_attention__0.88/metrics.json
+duo_attention_on_the_fly__0.75: n_subtasks=13 mean=93.71 | niah_single_3=99.80 niah_multikey_3=99.60 cwe=95.18 qa_1=88.80 | benchmark/ruler__4096__meta-llama--Llama-3.1-8B-Instruct__duo_attention_on_the_fly__0.75/metrics.json
+snapkv__0.50: n_subtasks=13 mean=69.66 | niah_single_3=5.40 niah_multikey_3=19.80 cwe=98.26 qa_1=75.60 | benchmark/ruler__4096__meta-llama--Llama-3.1-8B-Instruct__snapkv__0.50/metrics.json
+MISMATCHES: [] | planted control caught: True
