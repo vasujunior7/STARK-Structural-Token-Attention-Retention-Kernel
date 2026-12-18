@@ -138,7 +138,7 @@ We therefore build and gate a full measurement chain before reading any mechanis
       This is consistent with damage spread across many neurons, and it motivates measuring
       \emph{ceilings} rather than sparse arms.
 \item \textbf{What: the carrier is model-dependent (\cref{sec:carrier}).}
-      Across three protocol-matched, oracle-validated models, the residual is carried by MLP
+      Across three protocol-matched, anchor-validated models, the residual is carried by MLP
       neurons in Llama-3.1-8B and Yi-1.5-9B and by attention heads in Mistral-7B-v0.3.
 \item \textbf{Controls from an exploratory fourth model (\cref{sec:qwen}).}
       We diagnose why Qwen2.5-7B fails in fp16 and bf16: activation outliers, not a replay
@@ -195,7 +195,7 @@ Two \emph{ceilings} measure family capacity: \emph{all-neuron} restores every ML
 band, and \emph{head} restores every head's full attention output.
 Restoration is implemented as pre-forward hooks on \tsk{down\_proj} and \tsk{o\_proj} around an
 unmodified oracle tail.
-Four proofs show that the hooks are transparent.
+Four invariance checks show that the hooks are transparent.
 
 \paragraph{Ground truth and pre-registration.}
 On six hand-wired fp64 \enquote{organisms} with planted head-sparse, integrator, diffuse,
@@ -232,11 +232,11 @@ question rows that the answer later reads.
 Gate G3b separates the two with a Shapley split into $\phi_{\text{dir}}$ and
 $\phi_{\text{rel}}$.
 It was validated on four hand-wired circuits, all classified correctly, and run with 50 items
-per task under its decision press (\tsk{ea}, 0.875).
+per task under its decision press (Expected Attention, \tsk{ea}, 0.875).
 Under question-hidden eviction, $\phi_{\text{rel}}$ is $0.62\ci{0.55}{0.69}$ for \tsk{qa\_1}
 and $0.70\ci{0.61}{0.79}$ for \tsk{qa\_2}.
 When the question is visible, the shares fall to $0.06$ and $0.12$.
-Aggregation damage is mostly direct (\tsk{cwe} $0.09$, \tsk{fwe} $0.14$).
+Aggregation damage is mostly direct (question-hidden $\phi_{\text{rel}}$: \tsk{cwe} $0.09$, \tsk{fwe} $0.14$).
 Relay is not unique to QA, since \tsk{niah\_multikey\_2} also relays (\cref{tab:g3b}).
 This is why the instrument restores the question rows as well as the answer rows.
 
@@ -246,7 +246,7 @@ This is why the instrument restores the question rows as well as the answer rows
 % src: FR§5; NB 2026-11-24 power pilot, 2026-11-25 Phase-1, Phase-2; GY v2.5.2, v2.5.3
 
 A power pilot (51 items) found one cleanly measurable cell, aggregation at layers 18--21, and
-predicted \enquote{heads suffice} (heads 0.24, neurons 0.11).
+predicted \enquote{heads suffice} (heads 0.24, neurons 0.11; QA cells were excluded from mediation because pilot recovery was noisy or near zero).
 That prediction was disclosed before pool~P was opened.
 
 \paragraph{The pre-registered decision at $r^*{=}32$ is inconclusive.}
@@ -273,7 +273,7 @@ $0.003/0.002$, and gap$(128)-$gap$(16)=0.170$ with a lower bound of $0.147$.
 On Llama, heads are rank-efficient but saturate.
 Neurons recover more only when many are restored together, which is consistent with damage
 distributed across many neurons.
-A rank-1-per-head arm can also saturate for structural reasons.
+A rank-1-per-head arm can also saturate for structural reasons (one direction per head, capped at $H$ directions rather than the full head dimension).
 Comparing \emph{families} therefore requires their capacity, the ceilings, which the
 cross-model test uses.
 
@@ -290,7 +290,7 @@ is run under the same protocol:
       truncated;
 \item a \emph{per-model band}, the depth-scaled band with the highest all-neuron-ceiling lower
       bound;
-\item one press, \tsk{kvzip\_plus}~\cite{kvzip_plus} at 0.875, on both aggregation tasks;
+\item one press, \tsk{kvzip\_plus} (the output-normalized score $s^+_i$ from KVzap~\cite{kvzip_plus}) at 0.875, on both aggregation tasks;
 \item \emph{evaluability}, requiring some family's ceiling to clear the 0.10 floor;
 \item the \emph{carrier rule}: the carrier is the family with the higher ceiling and
       non-overlapping marginal 95\% CIs.
@@ -299,7 +299,7 @@ Each oracle is re-validated first (\cref{tab:oracle}).
 
 \begin{table}[t]
 \centering
-\caption{\textbf{The carrier dissociates across three protocol-matched, oracle-valid models.}
+\caption{\textbf{The carrier dissociates across three protocol-matched, anchor-validated models.}
 Ceilings are the pooled fraction of eviction damage recovered by restoring every MLP neuron
 (all-neuron) or every head's full attention output (head) in the band.
 Brackets give bootstrap 95\% CIs.
@@ -401,7 +401,7 @@ Two conclusions follow.
       $+0.16\ci{+0.09}{+0.23}$ late, shrinking about fourfold.
 \end{enumerate*}
 This contrast rests on the descriptive paired bootstrap.
-Under the pre-set rule Qwen stays ambiguous, and Llama's late margin is only 0.03.
+Under the pre-set rule Qwen stays ambiguous, and Llama's late marginal margin is only $0.026$ (unrounded CIs $[0.313, 0.412]$ vs.\ $[0.245, 0.287]$).
 What is rule-robust is Llama's neuron label, which holds in all three press/depth settings
 (\cref{tab:qwen}).
 
@@ -502,9 +502,9 @@ files will be released (\cref{app:artifacts}).
   fp32 agree on 50 items, and a planted fault (question made visible) is caught.
 \item[G1] A first-order attribution map failed on fp16 numerics (fp64 agreement $10^{-14}$),
   so every downstream intervention is an exact replay.
-\item[G1b] Oracle versus harness: tier-1 physical pruning $3.76\times10^{-13}$ (threshold
+  \item[G1b] Oracle versus harness: tier-1 physical pruning $3.76\times10^{-13}$ (threshold
   $10^{-10}$); tier-2 endpoint p99 $7.06\times10^{-5}$ against $\tau{=}2.52\times10^{-3}$;
-  planted faults F1--F6 caught 40/40 and 13/13; F7/F8 fail the anchor (260/260 and 13/13).
+  planted replay faults F1--F6 (unmasked question rows, frozen tail rows, skipped layer 0 or layers 0--7, mismatched RoPE re-indexing, wrong GQA head mapping) caught 40/40 and 13/13; common-mode segmentation/scoring shifts F7/F8 fail the anchor (260/260 and 13/13).
 \item[Hook proofs] An empty restore plan is bitwise identical to the gated tail; a full
   attention restore over all layers and rows recovers the clean logits; an empty neuron set is
   bitwise identical; no hook leaks.
@@ -529,7 +529,7 @@ Gate & Verdict & Meaning\\
 G0 harness            & PASS          & 9 leaderboard cells within 0.15 points; planted fault caught\\
 G1 first-order map    & FAIL          & fp16 numerics (fp64 agreement $10^{-14}$) $\Rightarrow$ exact replays only\\
 G1b oracle = harness  & PASS          & certified replay; three flagged tolerance refinements\\
-G2 community screen   & option (b)    & released neuron communities do not transfer to the Instruct model\\
+G2 community screen   & option (b)    & Goodfire released neuron communities do not transfer to the Instruct model; dropped in favor of unclustered neurons\\
 G3b relay split       & VALID         & 4/4 validation circuits correct; QA relays via question rows\\
 G4-residual           & residual      & survives the best press in aggregation and QA\\
 G3 pilot (instrument) & VALID         & organisms 6/6 on 5/5 seeds; broken control fails 5/5\\
@@ -619,14 +619,14 @@ $r^*{=}32$. Phase~2 confirmed the $k{=}128$ effect on 40 fresh, disjoint items
 (\cref{sec:rank}).}
 \label{tab:kscan}
 \small
-\begin{tabular}{@{}rcccc@{}}
+\begin{tabular}{@{}rccccc@{}}
 \toprule
-$k$ & heads & neurons & neurons$-$heads, 95\% lower bound & $p$\\
+$k$ & heads & neurons & pls & neurons$-$heads, 95\% lower bound & $p$\\
 \midrule
-16  & 0.123 & 0.096 & $-0.063$ & ---\\
-32  & 0.128 & 0.122 & $-0.045$ & ---\\
-64  & 0.143 & 0.176 & $-0.021$ & 0.11\\
-128 & 0.153 & 0.236 & $+0.026$ & 0.002\\
+16  & 0.123 & 0.096 & 0.107 & $-0.063$ & ---\\
+32  & 0.128 & 0.122 & 0.109 & $-0.045$ & ---\\
+64  & 0.143 & 0.176 & 0.108 & $-0.021$ & 0.11\\
+128 & 0.153 & 0.236\ci{0.198}{0.266} & 0.110 & $+0.026$ & 0.002\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -648,7 +648,7 @@ descriptive.}
 \toprule
 Run & depth & $n$ & all-neuron & head & paired $\Delta$(h$-$n) & carrier\\
 \midrule
-Qwen 10--13            & early     &    & $-0.02\ci{-0.19}{0.14}$ & $0.07\ci{-0.07}{0.19}$ & --- & ambiguous\\
+Qwen 10--13            & early     & -- & $-0.02\ci{-0.19}{0.14}$ & $0.07\ci{-0.07}{0.19}$ & --- & below floor\\
 Qwen 16--19 (pilot)    & 57--71\%  & 15 & $0.08\ci{-0.05}{0.19}$  & $0.34\ci{0.16}{0.50}$  & $+0.26\ci{+0.10}{+0.39}$ & ambiguous\\
 Qwen 22--25 (selected) & 79--93\%  & 28 & $0.71\ci{0.63}{0.78}$   & $0.77\ci{0.70}{0.85}$  & $+0.07\ci{+0.03}{+0.11}$ & ambiguous\\
 \midrule

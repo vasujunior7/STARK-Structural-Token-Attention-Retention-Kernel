@@ -35,7 +35,7 @@ class Replay:
         cfg = model.config
         self.H = cfg.num_attention_heads
         self.KV = cfg.num_key_value_heads
-        self.D = getattr(cfg, "head_dim", cfg.hidden_size // self.H)
+        self.D = getattr(cfg, "head_dim", None) or (cfg.hidden_size // self.H)
         self.G = self.H // self.KV
         self.L = len(self.layers)
         self.scaling = self.D ** -0.5
