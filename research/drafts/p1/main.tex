@@ -349,7 +349,10 @@ biased against it.
 \paragraph{Interpretation.}
 Mistral refutes a universal \enquote{MLP neurons mediate the eviction residual} claim, and
 Llama and Yi refute a universal head-level one.
-Which family carries the residual is \emph{a property of the model}.
+Which family carries the residual is \emph{a property of the model} (and, as follow-up
+depth and press checks in \cref{app:mistral} show, can also shift with layer depth and press:
+Mistral is head-carried at early/mid depth 10--13 and 18--21, shifts to neuron-carried at
+late depth 25--28, and is ambiguous under \tsk{ea} at 18--21).
 A ceiling compares the attention and MLP sublayers within the band.
 It locates where restoring the clean signal undoes the damage, not which units implement a
 mechanism.
@@ -461,7 +464,11 @@ Our results agree with the head account on Mistral and contradict it on Llama an
   identity of the late-layer neurons involved has been characterized.
   The scope is three matched models (two sharing the Llama architecture), one press family at
   0.875, 4096 tokens and synthetic RULER aggregation.
-  Mistral is read at the pre-registered band without a full per-model scan of head ceilings.
+  A follow-up Mistral depth/press/budget scan (\cref{app:mistral}, \tsk{fwe} only) shows
+  that Mistral's head-carried label holds at early and mid depth (10--13, 18--21) under
+  \tsk{kvzip\_plus}, shifts to neuron-carried at late depth (25--28), and becomes ambiguous
+  under \tsk{ea} at 18--21, while budget 0.50 leaves negligible residual (0/25 items
+  $\ge 0.05$).
   Other architectures (OLMo-2, Phi-3.5, InternLM2.5, Falcon) are outside the oracle's coverage,
   and Gemma-2 and Llama-3.2 are gated.
   We claim no new eviction method and no accuracy or memory gain.
@@ -658,6 +665,31 @@ Llama 25--28           & 78--91\%  & 60 & $0.36\ci{0.31}{0.41}$   & $0.27\ci{0.2
 \end{tabular}}
 \end{table}
 
+\section{Mistral depth, press, and budget controls}
+\label{app:mistral}
+% src: results/mistral_followup/ (fwe, native Mistral 4096-token pool P, ceilings only)
+
+\begin{table}[H]
+\centering
+\caption{Exploratory follow-up controls on Mistral-7B-v0.3 (\tsk{fwe}, native 4096-token pool~P,
+ceilings only). At 0.50 eviction (\tsk{kvzip\_plus}), median $\dNLL_{\text{ev}}=0.0045$ and
+0/25 items clear the $0.05$ floor.}
+\label{tab:mistral_followup}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Run (band, press, budget) & $n$ & all-neuron & head & paired $\Delta$(h$-$n) & carrier\\
+\midrule
+10--13, \tsk{kvzip\_plus}, 0.875 & 21 & $0.03\ci{-0.06}{0.12}$ & $\mathbf{0.36}\ci{0.27}{0.43}$ & $+0.33\ci{+0.22}{+0.43}$ & heads\\
+25--28, \tsk{kvzip\_plus}, 0.875 & 21 & $\mathbf{0.72}\ci{0.58}{0.83}$ & $0.42\ci{0.27}{0.55}$ & $-0.29\ci{-0.36}{-0.24}$ & neurons\\
+18--21, \tsk{ea}, 0.875          & 23 & $0.47\ci{0.39}{0.55}$ & $0.44\ci{0.35}{0.52}$ & $-0.03\ci{-0.16}{+0.08}$ & ambiguous\\
+18--21, \tsk{kvzip\_plus}, 0.50  & 0/25 & --- & --- & --- & below floor\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
 \section{Artifact map}
 \label{app:artifacts}
 
@@ -673,7 +705,7 @@ Llama 25--28           & 78--91\%  & 60 & $0.36\ci{0.31}{0.41}$   & $0.27\ci{0.2
   \tsk{curve\_decide.py}.
 \item[Results] \tsk{results/g0}, \tsk{g1b}, \tsk{g3b}, \tsk{g3} (organisms),
   \tsk{g3\_phase1}, \tsk{g3\_phase2}, \tsk{llama\_v2}, \tsk{mistral\_v2}, \tsk{yi9},
-  \tsk{qwen\_v2} and \tsk{llama\_ctrl\_ea2048\{,\_late\}}.
+  \tsk{qwen\_v2}, \tsk{llama\_ctrl\_ea2048\{,\_late\}} and \tsk{mistral\_followup}.
 \end{description}
 \par}
 

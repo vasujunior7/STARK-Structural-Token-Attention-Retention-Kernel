@@ -1,0 +1,37 @@
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:02<00:04,  2.01s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:03<00:01,  1.94s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:05<00:00,  1.76s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:05<00:00,  1.82s/it]
+Device set to use cuda:0
+/workspace/saumilya/shashvat-stark/pylib/fuzzywuzzy/fuzz.py:11: UserWarning: Using slow pure-python SequenceMatcher. Install python-Levenshtein to remove this warning
+  warnings.warn('Using slow pure-python SequenceMatcher. Install python-Levenshtein to remove this warning')
+KVgradPress replays the context with one forward and one backward pass per chunk, resulting in a computational overhead of 3-4 times the initial prefilling cost. This significantly increases the overall prefilling time compared to other compression methods, which is inherent to the KVgrad algorithm design.
+KVzipPress requires multiple forward passes for chunked context reconstruction, resulting in a computational overhead of 2–3 times the initial prefilling cost. This significantly increases the overall prefilling time compared to other compression methods, which is inherent to the KVzip algorithm design.
+KVzipPress requires multiple forward passes for chunked context reconstruction, resulting in a computational overhead of 2–3 times the initial prefilling cost. This significantly increases the overall prefilling time compared to other compression methods, which is inherent to the KVzip algorithm design.
+KVzipPress requires multiple forward passes for chunked context reconstruction, resulting in a computational overhead of 2–3 times the initial prefilling cost. This significantly increases the overall prefilling time compared to other compression methods, which is inherent to the KVzip algorithm design.
+KVzipPress requires multiple forward passes for chunked context reconstruction, resulting in a computational overhead of 2–3 times the initial prefilling cost. This significantly increases the overall prefilling time compared to other compression methods, which is inherent to the KVzip algorithm design.
+{"rival_override": "fwe=ea_0.875/masked_nonuniform"}
+{"added_for_mediation_cells": ["kvzip_plus_0.875/masked_nonuniform"]}
+You seem to be using the pipelines sequentially on GPU. In order to maximize efficiency please use a dataset
+{"item": 52, "task": "fwe", "r_star": 128, "dNLL_ev": 0.055668413639068604, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.0013777341880442545, "ceil_head": 0.89857606473932, "s": 6.3}
+{"item": 119, "task": "fwe", "r_star": 128, "dNLL_ev": 0.06870384514331818, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.8449936527208713, "ceil_head": 0.44068422649625205, "s": 5.7}
+{"item": 42, "task": "fwe", "r_star": 128, "dNLL_ev": 0.2578696720302105, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.713830671031427, "ceil_head": 0.27816909643920185, "s": 5.0}
+{"item": 72, "task": "fwe", "r_star": 128, "dNLL_ev": 0.28079063445329666, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.5271339534096579, "ceil_head": 0.5134868365103681, "s": 4.4}
+{"item": 5, "task": "fwe", "r_star": 128, "dNLL_ev": 0.13190991431474686, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.5035069602340041, "ceil_head": 0.1709276473089074, "s": 4.7}
+{"item": 91, "task": "fwe", "r_star": 128, "dNLL_ev": 0.1306927502155304, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.3670547720451935, "ceil_head": -0.08159858765185034, "s": 5.5}
+{"item": 39, "task": "fwe", "r_star": 128, "dNLL_ev": 0.23334617912769318, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.12246803030754878, "ceil_head": 0.7108659309687216, "s": 5.8}
+{"item": 123, "task": "fwe", "r_star": 128, "dNLL_ev": 0.21036003530025482, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.1698321239541793, "ceil_head": 0.2295626351249835, "s": 4.9}
+{"item": 106, "task": "fwe", "r_star": 128, "dNLL_ev": 0.33503521978855133, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.37805715778088195, "ceil_head": 0.6154302960709591, "s": 4.6}
+{"item": 98, "task": "fwe", "r_star": 128, "dNLL_ev": 0.16600368544459343, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.5407938619350546, "ceil_head": 0.5327233567710977, "s": 4.9}
+{"item": 99, "task": "fwe", "r_star": 128, "dNLL_ev": 0.2108680009841919, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.31386042312434526, "ceil_head": 0.14171691949014326, "s": 5.7}
+{"item": 97, "task": "fwe", "r_star": 128, "dNLL_ev": 0.28892146050930023, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.31296004046790815, "ceil_head": 0.6838080041606687, "s": 5.6}
+{"item": 102, "task": "fwe", "r_star": 128, "dNLL_ev": 0.1280287206172943, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.8192824791645862, "ceil_head": 0.6370924020893259, "s": 5.7}
+{"item": 13, "task": "fwe", "r_star": 128, "dNLL_ev": 0.40115248411893845, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.6589589589124801, "ceil_head": 0.2567043898534177, "s": 4.6}
+{"item": 129, "task": "fwe", "r_star": 128, "dNLL_ev": 0.22837764769792557, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.7508738406141994, "ceil_head": 0.43124259823780436, "s": 4.6}
+{"item": 140, "task": "fwe", "r_star": 128, "dNLL_ev": 0.10815292596817017, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.1589284680946043, "ceil_head": 0.4232393958682947, "s": 6.2}
+{"item": 147, "task": "fwe", "r_star": 128, "dNLL_ev": 0.033789098262786865, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.2905861309220356, "ceil_head": 0.8485800521091506, "s": 5.4}
+{"item": 11, "task": "fwe", "r_star": 128, "dNLL_ev": 0.5494479760527611, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.5304359948834412, "ceil_head": 0.6436884915490415, "s": 4.6}
+{"item": 37, "task": "fwe", "r_star": 128, "dNLL_ev": 0.2259671986103058, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.5670681903579184, "ceil_head": 0.18329216015244124, "s": 5.5}
+{"item": 131, "task": "fwe", "r_star": 128, "dNLL_ev": 0.019727200269699097, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.29415425985935173, "ceil_head": 0.9580699011232221, "s": 5.3}
+{"item": 48, "task": "fwe", "r_star": 128, "dNLL_ev": 0.13820503652095795, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.5405616497981678, "ceil_head": 0.6674342677343502, "s": 6.0}
+{"item": 38, "task": "fwe", "r_star": 128, "dNLL_ev": 0.17819076776504517, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.36810083139742, "ceil_head": 0.1289393536474614, "s": 5.4}
+{"item": 36, "task": "fwe", "r_star": 128, "dNLL_ev": 0.1236061304807663, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.5527866140201159, "ceil_head": 0.5363095921949756, "s": 5.6}
+{"item": 145, "task": "fwe", "r_star": 128, "dNLL_ev": 0.6521202251315117, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.3071819895540867, "ceil_head": 0.3971536031625768, "s": 4.7}
+{"item": 34, "task": "fwe", "r_star": 128, "dNLL_ev": 0.38608379662036896, "Rec_a": null, "Rec_b": null, "ceil_allneu": 0.653287453378848, "ceil_head": 0.49639182628708345, "s": 4.8}
