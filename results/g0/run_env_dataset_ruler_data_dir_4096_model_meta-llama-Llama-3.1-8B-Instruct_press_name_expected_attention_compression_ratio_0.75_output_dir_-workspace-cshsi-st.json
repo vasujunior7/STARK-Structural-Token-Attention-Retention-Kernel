@@ -1,0 +1,26 @@
+{
+ "kvpress_commit": "6cf5e324be90ea9cedce66e843699b6dc655c0bd",
+ "torch": "2.6.0+cu124",
+ "transformers": "5.2.0",
+ "use_gqa_in_sdpa_patched": true,
+ "sdpa_backend": "EFFICIENT_ATTENTION only",
+ "argv": [
+  "--dataset",
+  "ruler",
+  "--data_dir",
+  "4096",
+  "--model",
+  "meta-llama/Llama-3.1-8B-Instruct",
+  "--press_name",
+  "expected_attention",
+  "--compression_ratio",
+  "0.75",
+  "--output_dir",
+  "/workspace/cshsi/stark/results/g0",
+  "--device",
+  "cuda:0",
+  "--model_kwargs",
+  "{\"dtype\": \"float16\", \"attn_implementation\": \"sdpa\"}"
+ ],
+ "cuda_visible_devices": "5"
+}

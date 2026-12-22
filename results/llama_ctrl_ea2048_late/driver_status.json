@@ -1,0 +1,18 @@
+{
+ "step": "DONE",
+ "selected_band": "25,26,27,28",
+ "carrier": "neurons",
+ "verdict": "NEURON-MEDIATED: the residual is carried by MLP NEURONS (all-neuron ceiling 0.36 vs head 0.27, non-overlapping); heads cannot recover it even at full rank",
+ "head_ceiling": [
+  0.2666,
+  0.2452,
+  0.2873
+ ],
+ "allneu_ceiling": [
+  0.3569,
+  0.3119,
+  0.4126
+ ],
+ "n": 60,
+ "t": "20:45:38"
+}

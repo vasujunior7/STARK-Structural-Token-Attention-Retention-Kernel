@@ -1,0 +1,125 @@
+{
+ "info": {
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "dtype": "float16",
+  "layers": 28,
+  "q_heads": 28,
+  "kv_heads": 4,
+  "group": 7,
+  "head_dim": 128
+ },
+ "rows": [
+  {
+   "seed": 0,
+   "S": 962,
+   "mask": "rand50",
+   "anchor_kl": NaN,
+   "replay_vs_naive": 0.00968480110168457
+  },
+  {
+   "seed": 0,
+   "S": 962,
+   "mask": "rand875",
+   "anchor_kl": NaN,
+   "replay_vs_naive": 0.011772394180297852
+  },
+  {
+   "seed": 0,
+   "S": 962,
+   "mask": "sinks_only",
+   "anchor_kl": NaN,
+   "replay_vs_naive": 0.007603645324707031
+  },
+  {
+   "seed": 1,
+   "S": 963,
+   "mask": "rand50",
+   "anchor_kl": NaN,
+   "replay_vs_naive": 0.005474984645843506
+  },
+  {
+   "seed": 1,
+   "S": 963,
+   "mask": "rand875",
+   "anchor_kl": NaN,
+   "replay_vs_naive": 0.011859893798828125
+  },
+  {
+   "seed": 1,
+   "S": 963,
+   "mask": "sinks_only",
+   "anchor_kl": NaN,
+   "replay_vs_naive": 0.027240753173828125
+  },
+  {
+   "seed": 2,
+   "S": 962,
+   "mask": "rand50",
+   "anchor_kl": NaN,
+   "replay_vs_naive": 0.028965413570404053
+  },
+  {
+   "seed": 2,
+   "S": 962,
+   "mask": "rand875",
+   "anchor_kl": NaN,
+   "replay_vs_naive": 0.15377163887023926
+  },
+  {
+   "seed": 2,
+   "S": 962,
+   "mask": "sinks_only",
+   "anchor_kl": NaN,
+   "replay_vs_naive": 0.06333255767822266
+  },
+  {
+   "seed": 3,
+   "S": 962,
+   "mask": "rand50",
+   "anchor_kl": NaN,
+   "replay_vs_naive": 0.0015612542629241943
+  },
+  {
+   "seed": 3,
+   "S": 962,
+   "mask": "rand875",
+   "anchor_kl": NaN,
+   "replay_vs_naive": 0.037152767181396484
+  },
+  {
+   "seed": 3,
+   "S": 962,
+   "mask": "sinks_only",
+   "anchor_kl": NaN,
+   "replay_vs_naive": 0.0039212703704833984
+  },
+  {
+   "seed": 4,
+   "S": 962,
+   "mask": "rand50",
+   "anchor_kl": NaN,
+   "replay_vs_naive": 0.01664566993713379
+  },
+  {
+   "seed": 4,
+   "S": 962,
+   "mask": "rand875",
+   "anchor_kl": NaN,
+   "replay_vs_naive": 0.008895158767700195
+  },
+  {
+   "seed": 4,
+   "S": 962,
+   "mask": "sinks_only",
+   "anchor_kl": NaN,
+   "replay_vs_naive": 0.0005815029144287109
+  }
+ ],
+ "summary": {
+  "max_anchor_kl": 0.0,
+  "anchor_max_thr": 0.0025,
+  "max_replay_vs_naive": 0.15377163887023926,
+  "replay_naive_max_thr": 0.0025,
+  "ORACLE_SOUND_ON_MODEL": false
+ }
+}

@@ -1,0 +1,107 @@
+% ============================================================
+% P1 bibliography — VERIFIED 2026-12-03
+%
+% Every entry below was checked against its arXiv abstract page (title,
+% author list, date, comment/journal-ref) on 2026-12-03. No field is
+% recalled. arXiv IDs cross-checked against the project's own audit
+% (research/review/S1_citation_check.md, research/KV_CACHE_SOTA.md table).
+%
+% Venue assertions are recorded ONLY where the arXiv comment or journal-ref
+% states them. Where no venue is stated on the record, the entry is
+% an article entry with a preprint note rather than a guessed inproceedings entry.
+% ============================================================
+
+@article{snapkv,
+  title   = {{SnapKV}: {LLM} Knows What You are Looking for Before Generation},
+  author  = {Li, Yuhong and Huang, Yingbing and Yang, Bowen and Venkitesh, Bharat and Locatelli, Acyr and Ye, Hanchen and Cai, Tianle and Lewis, Patrick and Chen, Deming},
+  journal = {arXiv preprint arXiv:2404.14469},
+  year    = {2024},
+  comment    = {arXiv record states no venue; do not assert NeurIPS here}
+}
+
+@article{h2o,
+  title   = {{H}$_2${O}: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models},
+  author  = {Zhang, Zhenyu and Sheng, Ying and Zhou, Tianyi and Chen, Tianlong and Zheng, Lianmin and Cai, Ruisi and Song, Zhao and Tian, Yuandong and R{\'e}, Christopher and Barrett, Clark and Wang, Zhangyang and Chen, Beidi},
+  journal = {arXiv preprint arXiv:2306.14048},
+  year    = {2023},
+  comment    = {arXiv record states no venue; NeurIPS 2023 is the commonly cited venue but is NOT asserted on the record}
+}
+
+@inproceedings{kvzip,
+  title     = {{KVzip}: Query-Agnostic {KV} Cache Compression with Context Reconstruction},
+  author    = {Kim, Jang-Hyun and Kim, Jinuk and Kwon, Sangwoo and Lee, Jae W. and Yun, Sangdoo and Song, Hyun Oh},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2025},
+  comment      = {NeurIPS 2025 Oral --- stated in the arXiv comment field}
+}
+
+@article{kvzip_plus,
+  title   = {{KVzap}: Fast, Adaptive, and Faithful {KV} Cache Pruning},
+  author  = {Jegou, Simon and Jeblick, Maximilian},
+  journal = {arXiv preprint arXiv:2601.07891},
+  year    = {2026},
+  comment    = {Source of the KVzip+ output-normalised score $s^+_i$ used as the best rival. This title covers both the scoring variant and the learned variant; the arXiv record states no venue}
+}
+
+@article{lukv,
+  title   = {Predicting Future Utility: Global Combinatorial Optimization for Task-Agnostic {KV} Cache Eviction},
+  author  = {Tang, Ziyao and Jiao, Pengkun and Chen, Xinhang and Liu, Wei and Li, Shiyong and Chen, Jingjing},
+  journal = {arXiv preprint arXiv:2602.08585},
+  year    = {2026},
+  comment    = {This is the paper the project calls ``LU-KV'' (offline per-head budgets). The arXiv title does not contain the ``LU-KV'' name; the project's S1 audit matched it by content. arXiv record states no venue}
+}
+
+@inproceedings{ruler,
+  title     = {{RULER}: What's the Real Context Size of Your Long-Context Language Models?},
+  author    = {Hsieh, Cheng-Ping and Sun, Simeng and Kriman, Samuel and Acharya, Shantanu and Rekesh, Dima and Jia, Fei and Zhang, Yang and Ginsburg, Boris},
+  booktitle = {Conference on Language Modeling (COLM)},
+  year      = {2024},
+  comment      = {COLM 2024 --- stated in the arXiv comment field (arXiv:2404.06654)}
+}
+
+@inproceedings{retrievalhead,
+  title     = {Retrieval Head Mechanistically Explains Long-Context Factuality},
+  author    = {Wu, Wenhao and Wang, Yizhong and Xiao, Guangxuan and Peng, Hao and Fu, Yao},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2025},
+  comment      = {ICLR 2025 Oral --- verified via OpenReview EytBpUGB1Z in research/review/S1_citation_check.md; the arXiv record itself (2404.15574) still says ``Preprint''}
+}
+
+@inproceedings{duoattention,
+  title     = {{DuoAttention}: Efficient Long-Context {LLM} Inference with Retrieval and Streaming Heads},
+  author    = {Xiao, Guangxuan and Tang, Jiaming and Zuo, Jingwei and Guo, Junxian and Yang, Shang and Tang, Haotian and Fu, Yao and Han, Song},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2025},
+  comment      = {Verified ICLR 2025 Poster via OpenReview (arXiv:2410.10819)}
+}
+
+% ---- Added 2026-12-17; each checked against its arXiv abstract page (title,
+% ---- authors, submission date). No venue asserted: entries are cited as arXiv.
+
+@article{vig2020causal,
+  title   = {Causal Mediation Analysis for Interpreting Neural {NLP}: The Case of Gender Bias},
+  author  = {Vig, Jesse and Gehrmann, Sebastian and Belinkov, Yonatan and Qian, Sharon and Nevo, Daniel and Sakenis, Simas and Huang, Jason and Singer, Yaron and Shieber, Stuart},
+  journal = {arXiv preprint arXiv:2004.12265},
+  year    = {2020}
+}
+
+@article{meng2022rome,
+  title   = {Locating and Editing Factual Associations in {GPT}},
+  author  = {Meng, Kevin and Bau, David and Andonian, Alex and Belinkov, Yonatan},
+  journal = {arXiv preprint arXiv:2202.05262},
+  year    = {2022}
+}
+
+@article{geva2021ffn,
+  title   = {Transformer Feed-Forward Layers Are Key-Value Memories},
+  author  = {Geva, Mor and Schuster, Roei and Berant, Jonathan and Levy, Omer},
+  journal = {arXiv preprint arXiv:2012.14913},
+  year    = {2020}
+}
+
+@article{zhang2023patching,
+  title   = {Towards Best Practices of Activation Patching in Language Models: Metrics and Methods},
+  author  = {Zhang, Fred and Nanda, Neel},
+  journal = {arXiv preprint arXiv:2309.16042},
+  year    = {2023}
+}

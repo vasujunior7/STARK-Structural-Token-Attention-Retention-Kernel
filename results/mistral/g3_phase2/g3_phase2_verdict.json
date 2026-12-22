@@ -1,0 +1,46 @@
+{
+ "gate": "G3_mediation phase2_curve_claim",
+ "gates_yaml_version": "2.5.3",
+ "cell": "18-21|aggregation",
+ "n_items": 31,
+ "H1_primary": {
+  "b_minus_a@k128": {
+   "point": 0.0232,
+   "lo": -0.0584,
+   "hi": 0.103,
+   "p_le0": 0.3067
+  },
+  "Rec_neurons@k128": {
+   "point": 0.1232,
+   "lo": 0.0644,
+   "hi": 0.18
+  },
+  "Rec_heads@k128": {
+   "point": 0.1,
+   "lo": 0.0652
+  },
+  "nulls": {
+   "random_neurons": [
+    0.0015,
+    -0.0002,
+    0.0034
+   ],
+   "random_rotated": [
+    0.0004,
+    -0.0013,
+    0.0019
+   ],
+   "clean": true
+  },
+  "pass": false
+ },
+ "H2_monotonicity": {
+  "gap_k128_minus_k16": {
+   "point": 0.0552,
+   "lo": 0.0122
+  },
+  "pass": true
+ },
+ "VERDICT": "NOT CONFIRMED (H1 fails): no high-rank neuron claim; phase1 secondary stands as hypothesis-generating only",
+ "monotone": true
+}

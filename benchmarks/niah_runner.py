@@ -59,6 +59,39 @@ def evaluate_niah(model_id: str, haystack_size: int, depth_percent: float, polic
             kept = policy.select_tokens_to_keep(importance, target_budget, attn_matrix=attn_matrix)
             print(f"Kept {len(kept)} / {seq_len} tokens.")
             
+            print("Generating answer with compressed context...")
+            kept_indices = kept.tolist()
+            kept_indices.sort()
+            
+            # Get input_ids
+            max_length = getattr(wrapper.model.config, "n_positions", getattr(wrapper.model.config, "max_position_embeddings", 1024))
+            inputs = wrapper.tokenizer(prompt, return_tensors="pt", truncation=True, max_length=max_length).to(wrapper.device)
+            input_ids = inputs.input_ids[0]
+            
+            # Filter the input ids to only include the kept ones
+            kept_input_ids = input_ids[kept_indices].unsqueeze(0)
+            
+            # We don't want the hooks to interfere with generation
+            wrapper.remove_hooks()
+            
+            with torch.no_grad():
+                output_ids = wrapper.model.generate(
+                    kept_input_ids,
+                    max_new_tokens=20,
+                    pad_token_id=wrapper.tokenizer.eos_token_id
+                )
+            
+            generated_ids = output_ids[0][kept_input_ids.shape[1]:]
+            answer = wrapper.tokenizer.decode(generated_ids, skip_special_tokens=True).strip()
+            
+            print(f"\n--- Result ---")
+            print(f"Expected: 849302")
+            print(f"Model Answer: {answer}")
+            if "849302" in answer:
+                print("NIAH Test: PASSED ✅")
+            else:
+                print("NIAH Test: FAILED ❌")
+            
     except Exception as e:
         print(f"NIAH evaluation failed: {e}")
 

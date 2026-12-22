@@ -1,0 +1,23 @@
+{
+ "S": 2016,
+ "n_q": 23,
+ "needle": "6604876",
+ "answer": "6604876<|eot_id|>",
+ "t_prefill": 0.39,
+ "t_tail_replay": 0.445,
+ "anchor_kl_replay_vs_hf": 2.466875343998254e-07,
+ "anchor_argmax_agree": 1.0,
+ "t_full_x2": 1.45,
+ "D_replay": 0.0350654199719429,
+ "D_naive": 0.03507150709629059,
+ "abs_diff": 6.087124347686768e-06,
+ "g1_threshold": 0.001,
+ "g1_pass": true,
+ "t_first_order": 0.25,
+ "t_per_knockout": 0.0587,
+ "n_knockouts": 200,
+ "spearman_first_order_vs_exact": 0.7948678909189265,
+ "spearman_baseline_vs_exact": 0.023211719563724302,
+ "spearman_signflip_vs_exact (planted fault, must be low/negative)": -0.7948678909189265,
+ "max_exact_dNLL": 0.1356170098297298
+}

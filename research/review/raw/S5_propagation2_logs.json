@@ -1,0 +1,1551 @@
+{
+ "fixes": [
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\MASTER_RESEARCH_PLAN.md",
+   "edits": [
+    {
+     "section": "§5 Resources, Compute bullet",
+     "change": "'≤ 19% of the 1,260 V100-hours available in weeks 1–5' -> '≈ 7–19% of the 1,260 V100-hours available in weeks 1–5 on 3 cards at 50% utilisation: 90–240 of 1,260, lead arithmetic on S3's capacity, review/raw/S3_verification_final.md; review/S5_CHANGE_SPEC.md §10.2 R50'",
+     "source": "R50 (nit: Phase 0 share)",
+     "verification": "computed: 90/1,260 = 7.1%, 240/1,260 = 19.0%; 1,260 = 3 x 5 x 168 x 0.5 and 90–240 read in raw/S3_verification_final.md line 444 (which says '≤ 19%'); labelled 'lead arithmetic on S3's capacity' as R50 gives it"
+    },
+    {
+     "section": "§4 Phase 3, step 3.1 (first sentence)",
+     "change": "'a confirmatory test only if 16k / LongBench was declared as the source of n' -> 'only if 16k was declared as the source of n', quoting the n_source options of configs/gates.yaml version 2.3 (4k QA with fresh seeds, 0.9375 removal, or 16k fresh-seed RULER / LooGLE on pool G, with LongBench as pool-P reporting only; S5 R46)",
+     "source": "R46",
+     "verification": "verified against gates.yaml v2.3 G3_mediation.phase1_decisive.n_source comment (line 199); LongBench is not an n_source option there. The Phase 0 pools paragraph, the §3 G4-residual row, the §3 venue paragraph and the pre-declared-move paragraph already carried R46 (read, not edited)"
+    },
+    {
+     "section": "§4 Phase 3, step 3.1 (pool sentence)",
+     "change": "'The pool on which its best rival, residual cells and n are fixed: open (lead decision; pool G holds no LongBench, and configs/data_pools.yaml does not state pool G's context lengths)' -> pool G, which holds fresh-seed RULER at 16k (used only if the pre-declared move goes to 16k, the branch that reads it) and LooGLE (R46; data_pools.yaml version 1.3 G_gates_and_design.contents); if the move does not go to 16k, the pool on which the 16k RULER cells are fixed: unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P; S5 R48); LongBench stays in pool P, for reporting only (R46)",
+     "source": "R46, R48",
+     "verification": "verified against data_pools.yaml v1.3 line 22. The fallback clause ('if the move does not go to 16k ... unset') is the fixer's reading of the data_pools wording '16k used only if the pre-declared move goes to 16k'; R46 does not state it. For the lead to confirm"
+    },
+    {
+     "section": "§4 Phase 3, step 3.6",
+     "change": "'configs/data_pools.yaml v1.2' -> 'version 1.3'; the pool of LongBench-v2 and NeedleBench, 'open (lead decision)' -> 'unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P; S5 R48)'",
+     "source": "config version update; R48 (default event)",
+     "verification": "data_pools.yaml v1.3 P_report.contents read: it names all of LongBench, SCBench, multi-query SQuAD and IFEval, not LongBench-v2 or NeedleBench. Fixer applied the R48 default to a case R48 does not name; listed for the lead"
+    },
+    {
+     "section": "§4 Phase 3, step 3.8",
+     "change": "'configs/gates.yaml v2.2, success_criteria.behavior_preserving_appendix_check' -> 'configs/gates.yaml version 2.3, ...'",
+     "source": "config version update",
+     "verification": "verified: key present in gates.yaml v2.3 (line 319)"
+    },
+    {
+     "section": "§4 Phase 1, step 1.5",
+     "change": "added '; whether it runs after a G2 fail: §6, item 17, S5 R48' to the sentence saying G3-concentration runs in Phase 0 week 4",
+     "source": "R48",
+     "verification": "consistency pointer; R48 names this choice and its event (before G3-concentration runs, week 4). Phase 0 table not touched (a script confirmed it is still identical to spec §5)"
+    },
+    {
+     "section": "§6 intro paragraph",
+     "change": "item 19 choices: 'they are not in the spec or the configs' -> 'they were not in the spec or the configs when flagged (parts were resolved later, item 19)'",
+     "source": "R42, R48 (item 19 entries now resolved in §10.2)",
+     "verification": "read; matches item 19's own heading ('when they were flagged')"
+    },
+    {
+     "section": "§6 item 4, status line",
+     "change": "'superseded by configs/gates.yaml version 2.2 (draft, flagged)' -> 'version 2.3'",
+     "source": "config version update",
+     "verification": "verified: gates.yaml version: \"2.3\" (line 25)"
+    },
+    {
+     "section": "§6 item 7",
+     "change": "'configs/gates.yaml version 2.2, which supersedes versions 2.1 and 2; review/S5_CHANGE_SPEC.md §3.2, §10.1' -> 'version 2.3, which supersedes versions 2.2, 2.1 and 2; ... §3.2, §10.1, §10.2'",
+     "source": "config version update; spec §10.2",
+     "verification": "verified against the gates.yaml supersedes field (line 27)"
+    },
+    {
+     "section": "§6 item 17, heading and G2 bullet",
+     "change": "heading now cites spec §10.2 and configs/gates.yaml version 2.3 (was §3.2, §10.1; v2.2). G2 bullet: the drafted branches are 'signed in the same commit (R50)'; the void rule is 'already in configs/gates.yaml version 2.3 (added in v2.2; ...)'",
+     "source": "config version update; R50 (G2 branches drafted in gates.yaml, signed with the floor)",
+     "verification": "verified against gates.yaml v2.3 G2_coverage void_rule and branches (lines 144-150). The Phase 0 flagged-commit list already carried the R50 wording (read)"
+    },
+    {
+     "section": "§6 item 17, new bullet (G1b)",
+     "change": "added: G1b anchor tolerance (G1b_oracle_equals_harness.anchor.tolerance; for example a per-row KL bound plus argmax agreement): unset (set by the owner in a flagged commit before the smoke test) (R45)",
+     "source": "R45",
+     "verification": "verified against gates.yaml v2.3 line 116. The §3 failure-controls G1b row and the Phase 0 flagged-commit list already carried R45 (read, not edited)"
+    },
+    {
+     "section": "§6 item 17, Axis-2 bullets (two old bullets replaced by four)",
+     "change": "Old: δ, floor, r*, band placement, strata, source of n, n_max and the item margin were all 'before pool P opens'; n_max was 'reported at the decision meeting'; the power rule was 'before the G3 pilot runs, week 4 (R21)'. New: (a) the power rule and the per-item ΔNLL margin are trigger rules, unset (... before the G4-residual pilot runs, week 3) (R40, which supersedes R21's event); (b) δ, the recovery floor, the r*-selection rule and the band-placement rule are unset (... before the G3 pilot runs, week 4; explicit pilot values allowed; a value changed later is re-checked on the organisms before pool P opens) (R41); (c) n_max = reachable n, computed under the trigger rules from the pilots, unset (... before the decision meeting, week 5), and pool P's n_max is that signed value (R40); (d) strata and the source of n, with R46's option list, unset (... before pool P opens). The council proposals r* = 32 and 3 x floor are kept, labelled unsigned",
+     "source": "R40, R41, R46",
+     "verification": "each event verified against gates.yaml v2.3 comments (lines 175, 194-201, 208); wording aligned with step 1.1 and the Phase 1 intro. The §3 venue paragraph, the §3 G3-pilot row, the Phase 0 list, the Phase 1 intro and step 1.1 already carried R40/R41 (read, not edited)"
+    },
+    {
+     "section": "§6 item 17, venue-trigger bullet",
+     "change": "added: the residual's endpoint and unit and the noise floor's definition and measurement procedure (the floor is measured in week 2; residual_endpoint_and_floor, R44); 'reachable n' computed under the power rule and the item margin (R40); whether a post-move residual counts for item (i) (post_move_residual_counts, R42); the move's 16k branch reads pool-G items (R46). 'reachable n = n_max comes from the week-4 power pilot' -> 'reachable n (= n_max) is signed before the decision meeting (R40)'. '(R18)' -> '(R18, amended by R43)'",
+     "source": "R40, R42, R43, R44, R46",
+     "verification": "verified against gates.yaml v2.3 G4_residual.venue_trigger (lines 269-278) and rivals_suffice_rule (line 264). The §3 venue paragraph and the Phase 0 list already carried this content (read, not edited)"
+    },
+    {
+     "section": "§6 item 17, new bullet (G3-concentration)",
+     "change": "added: what a failed G3-concentration positive control means, and whether G3-concentration runs after a G2 fail: each unset (set by the owner in a flagged commit before G3-concentration runs, Phase 0 week 4) (R48)",
+     "source": "R48",
+     "verification": "R48 names both choices and the event. The §3 failure-controls row and the Phase 0 list already carried them (read)"
+    },
+    {
+     "section": "§6 item 17, new last bullet",
+     "change": "collects the open choices that take the R48 default event (global_rules.default_event): the pool for Step 0's reported split (step 1.3); how many of the added oracle contexts go to each pool (1.10); the pool for the missing measurements (1.11); the pool for the 16k RULER cells if the move does not go to 16k (3.1); the pool for LongBench-v2 / NeedleBench (3.6). Each unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P)",
+     "source": "R48; R50 (the Phase 0 paragraph points to items 17 and 19 for every unset value)",
+     "verification": "script check: every 'unset (set by the owner ...)' outside §6 (27 occurrences) has an item-17 or item-19 entry with the same event; all 27 'unset' keys in gates.yaml v2.3 map to item 17"
+    },
+    {
+     "section": "§6 item 18",
+     "change": "heading 'resolutions of §10 and §10.1' -> '§10, §10.1 and §10.2'; added an R39–R50 list for owner confirmation (no data added on P when the decisive test is inconclusive; power rule and item margin as trigger rules, reachable n signed before the decision meeting; δ / floor / r* and band rules before the G3 pilot; post-move residual rule; reachable n and the 95% CI upper bound in 'rivals suffice'; residual endpoint and floor; G1b anchor tolerance; pool G context lengths; pool rule for every phase; default event; re-run rule on a reserved slice of half B; nits)",
+     "source": "spec §10.2 header ('Owner sign-off pending'), R39–R50",
+     "verification": "each listed item checked against its §10.2 row (read)"
+    },
+    {
+     "section": "§6 item 19 preamble",
+     "change": "'Each is given with the event its source states, or \"event open\"' -> '... or, where none is stated, the default event of review/S5_CHANGE_SPEC.md §10.2 R48'; resolved parts were settled in '§10.1 or §10.2'",
+     "source": "R48",
+     "verification": "grep: no 'event open' remains in the file"
+    },
+    {
+     "section": "§6 item 19, smoke-test bullet",
+     "change": "top-5 agreement rate (unset, before the smoke test): added 'the same event in S5 R50'; rewrapped",
+     "source": "R50 (ARCHITECTURE B0 nit)",
+     "verification": "R50 read: it gives the same event. The Phase 0 list already carried it (read)"
+    },
+    {
+     "section": "§6 item 19, pools bullet",
+     "change": "'configs/data_pools.yaml v1.2 now names' -> 'configs/data_pools.yaml version 1.3 names (added in v1.2; step 3.6)'",
+     "source": "config version update",
+     "verification": "verified against data_pools.yaml v1.3 P_report.contents (line 44)"
+    },
+    {
+     "section": "§6 item 19, G2 bullet",
+     "change": "whether G3-concentration still runs after a G2 fail: 'event open' -> '*resolved* (R48): unset (set by the owner in a flagged commit before G3-concentration runs, Phase 0 week 4; item 17)'",
+     "source": "R48",
+     "verification": "R48 names this choice and the event"
+    },
+    {
+     "section": "§6 item 19, venue-trigger bullet",
+     "change": "post-move residual: 'not stated in R18–R20, event open' -> '*resolved* (R42): a trigger rule (post_move_residual_counts), unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3; item 17)'. PUBLICATION_STRATEGY §1's reading of a trigger that cannot be evaluated as not held (for the lead to confirm): now given the R48 default event. '(R18)' -> '(R18, amended by R43)'. Rewrapped",
+     "source": "R42, R43, R48",
+     "verification": "verified against gates.yaml v2.3 line 272. Fixer applied the R48 default to the reading rule, which R48 does not name; listed for the lead"
+    },
+    {
+     "section": "§6 item 19, G3-concentration bullet",
+     "change": "what a failed positive control means: 'event open' -> '*resolved* (R48): unset (set by the owner in a flagged commit before G3-concentration runs, Phase 0 week 4; item 17; §3)'",
+     "source": "R48",
+     "verification": "R48 names this choice and the event"
+    },
+    {
+     "section": "§6 item 19, Behavior-Preserving bullet",
+     "change": "'configs/gates.yaml v2.2' -> 'version 2.3'; rewrapped",
+     "source": "config version update",
+     "verification": "verified: gates.yaml v2.3 line 319"
+    },
+    {
+     "section": "§6 item 19, Baselines bullet",
+     "change": "the CommunityKV comparison and the assignment of AvoKV-E / arXiv:2611.07605: the two 'event open' -> 'each unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P; R48)'",
+     "source": "R48 (default event)",
+     "verification": "Fixer applied the R48 default to cases R48 does not name; listed for the lead"
+    },
+    {
+     "section": "§8 One-paragraph summary",
+     "change": "trigger-rule list extended with the residual's endpoint and the floor's definition (R44), the power rule and the per-item ΔNLL margin (R40), and whether a post-move residual counts (R42), with a pointer to §3; added 'reachable n is unset (set by the owner in a flagged commit before the decision meeting, week 5)'; rewrapped",
+     "source": "R40, R42, R44",
+     "verification": "read; matches the §3 venue paragraph (already present, not edited)"
+    }
+   ],
+   "not_applicable": [
+    "R39: applies, but already present; no edit. The §3 results-table row 'Phase 1 decisive test' says an inconclusive result is no claim in either direction, reported descriptively, and that pool P is analysed once at the pre-declared n with no data added (it cites gates.yaml version 2.3 G3_mediation.phase1_decisive.decision.inconclusive). The §3 global-rules paragraph limits 'add data up to n_max' to gates on pool G. Verified by reading. R39 is listed for confirmation in item 18.",
+    "R47: applies, but already present; no edit. §3 'What decides the reading' says every gate decision, in any phase, uses pool G only, never P. The exceptions are the G0 carve-out, G3_mediation.phase1_decisive and G4_residual.best_rival. G3-heads uses held-out pool-G contexts (also in step 1.5). Verified by reading; not restated in other rows.",
+    "R49: applies, but already present; no edit beyond listing it in item 18. The re-run rule with B_reserve (gates.yaml version 2.3 global_rules.rerun_rule; data_pools.yaml version 1.3 halves.B_reserve) appears in §3. It is also in the §3 rows for G1b, the void G2 screen, the Step 0 positive control and the void G3 pilot, in the Phase 0 pools paragraph, in the Phase 0 line 'A repair after a failed control ...' and in step 1.3. Verified by reading.",
+    "R50 (Phase 0 flagged-commit paragraph points to §6 items 17 and 19): the pointer was already present, so the paragraph itself was not edited. Items 17 and 19 were completed so the pointer is true (see edits).",
+    "R50 (fork-B Q storage ≈ 64 MB): does not apply. It is a RECOMMENDED_DIRECTION figure; this file states no Q-storage figure (a search for 'MB' found none).",
+    "R50 (gates.yaml reference-cell comments): does not apply. These are comments in the config file; this file already labels the cells 'lead-recomputed (2026-11-21, Space commit e81fc403a5)'.",
+    "R50 (ARCHITECTURE B0 top-5 agreement rate): does not apply as text in this file. The same event was already in this file's Phase 0 list and item 19; only an R50 cross-reference was added.",
+    "8-baseline table: not in this file (MASTER cites review/S5_CHANGE_SPEC.md §4); not touched. Phase 0 table: not touched (a script confirmed it is still identical to spec §5).",
+    "Line 181 ('open, lead decision' on the narrowed C1a claim wording): left as is. It is a wording choice that governs no run, not an unset value, so the R48 default event does not fit.",
+    "History notes kept as allowed: the §4 rename note '(configs/gates.yaml v2)', and §1's 'supersedes version 2.2, commit 67d4c25, version 2.1, commit 18829d3, and version 2, commit 3019959'."
+   ],
+   "new_numbers": [
+    {
+     "number": "≈ 7–19%",
+     "where": "§5 Resources, Compute bullet (Phase 0 share of the 1,260 V100-hours available in weeks 1–5 on 3 cards at 50% utilisation)",
+     "source": "spec §10.2 R50; lead arithmetic on S3's capacity: 90/1,260 ≈ 7.1% and 240/1,260 ≈ 19.0%. The 1,260 (= 3 x 5 x 168 x 0.5) and 90–240 come from review/raw/S3_verification_final.md line 444"
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\RECOMMENDED_DIRECTION.md",
+   "edits": [
+    {
+     "section": "§4.2 The audit, pool paragraph (L316-320)",
+     "change": "Added one sentence on what pool G holds: fresh-seed RULER at 4k, 8k and 16k (8k for the oracle's 8k subset; 16k used only if the pre-declared move goes to 16k) and LooGLE. LongBench is not in pool G; it stays in pool P for reporting only. The same sentence notes that a slice of half B (`B_reserve`) is held back for the deciding reading after a repaired control.",
+     "source": "R46, R49",
+     "verification": "spec-read (S5 §10.2 R46, R49) and config-read (data_pools.yaml version 1.3 `G_gates_and_design.contents` and `halves.B_reserve`); wording matches the existing §4.2a move bullet (L380-385)."
+    },
+    {
+     "section": "§4.2b item 9, secondary checks (L502-512)",
+     "change": "The G3-heads citation now reads 'S5 §10.1 R38, §10.2 R47'. For G3-concentration: its positive control (the in-context-copy community) must be flagged. Two choices are now written as 'unset (set by the owner in a flagged commit before G3-concentration runs, Phase 0 week 4; S5 §10.2 R48)': what a failure of that control means, and whether G3-concentration runs after a G2 fail.",
+     "source": "R47, R48",
+     "verification": "spec-read (S5 §10.2 R47, R48). gates.yaml version 2.3 has no key for these two choices, so they are spec-only; the unset form follows `global_rules.default_event`."
+    },
+    {
+     "section": "§4.2b item 10, phase placement and dependencies (L513-521)",
+     "change": "Before: the G3 pilot waited only for the power rule. Now it waits for the power rule and the per-item ΔNLL margin (trigger rules, before week 3; item 7) and for δ, the recovery floor, the r*-selection rule and the band-placement rule (before week 4; items 2 and 4). Signing is now 'each by the event stated in items 2, 4 and 7', citing `G3_mediation.unset_values_signed_before`.",
+     "source": "R40, R41",
+     "verification": "config-read: matches gates.yaml version 2.3 comments on `power_rule`, `item_margin_over_fp16_floor`, `decision_values_signed_before` and `unset_values_signed_before`. grep: every 'power rule' mention in the file now carries the week-3 event."
+    },
+    {
+     "section": "§4.6 Complexity table, static-matrices row (L590)",
+     "change": "Before: '$LH$ matrices of 128×128 ≈ 2 MB (Llama-3.1-8B; earlier estimate, not re-derived)'. After: '$LH$ = 1,024 matrices of 128×128 ≈ 64 MB at fp32 (≈ 2 MB per layer; Llama-3.1-8B; lead arithmetic: 1,024 × 128 × 128 × 4 bytes; S5 §10.2 R50)'.",
+     "source": "R50",
+     "verification": "lead arithmetic (S5 R50), recomputed here: 1,024 × 128 × 128 × 4 B = 67,108,864 B = 64 MiB (≈ 67.1 MB decimal), so the spec's '≈ 64 MB' is kept as written. Per layer: 2 MiB. The recompute asserted the value, and an fp16 variant gives 32 MiB, so the check can fail. Consistent with RESEARCH_HYPOTHESES 'Q storage ≈ 2 MB per layer at fp32, over 32 layers'."
+    },
+    {
+     "section": "§5 Consequence for the paper (L623-627)",
+     "change": "Added that reachable n (= n_max), computed under the trigger rules, is signed in a flagged commit before the decision meeting (Phase 0 week 5). Citation is now 'S5 §10.1 R19, §10.2 R40'.",
+     "source": "R40",
+     "verification": "spec-read (S5 §10.2 R40); config-read (gates.yaml version 2.3 `venue_trigger.reachable_n` comment)."
+    },
+    {
+     "section": "§6 intro (L636)",
+     "change": "`configs/gates.yaml` version 2.2 → version 2.3. The seven 'configs/gates.yaml v2.1' tags (G0, G2-precision, G4 on_fail, G6 and G8 rows; the global-rules planted-fault sentence; §4.4 G6 null) and the 'Rename note (gates v1 → v2)' were kept. They record when an item was added, and the sibling plan documents (MASTER, ARCHITECTURE) keep the same tags.",
+     "source": "task instruction (config-version citations); gates.yaml header",
+     "verification": "config-read: gates.yaml `version: \"2.3\"`. grep on line-joined text: 0 hits each for 'version 2.2', 'version 1.2', 'v2.2' and 'v1.2'; 5 hits for 'version 2.3' and 4 for 'version 1.3', which shows the check can find a phrase that is present."
+    },
+    {
+     "section": "§6 Global rules paragraph (L640-659)",
+     "change": "Before: 'Phase 0 gate decisions use pool G only'. After: 'every gate decision, in any phase, uses pool G only, never P'. Exceptions: G0 carve-out; `G3_mediation.phase1_decisive` and the G4-residual residual table on pool P after the freeze commit. G3-heads uses held-out pool-G contexts. On pool P, 'no data added' was added beside 'no interim looks'. Added the default event for open choices (`global_rules.default_event`). Added the re-run rule: a repair after a failed control (Step 0, void G2 screen, void G3 pilot, G1b) is a new flagged commit recording the failed run, and the deciding reading is taken on unused pool-G items from the reserved slice of half B (data_pools.yaml version 1.3 `B_reserve`; `global_rules.rerun_rule`). This fixes the pointers 'the re-run rule (§6, global rules)' in §4.1 item 6, §4.2a Step 0 and §4.2b items 1 and 5, which had no target before.",
+     "source": "R39, R47, R48, R49",
+     "verification": "config-read (gates.yaml version 2.3 `global_rules.pool`, `pool_P_single_look`, `default_event`, `rerun_rule`; data_pools.yaml version 1.3 `halves.B_reserve`). grep on joined text: 'Phase 0 gate decisions' 0 hits."
+    },
+    {
+     "section": "§6 gates table, G1b row, pass-rule cell (L679)",
+     "change": "Added: 'anchor: B1-TF fed B1's own greedy tokens reproduces B1's generation-time logits row by row within a tolerance: unset (set by the owner in a flagged commit before the smoke test; S5 §10.2 R45; `G1b_oracle_equals_harness.anchor.tolerance`)'.",
+     "source": "R45",
+     "verification": "config-read (gates.yaml version 2.3 `anchor.tolerance: unset`, comment 'set before the smoke test'); matches §4.1 item 6 (L298-303)."
+    },
+    {
+     "section": "§6 gates table, G1b row, if-it-fails cell (L679)",
+     "change": "'fix the oracle' → 'fix the oracle, under the re-run rule above (S5 §10.2 R49)'.",
+     "source": "R49",
+     "verification": "spec-read (S5 §10.2 R49 names G1b); config-read (`global_rules.rerun_rule`)."
+    },
+    {
+     "section": "§6 gates table, G2_coverage row, if-it-fails cell (L681)",
+     "change": "Before: 'branches, fixed before any G2 result'. After: 'branches, drafted in `configs/gates.yaml` version 2.3 (`G2_coverage.branches`) and signed with the coverage floor before any G2 result (S5 §10.2 R50)'. Added after the void clause: 'the repaired screen is read under the re-run rule above (S5 §10.2 R49)'.",
+     "source": "R50, R49",
+     "verification": "config-read (gates.yaml version 2.3 `G2_coverage.branches` pass/fail drafted; `coverage_floor` unset before any G2 result); spec-read (R50 G2 nit, R49)."
+    },
+    {
+     "section": "§6 gates table, G3_mediation row, pass-rule cell (L683)",
+     "change": "The single list 'r*, δ, recovery floor, bands, strata, n source, n_max and the item margin: before pool P opens' was split into four groups by event. (1) Power rule and per-item ΔNLL margin: trigger rules, before the G4-residual pilot runs, week 3; R40 supersedes R21's week 4. (2) δ, recovery floor, r*-selection rule and band-placement rule: before the G3 pilot runs, week 4; explicit pilot values allowed; any later change re-checked on the organisms before pool P opens (R41). (3) n_max (= reachable n), computed under the trigger rules: before the decision meeting, week 5 (R40). (4) Strata and n source: before pool P opens. Removed 'reported at the decision meeting (S5 §10.1 R21)'. The gates table was edited because R40 and R41 target text inside it. 'Phase 0 table' was read as the weeks 1-5 schedule, the table with a spec counterpart, as in the propagation logs.",
+     "source": "R40, R41",
+     "verification": "config-read (gates.yaml version 2.3 comments on `power_rule`, `item_margin_over_fp16_floor`, `r_star`, `delta`, `recovery_floor`, `bands`, `n_max`, `decision_values_signed_before`). grep: 'reported at the decision meeting' 0 hits. Protected blocks: schedule table sha256 85b2096f… before = after, identical to spec §5; spec-§5 paragraphs 1e1922da… unchanged; 8-baseline table 98a19c04… unchanged, identical to spec §4. A planted one-word change to the schedule was caught by the hash check."
+    },
+    {
+     "section": "§6 gates table, G3_mediation row, if-it-fails cell (L683)",
+     "change": "'(no interim looks)' → '(no interim looks, no data added)'. Citation is now 'S5 §3.1, §10 R3, §10.1 R22, §10.2 R39; `configs/gates.yaml` version 2.3 `global_rules` and `G3_mediation.phase1_decisive.decision.inconclusive`'.",
+     "source": "R39",
+     "verification": "config-read (gates.yaml version 2.3 `decision.inconclusive`: 'no claim in either direction, reported descriptively; pool P is analysed once at the pre-declared n; no data added')."
+    },
+    {
+     "section": "§6 gates table, G3_concentration_secondary row, null/control cell (L684)",
+     "change": "Added: 'what a failure of this control means, and whether G3-concentration runs after a G2 fail: unset (set by the owner in a flagged commit before G3-concentration runs, Phase 0 week 4; S5 §10.2 R48)'.",
+     "source": "R48",
+     "verification": "spec-read (S5 §10.2 R48); week 4 matches the schedule table (G3 secondary concentration checks, week 4)."
+    },
+    {
+     "section": "§6 gates table, G3_heads_secondary row (L685)",
+     "change": "Citation '(S5 §10.1 R38)' → '(S5 §10.1 R38, §10.2 R47)'.",
+     "source": "R47",
+     "verification": "config-read (gates.yaml version 2.3 `G3_heads_secondary.test` 'held-out contexts of pool G, never P (S5 R47)')."
+    },
+    {
+     "section": "§6 gates table, G4_residual row, pass-rule cell (L686)",
+     "change": "Three items were added to the trigger-rule list: the residual's endpoint and unit, and the noise floor's definition and measurement procedure, with the floor measured in week 2 (R44); the power rule and per-item ΔNLL margin inside 'how reachable n is computed' (R40); and whether a residual seen only after the move counts for item (i) (R42). Added: 'reachable n (= n_max), computed under these rules from the pilots: unset (set by the owner in a flagged commit before the decision meeting, Phase 0 week 5; S5 §10.2 R40)'.",
+     "source": "R40, R42, R44",
+     "verification": "config-read (gates.yaml version 2.3 `venue_trigger.post_move_residual_counts`, `residual_endpoint_and_floor`, `power_rule_and_item_margin`, `reachable_n`); same list as §1 Venue (L57-71)."
+    },
+    {
+     "section": "§6 gates table, G4_residual row, if-it-fails cell (L686)",
+     "change": "Step 0 fail now reads 'fix it before Axis 2, under the re-run rule above' (R49). The move's second branch '16k / LongBench' → '16k fresh-seed RULER / LooGLE on pool G (LongBench only as pool-P reporting)', and 'then the 16k branch only if still empty' (R46). 'Rival accounts suffice' now carries the R43 condition: at least one family with reachable n; in every such family the 95% CI upper bound ≤ floor + trigger margin at 4k and after the move; if no family has reachable n, the verdict is 'inconclusive'. The venue-fallback clause 'ICLR 2028 with 16k / LongBench' was kept, because R46 changes only the move.",
+     "source": "R43, R46, R49",
+     "verification": "config-read (gates.yaml version 2.3 `pre_declared_move`, `rivals_suffice_rule`, `global_rules.rerun_rule`). grep on joined text: '16k / LongBench' survives only in the §1 thesis prior (verbatim spec §1), the §1 venue line, §5 ICLR route, this venue clause and the outcome-map venue row."
+    },
+    {
+     "section": "§6 G3 pilot outcomes, Void bullet (L695-696)",
+     "change": "'or fix and re-run the pilot' → 'or fix and re-run the pilot under the re-run rule (global rules above; S5 §10.2 R49)'.",
+     "source": "R49",
+     "verification": "spec-read (R49 names the G3-pilot void case); config-read (`global_rules.rerun_rule`)."
+    },
+    {
+     "section": "§6 Outcome map, 'G1b fails' row (L726)",
+     "change": "Appended ', under the re-run rule (global rules above; S5 §10.2 R49)'.",
+     "source": "R49",
+     "verification": "spec-read (S5 §10.2 R49)."
+    },
+    {
+     "section": "§6 Outcome map, 'G2 coverage screen void' row (L729)",
+     "change": "Appended '; the repaired screen is read under the re-run rule (S5 §10.2 R49)'.",
+     "source": "R49",
+     "verification": "spec-read (S5 §10.2 R49)."
+    },
+    {
+     "section": "§6 Outcome map, 'Step 0 positive control fails' and 'G3 pilot void' rows (L731-732)",
+     "change": "Both rows now point to the re-run rule. The G3 pilot void row also states that the organisms are classified with δ, the recovery floor, the r*-selection rule and the band-placement rule signed before the pilot runs (§4.2b; R41).",
+     "source": "R49, R41",
+     "verification": "spec-read (S5 §10.2 R41, R49); matches §4.2b item 5 (L459-462)."
+    },
+    {
+     "section": "§6 Outcome map, 'No 4k residual above the measured fp16 floor' row (L734)",
+     "change": "'0.9375 removal, or 16k / LongBench' → '0.9375 removal, or 16k fresh-seed RULER / LooGLE on pool G (LongBench only as pool-P reporting; S5 §10.2 R46)'; 'then 16k / LongBench only if still empty' → 'then the 16k branch only if still empty'.",
+     "source": "R46",
+     "verification": "config-read (gates.yaml version 2.3 `G4_residual.pre_declared_move`; data_pools.yaml version 1.3 pool G contents)."
+    },
+    {
+     "section": "§6 Outcome map, rivals-suffice rows (L735-736)",
+     "change": "Replaced the reading 'No best-rival residual above the floor (by the trigger margin) in any task family with reachable n…' with the R43 reading: at least one task family has reachable n and, in every such family, the 95% CI upper bound of the best-rival residual ≤ floor + trigger margin, at 4k and after the move. Its consequence now adds that families without reachable n are reported as inconclusive. Added a row: 'No task family has reachable n | \"inconclusive\", never \"rival accounts suffice\" (S5 §10.2 R43)'.",
+     "source": "R43",
+     "verification": "config-read (gates.yaml version 2.3 `rivals_suffice_rule`). grep on joined text: '(by the trigger margin) in any task family' 0 hits. Outcome map has 17 rows, each with 3 pipes."
+    },
+    {
+     "section": "§8 allowed claims, first bullet (L801-805)",
+     "change": "'rival accounts suffice (only after the pre-declared move…)' now adds: 'and only if at least one task family has reachable n and, in every such family, the 95% CI upper bound of the best-rival residual is ≤ floor + trigger margin, at 4k and after the move'. Citation is now 'S5 §10.1 R18, §10.2 R43'.",
+     "source": "R43",
+     "verification": "spec-read (S5 §10.2 R43); same condition as §1 (L35-39) and §4.2a (L389-395)."
+    },
+    {
+     "section": "§8 Not claimed, forbidden-claims list (L846-847)",
+     "change": "Added to the forbidden 'rival accounts suffice' items: 'or when no task family has reachable n (S5 §10.2 R43)'. This sits inside the list of forbidden claims, so no priority wording was added elsewhere.",
+     "source": "R43",
+     "verification": "spec-read (S5 §10.2 R43)."
+    },
+    {
+     "section": "Already present before this pass (§1-§4.2b), not edited",
+     "change": "No change. These resolutions were already applied and were checked by grep against gates.yaml version 2.3. R43: §1 L35-39; §4.2a L389-395, L402-404. R40, R42, R44: §1 Venue L57-71. R40: §3 L229-234; §4.2b item 4 L442-446; item 7 L482-487. R41: §4.2b item 2 L426; item 4 L449-453; item 5 L459-461. R39: §4.2b item 6 L469-474 (cites version 2.3). R45: §4.1 item 6 L298-303 (cites version 2.3). R46: §4.2a L376-385; item 7 L479-481 (cites data_pools version 1.3). R49: §4.1 L285; §4.2a Step 0 L353-356; §4.2b items 1 and 5 (L420, L462). R22: §4.2b item 6.",
+     "source": "R39-R46, R49 (already applied)",
+     "verification": "already present, checked by grep (R-number line listing) and read against gates.yaml version 2.3 keys. After all edits: all 15 gates-table rows have 6 pipes; the complexity table has 7 rows OK. Every unset value in joined text uses 'unset (set by the owner in a flagged commit before …)'; the only exceptions are the rule 'unset threshold cannot be evaluated', §5 'fixes its unset trigger rules in a flagged commit before…' and a key name."
+    }
+   ],
+   "not_applicable": [
+    "R50 sub-item 'MASTER's Phase 0 flagged-commit paragraph points to §6 items 17 and 19': targets MASTER_RESEARCH_PLAN.md only.",
+    "R50 sub-item 'ARCHITECTURE B0: the smoke test's top-5 agreement rate is unset': targets ARCHITECTURE.md; this file has no top-5 agreement statement (grep 'top-5': 0 hits).",
+    "R50 sub-item 'Phase 0 share is ≈ 7–19% (90–240 of 1,260 V100-h), not ≤ 19%': this file states no Phase 0 share (grep '19%', '1,260', '90–240': 0 hits).",
+    "R50 sub-item 'gates.yaml reference-cell comments say lead-recomputed (2026-11-21, Space commit e81fc403a5)': config-only. This file's G0 row already uses that label, and gates.yaml was not touched."
+   ],
+   "new_numbers": [
+    {
+     "number": "≈ 64 MB at fp32",
+     "where": "§4.6 Complexity table, static-matrices (fork-B Q storage) row, L590",
+     "source": "S5 §10.2 R50 (lead arithmetic). Recomputed: 1,024 × 128 × 128 × 4 B = 67,108,864 B = 64 MiB (≈ 67.1 MB decimal); spec wording kept as written."
+    },
+    {
+     "number": "≈ 2 MB per layer",
+     "where": "§4.6 static-matrices row, L590 (now a per-layer figure; before, 2 MB was wrongly given as the total)",
+     "source": "S5 §10.2 R50 (lead arithmetic); recomputed 32 × 65,536 B = 2 MiB."
+    },
+    {
+     "number": "1,024 matrices; 1,024 × 128 × 128 × 4 bytes",
+     "where": "§4.6 static-matrices row, L590",
+     "source": "S5 §10.2 R50 (lead arithmetic: 1,024 matrices × 128 × 128 × 4 bytes)."
+    },
+    {
+     "number": "4k, 8k and 16k (pool-G RULER context lengths; 8k for the oracle's 8k subset; 16k only if the move goes to 16k)",
+     "where": "§4.2 pool paragraph, L316-318",
+     "source": "S5 §10.2 R46; data_pools.yaml version 1.3 `G_gates_and_design.contents`."
+    },
+    {
+     "number": "Phase 0 week 2 (floor measured), week 3, week 4, week 5 (event weeks in new table cells and new sentences)",
+     "where": "§6 gates-table rows G3_mediation, G3_concentration_secondary and G4_residual; §4.2b items 9-10; §5; outcome map",
+     "source": "S5 §10.2 R40, R41, R44, R48 and gates.yaml version 2.3 comments (week 3: trigger rules incl. power rule and item margin; week 4: δ, floor, r* rule, band rule, G3-concentration choices; week 5: reachable n signed; week 2: floor measured). All of these weeks already appeared elsewhere in the file and in the schedule table."
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\EXPERIMENTAL_PLAN.md",
+   "edits": [
+    {
+     "section": "Header (Revised 2026-11-21 paragraph)",
+     "change": "Added §10.2 (R39–R50) to the lead resolutions that override earlier spec text; `configs/gates.yaml` version 2.2 → version 2.3; `configs/data_pools.yaml` version 1.2 → version 1.3.",
+     "source": "Task instruction (config version cites); spec §10.2 intro",
+     "verification": "Versions read from the PyYAML-loaded configs: gates.yaml version \"2.3\", data_pools.yaml version \"1.3\". A whitespace-flattened grep finds no current-state 2.2 or 1.2 cite. The four remaining hits are history notes: \"supersedes version 2.2\", the §8.1 rename note, \"renamed ... in v2.2\" and \"added in v2.1\". Pre-pass snapshot for diffing: C:\\Users\\Kundan kumar\\AppData\\Local\\Temp\\expplan_fix_r39_r50\\EXPERIMENTAL_PLAN.before.md (25 hunks)."
+    },
+    {
+     "section": "§0 Smoke-test assertion 7 (G1b anchors)",
+     "change": "The anchor now reproduces B1's logits 'within a tolerance that is unset (set by the owner in a flagged commit before the smoke test; a per-row KL bound plus argmax agreement is an example, not a value; spec §10.2 R45; `G1b_oracle_equals_harness.anchor.tolerance`)'.",
+     "source": "R45",
+     "verification": "Checked against the R45 text and the gates.yaml v2.3 anchor.tolerance comment (\"set before the smoke test\"). The key resolves in the YAML. The assertion now has a pre-declared criterion, so it can fail."
+    },
+    {
+     "section": "§1 Principle 9 (gate rules)",
+     "change": "'Phase 0 gate decisions use pool G only' → 'every gate decision, in any phase, uses pool G only, never P (R47)'. Added the R48 default event for open choices (`global_rules.default_event`). Added the full re-run rule (R49; `global_rules.rerun_rule`; reserved slice `G_gates_and_design.halves.B_reserve`). The exceptions now name `G3_mediation.phase1_decisive` and `G4_residual.best_rival` and cite R47; added 'G3-heads uses held-out contexts of pool G'. Added 'on pool P no data are added' with the R39 cite and the key `G3_mediation.phase1_decisive.decision.inconclusive`. This paragraph is the single full statement of R47–R49.",
+     "source": "R47, R48, R49, R39",
+     "verification": "Matches the substance of gates.yaml v2.3 global_rules.pool, default_event and rerun_rule and G3_mediation.phase1_decisive.decision.inconclusive. A flattened grep for 'Phase 0 gate decisions' returns 0 (was 2)."
+    },
+    {
+     "section": "§2 Stated-prior paragraph",
+     "change": "'rivals suffice' is declared only after the move and only by the rule of §10, which needs at least one task family with reachable n; if no family has reachable n, the Axis-1 verdict is 'inconclusive', never 'rivals suffice' (R18 amended by R43).",
+     "source": "R43",
+     "verification": "Checked against the R43 text and G4_residual.rivals_suffice_rule (v2.3). The council's prior sentence ('0.9375 removal or 16k / LongBench') is kept as spec §1 words it."
+    },
+    {
+     "section": "§2 Venue paragraph (trigger rules)",
+     "change": "The trigger-rule list now names `residual_margin_over_noise_floor`. It adds: the residual's endpoint and unit and the noise floor's definition and measurement procedure, with the floor measured in week 2 (R44); the power rule and the per-item ΔNLL margin as the definition of how reachable n is computed (R40, superseding R21's event); and whether a post-move residual counts for item (i) (R42). Reachable n (= n_max) is computed under these rules from the pilots, signed in a flagged commit before the decision meeting (week 5), and pool P's n_max is that signed value (R40). The move-order sentence is put into the unset template with its event (before the G4-residual pilot runs, week 3; `G4_residual.move_order`). This paragraph is the single full statement of the trigger rules.",
+     "source": "R40, R42, R44; move-order sentence: the integrity unset template plus R20's existing event",
+     "verification": "Each event matches its gates.yaml v2.3 comment: power_rule, item_margin_over_fp16_floor, post_move_residual_counts, residual_endpoint_and_floor, reachable_n, move_order. All cited keys resolve (scripted check over 48 keys; planted bad keys fail)."
+    },
+    {
+     "section": "§2 Paragraph under the Phase 0 schedule table (the table is unchanged)",
+     "change": "Events split: the trigger rules, including the power rule and the per-item ΔNLL margin, before the G4-residual pilot (week 3); δ, the recovery floor, the r*-selection rule and the band-placement rule before the G3 pilot (week 4); reachable n (= n_max) signed before the decision meeting. The cite 'R19, R21' becomes 'R19; R40, which supersedes the event of R21, and R41'.",
+     "source": "R40, R41",
+     "verification": "The schedule table is byte-identical to the snapshot. The scripted check detects a planted change in any row."
+    },
+    {
+     "section": "§4.1 Paragraph after the benchmark table",
+     "change": "'Phase 0 gate decisions and all design choices use the fresh-seed RULER and LooGLE of pool G' → 'Every gate decision, in any phase, and all design choices use the fresh-seed RULER (4k, 8k and 16k) and LooGLE of pool G'. Exceptions listed (G0 carve-out; Phase 1 decisive G3 test and residual table on P). Added: LongBench is pool-P reporting only, also in the 16k branch of the move.",
+     "source": "R46, R47",
+     "verification": "Checked against data_pools.yaml v1.3 G_gates_and_design.contents and gates.yaml v2.3 global_rules.pool."
+    },
+    {
+     "section": "§4.2 Pool table, row G",
+     "change": "Contents now: 'RULER regenerated with fresh seeds (same generator settings) at 4k, 8k and 16k (8k for the oracle's 8k subset; 16k used only if the pre-declared move goes to 16k), LooGLE; not LongBench (spec §10.2 R46)'.",
+     "source": "R46",
+     "verification": "Substance taken verbatim from data_pools.yaml v1.3. The table's column count is unchanged (scripted check; a planted extra pipe is caught)."
+    },
+    {
+     "section": "§4.2 Pool P sentence",
+     "change": "'`configs/data_pools.yaml` (v1.2)' → '(version 1.3)'.",
+     "source": "Task instruction (config version cites)",
+     "verification": "data_pools.yaml v1.3 P_report.contents still names the multi-query SQuAD / IFEval reported runs and the Phase 1 oracle-set items."
+    },
+    {
+     "section": "§4.2 Halves paragraph",
+     "change": "Added: a slice of half B, `B_reserve`, is frozen with the halves and held back for the deciding reading after a repaired control (re-run rule, principle 9; R49; `G_gates_and_design.halves.B_reserve`). No size is given.",
+     "source": "R49",
+     "verification": "data_pools.yaml v1.3 halves.B_reserve text and halves_hash (B_reserve: null). The config sets no size, so none is stated."
+    },
+    {
+     "section": "§4.3 Oracle-set row",
+     "change": "Pool cell: how many of the added contexts go to each pool is unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P; default event, R48). Size cell: the 16k oracle subset is drawn from pool G's 16k items (R46).",
+     "source": "R48 (default event; mirrors MASTER §6 item 17's list), R46",
+     "verification": "Wording matches gates.yaml global_rules.default_event. MASTER_RESEARCH_PLAN.md (already updated) lists the same open choice with this default."
+    },
+    {
+     "section": "§7 Metrics, Recovery row",
+     "change": "'the margin and r* are unset (... before pool P opens)' → the item margin is a trigger rule, unset (before the G4-residual pilot runs, week 3; R40); r* is chosen on pool G by a selection rule that is unset (before the G3 pilot runs, week 4; R41). The council proposals are kept, labelled as proposals.",
+     "source": "R40, R41",
+     "verification": "Matches the gates.yaml v2.3 comments on item_margin_over_fp16_floor and r_star."
+    },
+    {
+     "section": "§8.1 Intro",
+     "change": "'version 2.2 (... supersedes version 2.1 ...)' → 'version 2.3 (... supersedes version 2.2 and changes no threshold value ...)'. Added 'including the re-run rule'.",
+     "source": "Task instruction (version cites); R49",
+     "verification": "gates.yaml header: 'VERSION 2.3 ... No threshold value changed'; supersedes: 'version 2.2, commit 67d4c25'."
+    },
+    {
+     "section": "§8.1 Gates table (edited because R40, R41, R45, R47, R48 and R49 land here; this is not the Phase 0 schedule table)",
+     "change": "G1b Pass: anchor tolerance unset (before the smoke test; R45). G1b and G2 'If it fails': 'under the re-run rule (principle 9; R49)'. G4-residual Test: lists the R40/R42/R44 trigger rules and adds 'reachable n is signed before the decision meeting'. G4-residual Pass: cites R40, R42, R44. G4-residual 'If it fails': Step 0 repair under the re-run rule (R49); '\"rivals suffice\", or \"inconclusive\"' per §10 (R43). G3 pilot Test: the power rule and item margin are trigger rules, unset before the G4-residual pilot, week 3 (R40, superseding R21's event); δ, the recovery floor, the r*-selection rule and the band-placement rule are unset before the G3 pilot, week 4, with explicit pilot values allowed, so the organism check can fail in week 4 (R41); n_max is signed before the decision meeting, week 5 (R40). G3 pilot 'If it fails': re-run rule (R49). G3-concentration 'If it fails': what a failed positive control means, and whether G3-concentration runs after a G2 fail, are unset (before G3-concentration runs, week 4; R48). G3-heads: cites R47 and `G3_heads_secondary.test`.",
+     "source": "R40, R41, R42, R43, R44, R45, R47, R48, R49",
+     "verification": "Column counts per row are unchanged (scripted; a planted malformed row is caught). Every cited key resolves in gates.yaml v2.3. Each event is compared with the v2.3 comment for the same key."
+    },
+    {
+     "section": "§8.1 Paragraph after the gates table (G3 decision)",
+     "change": "Adds 'no interim looks and no data added' (R39). The single 'before pool P opens' event for all values is replaced by a pointer to §8.3 Axis 2 item 10. It states that R40 and R41 give every value except strata and the source of n an earlier event, and that R40 supersedes R21's event. 'reported at the decision meeting' is removed.",
+     "source": "R39, R40, R41",
+     "verification": "A flattened grep for 'reported at the decision meeting' returns 0 (was 2). The pointer avoids a second copy of the event map."
+    },
+    {
+     "section": "§8.1 G6/G7/G8 paragraph",
+     "change": "The G8 cite is reworded as history: '(`configs/gates.yaml`; the key was renamed from a bare `null` in v2.2, spec §10.1 R37)'. Added 'If run, G6, G7 and G8 decide on pool G only, never P (spec §10.2 R47; principle 9)'.",
+     "source": "Version-cite instruction (history note kept as history); R47 corollary (the pool rule covers gates after Phase 0)",
+     "verification": "gates.yaml v2.3 global_rules.pool: 'every gate decision, in any phase, uses pool G only'."
+    },
+    {
+     "section": "§8.3 Axis 1 item 2 (residual table)",
+     "change": "Added: the residual's endpoint and unit, and the definition and measurement procedure of the noise floor it is compared with, are trigger rules, unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3; §2; R44; `G4_residual.venue_trigger.residual_endpoint_and_floor`).",
+     "source": "R44",
+     "verification": "Event matches the residual_endpoint_and_floor comment. The text does not choose which floor; that stays unset."
+    },
+    {
+     "section": "§8.3 Axis 1 item 3 (Step 0)",
+     "change": "A broken search's repair falls under the re-run rule (principle 9; R49). Added: the pool on which Step 0's reported split is measured is unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P; default event, R48).",
+     "source": "R49; R48 (mirrors MASTER §6 item 17)",
+     "verification": "Checked against global_rules.rerun_rule and default_event, and against the MASTER list (grep in this session)."
+    },
+    {
+     "section": "§8.3 Axis 1 item 7 (pre-declared move)",
+     "change": "The second branch '16k / LongBench' → '16k fresh-seed RULER / LooGLE on pool G; LongBench is pool-P reporting only' (R46; `pre_declared_move`). Added '(endpoint and floor as defined by the trigger rule of item 2)'. Added the R43 cite. The lead proposal reads 'then the 16k branch'. Added: whether a residual that appears only after the move counts for venue-trigger item (i) is a trigger rule, unset (before the G4-residual pilot runs, week 3; R42; `post_move_residual_counts`).",
+     "source": "R46, R44, R43, R42",
+     "verification": "The branch wording mirrors gates.yaml v2.3 pre_declared_move. A flattened grep for '16k / LongBench' leaves only the §2 stated prior and the ICLR 2028 venue scope (4 hits)."
+    },
+    {
+     "section": "§8.3 Axis 2 item 1 (space and rows)",
+     "change": "Bands are placed by a band-placement rule that is unset (set by the owner in a flagged commit before the G3 pilot runs, week 4; R41; `G3_mediation.phase1_decisive.bands`).",
+     "source": "R41",
+     "verification": "Matches the gates.yaml v2.3 bands comment."
+    },
+    {
+     "section": "§8.3 Axis 2 item 4 (primary endpoint)",
+     "change": "r* is chosen on pool G from the band-ceiling curves by an r*-selection rule that is unset (before the G3 pilot runs, week 4; council default 32 is a proposal, not a value; R41). δ and the recovery floor are unset (before the G3 pilot runs, week 4; explicit pilot values allowed; R41), so the organism check can fail in week 4. Any later change to the four is re-checked on the organisms before pool P opens. This replaces 'fixed ... before pool P opens'.",
+     "source": "R41",
+     "verification": "Matches the r_star, delta and recovery_floor comments and phase0_pilot.decision_values_signed_before."
+    },
+    {
+     "section": "§8.3 Axis 2 item 7 (decision, inconclusive)",
+     "change": "Citation only: added 'spec §10.2 R39' and the key `G3_mediation.phase1_decisive.decision.inconclusive`. The rule text (no claim; P analysed once; no data added) was already present.",
+     "source": "R39 (citation only)",
+     "verification": "The key resolves. The v2.3 decision.inconclusive text matches the existing sentence."
+    },
+    {
+     "section": "§8.3 Axis 2 item 8 (strata and n)",
+     "change": "The power rule and the per-item ΔNLL margin are trigger rules, unset (before the G4-residual pilot runs, week 3; R40, superseding R21's 'before the G3 pilot'). n_max (= reachable n) is computed under them from the pilots, signed in a flagged commit before the decision meeting (week 5), and pool P's n_max is that signed value. The source-of-n list now ends '16k fresh-seed RULER / LooGLE on pool G, with LongBench as pool-P reporting only' (R46). The source of n is unset (before pool P opens).",
+     "source": "R40, R46",
+     "verification": "Matches the power_rule, item_margin_over_fp16_floor, n_max and n_source comments (v2.3)."
+    },
+    {
+     "section": "§8.3 Axis 2 item 10 (unset values)",
+     "change": "Rewritten as the single event map: power rule and item margin, week 3 (R40); δ, recovery floor, r*-selection rule and band-placement rule, week 4, with any later change re-checked on the organisms (R41); n_max (= reachable n), before the decision meeting, week 5 (R40); strata and source of n, before pool P opens. The harness-refusal sentence is moved into the item's lead-in so it does not render as part of the last sub-bullet.",
+     "source": "R40, R41",
+     "verification": "Each line matches its gates.yaml v2.3 comment and G3_mediation.unset_values_signed_before. Spec-level oddities seen here (not edited) are listed under not_applicable."
+    },
+    {
+     "section": "§8.3 G2 coverage screen bullet",
+     "change": "'Branches, fixed in a flagged commit before any G2 result' → 'Branches, drafted in `configs/gates.yaml` (`G2_coverage.branches`) and signed with the coverage floor in the flagged commit before any G2 result (spec §10.2 R50)'. Void screen: the instrument is fixed 'under the re-run rule (R49)'.",
+     "source": "R50 (G2-branches nit), R49",
+     "verification": "gates.yaml v2.3 G2_coverage.branches exists (drafted) and coverage_floor is unset 'before any G2 result'."
+    },
+    {
+     "section": "§8.3 Descriptive analyses item 4",
+     "change": "Added: the pool of these missing measurements is unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P; default event, R48).",
+     "source": "R48 (mirrors MASTER §6 item 17)",
+     "verification": "Wording matches global_rules.default_event."
+    },
+    {
+     "section": "§8.6 Intro and rows",
+     "change": "Intro: a repair after a failed control (Step 0, void G2, void G3 pilot, G1b) follows the re-run rule (R49). Row 1: the move's 16k branch is on pool G, with LongBench pool-P reporting only (R46); the stale R18 restatement is replaced by a pointer to §10's rule, which needs ≥ 1 family with reachable n and the 95% CI upper bound; if no family has reachable n, the verdict is 'inconclusive', never 'rivals suffice' (R43). Axis-2 instrument row: judged with δ, the floor, the r* rule and the band rule fixed before the G3 pilot (week 4; R41); re-run under R49. 'Neurons mediate' row: 'no data added' and the R39 cite.",
+     "source": "R49, R46, R43, R41, R39",
+     "verification": "Column counts are unchanged (scripted). R43 wording was checked so that 'inconclusive' is tied only to 'no family has reachable n', as in the spec."
+    },
+    {
+     "section": "§9.3 Phase 0 share",
+     "change": "'Phase 0 uses ≤ 19% ... (≈ 1,260 V100-h at 50%; ...)' → 'Phase 0 uses ≈ 7–19% ... (≈ 90–240 of 1,260 V100-h at 50%; the capacity is S3's, ...; lead arithmetic on S3's capacity, spec §10.2 R50)'.",
+     "source": "R50 (Phase 0 share nit)",
+     "verification": "The fixer recomputed 90/1,260 = 7.1% and 240/1,260 = 19.05% in Python; the decimals are not written into the file. 1,260 = 3 × 5 × 168 × 0.5 is from S3_verification_final.md (lines 444 and 781). A flattened grep for '≤ 19' returns 0."
+    },
+    {
+     "section": "§10 Success and failure criteria",
+     "change": "'(version 2.2)' → '(version 2.3)'. The move's 16k branch is on pool G (R46). 'Rivals suffice' is stated in full (the single full statement): it needs ≥ 1 family with reachable n, and in every such family the 95% CI upper bound of the best-rival residual must be ≤ the floor + the trigger margin, at 4k and after the move. Families without reachable n are reported as inconclusive; if no family has reachable n the verdict is 'inconclusive', never 'rivals suffice' (R43). The trigger-rule list adds the residual's endpoint, unit and floor definition (R44) and the power rule and item margin (R40). Reachable n is unset until signed before the decision meeting, week 5 (R40). The reportable branch reads '\"rivals suffice\" or \"inconclusive\"'. Added 'with no data added' and the R39 cite.",
+     "source": "Version instruction; R46, R43, R40, R44, R39",
+     "verification": "Substance taken verbatim from gates.yaml v2.3 G4_residual.rivals_suffice_rule and the venue_trigger comments."
+    },
+    {
+     "section": "§11 Risks",
+     "change": "'Unverified feasibility inputs' row: added a pointer saying the floor the best-rival residual is compared with is not chosen here; its definition and measurement procedure are a trigger rule, unset (before the G4-residual pilot runs, week 3; R44). The S3 single-entry-KL item is left as is. 'Rival accounts suffice' row: the 16k branch is on pool G with LongBench pool-P reporting only (R46); the verdict is 'inconclusive' if no task family has reachable n (R43).",
+     "source": "R44, R46, R43",
+     "verification": "Checked against the residual_endpoint_and_floor and pre_declared_move comments and rivals_suffice_rule (v2.3)."
+    }
+   ],
+   "not_applicable": [
+    "R50, MASTER sub-item (the Phase 0 flagged-commit paragraph points to §6 items 17 and 19): MASTER-only. This file has no such paragraph.",
+    "R50, ARCHITECTURE B0 sub-item (smoke-test top-5 agreement rate unset before the smoke test): ARCHITECTURE-only. This file already states it in §0 smoke assertion 5, which was left unchanged.",
+    "R50, RECOMMENDED_DIRECTION sub-item (fork-B Q storage ≈ 64 MB at fp32): not in this file. §9.5's '< 100 MB per model' row for function statistics / static matrices was left unchanged.",
+    "R50, gates.yaml reference-cell comments sub-item: config-only. This file already labels the cells 'lead-recomputed (2026-11-21, Space commit e81fc403a5)'.",
+    "Protected tables: 'the Phase 0 table' was read as the week × card schedule in §2, which spec §5 says must agree across four files. It and the §5 8-baseline table are byte-identical to the pre-pass snapshot (scripted check; a planted change in any row is detected). The §2 phases table is also unchanged. The §8.1 gates table was edited because R40, R41, R45, R47, R48 and R49 land in it.",
+    "Left unchanged on purpose: '16k / LongBench' in the §2 stated prior (spec §1's wording of the council prior) and in the ICLR 2028 fallback-venue scope (§2, §3, §8.1 G4-residual 'If it fails'). This matches gates.yaml on_fail.venue_trigger. Only the move and source-of-n wording was changed (R46).",
+    "Spec-level observations, not edited, for the lead: (a) the source of n is signed 'before pool P opens' while n_max is signed earlier, before the decision meeting; gates.yaml v2.3 n_source has no earlier event. (b) The floor is measured in week 2, but its definition and measurement procedure are fixed only 'before week 3' (R44 as written). (c) r_star and bands have rule events (week 4), but the values those rules yield have no separate signing event beyond unset_values_signed_before (pool P opens).",
+    "Not touched: research/NOTES.md, configs/, other documents, git. An untracked research/review/FINAL_SUMMARY.md appeared during this session; this fixer did not create or touch it."
+   ],
+   "new_numbers": [
+    {
+     "number": "≈ 7–19%",
+     "where": "§9.3, Phase 0 share of the 3-card capacity in weeks 1–5 (replaces '≤ 19%')",
+     "source": "spec §10.2 R50 (lead arithmetic on S3's capacity). Inputs: 90–240 V100-h and 1,260 V100-h from review/raw/S3_verification_final.md §5.2 (lines 444, 781). Re-checked by the fixer: 7.1% and 19.05%, not written into the file."
+    },
+    {
+     "number": "≈ 90–240 of 1,260 V100-h",
+     "where": "§9.3 sentence on the Phase 0 share",
+     "source": "review/raw/S3_verification_final.md line 444 ('≈ 90–240 V100-h'; 'Capacity is 3 × 5 × 168 × 0.5 = 1,260'). Both figures were already in the file (§9.3 table and the old sentence)."
+    },
+    {
+     "number": "4k, 8k and 16k (pool-G fresh-seed RULER lengths)",
+     "where": "§4.1 paragraph; §4.2 pool table row G; §4.3 oracle-set row ('pool G's 16k items')",
+     "source": "spec §10.2 R46; configs/data_pools.yaml v1.3 G_gates_and_design.contents"
+    },
+    {
+     "number": "95% CI upper bound (rivals-suffice criterion: ≤ floor + trigger margin)",
+     "where": "§10 C1 paragraph; §8.6 row 1 (pointer)",
+     "source": "spec §10.2 R43; configs/gates.yaml v2.3 G4_residual.rivals_suffice_rule"
+    },
+    {
+     "number": "week 3 (event: before the G4-residual pilot runs)",
+     "where": "Newly attached to the power rule, the per-item ΔNLL margin, the post-move residual rule, and the residual endpoint and floor: §2, §7, §8.1 (G4-residual and G3 pilot rows), §8.3 Axis 1 items 2 and 7, Axis 2 items 8 and 10, §10, §11",
+     "source": "spec §10.2 R40, R42, R44; gates.yaml v2.3 comments on power_rule, item_margin_over_fp16_floor, post_move_residual_counts, residual_endpoint_and_floor"
+    },
+    {
+     "number": "week 4 (event: before the G3 pilot runs / before G3-concentration runs)",
+     "where": "δ, recovery floor, r*-selection rule and band-placement rule (§2 schedule paragraph, §7, §8.1 G3 pilot row, §8.3 Axis 2 items 1, 4 and 10, §8.6). Also the G3-concentration open choices (§8.1 G3-concentration row).",
+     "source": "spec §10.2 R41, R48; gates.yaml v2.3 phase0_pilot.decision_values_signed_before and the r_star, delta, recovery_floor and bands comments"
+    },
+    {
+     "number": "week 5 (event: n_max / reachable n signed before the decision meeting)",
+     "where": "§2 venue paragraph; §8.1 G3 pilot row; §8.3 Axis 2 items 8 and 10; §10",
+     "source": "spec §10.2 R40; gates.yaml v2.3 n_max and venue_trigger.reachable_n comments"
+    },
+    {
+     "number": "week 2 (the noise floor is measured)",
+     "where": "§2 venue paragraph (R44 trigger rule)",
+     "source": "spec §10.2 R44; gates.yaml v2.3 residual_endpoint_and_floor comment"
+    },
+    {
+     "number": "version 2.3 / version 1.3",
+     "where": "Header; §4.2 pool-P sentence; §8.1 intro; §8.3 Axis 2 item 10; §10",
+     "source": "configs/gates.yaml version \"2.3\"; configs/data_pools.yaml version \"1.3\""
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\ARCHITECTURE.md",
+   "edits": [
+    {
+     "section": "B2 - Step 0 paragraph",
+     "change": "Config citation 'gates.yaml v2.1 `G4_residual.on_fail`' -> 'gates.yaml version 2.3 `G4_residual.on_fail.step0_positive_control`, added in v2.1'. The paragraph was rewrapped with no content change; the R49 re-run sentence and the Stage-5 seeding restriction on these lines were already there before this pass.",
+     "source": "Task instruction (config-version citations); gates.yaml v2.3 G4_residual.on_fail.step0_positive_control",
+     "verification": "Checked (script): the key resolves in gates.yaml v2.3; the key-path script resolved 62 paths and caught a planted typo."
+    },
+    {
+     "section": "B5 - G3b relay split (on-fail sentence)",
+     "change": "'gates.yaml v2.1 `G3b_relay.on_fail`' -> 'gates.yaml version 2.3 `G3b_relay.on_fail`, added in v2.1'",
+     "source": "Task instruction (config-version citations)",
+     "verification": "Checked (script): the key resolves in gates.yaml v2.3."
+    },
+    {
+     "section": "B5 - Head arm Rec_h / G3-heads",
+     "change": "'(gates.yaml v2.1)' -> '(gates.yaml version 2.3 `G3_heads_secondary.on_fail`, added in v2.1)'. Two over-long lines were rewrapped with no content change; the R43 and R47 text on them was already there before this pass.",
+     "source": "Task instruction (config-version citations)",
+     "verification": "Checked (script): the key resolves in gates.yaml v2.3."
+    },
+    {
+     "section": "B4 - G2-precision bullet; B6 - 'If fork B runs' bullet",
+     "change": "'gates.yaml v2.1' -> 'added in gates.yaml v2.1', so these history notes cannot be mistaken for stale version citations.",
+     "source": "Task instruction (history notes may stay; made explicit)",
+     "verification": "Checked (grep): 'v2.[0-9]' now matches only the five 'added in ... v2.1' history notes."
+    },
+    {
+     "section": "B5 - Axis-2 'Space and rows'",
+     "change": "Bands are now 'placed within layers <= 25 on pool G by a band-placement rule fixed before the G3 pilot runs (week 4; Unset values below; spec §10.2 R41)'.",
+     "source": "R41",
+     "verification": "Read against spec §10.2 R41 and the gates.yaml v2.3 comments on G3_mediation.phase1_decisive.bands and phase0_pilot.decision_values_signed_before."
+    },
+    {
+     "section": "B5 - Axis-2 'Primary endpoint'",
+     "change": "'recovery at one rank r*, fixed on pool G from the band-ceiling curves' -> 'picked from the pool-G band-ceiling curves by an r*-selection rule fixed before the G3 pilot runs (week 4; ...; spec §10.2 R41)'",
+     "source": "R41",
+     "verification": "Read against the gates.yaml v2.3 r_star comment ('selection rule fixed before the G3 pilot runs (week 4); applied to pool-G band-ceiling curves')."
+    },
+    {
+     "section": "B5 - Axis-2 'Decision' (inconclusive)",
+     "change": "Added 'and no data are added on pool P'. Citations now include spec §10.2 R39 and gates.yaml `G3_mediation.phase1_decisive.decision.inconclusive`.",
+     "source": "R39 (with R22)",
+     "verification": "Read against gates.yaml v2.3 decision.inconclusive ('... no data added (S5 R39)'); the key resolves (script)."
+    },
+    {
+     "section": "B5 - Axis-2 'Organisms'",
+     "change": "New sentence: the organisms are classified with δ, the recovery floor, the r*-selection rule and the band-placement rule signed before the G3 pilot runs, so the void rule can fail in week 4. A repaired pilot is re-run under the re-run rule (B7).",
+     "source": "R41, R49",
+     "verification": "Read against spec rows R41 and R49 and gates.yaml decision_values_signed_before and global_rules.rerun_rule."
+    },
+    {
+     "section": "B5 - Axis-2 'Unset values'",
+     "change": "Replaced the §10.1 R21 wording. Before: δ, floor, r*, bands and n_max 'before pool P opens'; power rule 'before the G3 pilot runs, week 4'; n_max 'signed before pool P opens'. Now four sub-items: (1) δ, floor, r*-selection rule (r* council default 32) and band-placement rule before the G3 pilot runs (week 4); pilot values allowed; later changes re-checked on the organisms before pool P opens. (2) Power rule and item margin are trigger rules, set before the G4-residual pilot runs (week 3); this supersedes R21. (3) n_max = reachable n, computed under the trigger rules from the pilots and signed before the decision meeting (week 5); pool P's n_max is that value. (4) Strata and source of n (4k QA fresh seeds, 0.9375 removal, or 16k fresh-seed RULER / LooGLE on pool G; LongBench is pool-P reporting only) before pool P opens.",
+     "source": "R40, R41, R46 (plus gates.yaml G3_mediation.unset_values_signed_before for strata and n_source)",
+     "verification": "Each event read against the gates.yaml v2.3 comments on power_rule, decision_values_signed_before, n_max, item_margin_over_fp16_floor and n_source. The bullet no longer contradicts the B5 Endpoint bullet, whose R40 margin was there before this pass."
+    },
+    {
+     "section": "B5 - G3-concentration (secondary), nulls / positive-control bullet",
+     "change": "Added: 'What a failure of this positive control means, and whether G3-concentration runs after a G2 fail: unset (set by the owner in a flagged commit before G3-concentration runs, Phase 0 week 4) (spec §10.2 R48)'.",
+     "source": "R48",
+     "verification": "Read against spec R48. gates.yaml v2.3 has no key for these choices, so none is cited."
+    },
+    {
+     "section": "B7 - first bullet (thresholds, global rules)",
+     "change": "Pool rule: 'Phase 0 gate decisions use pool G only ...' -> 'every gate decision, in any phase, uses pool G only, never P'. Exceptions: the G0 carve-out, plus `G3_mediation.phase1_decisive` and the residual table (`G4_residual.best_rival`) on P after the freeze commit. G3-heads uses held-out contexts of pool G. Also added the R48 default event for open choices.",
+     "source": "R47, R48",
+     "verification": "Read against gates.yaml v2.3 global_rules.pool and global_rules.default_event; keys resolve (script). Grep: 'Phase 0 gate decisions' no longer appears."
+    },
+    {
+     "section": "B7 - new bullet 'Re-run rule'",
+     "change": "Added: a repair after a failed control (Step 0 positive control, void G2 screen, void G3 pilot, G1b) is a new flagged commit that records the failed run. The deciding reading is then taken on pool-G items not used in the failed run, the reserved slice `B_reserve` of half B. B1 already said 'the re-run rule is in B7', but B7 had no such rule.",
+     "source": "R49",
+     "verification": "Read against gates.yaml v2.3 global_rules.rerun_rule and data_pools.yaml v1.3 G_gates_and_design.halves.B_reserve; both resolve (script)."
+    },
+    {
+     "section": "B7 - 'G3 decision (two-sided test)' bullet",
+     "change": "Citation now includes spec §10.2 R39 and gates.yaml `G3_mediation.phase1_decisive.decision.inconclusive`. The 'no data are added' content was already there.",
+     "source": "R39",
+     "verification": "The key resolves (script); the wording matches the v2.3 key text."
+    },
+    {
+     "section": "B7 - 'Void rule' bullet",
+     "change": "'fix and re-run the pilot' now reads 'under the re-run rule above' (R49). Added: the organisms are classified with δ, floor, r*-selection rule and band-placement rule fixed before the G3 pilot runs (week 4; pilot values allowed), so the rule can fail in week 4; later changes are re-checked on the organisms before pool P opens (R41).",
+     "source": "R41, R49",
+     "verification": "Read against spec rows R41 and R49 and gates.yaml phase0_pilot.decision_values_signed_before."
+    },
+    {
+     "section": "B7 - venue-trigger bullet",
+     "change": "Added three items to the trigger-rule list: the power rule and per-item ΔNLL margin (R40); the residual's endpoint and unit, and the floor's definition and measurement procedure, with the floor measured in week 2 (R44, `residual_endpoint_and_floor`); and whether a post-move residual counts for item (i) (R42, `post_move_residual_counts`). '\"Reachable n\" is n_max (B5; spec §10.1 R21)' -> computed under these rules from the pilots, signed in a flagged commit before the decision meeting (week 5); pool P's n_max is that signed value. B2's existing '(B7)' pointers to these trigger rules now point to text that exists.",
+     "source": "R40, R42, R44",
+     "verification": "gates.yaml v2.3 venue_trigger keys resolve (script); events read against the venue_trigger, reachable_n and n_max comments."
+    },
+    {
+     "section": "§5 - step 5 (Reading)",
+     "change": "n and n_max are computed under the power rule and item margin fixed before the G4-residual pilot runs (week 3). r* is picked from the pool-G band-ceiling curves by the r*-selection rule fixed before the G3 pilot runs (week 4). Rewrapped.",
+     "source": "R40, R41",
+     "verification": "Wording now uses the same events as B5, B7 and §9 (re-read after editing)."
+    },
+    {
+     "section": "§6 - Artifacts table, 'Pool manifests' row",
+     "change": "Hashes now also cover half B's reserved slice `B_reserve` (data_pools.yaml version 1.3 `G_gates_and_design.halves_hash`; spec §10.2 R49).",
+     "source": "R49",
+     "verification": "data_pools.yaml v1.3 line 36: halves_hash: {A, B, B_reserve}. The key resolves (script)."
+    },
+    {
+     "section": "§7 - build-order mermaid diagram (not the Phase 0 table)",
+     "change": "PF node 'G (halves A, B)' -> 'G (halves A, B; slice B_reserve)'. The XG (G2 void) and XV (Axis 2 void) labels now add '(re-run rule: new flagged commit, deciding reading on B_reserve)'. No node was added.",
+     "source": "R49",
+     "verification": "Labels follow the B4 diagram's existing void-node wording. The mermaid was not rendered; the syntax was checked by eye only (quoted labels, same pattern as B4)."
+    },
+    {
+     "section": "§9 - Unset quantities",
+     "change": "(1) Header now cites §10.2 and states the R48 default event. (2) New entry: the smoke-test top-5 agreement rate and the G1b anchor tolerance, set before the smoke test (R45, R50). (3) G2 entry: 'and the branches: unset' -> the branches are drafted in gates.yaml and signed in the same commit as the floor (R50). (4) The Axis-2 entry is split: δ, floor, r*-selection rule and band-placement rule before the G3 pilot runs, week 4 (R41); strata and source of n before pool P opens. (5) New G3-concentration entry (R48). (6) The venue-trigger entry adds the power rule and item margin (R40, superseding R21), the residual endpoint/unit and floor (R44), and the post-move residual (R42). Its move-order lead proposal 'then 16k / LongBench' -> 'then the 16k branch on pool G's 16k items ...; LongBench is pool-P reporting only' (R46). (7) The R21 power-rule entry is replaced by an n_max entry, signed before the decision meeting, week 5 (R40).",
+     "source": "R40, R41, R42, R44, R45, R46, R48, R50",
+     "verification": "Each event read against its gates.yaml v2.3 comment or §10.2 row. Stale-phrase grep: 'R21' appears only in 'supersedes R21's \"before the G3 pilot\"'; '16k / LongBench' and 'Phase 0 gate decisions' are gone. Every remaining 'before pool P opens' is accounted for: Axis-1 margin, strata/source of n, the R41 re-check, the R48 default, and the B5 Stage-5 review choices."
+    }
+   ],
+   "not_applicable": [
+    "R43: applies, but no edit was needed. It was already in place at B2 'Pre-declared move and \"rivals suffice\"' (at least one family with reachable n; 95% CI upper bound <= floor + trigger margin at 4k and after the move; otherwise inconclusive) and at B5 Rec_h. I read both against the spec row and gates.yaml rivals_suffice_rule.",
+    "R42, R44: the B2 parts were already in place (B2 pre-declared-move bullet, keys post_move_residual_counts and residual_endpoint_and_floor). This pass added them only to B7 and §9.",
+    "R45: already in place at the B0 smoke assertions and the B1 'Anchor' bullet (tolerance unset, before the smoke test). This pass added it only to §9.",
+    "R46: already in place at the B1 Pools bullet and B1 diagram (pool G: fresh-seed RULER 4k/8k/16k and LooGLE; LongBench in P), the B2 pre-declared move and the B3 V100 bullet. This pass added it to B5 Unset values (source of n) and to §9 (move-order proposal).",
+    "R47: the G3-heads part was already in place at B5 Rec_h. This pass changed the B7 pool rule. §6's 'in Phase 0 only G0 reads pool P' stays as it is and is consistent with R47.",
+    "R49: already in place at the B1 Pools bullet, B2 Step 0, B3 G1b on-fail and the B4 G2 void (text and diagram). This pass added it to B5 Organisms, B7 (new bullet and void rule), §6 and §7.",
+    "R50: two parts apply to this file. The B0 top-5 rate was already in place at the B0 smoke assertions. The G2 branches signed with the floor were already in place at B4; §9 was fixed in this pass. Not applicable to this file: MASTER's Phase 0 flagged-commit paragraph; RECOMMENDED_DIRECTION's fork-B Q storage (this file gives no storage figure); the Phase 0 share '≈ 7–19%' (grep finds no '19%' here); the gates.yaml reference-cell comments (config file). This file's anchor-cell labels already read 'lead-recomputed (2026-11-21, Space commit e81fc403a5 ...)'.",
+    "R48: the other open choices the final checker listed (Step 0's reported-split pool, the oracle scale-up pool split, pools for MASTER steps 1.11, 3.1 and 3.6, H1's item set) do not appear in this file as choices without an event. The item-set choice here already has 'before pool P opens'.",
+    "Phase 0 table and 8-baseline table: unchanged. After editing, both diff identical to spec §5 and §4.",
+    "Checks run: the key-path script resolved 62 backticked gates.yaml / data_pools.yaml paths. Only `gates.json`, which is a file name, did not resolve. The script caught a planted typo (`global_rules.rerun_rulez`). It skips short tokens such as `move_order` and `rivals_suffice_rule`; I checked those by eye against gates.yaml lines 263-264. The mermaid diagrams were not rendered.",
+    "NOTE FOR LEAD (my reading, not in the spec), R44 ordering: the fp16 floor is measured in week 2 (B3; R44's own parenthesis), but its definition and measurement procedure only have to be fixed before the G4-residual pilot (week 3). A commit made after the week-2 measurement would meet that deadline with the floor already in view. I kept the spec's event.",
+    "NOTE FOR LEAD (my reading, not in the spec): the source of n and the strata are signed before pool P opens (gates.yaml unset_values_signed_before), which is after reachable n (= n_max) is signed before the decision meeting (R40), even though reachable n depends on the source of n. The same applies to B5's Stage-5 review choice (ii): using every residual item above the margin versus only Step-0-recovered items changes the item count behind reachable n, yet it is set only before pool P opens. Not changed.",
+    "NOTE FOR LEAD (config, not edited): the gates.yaml v2.3 `G4_residual.move_order` comment still reads 'lead proposal: 0.9375 first, then 16k / LongBench (S5 R20)'. `pre_declared_move` and R46 put the 16k branch on pool G, with LongBench as pool-P reporting only. This file follows R46.",
+    "NOTE FOR LEAD: B5's 'A residual-stream-direction arm is optional if the smoke test shows it is cheap' is an open choice with no event of its own. The R48 default, now stated in B7 and §9, covers it, so I did not edit it separately. RECOMMENDED_DIRECTION leaves the same sentence as it is."
+   ],
+   "new_numbers": [
+    {
+     "number": "week 4",
+     "where": "B5 Space and rows / Primary endpoint / Organisms / Unset values; B7 Void rule; §5 step 5; §9 Axis-2 and G3-concentration entries",
+     "source": "spec §10.2 R41 and R48; gates.yaml v2.3 comments on decision_values_signed_before, r_star, delta, recovery_floor and bands"
+    },
+    {
+     "number": "week 3",
+     "where": "B5 Unset values; B7 venue-trigger bullet; §5 step 5; §9 venue-trigger entry",
+     "source": "spec §10.2 R40, R42, R44; gates.yaml v2.3 comments on power_rule, item_margin_over_fp16_floor and venue_trigger (already in file at B2 and the B5 Endpoint)"
+    },
+    {
+     "number": "week 5",
+     "where": "B5 Unset values (n_max); B7 venue-trigger bullet; §9 n_max entry",
+     "source": "spec §10.2 R40; gates.yaml v2.3 comments on n_max and reachable_n"
+    },
+    {
+     "number": "week 2",
+     "where": "B7 venue-trigger bullet; §9 venue-trigger entry (floor measured in week 2)",
+     "source": "spec §10.2 R44; gates.yaml residual_endpoint_and_floor comment (already in file at B2 and B3)"
+    },
+    {
+     "number": "32 (r* council default)",
+     "where": "B5 Unset values; §9 Axis-2 entry",
+     "source": "gates.yaml v2.3 r_star comment; spec §2.4 (already in file at B5 before this pass)"
+    },
+    {
+     "number": "3 × the floor (council proposal for the item margin)",
+     "where": "§9 venue-trigger entry",
+     "source": "gates.yaml v2.3 item_margin_over_fp16_floor comment; spec §2.4 (already in file at the B5 Endpoint)"
+    },
+    {
+     "number": "0.9375 / 4k / 16k",
+     "where": "B5 Unset values (source-of-n options); §9 move-order proposal",
+     "source": "gates.yaml v2.3 n_source and pre_declared_move; spec §2.4, R20, R46 (already in file at B2)"
+    },
+    {
+     "number": "version 2.3 / version 1.3",
+     "where": "B2 Step 0, B5 G3b, B5 G3-heads, B7 re-run rule, §6 pool manifests",
+     "source": "configs/gates.yaml version: \"2.3\"; configs/data_pools.yaml version: \"1.3\""
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\RESEARCH_HYPOTHESES.md",
+   "edits": [
+    {
+     "section": "Preamble, global-rules paragraph (l. 50-52)",
+     "change": "The G3_mediation note now also says its Phase 1 decisive test adds no data on pool P. Cite changed to 'S5 §10 R3, §10.2 R39'.",
+     "source": "R39",
+     "verification": "Wording taken from the spec, matched against gates.yaml v2.3 G3_mediation.phase1_decisive.decision.inconclusive (key exists; value read). All checks: /tmp/rh_checks/check_rh.py (C:\\Users\\Kundan kumar\\AppData\\Local\\Temp\\rh_checks) PASSES on the file: 33 'unset (set' phrases well formed, 64 gates.yaml keys and 9 data_pools.yaml keys exist, versions 2.3 / 1.3, no table line touched. It FAILS on all 4 counts of a planted copy (nested parenthesis, fake key, version 1.2, edited table row). Diff against snapshot /tmp/rh_snapshot_r39_r50."
+    },
+    {
+     "section": "H1 Method, Organisms bullet (l. 383-385)",
+     "change": "Added: the pilot classifies the organisms with δ, the recovery floor, the r*-selection rule and the band-placement rule fixed before it runs, so the void rule can fail in week 4.",
+     "source": "R41",
+     "verification": "Wording taken from the spec. gates.yaml G3_mediation.phase0_pilot.decision_values_signed_before read (rules, not values; pilot values allowed)."
+    },
+    {
+     "section": "H1 Method, Organisms / Void rule (l. 387-390)",
+     "change": "Added the re-run rule for a fixed pilot: a new flagged commit that records the failed run; the deciding reading is taken on pool-G items not used in it (the reserved slice of half B).",
+     "source": "R49",
+     "verification": "Wording taken from the spec. gates.yaml global_rules.rerun_rule checked by script. data_pools.yaml v1.3 G_gates_and_design.halves.B_reserve read."
+    },
+    {
+     "section": "H1 Method, Strata and n (l. 393-396)",
+     "change": "The source of n was '4k QA with fresh seeds, 0.9375 removal, or 16k / LongBench'. It is now '... or 16k fresh-seed RULER / LooGLE on pool G (LongBench: pool-P reporting only)', unset (set by the owner in a flagged commit before pool P opens).",
+     "source": "R46",
+     "verification": "Matches the gates.yaml v2.3 G3_mediation.phase1_decisive.n_source comment (key checked by script). Event before pool P opens = unset_values_signed_before default."
+    },
+    {
+     "section": "H1 Method, Strata and n (l. 397-406)",
+     "change": "The power rule was 'before the G3 pilot runs, week 4 (R21)'. It is now a trigger rule, like the per-item ΔNLL margin: unset (set by the owner in a flagged commit before the G4-residual pilot runs, Phase 0 week 3). n_max was 'declared/signed before pool P opens'. It now = reachable n, computed under the trigger rules from the pilots: unset (set by the owner in a flagged commit before the decision meeting, Phase 0 week 5). Pool P's n_max is that signed value.",
+     "source": "R40 (supersedes R21)",
+     "verification": "Matches the gates.yaml phase0_pilot.power_rule and phase1_decisive.n_max comments (keys checked by script). Grep check: R21 now appears only in 'supersedes R21' (l. 286, 401)."
+    },
+    {
+     "section": "H1 Method, Strata and n (l. 407-408)",
+     "change": "'With no interim looks' became 'with no interim looks and no data added'. Cite: S5 §10.1 R22, §10.2 R39.",
+     "source": "R39",
+     "verification": "Wording taken from the spec. gates.yaml global_rules.pool_P_single_look checked by script."
+    },
+    {
+     "section": "H1 Method, Head-level detail, G3-heads (l. 420-421)",
+     "change": "Added: 'on held-out contexts of pool G, never P' (S5 §10.1 R38, §10.2 R47).",
+     "source": "R47",
+     "verification": "Matches the gates.yaml v2.3 G3_heads_secondary.test wording (read)."
+    },
+    {
+     "section": "H1 Method, Communities: coverage screen G2 (l. 446-449)",
+     "change": "A void screen is now fixed under the re-run rule: a new flagged commit recording the failed run, deciding reading on unused pool-G items (B_reserve).",
+     "source": "R49",
+     "verification": "Wording taken from the spec. gates.yaml global_rules.rerun_rule exists."
+    },
+    {
+     "section": "H1 Method, Communities: coverage screen G2 (l. 449-450)",
+     "change": "'Branches, fixed in a flagged commit before any G2 result' became 'Branches, drafted in gates.yaml (G2_coverage.branches) and signed with the floor in a flagged commit before any G2 result (S5 §10.2 R50)'.",
+     "source": "R50",
+     "verification": "Wording taken from the spec. G2_coverage.branches (pass/fail) confirmed by reading the config: the script skips keys in parentheses, so it was checked by a separate yaml load."
+    },
+    {
+     "section": "H1 Mathematical formulation, Decision: inconclusive (l. 491-495)",
+     "change": "'So no data are added after it is read' became '; no data are added (S5 §10.2 R39; gates.yaml G3_mediation.phase1_decisive.decision.inconclusive)'. The 'add data up to n_max applies only to pool G' sentence is kept.",
+     "source": "R39",
+     "verification": "Key checked by script. Value text read: 'no claim in either direction ... no data added (S5 R39)'."
+    },
+    {
+     "section": "H1 Secondary concentration checks (l. 507-512)",
+     "change": "Was: 'not specified in S5 or gates.yaml (owner decision ...)'. Now: what a failed positive control means and whether the checks run after a G2 fail are unset (set by the owner in a flagged commit before G3-concentration runs, Phase 0 week 4) (S5 §10.2 R48).",
+     "source": "R48 (specific event)",
+     "verification": "Wording taken from the spec. Cites S5 only: gates.yaml v2.3 has no key for either choice (G3_concentration_secondary read). Grep check: 'not specified in S5' now remains only at l. 342 (decisive-test item set, already given the default event)."
+    },
+    {
+     "section": "H1 Compute (l. 536-539)",
+     "change": "The fp16 gradient-underflow test now reads '< 1% vs fp32, with top-5 agreement at a rate that is unset (set by the owner in a flagged commit before the smoke test) (S5 §10.2 R50)'.",
+     "source": "R50",
+     "verification": "My own application: R50 names ARCHITECTURE B0, and the same smoke check appears in this file. Wording matches ARCHITECTURE l. 181, EXPERIMENTAL_PLAN §0 item 5 and MASTER §6 item 19."
+    },
+    {
+     "section": "H1 Experiments (l. 620-623)",
+     "change": "'(its power rule fixed before it runs; S5 §10.1 R21)' became: power rule is a trigger rule fixed before the G4-residual pilot runs in week 3 (R40); δ, the recovery floor, the r*-selection rule and the band-placement rule are fixed before the G3 pilot runs (R41).",
+     "source": "R40, R41",
+     "verification": "Matches the gates.yaml phase0_pilot.power_rule and decision_values_signed_before comments (read)."
+    },
+    {
+     "section": "H1 Experiments, pilot outcomes (l. 627-628)",
+     "change": "Void outcome: 'fix and re-run the pilot under the re-run rule, S5 §10.2 R49'.",
+     "source": "R49",
+     "verification": "Wording taken from the spec. global_rules.rerun_rule lists 'G3-pilot void'."
+    },
+    {
+     "section": "H1 Experiments, G3-heads (l. 633)",
+     "change": "Added the S5 §10.2 R47 cite to 'runs on held-out contexts of pool G only'.",
+     "source": "R47",
+     "verification": "gates.yaml global_rules.pool and G3_heads_secondary.test checked by script."
+    },
+    {
+     "section": "H2 Method, Certification G1b, anchor (l. 703-706)",
+     "change": "Anchor now reproduces B1's logits 'within a tolerance that is unset (set by the owner in a flagged commit before the smoke test)', followed by '(for example a per-row KL bound plus argmax agreement; S5 §10.2 R45; gates.yaml G1b_oracle_equals_harness.anchor.tolerance)'.",
+     "source": "R45",
+     "verification": "Key checked by script; value read: unset. The example is taken from the spec and kept outside the unset phrase."
+    },
+    {
+     "section": "H2 Method, G1b on fail (l. 710-713)",
+     "change": "'On fail, B3 may not label anything until the oracle is fixed' plus: the fix follows the re-run rule (new flagged commit; deciding reading on unused pool-G items, B_reserve).",
+     "source": "R49",
+     "verification": "Wording taken from the spec. global_rules.rerun_rule lists G1b."
+    },
+    {
+     "section": "H2 Compute (l. 726-727)",
+     "change": "'The fp16 noise floor must be measured at this shape' plus '(in Phase 0 week 2; its definition and measurement procedure are a trigger rule, H0 Mathematical formulation, S5 §10.2 R44)'.",
+     "source": "R44",
+     "verification": "My own application (pointer to the existing H0 text). Matches the gates.yaml G4_residual.venue_trigger.residual_endpoint_and_floor comment (read). Week 2 also matches the S5 §5 week-2 row."
+    },
+    {
+     "section": "H2 Compute (l. 727-732)",
+     "change": "Was 'Oracle contexts are capped at 8k in Phase 0; a 16k oracle subset ...'. Now: in Phase 0 the oracle contexts come from pool G (gates.yaml oracle_contexts), capped at 8k, with pool G's fresh-seed 8k RULER serving the 8k subset. A 16k subset, built only if the move goes to 16k, reads pool G's fresh-seed 16k items for gates and design (S5 §10.1 R30, §10.2 R46). R10 sentence and cost re-estimate kept.",
+     "source": "R46 (with R30, R10)",
+     "verification": "data_pools.yaml v1.3 G_gates_and_design.contents read; gates.yaml oracle_contexts checked by script. Combining R46 with R30 for the 16k subset is my reading (cited to both). Scoped to Phase 0 because P_report holds the Phase 1 oracle items for reported results."
+    },
+    {
+     "section": "H2 Failure modes (l. 750-751)",
+     "change": "Was '(the check that can fail; S5 §2.2)'. Now '(the check that can fail, judged against the anchor tolerance in the Method; S5 §2.2, §10.2 R45)'.",
+     "source": "R45",
+     "verification": "Wording taken from the spec. This makes 'can fail' rest on a criterion declared in advance."
+    },
+    {
+     "section": "H2 Experiments, C2 score set (l. 758-760)",
+     "change": "'The owner may widen it' plus ', under the default event for open choices above, S5 §10.2 R48'.",
+     "source": "R48 (default event)",
+     "verification": "My own application: widening is an open choice with no event. Refers to the preamble's default-event sentence (gates.yaml global_rules.default_event, checked by script)."
+    },
+    {
+     "section": "H4 Implementation, Q storage (l. 821-822)",
+     "change": "Added the total: '≈ 64 MB in total (lead arithmetic: 1,024 matrices × 128 × 128 × 4 bytes; S5 §10.2 R50)'. The per-layer ≈ 2 MB is unchanged.",
+     "source": "R50",
+     "verification": "My own application: R50 names RECOMMENDED_DIRECTION, and this file holds the same quantity. Arithmetic re-run here: 67,108,864 bytes = 64 MiB; 2 MiB per layer (binary MB, the spec's wording kept)."
+    },
+    {
+     "section": "H10 Experiments, CommunityKV (l. 1096-1099)",
+     "change": "Was 'a comparison with it needs an owner decision'. Now 'whether it is compared is unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P) (S5 §10.2 R48 default event)'.",
+     "source": "R48 (default event)",
+     "verification": "Default-event wording copied from the spec and global_rules.default_event. MASTER §6 item 19 lists this as 'event open (RESEARCH_HYPOTHESES.md H10)', which R48 now resolves."
+    },
+    {
+     "section": "What would falsify, Axis 1: Rival accounts suffice (l. 1126-1135)",
+     "change": "The move now reads '0.9375 removal or 16k fresh-seed RULER / LooGLE on pool G (LongBench as pool-P reporting only)' (was '16k / LongBench'). The R18-only verdict rule is replaced by R43: at least one task family with reachable n; in every such family the 95% CI upper bound of the best-rival residual ≤ floor + trigger margin, at 4k and after the move. Families without reachable n are inconclusive; with no such family the verdict is 'inconclusive', never 'rivals suffice'.",
+     "source": "R43, R46",
+     "verification": "Matches the gates.yaml v2.3 G4_residual.rivals_suffice_rule and pre_declared_move text (keys checked by script). Same wording as H0 Experiments l. 298-304."
+    },
+    {
+     "section": "What would falsify, Axis 1: Step 0 broken (l. 1161-1166)",
+     "change": "Added the re-run rule (new flagged commit recording the failed run; deciding reading on unused pool-G items, B_reserve; S5 §10.2 R49; gates.yaml global_rules.rerun_rule).",
+     "source": "R49",
+     "verification": "Wording taken from the spec. Key checked by script."
+    },
+    {
+     "section": "What would falsify, Axis 2: Inconclusive (l. 1179-1180)",
+     "change": "Cite became 'S5 §10.1 R22, §10.2 R39; gates.yaml global_rules.pool_P_single_look, G3_mediation.phase1_decisive.decision.inconclusive'.",
+     "source": "R39",
+     "verification": "Both keys checked by script."
+    },
+    {
+     "section": "What would falsify, Axis 2: Void (l. 1181-1184)",
+     "change": "'Fix and re-run the pilot' plus '(a new flagged commit that records the failed run, with the deciding reading taken on pool-G items not used in it, the reserved slice of half B; S5 §10.2 R49)'.",
+     "source": "R49",
+     "verification": "Wording taken from the spec."
+    },
+    {
+     "section": "What would falsify, Units: Coverage screen fails (G2) (l. 1191-1193)",
+     "change": "'The instrument is fixed' became 'fixed under the re-run rule (S5 §10.1 R25, §10.2 R49; gates.yaml G2_coverage.void_rule, global_rules.rerun_rule; H1)'.",
+     "source": "R49",
+     "verification": "Keys checked by script."
+    }
+   ],
+   "not_applicable": [
+    "These apply and were already present when this run opened the file (the file was modified at 06:13, after the v2.3 configs). I verified them and did not edit them: header 'R1–R50'; line 36 cites 'configs/gates.yaml version 2.3' and 'configs/data_pools.yaml version 1.3' (the history note 'added in gates.yaml v2.1' at l. 43 is kept). R47, R48 (default event) and R49 in the preamble global-rules paragraph. R40, R42, R43 and R44 in H0 (Mathematical formulation, Failure modes, Experiments trigger rules, reachable n before the decision meeting). R46 in H0 Experiments (move, pool-G 16k, n_source). R40 in H1 Endpoint (item margin before week 3). R41 in H1 Primary endpoint. R48 default in H1 Method (decisive-test item set) and on the optional residual-stream arm. R49 in H0 Step 0 and H0 Failure modes.",
+    "R50, MASTER's Phase 0 flagged-commit paragraph (pointer to §6 items 17 and 19): MASTER only; this file has no such paragraph.",
+    "R50, Phase 0 share '≈ 7–19%' (90–240 of 1,260 V100-h): this file states no Phase 0 share (grep for '19%' and '1,260' finds nothing).",
+    "R50, gates.yaml reference-cell comments 'lead-recomputed (2026-11-21, Space commit e81fc403a5)': config side. All four provenance labels in this file (l. 120, 237, 258, 325) already read 'lead-recomputed (2026-11-21, Space commit e81fc403a5; review/checks/recompute_leaderboard_cells.py)'; 'agent-recomputed' does not occur.",
+    "Deliberately unchanged, R46: '16k / LongBench' at l. 125 and l. 335 is the S5 §1 stated prior, and at l. 280 the venue fallback (also gates.yaml on_fail.venue_trigger). Neither is a gate reading: a neuron result is a pool-P report, and pool P holds LongBench. Every sibling document keeps the §1 sentence verbatim.",
+    "Deliberately unchanged, R47: G6 (H4), G7 (H6) and G8 (H8) are not annotated one by one. The preamble rule 'every gate decision, in any phase, uses pool G only, never P' covers them, and H6 and H8 already cite 'global rules above'.",
+    "Deliberately unchanged, R48: 'Targeted discovery ... runs only if it becomes necessary' (H1 Implementation) relies on the preamble's default-event sentence; the sibling documents word it the same way. 'Owner decision pending' on the early workshop paper (H0 Expected advantage) is a publication decision and governs no run.",
+    "Phase 0 table and 8-baseline table: this file has neither. The script confirms no table line (hypothesis table, reader ladder, coverage table) changed in this run.",
+    "Observation for the lead (no edit; the file follows the spec as written): R44 and gates.yaml venue_trigger.residual_endpoint_and_floor fix the noise floor's definition and measurement procedure 'before the G4-residual pilot runs (week 3)', but the floor is measured in week 2. As written, the procedure could be signed after the week-2 floor value is seen."
+   ],
+   "new_numbers": [
+    {
+     "number": "≈ 64 MB (Q storage total at fp32)",
+     "where": "H4 Implementation, l. 822",
+     "source": "S5 §10.2 R50 (lead arithmetic). Re-run here: 1,024 × 128 × 128 × 4 = 67,108,864 bytes = 64 MiB"
+    },
+    {
+     "number": "1,024 matrices × 128 × 128 × 4 bytes",
+     "where": "H4 Implementation, l. 822",
+     "source": "S5 §10.2 R50"
+    },
+    {
+     "number": "95% CI upper bound (rivals-suffice criterion)",
+     "where": "What would falsify, Rival accounts suffice, l. 1131-1132",
+     "source": "S5 §10.2 R43; gates.yaml v2.3 G4_residual.rivals_suffice_rule"
+    },
+    {
+     "number": "Phase 0 week 3 (event for the power rule)",
+     "where": "H1 Strata and n, l. 399; H1 Experiments, l. 621",
+     "source": "S5 §10.2 R40; gates.yaml G3_mediation.phase0_pilot.power_rule comment"
+    },
+    {
+     "number": "Phase 0 week 5 (event for signing n_max = reachable n)",
+     "where": "H1 Strata and n, l. 404",
+     "source": "S5 §10.2 R40; gates.yaml G3_mediation.phase1_decisive.n_max comment"
+    },
+    {
+     "number": "week 4 (void rule can fail; δ, floor, r*-rule and band rule fixed before the G3 pilot)",
+     "where": "H1 Organisms, l. 385; H1 Experiments, l. 621-622",
+     "source": "S5 §10.2 R41; gates.yaml G3_mediation.phase0_pilot.decision_values_signed_before"
+    },
+    {
+     "number": "Phase 0 week 4 (event for the G3-concentration open choices)",
+     "where": "H1 Secondary concentration checks, l. 511",
+     "source": "S5 §10.2 R48"
+    },
+    {
+     "number": "Phase 0 week 2 (floor measured)",
+     "where": "H2 Compute, l. 726",
+     "source": "S5 §10.2 R44; gates.yaml G4_residual.venue_trigger.residual_endpoint_and_floor comment; S5 §5 week-2 row"
+    },
+    {
+     "number": "8k and 16k (pool G fresh-seed RULER lengths for the oracle subsets)",
+     "where": "H2 Compute, l. 728-731",
+     "source": "S5 §10.2 R46 (with §10.1 R30, §10 R10); configs/data_pools.yaml v1.3 G_gates_and_design.contents"
+    },
+    {
+     "number": "16k fresh-seed RULER / LooGLE on pool G (n source and move branch)",
+     "where": "H1 Strata and n, l. 394; What would falsify, l. 1126",
+     "source": "S5 §10.2 R46; gates.yaml G3_mediation.phase1_decisive.n_source, G4_residual.pre_declared_move"
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\NOVELTY_AUDIT.md",
+   "edits": [
+    {
+     "section": "§7 'Rival-repair table' item, the 'rivals suffice' verdict sentence",
+     "change": "Was: 'declared only after the pre-declared move: no best-rival residual exceeds the measured fp16 floor (by the trigger margin) in any task family with reachable n, at 4k and after the move ... (lead resolution, S5 §10.1 R18; ...)'. Now: declared only after the pre-declared move, and only if at least one task family has reachable n. In every such family the 95% CI upper bound of the best-rival residual must be ≤ the measured fp16 floor plus the trigger margin, at 4k and after the move. Families without reachable n are reported as inconclusive; if no family has reachable n, the verdict is 'inconclusive', never 'rivals suffice'. The 'At 4k alone ... triggers the move, not the verdict' sentence is kept. Citation now: 'S5 §10.1 R18 as amended by §10.2 R43; `G4_residual.rivals_suffice_rule`'.",
+     "source": "R43 (amends R18)",
+     "verification": "[V] Wording taken from spec §10.2 R43 and gates.yaml v2.3 `G4_residual.rivals_suffice_rule`, both read this session; the key resolves by YAML lookup. Check that can fail: grep -c 'no best-rival residual exceeds' now returns 0 (was 1)."
+    },
+    {
+     "section": "§7 'Rival-repair table' item, closing sentence",
+     "change": "Was: 'No \"rivals suffice\" verdict is stated before these rules are set and the move has been run.' Now adds: ', and none unless the reachable-n and 95% CI conditions above hold (S5 §10.2 R43)'.",
+     "source": "R43",
+     "verification": "[V] Spec §10.2 R43 read this session. The sentence now names every R43 condition stated earlier in the same item."
+    },
+    {
+     "section": "§7 'Rival-repair table' item, the pre-declared move's branch",
+     "change": "Was: 'The move is to 0.9375 removal or 16k / LongBench (S5 §2.3b; `G4_residual.pre_declared_move`)'. Now: 'The move is to 0.9375 removal or to 16k fresh-seed RULER / LooGLE on pool G (pool G holds fresh-seed RULER at 4k, 8k and 16k, and LooGLE); LongBench stays in pool P, for reporting only (S5 §2.3b, §10.2 R46; `G4_residual.pre_declared_move`; `G_gates_and_design.contents` in configs/data_pools.yaml version 1.3)'.",
+     "source": "R46",
+     "verification": "[V] Read this session: gates.yaml v2.3 `G4_residual.pre_declared_move` and data_pools.yaml v1.3 `G_gates_and_design.contents`; both keys resolve. Check that can fail: grep -n '16k / LongBench' now returns only line 84 (before: lines 84, 497, 503)."
+    },
+    {
+     "section": "§7 'Rival-repair table' item, lead proposal for the move order",
+     "change": "'then 16k / LongBench only if still empty' becomes 'then the 16k branch on pool-G items only if still empty (S5 §10.2 R46)'. The rest of the R20 proposal (0.9375 first, no new data, cells KVzip 74.37 and KVzip+ 74.16 with the R36 label) is unchanged.",
+     "source": "R46 (R20 proposal otherwise unchanged)",
+     "verification": "[V] R46 states that 'the 16k branch reads pool-G 16k items'. This follows `pre_declared_move`, not the stale `move_order` comment. Counts of 74.37, 74.16, 0.9375 and 'lead-recomputed (2026-11-21, Space commit e81fc403a5;' match the snapshot taken before editing."
+    },
+    {
+     "section": "§7 'Rival-repair table' item, list of trigger rules",
+     "change": "Three entries added to the trigger rules that are 'unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3)': (a) the residual's endpoint and unit (per-sub-task task-score points or per-item answer-token ΔNLL), and the definition and measurement procedure of the noise floor it is compared with (the floor itself is measured in week 2; `G4_residual.venue_trigger.residual_endpoint_and_floor`); (b) the power rule (target power, α, effect size) and the per-item ΔNLL margin over the fp16 floor (keys under `G3_mediation`, pointer to §5 row 20); (c) whether a residual that appears only after the move counts for trigger item (i), with item (i) explained from spec §1 ('the best-rival residual exceeds the measured noise floor in ≥ 2 task families with reachable n'; `G4_residual.venue_trigger.post_move_residual_counts`). The list items are now separated by semicolons instead of commas.",
+     "source": "R44, R40, R42",
+     "verification": "[V] Spec §10.2 R40/R42/R44 and the gates.yaml v2.3 keys and comments read this session. YAML lookup of all cited keys exits 0. A planted near-miss key (`G4_residual.venue_trigger.post_move_residual_count`) fails with exit 1."
+    },
+    {
+     "section": "§7 'Rival-repair table' item, reachable-n value",
+     "change": "New sentence: 'The value of reachable n (= n_max) computed under these rules from the pilots is unset (set by the owner in a flagged commit before the decision meeting, week 5); pool P's n_max is that signed value (S5 §10.2 R40; `G4_residual.venue_trigger.reachable_n`).'",
+     "source": "R40",
+     "verification": "[V] Spec R40 and the gates.yaml v2.3 `reachable_n` comment ('signed before the decision meeting (week 5)') read this session; the key resolves. Consistent with §5 row 20, which already carried this."
+    },
+    {
+     "section": "§3 table, row 'Explaining eviction failures — Axis 1', column 'Our proposed approach'",
+     "change": "Added after the best-rival selection-rule sentence: 'The residual's endpoint and unit (per-sub-task task-score points or per-item answer-token ΔNLL) and the definition and measurement procedure of the noise floor it is compared with (the floor is measured in week 2) are trigger rules: unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3; S5 §10.2 R44; `G4_residual.venue_trigger.residual_endpoint_and_floor`).'",
+     "source": "R44",
+     "verification": "[V] Spec R44 and the gates.yaml v2.3 key read this session; the key resolves. Column count unchanged: the row still has 5 '|' characters, as in the snapshot."
+    },
+    {
+     "section": "§3 intro line (list of applied resolutions)",
+     "change": "'§10.2 R40, R41, R49' becomes '§10.2 R40, R41, R44, R49'.",
+     "source": "R44 (cross-reference)",
+     "verification": "[V] With whitespace normalised, the paragraph is identical to the snapshot except for the added 'R44'."
+    },
+    {
+     "section": "Style: §3 intro paragraph and §7 'Rival-repair table' item",
+     "change": "Whitespace-only reflows of the touched lines, to keep the file's wrap of about 100 characters. No content change beyond the entries above.",
+     "source": "spec §0 (keep the documents' existing style)",
+     "verification": "[V] Longest prose line in the edited ranges is 99 characters. LF line endings kept (0 CR characters, as in the snapshot). File goes from 577 to 595 lines; the diff touches only §3 intro, the §3 Axis-1 row and the §7 item."
+    }
+   ],
+   "not_applicable": [
+    "Not applicable: R47. The file states no global pool rule. Its pool-P statements are exactly R47's named exceptions: the best rival is fixed on pool G and the residual measured once on pool P (§3 Axis-1 row, §5 row 19), and the decisive test analyses pool P once (§7 C1 item). Every other gate reading the file names is on pool G (G2 Instruct recalibration slice, G3b on half B, re-runs on pool-G items). G3-heads is not mentioned.",
+    "Not applicable: R48's two specific items (what a failed G3-concentration positive control means; whether G3-concentration runs after a G2 fail). The file names G3_concentration_secondary only inside the community-word condition (§5 rows 1 and 4, §6, §7). It never mentions that check's positive control or a run after a G2 fail, and after a G2 fail the community-word condition is already false. The final checker's issue 10 located this subject in RESEARCH_HYPOTHESES, MASTER and GOODFIRE.",
+    "Not applicable: the R50 nits other than the G2 branches. MASTER's flagged-commit paragraph (MASTER only); ARCHITECTURE B0's top-5 agreement rate (no 'top-5' in the file); RECOMMENDED_DIRECTION's fork-B Q storage (no MB figure in the file); the Phase 0 share '≈ 7–19%' (no share or 19% figure in the file); gates.yaml reference-cell comments (config only; this file's cells already carry 'lead-recomputed (2026-11-21, Space commit e81fc403a5; ...)').",
+    "Applies, already carried, no edit: R39. Location: §7 C1 item. Text: 'inconclusive' means no claim in either direction, reported descriptively; pool P is analysed once at the pre-declared n with no interim looks and no data added; 'add data up to n_max' applies only to gates on pool G. Checked against gates.yaml v2.3 `G3_mediation.phase1_decisive.decision.inconclusive` and `global_rules.pool_P_single_look`.",
+    "Applies, already carried, no edit: R40 outside §7. §3 Axis-2 row: the item margin is a trigger rule, before week 3. §5 row 20: the power rule and item margin are set before week 3; n_max = reachable n is signed before the decision meeting (week 5); pool P's n_max is that signed value. Checked against `G3_mediation.phase0_pilot.power_rule`, `G3_mediation.phase1_decisive.item_margin_over_fp16_floor` and `G3_mediation.phase1_decisive.n_max`.",
+    "Applies, already carried, no edit: R41. Locations: §3 Axis-2 row and §7 C1 item. Text: δ, the recovery floor, the r*-selection rule and the band-placement rule are fixed before the G3 pilot (week 4); pilot values allowed; later changes are re-checked on the organisms before pool P opens. Checked against `G3_mediation.phase0_pilot.decision_values_signed_before` and the r_star / delta / recovery_floor / bands comments.",
+    "Applies, already carried, no edit: R43 in §2.1. Text: no verdict before the move has been run under pre-fixed trigger rules, or when no task family has reachable n. It points to §7, which this pass amended.",
+    "Applies, already carried, no edit: R45. Location: §7 C2 item (anchor tolerance unset, set before the smoke test). Checked against `G1b_oracle_equals_harness.anchor.tolerance`.",
+    "Applies, already carried, no edit: the R48 default event. Location: §5 row 11 (targeted community discovery). Checked against `global_rules.default_event`.",
+    "Applies, already carried, no edit: R49. Locations: §3 Axis-1 row (Step 0); §3 'Role of community structure' row and §5 rows 5 and 21 (G2 void); §7 C1 item (G3-pilot void); §7 C2 item (G1b). Checked against `global_rules.rerun_rule` and data_pools.yaml `G_gates_and_design.halves.B_reserve`.",
+    "Applies, already carried, no edit: the R50 G2-branches nit. Location: §5 row 11 ('the G2 branches are drafted in configs/gates.yaml version 2.3 and signed with the coverage floor').",
+    "Applies, already carried, no edit: config versions. Every versioned citation already reads 'configs/gates.yaml version 2.3' (header, §5 row 11) or 'configs/data_pools.yaml version 1.3' (header, §3 Axis-1 row; also the new §7 citation). A grep for 'v2.', 'v1.' and 'version 2' finds no older version string. Every backticked config key in the file resolves in v2.3 / v1.3 (YAML lookup exit 0).",
+    "Provenance note: the already-carried R39–R50 text was written by an earlier pass. The file's mtime is 06:13, after the v2.3 commit at 06:02. No log in research/review/raw records that pass (S5_propagation_logs.json covers only R18–R38), so this pass does not report that text as its own edits.",
+    "Deliberately unchanged: §1 'Consequence', line 84: 'Stated prior ... the most likely 4k answer is \"rival accounts suffice\"; any neuron result likely needs 0.9375 removal or 16k / LongBench.' This is spec §1 thesis text, still unchanged in the spec. It is a prior, not a verdict or a pool rule, and a neuron result on LongBench would be a pool-P report, which R46 allows.",
+    "Note for the lead (configs not touched): gates.yaml v2.3 `G4_residual.move_order` comment still reads 'lead proposal: 0.9375 first, then 16k / LongBench (S5 R20)'. This file follows `G4_residual.pre_declared_move` and R46 instead ('then the 16k branch on pool-G items')."
+   ],
+   "new_numbers": [
+    {
+     "number": "≥ 2 task families (trigger item (i))",
+     "where": "§7 'Rival-repair table' item, R42 entry of the trigger-rule list",
+     "source": "Spec §1 venue rule: '(i) the best-rival residual exceeds the measured noise floor in ≥ 2 task families with reachable n'; gates.yaml v2.3 `G4_residual.venue_trigger.residual_above_noise_floor_task_families_min: 2`"
+    },
+    {
+     "number": "95% CI upper bound (rivals-suffice rule)",
+     "where": "§7 'Rival-repair table' item (verdict sentence and closing sentence)",
+     "source": "Spec §10.2 R43; gates.yaml v2.3 `G4_residual.rivals_suffice_rule`; `global_rules.decision` (upper bound for '<=' criteria)"
+    },
+    {
+     "number": "week 2 (noise floor measured)",
+     "where": "§3 Axis-1 row (R44 clause); §7 trigger-rule list (R44 entry)",
+     "source": "Spec §10.2 R44 ('the floor is measured in week 2'); spec §5 Phase 0 table (week 2: fp16 noise floor)"
+    },
+    {
+     "number": "week 3 (event for the R44 / R40 / R42 trigger rules)",
+     "where": "§3 Axis-1 row (R44 clause, new placement); §7 trigger-rule list (existing event, now also covering the added rules)",
+     "source": "Spec §10.2 R40, R42, R44; gates.yaml v2.3 `G4_residual.venue_trigger` comment and `G3_mediation.phase0_pilot.power_rule` comment; spec §5 table (G4-residual pilot, week 3)"
+    },
+    {
+     "number": "week 5 (reachable n = n_max signed)",
+     "where": "§7 'Rival-repair table' item, reachable-n sentence",
+     "source": "Spec §10.2 R40; gates.yaml v2.3 `G4_residual.venue_trigger.reachable_n` comment; spec §5 table (decision meeting, week 5)"
+    },
+    {
+     "number": "4k, 8k and 16k (pool G fresh-seed RULER lengths); 16k (move branch, pool G)",
+     "where": "§7 'Rival-repair table' item, the move's branch",
+     "source": "Spec §10.2 R46; data_pools.yaml v1.3 `G_gates_and_design.contents`; gates.yaml v2.3 `G4_residual.pre_declared_move`"
+    },
+    {
+     "number": "version 1.3 (configs/data_pools.yaml citation)",
+     "where": "§7 'Rival-repair table' item",
+     "source": "data_pools.yaml version field '1.3'"
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\KV_CACHE_SOTA.md",
+   "edits": [
+    {
+     "section": "§3 'One consistent setting: the KVPress leaderboard', pool-P paragraph (now lines 146-152), pool-rule sentence",
+     "change": "'Phase 0 gate decisions use pool G only; the exceptions are this G0 carve-out and the Phase 1 decisive test and residual table, which run on pool P after the freeze commit.' now reads 'Every gate decision, in any phase, uses pool G only, never P; the exceptions are this G0 carve-out and the Phase 1 decisive test and residual table, which run on pool P after the freeze commit.' The exceptions are unchanged. R47's G3-heads clause is not carried because the file has no G3-heads text; the general rule covers it. The citation now reads '(S5 §10.1 R22, R27; §10.2 R39, R47; `configs/gates.yaml` version 2.3, global_rules pool and pool_P_single_look, and G3_mediation phase1_decisive decision)'. This is the same hunk as the next edit.",
+     "source": "S5 §10.2 R47",
+     "verification": "Config text, not a result. gates.yaml v2.3 global_rules.pool contains 'every gate decision, in any phase, uses pool G only, never P' (grep -cF = 1). After the edit, a grep for 'Phase 0 gate decisions use pool G only' gives 0 hits and 'in any phase' gives 1."
+    },
+    {
+     "section": "§3 pool-P paragraph (same hunk), single-look sentence",
+     "change": "'Pool P is analysed once, at the pre-declared n, with no interim looks; on P an inconclusive result gives no claim and is reported descriptively' now reads 'Pool P is analysed once, at the pre-declared n, with no interim looks; no data are added on P, in the decisive test or elsewhere, and an inconclusive result there gives no claim in either direction and is reported descriptively'. 'G3_mediation phase1_decisive decision' was added to the citation.",
+     "source": "S5 §10.2 R39 (with §10.1 R22)",
+     "verification": "Config text, not a result. gates.yaml v2.3 G3_mediation.phase1_decisive.decision.inconclusive reads 'no claim in either direction, reported descriptively; pool P is analysed once at the pre-declared n; no data added (S5 R39)' (grep -cF = 1). A grep of the new sentence with line breaks folded gives 1 hit."
+    },
+    {
+     "section": "§8 'Baselines a submission must include', note outside the copied text (now lines 568-571)",
+     "change": "'status open, for the lead to decide.' now reads 'their status is unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P) (the default event, S5 §10.2 R48; `configs/gates.yaml` version 2.3, global_rules default_event).' The text covers AvoKV-E and the arXiv:2611.07605 / IndexMem++ method. Following the default wording, the decider changes from the lead to the owner. The citation sits in a second parenthesis, as in the file's QA 2x2 bullet. Line 560, '(lead decision; the owner may widen it)', is inside the block copied from spec §4 and was left alone.",
+     "source": "S5 §10.2 R48 (default event)",
+     "verification": "Judgement: R48 names G3-concentration choices, not baseline membership, so using its default event here is my reading. The wording is copied from gates.yaml v2.3 global_rules.default_event (grep -cF = 1). A folded-text grep for the literal form ending 'pool P)' gives 1 hit; the same check on the pre-fix wording gives 0, so it can fail. 'for the lead to decide' and 'status open' each give 0 hits."
+    },
+    {
+     "section": "§9 'Leaderboard caveats', LU-KV curve provenance bullet (now lines 594-595)",
+     "change": "'S5 §10.1 R18 (`configs/gates.yaml`, G4_residual rivals_suffice_rule)' now reads 'S5 §10.1 R18 as amended by §10.2 R43 (`configs/gates.yaml` version 2.3, G4_residual rivals_suffice_rule)'. This is a pointer only. As in the earlier pass, the rule is not paraphrased, so no reachable-n, floor, margin or 95% CI text enters the file.",
+     "source": "S5 §10.2 R43",
+     "verification": "Config text, not a result. gates.yaml v2.3 G4_residual.rivals_suffice_rule begins 'declared only after the move, and only if at least one task family has reachable n' (grep -cF = 1). A folded-text grep of the new pointer gives 1 hit."
+    },
+    {
+     "section": "Config-version citations (whole file)",
+     "change": "Before this pass the file had no versioned config citations: a grep for 'gates.yaml (version|v) N' and 'data_pools.yaml (version|v) N' found 0, so none was stale. The three citations rewritten above now read '`configs/gates.yaml` version 2.3' (lines 151, 570, 595). The six unversioned citations in untouched text were not retrofitted: data_pools P_report at line 141; gates G4_residual best_rival at 145; comparability at 206; axis1_b_vs_c_margin at 318; step0 split_b_vs_c at 319-320; data_pools external_calibration_data at 604. The file has no data_pools.yaml version citation and none was added. The two data_pools keys it cites, P_report and external_calibration_data, did not change from v1.2 to v1.3 (git diff 8fd1b21 a29693c: only pool G contents and B_reserve changed).",
+     "source": "task instruction on config versions; configs/gates.yaml header version \"2.3\"; configs/data_pools.yaml version \"1.3\"",
+     "verification": "Repository grep. The file now has 3 versioned citations, all 'version 2.3'. The stale-version regex (v2.0-2.2, v1.0-1.2) finds 0 hits. As a planted test, the regex flags 'v2.2', 'v1.2' and 'version 2.1' and passes 'version 2.3' and 'version 1.3'. A diff against a snapshot taken before the pass shows exactly 3 hunks."
+    }
+   ],
+   "not_applicable": [
+    "R40: n_max appears only in '... n and n_max are fixed on pool G only' (§3), with no power rule, item margin, reachable n or event. The R43 edit is a pointer only, so no reachable-n text enters the file (same basis as the earlier pass's R21 N/A).",
+    "R41: there is no δ, recovery-floor, r* or band text. A case-insensitive grep for 'δ|r\\*|band|power|ΔNLL|organism' hits only line 9's '**R** = fraction removed' notation.",
+    "R42: there is no venue-trigger, post-move-residual or decision-meeting text ('trigger' gives 0 hits).",
+    "R44: there is no residual-endpoint, unit or noise-floor text. The 'residual' hits are config key names (G4_residual ...), the 'residual table' in §3, Behavior-Preserving's 'residual perturbation' (§2.1) and §6 item 1's literature gap ('residual is recoverable by some subset keep-set').",
+    "R45: there is no G1b or smoke-test text. The 'anchor' hits are G0 (§9: 'no cell is a V100 anchor until G0 reproduces it') and §7 pitfall 4.",
+    "R46: the file states no pool-G contents and does not describe the pre-declared move. The 0.9375 cells are public leaderboard cells, §7's '16K+' is general evaluation advice, and LongBench appears only in published tables.",
+    "R48, specific part: there is no G3-concentration or positive-control text (grep 0). 'LU-KV curve provenance is open' (§1 item 3, §3, §9) is an unknown fact that the owner is asking the authors about, not an open choice, so no event was added.",
+    "R49: there is no failed-control, repair or re-run text. The only Step 0 trace is the config key citation 'G4_residual step0 split_b_vs_c' for the QA-only (b)/(c) split (R33).",
+    "R50: every nit targets another file or the config: MASTER's Phase 0 paragraph, ARCHITECTURE B0's top-5 rate, the G2 branches, RECOMMENDED's fork-B Q storage, the '≈ 7–19%' Phase 0 share, and the gates.yaml reference-cell comments. This file already uses 'lead-recomputed (2026-11-21, Space commit e81fc403a5)'. It has no G2 or Phase 0 share text; a grep for '19%' hits only EchoPress's '1.7–19.6×'.",
+    "Phase 0 table: the file has none (grep for '| Week |' or 'Card A' gives 0).",
+    "8-baseline table and the copied §8 block: not changed. They are byte-identical to the snapshot taken before the pass (cmp) and equal to spec §4 (diff, blank lines ignored); a planted one-word change to a copy is caught.",
+    "data_pools.yaml version 1.3: no citation in the file carried a data_pools version, so none was updated. The two untouched data_pools citations stay accurate under v1.3."
+   ],
+   "new_numbers": [
+    {
+     "number": "2.3 (configs/gates.yaml version)",
+     "where": "§3 pool-P paragraph citation (line 151); §8 note citation (line 570); §9 LU-KV bullet pointer (line 595)",
+     "source": "configs/gates.yaml header: version: \"2.3\" (grep '^version: \"2.3\"' = 1)"
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\GOODFIRE_ANALYSIS.md",
+   "edits": [
+    {
+     "section": "Header (lines 3-5) and every versioned config citation: §4.4 Axis 1 bullet (re-run rule), §4.4 'A prior, not a verdict' bullet, §4.5 opening paragraph, §4.5 'Not specified' bullet 1",
+     "change": "No edit this session; already present in the working copy. The header cites S5 §10, §10.1 and §10.2, `configs/gates.yaml` version 2.3 and `configs/data_pools.yaml` version 1.3. The other versioned citations read 'configs/data_pools.yaml version 1.3' (§4.4 twice, §4.5 bullet 1) and 'configs/gates.yaml version 2.3' (§4.5 intro). '`configs/gates.yaml` v2.1' in the §4.5 G2-precision paragraph is a history note recording when the null was added, matching gates.yaml's own '(lead addition, v2.1)' comment, so it stays. Unversioned mentions such as 'recorded in `configs/data_pools.yaml`' cite no version and were left as they are.",
+     "source": "Task instruction (config versions); gates.yaml `version: \"2.3\"`; data_pools.yaml `version: \"1.3\"`",
+     "verification": "[V] Grepped 'version|v2|v1.' in the file and read each hit. The script /tmp/gfcheck/check.py asserts both version strings from the YAML files."
+    },
+    {
+     "section": "§4.4, Axis-2 decision bullet (lines 426-432)",
+     "change": "No edit this session; already present. The decisive test runs on pool P, which is analysed once at the pre-declared n with no interim looks. Adding data up to n_max applies only to gates on pool G. Inconclusive on P means no claim in either direction, reported descriptively, with no data added on P. It cites S5 §10 R3, §10.1 R22 and §10.2 R39 as overriding the 'add data up to n_max' wording of S5 §2.4 and §3.1 for pool P, plus `global_rules.pool_P_single_look` and `G3_mediation.phase1_decisive.decision.inconclusive`.",
+     "source": "R39 (with R22)",
+     "verification": "[V] Compared clause by clause with gates.yaml v2.3 `G3_mediation.phase1_decisive.decision.inconclusive` and `global_rules.pool_P_single_look`. Confirmed that S5 §2.4 (line 188) and §3.1 (lines 306-307) contain the overridden 'add data up to n_max' wording. A grep for 'add data|n_max|inconclusive' found no other passage that lets data be added on P."
+    },
+    {
+     "section": "§4.4, Axis-2 decision bullet (lines 443-450) and 'A prior, not a verdict' bullet (lines 484-486, 491-493)",
+     "change": "No edit this session; already present. The power rule (target power, α, effect size) and the per-item ΔNLL margin over the fp16 floor are trigger rules, unset (set by the owner in a flagged commit before the G4-residual pilot runs, Phase 0 week 3). The text says this supersedes the week-4 event of §10.1 R21. n_max = the venue trigger's 'reachable n', computed under those rules from the pilots, unset (set by the owner in a flagged commit before the Phase 0 decision meeting, week 5). Pool P's n_max is that signed value, and the meeting only applies the rules.",
+     "source": "R40",
+     "verification": "[V] Compared with gates.yaml v2.3 comments on `G3_mediation.phase0_pilot.power_rule`, `G3_mediation.phase1_decisive.item_margin_over_fp16_floor`, `G3_mediation.phase1_decisive.n_max` and `G4_residual.venue_trigger.reachable_n`. The only two 'decision meeting' hits (lines 449, 492) both carry the R40 event, and no text still says 'power rule before the G3 pilot'."
+    },
+    {
+     "section": "§4.4, Axis-2 decision bullet (lines 437-442)",
+     "change": "No edit this session; already present. δ, the recovery floor, the rule that selects r* from the pool-G band-ceiling curves and the band-placement rule are unset (set by the owner in a flagged commit before the G3 pilot runs, Phase 0 week 4; explicit pilot values allowed). Any later change is re-checked on the organisms before pool P opens.",
+     "source": "R41",
+     "verification": "[V] Compared with gates.yaml v2.3 `G3_mediation.phase0_pilot.decision_values_signed_before` and the r_star, delta, recovery_floor and bands comments ('before the G3 pilot runs (week 4)'). Week 4 for the G3 pilot matches the S5 §5 table."
+    },
+    {
+     "section": "§4.4 'A prior, not a verdict' bullet (lines 481-484)",
+     "change": "No edit this session; already present. Whether a residual that appears only after the move counts toward trigger item (i) is listed among the trigger rules that are unset (set by the owner in a flagged commit before the G4-residual pilot runs, Phase 0 week 3), with key `G4_residual.venue_trigger.post_move_residual_counts`.",
+     "source": "R42",
+     "verification": "[V] The key exists in gates.yaml v2.3 (unset, comment cites S5 R42) and lies inside the venue_trigger block, whose rules are fixed before week 3. Item (i)'s wording ('≥ 2 task families with reachable n') matches S5 §1 and `residual_above_noise_floor_task_families_min: 2`."
+    },
+    {
+     "section": "§4.4 'A prior, not a verdict' bullet (lines 470-474)",
+     "change": "No edit this session; already present. 'Rivals suffice' is declared only after the move, and only if at least one task family has reachable n. In every such family, the 95% CI upper bound of the best-rival residual must be ≤ the floor + the trigger margin, at 4k and after the move. Families without reachable n are reported as inconclusive. If no family has reachable n, the verdict is 'inconclusive', never 'rivals suffice'. The text cites R43 as amending §10.1 R18.",
+     "source": "R43",
+     "verification": "[V] Compared clause by clause with gates.yaml v2.3 `G4_residual.rivals_suffice_rule` and the S5 §10.2 R43 row. The 4k-alone case still triggers the move, not a verdict (line 464-466, R18)."
+    },
+    {
+     "section": "§4.4 'A prior, not a verdict' bullet (lines 476-481)",
+     "change": "No edit this session; already present. The trigger rules include the residual's endpoint and unit (per-sub-task task-score points or per-item answer-token ΔNLL) and the floor's definition and measurement procedure. The floor itself is measured in Phase 0 week 2. All are unset (set by the owner in a flagged commit before the G4-residual pilot runs, Phase 0 week 3), with key `G4_residual.venue_trigger.residual_endpoint_and_floor`.",
+     "source": "R44",
+     "verification": "[V] Compared with the gates.yaml v2.3 `residual_endpoint_and_floor` comment. Week 2 for the floor matches the S5 §5 table (week 2: 'G1 (replay vs naive) and fp16 noise floor')."
+    },
+    {
+     "section": "§4.4 Axis-2 decision bullet (lines 450-454) and 'A prior, not a verdict' bullet (lines 464-470, 487-488)",
+     "change": "No edit this session; already present. The move goes to 0.9375 removal or to 16k fresh-seed RULER / LooGLE on pool G. Pool G holds fresh-seed RULER at 4k, 8k and 16k, and LooGLE. The 16k branch reads pool-G 16k items, and LongBench stays in pool P for reporting only. The source of n is worded the same way. The move-order lead proposal reads 'then 16k only if still empty'. The stated prior's '0.9375 removal or 16k / LongBench' is verbatim S5 §1, is kept verbatim in the other documents, and was left unchanged.",
+     "source": "R46",
+     "verification": "[V] Compared with data_pools.yaml v1.3 `G_gates_and_design.contents` and with gates.yaml v2.3 `G4_residual.pre_declared_move` and `G3_mediation.phase1_decisive.n_source`. Grepped '16k / LongBench' across research/*.md (read-only): only the S5 §1 stated-prior sentence uses it in this file."
+    },
+    {
+     "section": "§4.4 Axis-2 bullet (lines 415-420)",
+     "change": "No edit this session; already present. Every gate decision, in any phase, uses pool G only, never P. The exceptions are the G0 carve-out, the decisive test (`G3_mediation.phase1_decisive`) and the G4-residual residual table, which run on pool P after the freeze commit. Cites S5 §10.2 R47 and `global_rules.pool`.",
+     "source": "R47",
+     "verification": "[V] Compared with gates.yaml v2.3 `global_rules.pool`. A grep for 'Phase 0 gate|gate decision' found no older 'Phase 0 gate decisions only' wording."
+    },
+    {
+     "section": "§4.5 'Not specified' bullet 3 (lines 580-583) and the default-event paragraph (lines 585-587)",
+     "change": "No edit this session; already present. Whether G3-concentration still runs after a G2 fail, and what a failed G3-concentration positive control (the in-context-copy community) means, are both unset (set by the owner in a flagged commit before G3-concentration runs, Phase 0 week 4). Any other open choice without a stated event is unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P). Cites `global_rules.default_event`.",
+     "source": "R48",
+     "verification": "[V] Compared with the S5 §10.2 R48 row and gates.yaml v2.3 `global_rules.default_event`. Week 4 for G3-concentration matches the S5 §5 table (week 4, card B). Every 'unset' hit in the file carries a 'before <event>' clause."
+    },
+    {
+     "section": "§4.4 Axis 1 bullet (lines 405-409); §4.4 Axis-2 decision bullet (lines 433-435); §4.5 Void rule row (line 567); §4.5 'Not specified' bullet 1 (lines 573-576)",
+     "change": "No edit this session; already present. Re-run rule: a repair after a failed control (Step 0 positive control, void G2 screen, void G3 pilot, failed G1b) is a new flagged commit that records the failed run. The deciding reading is then taken on pool-G items not used in the failed run, from the reserved slice of half B (`G_gates_and_design.halves.B_reserve`). The G3-pilot void and G2 void rows point to it, and bullet 1 notes that B_reserve is held back.",
+     "source": "R49",
+     "verification": "[V] Compared with gates.yaml v2.3 `global_rules.rerun_rule` and data_pools.yaml v1.3 `G_gates_and_design.halves.B_reserve`. The list of four controls matches R49 exactly."
+    },
+    {
+     "section": "§4.5 Branches row (line 566); §4.4 stated-prior bullet (lines 455-457)",
+     "change": "No edit this session; already present (the R50 nits that apply to this file). G2 branches: '(drafted in `configs/gates.yaml`, `G2_coverage.branches`; signed with the floor, with owner sign-off, before any G2 result; S5 §10.2 R50)'. Anchor-cell label: 'lead-recomputed (2026-11-21, Space commit e81fc403a5; `review/checks/recompute_leaderboard_cells.py`)', the same as the gates.yaml v2.3 reference_cells comments.",
+     "source": "R50 (with R36)",
+     "verification": "[V] Compared with gates.yaml v2.3 `G2_coverage.branches` and the `G0_harness.reference_cells` comments."
+    },
+    {
+     "section": "Whole file (mechanical check)",
+     "change": "No edit. This is a check that can fail, run on the working copy. Every backticked config key path in the file must resolve in gates.yaml v2.3 / data_pools.yaml v1.3: 44 paths, 0 missing. Every '§10.x R#' citation must name the right subsection (R1–R17 in §10, R18–R38 in §10.1, R39–R50 in §10.2): 40 pairs, 0 mismatches. On a run with a planted bad key (`...n_maxx`) and a planted bad citation ('§10.1 R40') the check exits 1 and names both.",
+     "source": "Integrity rule 'every check must be able to fail'",
+     "verification": "[V] Ran `python -I -X utf8 /tmp/gfcheck/check.py`: exit 0 on the file, exit 1 on the planted run. File unchanged this session: mtime 2026-11-21 06:13:20 and git diff stat (376+/59-) both match the start of the session; sha256 813645cd…03be."
+    }
+   ],
+   "not_applicable": [
+    "R45 (G1b anchor tolerance unset before the smoke test): not applicable. The file never describes G1b's anchor check (B1-TF fed B1's own greedy tokens reproducing B1's generation-time logits), and it never judges whether the anchor 'reproduces'. It names only G1b's planted faults F1/F2 and that G1b must pass before B3 labels anything (§1 item 4, §4.3 row 1). There is no anchor text to amend, and adding one would widen the scope.",
+    "R47, clause 'G3-heads uses held-out contexts of pool G': not applicable. The file does not mention G3-heads (`G3_heads_secondary`).",
+    "R50 nits aimed at other files: MASTER's Phase 0 flagged-commit paragraph (§6 items 17, 19); the ARCHITECTURE B0 smoke-test top-5 agreement rate; RECOMMENDED_DIRECTION's fork-B Q storage (≈ 64 MB at fp32); and the Phase 0 share '≈ 7–19%'. This file states no Phase 0 compute share.",
+    "R39's and R46's config-key changes themselves (gates.yaml `decision.inconclusive`, data_pools.yaml pool-G lengths): config-level, outside this file. The file's text already matches the v2.3 / v1.3 keys.",
+    "Phase 0 table and 8-baseline table: neither table is in this file, so nothing was touched.",
+    "Considered and left unchanged: the §4.4 sentence 'The venue trigger's other rules are in `G4_residual.venue_trigger`' (testable neuron arm; cell aggregation for item (ii)). These are §10.1 R19 items. Their event (before the G4-residual pilot, week 3) is in the gates.yaml venue_trigger block comment, and the next sentence's 'unset until the same event' covers them. This area passed the cross-document check.",
+    "Considered and left unchanged: 'second-order priority' (§4.3 row 7; pre-Stage-5 text in HEAD) and 'not checked by a priority search' (§2.4, §3) are scheduling and search terms, not priority claims."
+   ],
+   "new_numbers": [
+    {
+     "number": "none introduced this session",
+     "where": "Whole file. No edit was made this session; the numbers below were already in the working copy before this session and are listed only so their sources can be traced",
+     "source": "n/a"
+    },
+    {
+     "number": "4k, 8k and 16k (pool-G fresh-seed RULER lengths)",
+     "where": "§4.4 'A prior, not a verdict' bullet, line 467 (present before this session; not introduced this session)",
+     "source": "data_pools.yaml v1.3 `G_gates_and_design.contents`; S5 §10.2 R46"
+    },
+    {
+     "number": "Phase 0 week 3 (event for the trigger rules, power rule, per-item ΔNLL margin and best-rival selection rule)",
+     "where": "§4.4 decision bullet lines 444-445; 'A prior, not a verdict' lines 477, 490 (present before this session; not introduced this session)",
+     "source": "gates.yaml v2.3 `G3_mediation.phase0_pilot.power_rule` and `G4_residual.venue_trigger` comments; S5 §10.2 R40, R42, R44; S5 §5 table (week 3 = G4-residual pilot)"
+    },
+    {
+     "number": "Phase 0 week 4 (event for δ, the recovery floor, the r* rule and the band rule; also for the G3-concentration choices)",
+     "where": "§4.4 decision bullet lines 440-441; §4.5 'Not specified' bullet 3, line 583 (present before this session; not introduced this session)",
+     "source": "gates.yaml v2.3 `G3_mediation.phase0_pilot.decision_values_signed_before`; S5 §10.2 R41, R48; S5 §5 table (week 4)"
+    },
+    {
+     "number": "week 5 (reachable n = n_max signed before the decision meeting)",
+     "where": "§4.4 decision bullet line 449; 'A prior, not a verdict' line 492 (present before this session; not introduced this session)",
+     "source": "gates.yaml v2.3 `G3_mediation.phase1_decisive.n_max` and `G4_residual.venue_trigger.reachable_n` comments; S5 §10.2 R40; S5 §5 table (week 5)"
+    },
+    {
+     "number": "Phase 0 week 2 (floor measured)",
+     "where": "§4.4 'A prior, not a verdict' line 480 (present before this session; not introduced this session)",
+     "source": "S5 §10.2 R44; gates.yaml v2.3 `residual_endpoint_and_floor` comment; S5 §5 table (week 2)"
+    },
+    {
+     "number": "95% CI upper bound (rivals-suffice rule)",
+     "where": "§4.4 'A prior, not a verdict' line 471 (present before this session; not introduced this session)",
+     "source": "S5 §10.2 R43; gates.yaml v2.3 `G4_residual.rivals_suffice_rule`"
+    },
+    {
+     "number": "version 2.3 / version 1.3",
+     "where": "Header lines 4-5; §4.4 lines 408, 469-470; §4.5 lines 555, 573 (present before this session; not introduced this session)",
+     "source": "gates.yaml `version: \"2.3\"`; data_pools.yaml `version: \"1.3\"`"
+    },
+    {
+     "number": "2026-11-21, Space commit e81fc403a5 (anchor-cell label)",
+     "where": "§4.4 stated-prior bullet, line 456 (present before this session; not introduced this session)",
+     "source": "S5 §10.1 R36, §10.2 R50; gates.yaml v2.3 `G0_harness.reference_cells` comments"
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\PUBLICATION_STRATEGY.md",
+   "edits": [
+    {
+     "section": "§4 'What reviewers will expect', bullet 'The two-sided test' (lines 307–315)",
+     "change": "Old: 'Its equivalence zone ±δ and recovery floor are unset (set by the owner in a flagged commit before pool P opens).' New: 'Its equivalence zone ±δ, its recovery floor, the rule that picks the decision rank r* from the band-ceiling curves and the band-placement rule are unset (set by the owner in a flagged commit before the G3 pilot runs, Phase 0 week 4; explicit pilot values are allowed), so that the pilot's organism check can fail; any later change is re-checked on the organisms before pool P opens (spec §10.2 R41; `configs/gates.yaml` version 2.3, `G3_mediation.phase0_pilot.decision_values_signed_before`).'",
+     "source": "R41",
+     "verification": "Checked against spec §10.2 R41 and the gates.yaml v2.3 comments on G3_mediation.phase0_pilot.decision_values_signed_before and phase1_decisive.delta / recovery_floor / r_star / bands, which all read 'before the G3 pilot runs (week 4)'. As in R41, the text fixes the rules for r* and band placement, not their values. Key resolves by YAML parse; four planted fake keys fail to resolve. The unset template is exact. The remaining 'before pool P opens' hits are the R41 re-check, the R48 default and the Axis-1 (b)/(c) margin twice, which is still correct per gates.yaml axis1_b_vs_c_margin. Status: lead resolution, owner sign-off pending."
+    },
+    {
+     "section": "§5 outcome table, row 'G3 pilot: an organism or planted case misclassified' (line 478)",
+     "change": "'Axis 2 void: Axis 1 only, or fix and re-run the pilot' becomes '… or fix and re-run the pilot under the re-run rule above. The organisms are classified with δ, the recovery floor, the r*-selection rule and the band-placement rule fixed before the pilot runs (§4)'. Source cell changes from 'spec §3.2' to 'spec §3.2, §10.2 R41, R49; `configs/gates.yaml` `G3_mediation.phase0_pilot.decision_values_signed_before`, `global_rules.rerun_rule`'.",
+     "source": "R41, R49",
+     "verification": "Checked against R41, R49 and gates.yaml v2.3; both keys resolve. The substance matches MASTER_RESEARCH_PLAN.md's corresponding row (line 278), read, not edited. Column count unchanged (3). Status: lead resolution, owner sign-off pending."
+    },
+    {
+     "section": "§5, new paragraph 'Re-run rule' directly above 'Every branch and what it reports:' (lines 457–461)",
+     "change": "Added: 'Re-run rule (spec §10.2 R49; `configs/gates.yaml` version 2.3, `global_rules.rerun_rule`): a repair after a failed control (the Step 0 positive control, a void G2 screen, a void G3 pilot, G1b) is a new flagged commit that records the failed run; the deciding reading is then taken on pool-G items not used in the failed run, a reserved slice of half B (`configs/data_pools.yaml` version 1.3, `G_gates_and_design.halves.B_reserve`).' Before this pass, §1 line 59 already said '… under the re-run rule in §5 (spec §10.2 R49)', but §5 contained no re-run rule (grep: 0 hits for 'B_reserve' or 'reserved'), so the pointer was dangling. It now resolves.",
+     "source": "R49",
+     "verification": "Substance copied from R49 and gates.yaml v2.3 global_rules.rerun_rule; both keys resolve. Only the four controls R49 names are listed. G3b's void is outside R49 and was not added. Status: lead resolution, owner sign-off pending."
+    },
+    {
+     "section": "§5 outcome table, rows 'Step 0's positive control fails' (473), 'G1b (oracle ≡ harness) fails' (474), 'G2 screen void' (476)",
+     "change": "Each consequence now ends with 'under the re-run rule above'. Each source cell adds 'spec §10.2 R49' and `global_rules.rerun_rule`; the G1b row previously had no spec citation. No other wording changed.",
+     "source": "R49",
+     "verification": "Checked against R49 and gates.yaml v2.3 global_rules.rerun_rule, which names exactly Step 0, G2 void, G3-pilot void and G1b. All four rows carry the pointer, including the G3-pilot row above. Column counts unchanged. Status: lead resolution, owner sign-off pending."
+    },
+    {
+     "section": "§5 outcome table, row 'No 4k residual above the measured fp16 floor' (line 469)",
+     "change": "'it triggers the pre-declared move, to 0.9375 removal or 16k / LongBench' becomes '… to 0.9375 removal or to 16k fresh-seed RULER / LooGLE on pool G; LongBench is pool-P reporting only'. The lead-proposal quote '0.9375 removal, then 16k / LongBench only if still empty' is kept, with ', where under R46 the 16k branch reads pool-G 16k items' added (same wording as §1 trigger-table row 79). Source cell adds '§10.2 R46' and `configs/data_pools.yaml` version 1.3, `G_gates_and_design.contents`.",
+     "source": "R46",
+     "verification": "Checked against R46, gates.yaml v2.3 G4_residual.pre_declared_move ('0.9375 removal, or 16k fresh-seed RULER / LooGLE on pool G (LongBench as pool-P reporting only)') and data_pools.yaml v1.3 G_gates_and_design.contents; keys resolve. Before this edit the row contradicted its own cited key. Left unchanged on purpose: the venue-rule uses of '16k / LongBench' (ICLR 2028 route, lines 28, 35, 152, 214, 384, 468) and the spec §1 verbatim stated prior (line 440). Status: lead resolution, owner sign-off pending."
+    },
+    {
+     "section": "§5 outcome table, row '\"Rivals suffice\"' (line 470)",
+     "change": "Replaced the R18 wording 'no best-rival residual exceeds the measured fp16 floor (by the trigger margin) in any task family with reachable n, at 4k and after the move' with R43's rule. The new text reuses the §1 Setting wording word for word: 'Declared only after the pre-declared move, and only if at least one task family has reachable n: in every such family the 95% CI upper bound of the best-rival residual must be ≤ the floor plus the trigger margin, at 4k and after the move. Families without reachable n are reported as inconclusive; if no family has reachable n, the verdict is \"inconclusive\", never \"rivals suffice\".' The LU-KV-curve conditional wording is kept. Source cell adds '§10.2 R43 (amends R18)'.",
+     "source": "R43",
+     "verification": "Checked against R43 and gates.yaml v2.3 G4_residual.rivals_suffice_rule. The file now holds one version of the rule (§1 lines 106–111 and this row). The table is headed 'every branch', so the 'inconclusive' verdict is stated explicitly. Grep finds 0 remaining 'no best-rival residual exceeds'. Status: lead resolution, owner sign-off pending."
+    },
+    {
+     "section": "§5 Positioning, two-axis audit, 'Stated prior' bullet (lines 439–443)",
+     "change": "'\"rivals suffice\" is declared only after the move (spec §10.1 R18; table below)' becomes '… only after the move, under the conditions in the table below (spec §10.1 R18, §10.2 R43)'. The spec §1 verbatim prior sentence is unchanged.",
+     "source": "R43",
+     "verification": "The bullet now points to the full R43 rule in the outcome table instead of restating part of it. An intermediate wording that named only the 'at least one family' condition was replaced within this pass. Status: lead resolution, owner sign-off pending."
+    },
+    {
+     "section": "§5 outcome table, row 'G3 decisive test (Phase 1, pool P)' (line 480)",
+     "change": "Added 'and no data are added on P' after 'with no interim looks'. Source cell: 'spec §2.4' becomes 'spec §2.4 (its \"add data up to n_max\" clause is superseded by §10.1 R22 and §10.2 R39)', and '§10.2 R39' plus the key `G3_mediation.phase1_decisive.decision.inconclusive` are added. The 'inconclusive → no claim in either direction, reported descriptively' text was already present.",
+     "source": "R39 (with R22)",
+     "verification": "Checked against R39 and gates.yaml v2.3 G3_mediation.phase1_decisive.decision.inconclusive ('no claim in either direction, reported descriptively; pool P is analysed once at the pre-declared n; no data added (S5 R39)'); the key resolves. The only remaining 'add data' in the file is inside the superseded-clause note. Status: lead resolution, owner sign-off pending."
+    },
+    {
+     "section": "§1 'The trigger' (lines 41–46, 62–68), trigger-table rows 75–76, lines 85–87, 'Gaps' Timing bullet (98–104), owner decision 2 (182–191)",
+     "change": "No change in this pass. This text was already in the file when this pass started. It came from an earlier §10.2 pass that has no log entry: the file mtime is 06:13:51, after the v2.3 commit at 06:02:13, and the PUBLICATION_STRATEGY entry in research/review/raw/S5_propagation_logs.json covers only §10.1. This report is the only record of it. Content: the power rule and the per-item ΔNLL margin are trigger rules, unset (set by the owner in a flagged commit before the G4-residual pilot runs, Phase 0 week 3), superseding R21's 'before the G3 pilot'. Reachable n (= n_max) is the value computed under those rules from the pilots, unset (set by the owner in a flagged commit before the decision meeting, Phase 0 week 5), and pool P's n_max is that signed value.",
+     "source": "R40",
+     "verification": "Checked against R40 and the gates.yaml v2.3 comments on G3_mediation.phase0_pilot.power_rule, phase1_decisive.item_margin_over_fp16_floor, phase1_decisive.n_max, G4_residual.venue_trigger.reachable_n and power_rule_and_item_margin; all keys resolve. 'R21' appears only twice, both as 'supersedes R21's \"before the G3 pilot\"'. The lead's R19 pattern ('… before the decision meeting' without a rule or week-3 context) has no hit in this file. Status: lead resolution, owner sign-off pending."
+    },
+    {
+     "section": "§1 trigger-table row 80; 'Gaps' intro (95–96); Setting bullet (112–115); owner decision 2 (185–186)",
+     "change": "No change. Already present from the same unlogged earlier pass: whether a residual seen only after the pre-declared move counts for item 1 is a trigger rule, unset (set by the owner in a flagged commit before the G4-residual pilot runs, Phase 0 week 3).",
+     "source": "R42",
+     "verification": "Checked against R42 and gates.yaml v2.3 G4_residual.venue_trigger.post_move_residual_counts (resolves). Status: lead resolution, owner sign-off pending."
+    },
+    {
+     "section": "§1 item-1 paragraph (lines 52–55); trigger-table row 73; owner decision 2 (line 184)",
+     "change": "No change. Already present from the same unlogged earlier pass: the residual's endpoint and unit (task-score points per sub-task, or per-item answer-token ΔNLL) and the noise floor's definition and measurement procedure are trigger rules, unset (set by the owner in a flagged commit before the G4-residual pilot runs, Phase 0 week 3). The floor itself is measured in Phase 0 week 2.",
+     "source": "R44",
+     "verification": "Checked against R44 and gates.yaml v2.3 G4_residual.venue_trigger.residual_endpoint_and_floor (resolves). Status: lead resolution, owner sign-off pending."
+    },
+    {
+     "section": "§1 'Gaps in the trigger', Setting bullet (lines 106–111)",
+     "change": "No change. The full R43 rule was already present from the same unlogged earlier pass. The §5 'Rivals suffice' row edited in this pass now reuses this wording.",
+     "source": "R43 (§1 part)",
+     "verification": "Checked against R43 and gates.yaml v2.3 G4_residual.rivals_suffice_rule (resolves). Status: lead resolution, owner sign-off pending."
+    },
+    {
+     "section": "§1 trigger-table row 79; Setting bullet (lines 112–113)",
+     "change": "No change. Already present from the same unlogged earlier pass: the move is to 0.9375 removal or to 16k fresh-seed RULER / LooGLE on pool G; under R46 the 16k branch reads pool-G 16k items, and LongBench is pool-P reporting only.",
+     "source": "R46 (§1 part)",
+     "verification": "Checked against R46, gates.yaml v2.3 G4_residual.pre_declared_move and move_order, and data_pools.yaml v1.3 G_gates_and_design.contents (all resolve). Status: lead resolution, owner sign-off pending."
+    },
+    {
+     "section": "§1 Reasoning, ICLR 2028 bullet (lines 152–159)",
+     "change": "No change. Already present from the same unlogged earlier pass: whether the ICLR 2028 route's 16k covers the audit or only the end-task tables is 'unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P; the default event of spec §10.2 R48)'. R48 is split: this entry covers the default event; the G3-concentration specifics are under not_applicable.",
+     "source": "R48 (default event)",
+     "verification": "Checked against R48 and gates.yaml v2.3 global_rules.default_event (resolves). Every other unset value in the file has its own event. Whitespace-normalised scan: 23 'unset' occurrences, 20 in the exact template; the other 3 are generic sentences ('a gate with an unset value cannot be evaluated'; 'still unset (R42)', whose template follows at lines 114–115; 'the rules themselves are still unset'). A planted non-template 'unset' is caught. Status: lead resolution, owner sign-off pending."
+    },
+    {
+     "section": "Header (lines 3–9) and every config-version citation (lines 7, 64, 95; new citations at lines 314, 457–461 and 469)",
+     "change": "No change to existing citations. They already read 'configs/gates.yaml version 2.3' and 'configs/data_pools.yaml version 1.3' (same unlogged earlier pass), and the header cites spec §10.2 R39–R50 as lead resolutions with owner sign-off pending. The new citations added in this pass use the same versions.",
+     "source": "Task instruction (config versions); R39–R50",
+     "verification": "YAML parse: gates.yaml version \"2.3\", data_pools.yaml version \"1.3\". Grep: 0 hits each for 'version 2.2', 'v2.2', 'version 1.2', 'v1.2' and 'version 2.1'. The lead's 'config version citation' pattern has no hit in this file."
+    },
+    {
+     "section": "Checks across the whole file (no content change)",
+     "change": "No content change. Verification of this pass only.",
+     "source": "Integrity checks (R39–R50)",
+     "verification": "(1) 8-baseline table: sha256 over the lines from the '| # | Method |' header to the last row, 10 lines joined with LF, is 1849caca2a0807e62f54d99e8d3c03ce439f74ca56c98b7ddb84febfdaf1dbea before and after this pass. The earlier log's 98a19c04… used an unstated method, so the mismatch is not evidence of a change. The table is also cell-for-cell identical to spec §4 (spec lines 336–345). Control: all 40 single-cell mutations and a dropped row are detected; a first control attempt was a no-op mutation and was redone. (2) Phase 0 table: not present in this file (regex for '| Week | Card A' finds none). (3) The lead's research/review/checks/check_s5_docs.py exits 1. The only line naming this file is 'PASS baselines PUBLICATION_STRATEGY'. Its failures are hits in other documents (15, then 10, then 6 during this session as other fixers edited) and the scope check on research/review/FINAL_SUMMARY.md, which this fixer did not create. numbers-provenance, priority-wording and gate-names pass. (4) All 42 config keys cited in the file resolve by YAML parse, including the 5 introduced here; four planted fake keys fail. (5) All 9 tables have consistent column counts; a planted extra cell is caught. (6) Priority-word counts are unchanged from before this pass (first 4, largest 1 inside the forbidden-claims context, novel 0, 'no prior work' 0). (7) The file decodes as strict UTF-8 and has 0 CR bytes, the same as the pre-edit copy and HEAD. Only this file was edited; configs/, NOTES.md, other documents and git were not touched (git was only read)."
+    },
+    {
+     "section": "Notes for the lead (no content change)",
+     "change": "No edit. Three open items recorded here.",
+     "source": "R46, R48 (observations; no rule supplied)",
+     "verification": "(a) Lines 88–90: the reading of spec §1's 'only if' ('a trigger that cannot be evaluated at the decision meeting has not held, so the fallback venues apply') is labelled 'for the lead to confirm' and has no event. R48's default ('before the run it governs') does not fit, because it governs the decision meeting, not a run. No event was invented. (b) Lines 152–159 leave open, under the R48 default event, whether the ICLR 2028 route's 16k covers the audit. Meanwhile configs/data_pools.yaml version 1.3 G_gates_and_design.contents uses pool-G 16k items 'only if the pre-declared move goes to 16k'. A 16k audit on that route without the move would therefore have no pool-G 16k items under v1.3. The venue-rule text was not edited. (c) Line 440's stated prior ('any neuron result likely needs 0.9375 removal or 16k / LongBench') is spec §1 verbatim and unchanged. Under R46, gates.yaml v2.3 n_source lists 16k fresh-seed RULER / LooGLE on pool G, with LongBench as pool-P reporting only."
+    }
+   ],
+   "not_applicable": [
+    "R45: the file never states G1b's tests, its anchor or any G1b tolerance. G1b appears only as the on-fail consequence in the §5 outcome table (now pointing to the re-run rule, R49) and in C2's contribution wording, which is spec §1 verbatim. Importing gate detail (anchor.tolerance, unset before the smoke test) into the venue document was declined.",
+    "R47: the file never states the global pool rule, and every pool statement in it agrees with R47. The trigger and the pilots run on pool G. The residual table is measured once on pool P after its freeze commit (Phase 1). The decisive held-out G3 test runs on pool P in Phase 1. 'Adding data up to n_max applies only to gates on pool G'. The known-public-cells note concerns pool-P reporting. G3-heads is not mentioned.",
+    "R48 (specific part only; the default event is recorded under edits): the file never states G3-concentration's positive control (the in-context-copy community) or when G3-concentration runs. Its only G3-concentration content is the on-fail row 'No community-level claim' and the community-word rule. The event 'before G3-concentration runs (week 4)' was therefore not imported.",
+    "R50: none of the nits has a subject in this file. MASTER's Phase 0 flagged-commit paragraph is in MASTER only. ARCHITECTURE B0's top-5 agreement rate: this file lists no smoke-test assertions. 'G2 branches drafted in gates.yaml and signed with the floor': this file never calls the branches unset or signed; its G2 bullet gives only the floor and the primary statistic as unset (before any G2 result), and the branches appear only as outcomes. RECOMMENDED_DIRECTION's fork-B Q storage is not mentioned. 'Phase 0 share ≈ 7–19%': no Phase 0 share is quoted (0 hits for '19%'). The gates.yaml reference-cell comments are config text; this file's cell labels already read 'lead-recomputed (2026-11-21, Space commit e81fc403a5; …)'."
+   ],
+   "new_numbers": [
+    {
+     "number": "Phase 0 week 4 (event for δ, the recovery floor, the r*-selection rule and the band-placement rule)",
+     "where": "§4 'The two-sided test' bullet (lines 310–315); referenced in the §5 'G3 pilot: an organism or planted case misclassified' row (line 478) as 'fixed before the pilot runs (§4)'",
+     "source": "spec §10.2 R41; configs/gates.yaml version 2.3 G3_mediation.phase0_pilot.decision_values_signed_before ('the G3 pilot runs (week 4)'); spec §5 table (week 4: G3 pilot)"
+    },
+    {
+     "number": "95% CI upper bound (of the best-rival residual, ≤ floor + trigger margin)",
+     "where": "§5 outcome table, '\"Rivals suffice\"' row (line 470)",
+     "source": "spec §10.2 R43; configs/gates.yaml version 2.3 G4_residual.rivals_suffice_rule; the same wording was already in this file's §1 Setting bullet (lines 106–111)"
+    },
+    {
+     "number": "16k (fresh-seed RULER at 16k / LooGLE on pool G, as the move's branch)",
+     "where": "§5 outcome table, 'No 4k residual above the measured fp16 floor' row (line 469)",
+     "source": "spec §10.2 R46; configs/data_pools.yaml version 1.3 G_gates_and_design.contents; configs/gates.yaml version 2.3 G4_residual.pre_declared_move"
+    },
+    {
+     "number": "version 2.3 (configs/gates.yaml) and version 1.3 (configs/data_pools.yaml), new citations",
+     "where": "§4 'The two-sided test' bullet (line 314); §5 re-run rule paragraph (lines 457–461); §5 'No 4k residual' row (line 469)",
+     "source": "config headers: gates.yaml version \"2.3\"; data_pools.yaml version \"1.3\""
+    },
+    {
+     "number": "Reused, not new: 0.9375, 4k, Phase 0 week 3",
+     "where": "§5 outcome-table rows edited in this pass",
+     "source": "already in this file; spec §2.3b, §10.1 R20; gates.yaml v2.3 comments"
+    }
+   ]
+  }
+ ],
+ "final": {
+  "issues": [
+   {
+    "file": "configs/gates.yaml",
+    "quote": "residual_endpoint_and_floor: unset  # endpoint and unit (task-score points per sub-task or per-item answer-token dNLL); floor definition and measurement (floor measured in week 2) (S5 R44)",
+    "problem": "Trigger item (i), the pre-declared move and the 'rivals suffice' CI are all judged against the noise floor. Under S5 R44 and the venue_trigger header, the floor's definition and measurement procedure only have to be fixed 'before the G4-residual pilot runs (week 3)'. But the floor is measured in week 2 (Phase 0 table, week 2: 'G1 (replay vs naive) and fp16 noise floor'). So the owner can compute the floor several ways in week 2 and then sign whichever definition gives the lowest floor, together with the per-item dNLL margin (council proposal: 3 x the floor). A lower floor makes trigger item (i) easier to pass and 'rivals suffice' harder to declare. EXPERIMENTAL_PLAN §11 reads the week-2 floor as the single-entry-KL floor and says the residual's floor 'is not chosen here'. That does not close the gap: the choice among floors is still signed after week-2 floor values exist. There is a second week-2 leak of the same kind: G0 reads V100 fp16 sub-task scores of the same rival arms (LU-KV + EA at 0.75/0.875, KVzip and KVzip+ at 0.875) before the week-3 commit fixes the residual's endpoint and unit, the task families and the margin. The same event appears in MASTER §3 and §6 item 17, RECOMMENDED_DIRECTION §1/§4.2a/§6, EXPERIMENTAL_PLAN §2/§8.3, ARCHITECTURE B2/B7/§9, RESEARCH_HYPOTHESES H0/H2, NOVELTY_AUDIT §3/§7, the PUBLICATION_STRATEGY §1 table and GOODFIRE_ANALYSIS §4.4.",
+    "fix": "Add a new lead resolution and a flagged gates.yaml commit, then propagate. Make `residual_endpoint_and_floor`, and the form of `item_margin_over_fp16_floor` relative to the floor, 'unset (set by the owner in a flagged commit before the floor is measured)', i.e. in the week-1 gates commit. Fix the other trigger rules before G0's sub-task scores are read, or have the G0 evaluator report only a pass/fail per cell until the trigger commit lands. If any of these is set later, re-measure the floor on pool-G items not used in the week-2 run.",
+    "severity": "must-fix"
+   },
+   {
+    "file": "research/ARCHITECTURE.md",
+    "quote": "Two choices are unset (set by the owner in a flagged commit before pool P opens): (i) whether a cell whose best rival B3 may not label is reported as not analysable by Axis 2 or analysed with the best B3-labellable rival; (ii) whether the Phase 1 decision uses every residual item above the ΔNLL margin or only the items the Step 0 search recovers",
+    "problem": "Both choices decide which cells and which items count toward n, so they decide how 'reachable n' is computed. ARCHITECTURE B5 gives the reason the ΔNLL margin is a trigger rule: 'Margin: a trigger rule, because it is behind \"reachable n\"'. The same reason applies here. Under R19/R40, reachable n (= n_max) is computed from the pilots under trigger rules fixed before week 3 and signed before the decision meeting (week 5). It decides trigger items (i) and (iii) and becomes pool P's n_max. With (i) and (ii) left open until 'before pool P opens', one of two things happens. Either the item population behind reachable n is picked at week 5, after the pilots, for example by counting only Step-0-recovered items or dropping families whose best rival fails `may_label`, whichever makes n reachable. Or the population changes after reachable n is signed, and pool P's n_max no longer matches the population of the decisive test. MASTER §6 item 19 and RESEARCH_HYPOTHESES H1 Method carry the same late event, and no gates.yaml key exists for either choice.",
+    "fix": "Add a new lead resolution and a flagged gates.yaml commit. Add both choices as trigger rules under `G4_residual.venue_trigger` (for example `axis2_item_set` and `unlabellable_best_rival_cells`), each 'unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3)'. State that reachable n is computed for that item set and those cells. Propagate to MASTER §6 items 17 and 19, ARCHITECTURE B5/§5/§9, RESEARCH_HYPOTHESES H1, and the trigger-rule lists in RECOMMENDED_DIRECTION §1, EXPERIMENTAL_PLAN §2 and PUBLICATION_STRATEGY §1.",
+    "severity": "must-fix"
+   },
+   {
+    "file": "configs/gates.yaml",
+    "quote": "neurons_beyond_heads_and_pls: \"Holm-adjusted 95% CI lower bounds of Rec(b) - Rec(a) and Rec(b) - Rec(d) both > 0\"",
+    "problem": "The four Axis-2 branches can overlap, and no precedence is declared. When two branches hold, the reported branch can be chosen after seeing pool P. Three gaps, with illustrative numbers: (a) With δ = 0.10, Rec(b) − Rec(a) = 0.04 (Holm 95% CI 0.01–0.07, 90% CI inside ±0.10), Rec(b) − Rec(d) lower bound > 0 and Rec(a) ≥ floor, both 'neurons beyond heads and beyond PLS' and 'heads suffice' hold. (b) 'Neurons beyond' has no floor requirement. With floor 0.30, Rec(b) = 0.15 and Rec(a) = Rec(d) = 0.03 (tight CIs), it holds together with 'diffuse' ('every arm below recovery_floor'). (c) Holm runs over bands × strata, and the output is per stratum (RECOMMENDED_DIRECTION §4.2b: 'Output: per stratum, ...'). Nothing says how three bands with different verdicts combine into one stratum verdict. The organism check (O1 → heads suffice, O2 → neurons beyond heads, O3 → not sparse) uses the same rule, so whether the void rule fires in week 4 is also undetermined. The rule is copied in RECOMMENDED_DIRECTION §4.2b item 6, EXPERIMENTAL_PLAN §8.3 item 7, RESEARCH_HYPOTHESES H1 and 'What would falsify', ARCHITECTURE B5, GOODFIRE_ANALYSIS §4.4 and NOVELTY_AUDIT §7.",
+    "fix": "Add a new lead resolution and a flagged gates.yaml commit before the G3 pilot runs (week 4), together with δ and the floor. Make the branches mutually exclusive. For example: 'neurons beyond heads and beyond PLS' also requires the CI lower bound of Rec(b) ≥ recovery_floor. If its condition and the 'heads suffice' condition both hold, report one pre-named reading, such as 'heads suffice; neurons exceed heads by less than δ'. State how the three band verdicts combine into one stratum verdict. Propagate to every copy of the decision rule.",
+    "severity": "must-fix"
+   },
+   {
+    "file": "configs/gates.yaml",
+    "quote": "rerun_rule: \"a repair after a failed control (Step 0, G2 void, G3-pilot void, G1b) is a new flagged commit that records the failed run; the deciding reading is then taken on pool-G items not used in the failed run (data_pools.yaml G_gates_and_design.halves.B_reserve) (S5 R49)\"",
+    "problem": "The rule says nothing about a repaired control that fails again. data_pools.yaml v1.3 holds one reserved slice (`B_reserve`, with a single hash in `halves_hash`), and no cap on repairs is stated. A third reading therefore has to reuse items. It could use B_reserve again, which is the path R49 closed. Read literally ('not used in the failed run', singular), it could also use the items of the first failed run. Either way, a control can still be repaired and re-run until it passes. The rule is copied in MASTER §3, RECOMMENDED_DIRECTION §6, EXPERIMENTAL_PLAN §1 principle 9, ARCHITECTURE B7, the RESEARCH_HYPOTHESES header, NOVELTY_AUDIT §3/§7, PUBLICATION_STRATEGY §5 and GOODFIRE_ANALYSIS §4.4.",
+    "fix": "Add a new lead resolution and flagged gates.yaml and data_pools.yaml commits before the pool freeze. Change the wording to 'pool-G items not used in any earlier run of that control'. Set a maximum number of repairs per control, and split B_reserve into that many hashed slices. Once the slices are used up, the last failure stands: search broken, screen void, Axis 2 void, or B3 labels nothing. Propagate to the documents.",
+    "severity": "must-fix"
+   },
+   {
+    "file": "configs/gates.yaml",
+    "quote": "void_rule: \"a failed screen is a reportable finding ONLY if the positive control passes and the nulls fail; otherwise the screen is void: fix the instrument (S5 R25)\"",
+    "problem": "Nothing voids a G2 screen that passes while the positive control (180900) fails or a null also passes. In that case `branches.pass` still puts communities into arm (c), and the coverage measurement (planned for the workshop paper) is reported. The documents disagree on this. MASTER §3 ('G2 coverage screen: the positive control fails or a null passes | the screen is void') and EXPERIMENTAL_PLAN §8.6 ('the positive control fails or a null passes → the screen is void') void any screen. ARCHITECTURE B4's diagram ('fail, but positive control fails or a null passes') and RECOMMENDED_DIRECTION §6 void only a failed screen. More generally, `global_rules.null_must_fail` only records a null's result. Only G1b, the G3 pilot and G3-concentration state that a passing null or an uncaught planted fault blocks a pass. For G0's planted fault, G1's sign-flipped map and G2-precision's null, no consequence is stated.",
+    "fix": "Add a flagged gates.yaml commit before any G2 result: G2 passes only if coverage clears the floor AND the positive control passes AND both nulls fail; otherwise the screen is void and the re-run rule applies. Add a global rule: a gate whose named null passes, or whose planted fault is not caught, cannot pass and is void. Align ARCHITECTURE B4 and RECOMMENDED_DIRECTION §6 with this.",
+    "severity": "should-fix"
+   },
+   {
+    "file": "configs/gates.yaml",
+    "quote": "rivals_suffice_rule: \"declared only after the move, and only if at least one task family has reachable n",
+    "problem": "The rule does not say which data the best-rival residual is read on. RECOMMENDED_DIRECTION §6 lists 'rival accounts suffice' in its 'Outcome map (Phase 0 decision meeting)'. RESEARCH_HYPOTHESES H0 defines the residual that meeting reads as res_G, with b* = argmax_b u_G on the same pool-G pilot items ('it is the \"best-rival residual\" that the venue trigger reads at the decision meeting'). Choosing the best rival and measuring its residual on the same items is a winner's curse: it biases the residual down and favours 'rivals suffice', which is a reportable verdict. PUBLICATION_STRATEGY §2 says the opposite: 'The Phase 0 pilot residuals pick the best rival on pool G, so they are not the reported residual ... otherwise a winner's curse'. EXPERIMENTAL_PLAN §10 puts the verdict under 'full-size runs only', and NOVELTY_AUDIT §5 row 19 answers the winner's-curse objection only for the pool-P table.",
+    "fix": "Add a flagged gates.yaml commit before the G4-residual pilot runs, then propagate. Choose one: select b* on half A and read the trigger residual and the 'rivals suffice' CI on half B (outside B_reserve); or declare 'rivals suffice' only from the pool-P residual table, with the decision meeting using res_G only for the trigger and the move. Align RECOMMENDED_DIRECTION §6, RESEARCH_HYPOTHESES H0, PUBLICATION_STRATEGY §2, EXPERIMENTAL_PLAN §10 and NOVELTY_AUDIT §5 row 19.",
+    "severity": "should-fix"
+   },
+   {
+    "file": "configs/gates.yaml",
+    "quote": "sample_size: \"n from a power calculation on pool G; resampling unit = context; inconclusive -> add data up to n_max, then fail (pool G only)\"",
+    "problem": "G4_residual states no exception to this rule. So trigger item (i) (the residual's 95% CI lower bound must clear floor + margin; PUBLICATION_STRATEGY §1) can be re-read after each batch of added pool-G data until it clears. No number of looks, no increment and no alpha-spending rule is declared. Repeated looks at a nominal 95% bound raise the chance of a spurious trigger pass, and of spurious passes of other pool-G gates. The rule is copied in MASTER §3, RECOMMENDED_DIRECTION §6, EXPERIMENTAL_PLAN §1, the RESEARCH_HYPOTHESES header and ARCHITECTURE B7.",
+    "fix": "Add a flagged gates.yaml commit before the G4-residual pilot runs. Declare the look schedule (number of looks and the increments up to n_max) with an alpha-spending or Bonferroni-over-looks correction for every pool-G gate that adds data. Alternatively, allow a single look at the signed n for the venue-trigger items.",
+    "severity": "should-fix"
+   },
+   {
+    "file": "research/review/checks/check_s5_docs.py",
+    "quote": "re.compile(r\"supersed|renam|was |history|v2\\.[123] entries|v2 entries|earlier|then|in v2\\b|commit|introduc|added in|since|from v\", re.I)",
+    "problem": "At 09:47 the script reports '23 checks, 0 failing'. Yet RECOMMENDED_DIRECTION §6's G4_residual row still cites 'ICML 2027 workshop (`configs/gates.yaml` v2.1 `on_fail`)'. It is the one v2.1 citation that the 09:27 edits did not change to 'v2.3; added in v2.1'. The pattern matches it, but the two-line window contains 'then', 'commit' and 'added in', so the line is exempt. The R19 exemption (`rules?\\b|...|R40|signed`) has the same weakness. I tested a realistic violation: 'The trigger margin (a trigger rule) is unset (set by the owner in a flagged commit before the decision meeting, week 5).' It is not caught. The planted controls avoid these words, so they only show that the checks can fail on text unlike the documents.",
+    "fix": "Change RECOMMENDED_DIRECTION §6 to '(`configs/gates.yaml` version 2.3 `G4_residual.on_fail`, added in v2.1)'. Narrow both exemptions to the matched clause: for version citations, require 'added in v2.x' next to the citation; for R19, exempt a line only when 'before the decision meeting' governs 'reachable n' or 'n_max'. Add planted controls phrased like the documents.",
+    "severity": "should-fix"
+   },
+   {
+    "file": "research/MASTER_RESEARCH_PLAN.md",
+    "quote": "the residual is measured once on pool P, at the pre-declared n, with no interim looks (S5 R22)",
+    "problem": "In week 2, G0 already runs LU-KV + EA (0.75 and 0.875), KVzip and KVzip+ (0.875) and EA on the same leaderboard RULER-4k items of pool P, and it reads their sub-task scores (the LU-KV + EA sub-task floors are part of G0's pass rule). The residual-table cells for those arms on that set are therefore a second reading of the same items. The disclosure (MASTER step 1.2, data_pools.yaml P_report.note, PUBLICATION_STRATEGY §3, KV_CACHE_SOTA §3) says only that the public aggregates are known.",
+    "fix": "Add to the disclosure that G0 ran these arms on the same items under the same harness. Alternatively, take the confirmatory 4k residual cells from pool-P items that G0 did not run.",
+    "severity": "nit"
+   },
+   {
+    "file": "research/MASTER_RESEARCH_PLAN.md",
+    "quote": "`PUBLICATION_STRATEGY.md` §1 also reads a trigger that cannot be evaluated at the meeting as not held (for the lead to confirm): unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P; R48).",
+    "problem": "This choice governs how the decision meeting reads the trigger. It governs no run, so the default event never falls before the meeting. It could therefore be settled after the pilots show that the trigger cannot be evaluated.",
+    "fix": "Give this choice the trigger-rule event: 'unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3)'. Alternatively, record PUBLICATION_STRATEGY §1's reading ('has not held') as the rule now, since 'only if' already implies it.",
+    "severity": "nit"
+   },
+   {
+    "file": "configs/gates.yaml",
+    "quote": "pools: configs/data_pools.yaml   # E / G / D / P; Phase 0 gate decisions use pool G only (exceptions in global_rules.pool)",
+    "problem": "This comment keeps the pre-R47 wording, while global_rules.pool (v2.3) covers every gate decision in any phase. data_pools.yaml v1.3 has the same problem: G_gates_and_design.used_for says 'all gates in configs/gates.yaml (except the G0_harness carve-out)'. Both omit R47's Phase 1 exceptions, G3_mediation.phase1_decisive and the G4_residual residual table, which run on pool P.",
+    "fix": "In the next flagged config commit, change the comment to 'every gate decision, in any phase, uses pool G only (exceptions in global_rules.pool)'. List the two Phase 1 exceptions in the data_pools.yaml used_for entry.",
+    "severity": "nit"
+   }
+  ],
+  "summary": "This was a read-only check; nothing was edited. Snapshot: files as of 2026-11-21 09:47 IST. Three files changed while I was reviewing: RECOMMENDED_DIRECTION and GOODFIRE_ANALYSIS at 09:27 (most v2.1 config citations changed to 'v2.3; added in v2.1') and check_s5_docs.py at 09:28 (wider exemptions). Every quote above was re-checked word for word at 09:47, and issues already fixed were dropped.\n\nFour must-fix loopholes remain:\n- The noise floor's definition is signed after the floor is measured.\n- The item set and the rule for cells B3 cannot label decide reachable n but are deferred until pool P opens.\n- The Axis-2 decision branches can overlap, with no precedence and no rule for combining bands.\n- The re-run rule says nothing about a second failure and has one reserve slice.\n\nPASSED by script (check_s5_docs.py, 09:47 run, 23 checks, 0 failing; but see the issue on its exemptions):\n- Numbers on added lines all appear in the allowed sources.\n- The Phase 0 table is identical in MASTER §4, EXPERIMENTAL_PLAN §2, ARCHITECTURE §7 and RECOMMENDED_DIRECTION §6.\n- The 8-baseline table is identical in RECOMMENDED_DIRECTION, EXPERIMENTAL_PLAN, ARCHITECTURE, KV_CACHE_SOTA and PUBLICATION_STRATEGY.\n- Gate keys are correct, and retired names appear only in rename notes.\n- No priority wording outside lists of forbidden claims.\n\nPASSED by manual read (spec §10/§10.1/§10.2, gates.yaml v2.3, data_pools.yaml v1.3, and all nine documents in full):\n- R1–R50 appear wherever their subject does:\n  - thesis and contribution table; novelty 4/10 and the search-statement form;\n  - venue rule and trigger items (i)–(iii);\n  - trigger-rule events: R19/R40/R42/R44 before week 3, reachable n before week 5, R41 values before week 4, plus R20, R23 and R24;\n  - the 'rivals suffice' rule (R18 + R43), worded the same everywhere;\n  - pool P read once with no data added (R22, R39); pool-rule exceptions (R27, R47);\n  - R45 anchor tolerance, R46 pool-G contents, R48 default event and G3-concentration items, R49 B_reserve;\n  - R50 nits: top-5 agreement rate, G2 branches, 64 MB, 7–19%.\n- Thresholds match gates.yaml:\n  - G0: ±1.0, capped at 2.0; sub-task floors 95/87.\n  - G1: 1e-3 and 0.7. G1b: 1e-10, τ, ≥ 200 items, ≥ 90%, 10×.\n  - G2-precision: 0.80, ≤ 121 tokens. G3b: 0.5 and 0.2.\n  - G3-concentration: 0.50 and 0.30. G3-heads: 0.02.\n  - G6: 0.05, 0.10, 0.03 and > 0. G7: 0.02. G8: 0.8, 0.3 and 2.0.\n- Unset values use the required phrase, and their events match the gates.yaml v2.3 comments and R48.\n- Pools: E/G/D/P, pool G at 4k/8k/16k plus LooGLE, B_reserve and pool-P contents all match data_pools.yaml v1.3, except the stale lines in the last issue.\n- Compute arithmetic checks out:\n  - 1,260 = 3 × 5 × 168 × 0.5;\n  - 90–240 V100-h is 7–19% of that;\n  - the EXPERIMENTAL_PLAN §9.3 rows sum to 1,751–4,073 and 1,535–3,641;\n  - 64 MB = 1,024 × 128 × 128 × 4 bytes.\n- Anchor cells:\n  - Every mean and sub-task value quoted matches recompute_leaderboard_cells.out.txt, labelled 'lead-recomputed (2026-11-21, Space commit e81fc403a5)'.\n  - 88.90 is correctly attributed to the earlier recomputation.\n  - The model-id cross-run notes are correct.\n  - The documents correctly say that --assert covers the 13 means, not the sub-task values.\n- The blocked-source list (R35) is identical in all eight documents that carry one (MASTER, RECOMMENDED_DIRECTION, EXPERIMENTAL_PLAN, RESEARCH_HYPOTHESES, NOVELTY_AUDIT, PUBLICATION_STRATEGY, GOODFIRE_ANALYSIS, KV_CACHE_SOTA).\n- MASTER §6 items 7–19 cover spec §8 and R1–R50.\n- Config version citations name gates.yaml 2.3 and data_pools.yaml 1.3, except one stale citation at RECOMMENDED_DIRECTION line 686.\n- R16 (ten documents listed; 22 tests at audit time, 17 after cleanup), R17 (10.3 / 8.7 / 3.3%) and R38 are applied."
+ }
+}

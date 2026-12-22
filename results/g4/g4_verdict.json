@@ -1,0 +1,2252 @@
+{
+ "gate": "G4_residual",
+ "gates_yaml_version": "2.5.0",
+ "spec": "S5 \u00a72.3b",
+ "mode": "full",
+ "venue_trigger_signed": "pilot_descriptive_f9a1c8e",
+ "rivals_verdict": "PILOT COMPLETE: 12 sub-task x budget cell(s) have a best-rival residual whose 95% CI upper bound exceeds the floor",
+ "step0_verdict": "VOID (positive control failed: the search did not recover at least as much as LU-KV+EA at the same budget on every item; gates.yaml step0.positive_control)",
+ "rivals": {
+  "gate": "G4_residual (Axis 1 pilot)",
+  "gates_yaml_version": "2.5.0",
+  "spec": "S5 \u00a72.3b",
+  "n_items_read": 260,
+  "n_items_select": 260,
+  "read_half": "A",
+  "select_half": "A",
+  "kvpress_commit": "6cf5e324be90ea9cedce66e843699b6dc655c0bd",
+  "arms": {
+   "rivals": [
+    "ea_uniform",
+    "lukv_ea",
+    "kvzip",
+    "kvzip_plus"
+   ],
+   "anchor": "adakv_ea_anchor"
+  },
+  "owner_values": {
+   "best_rival_rule": "dNLL_mean",
+   "residual_endpoint": "dNLL",
+   "fp16_floor": 0.00025,
+   "match_fraction": false
+  },
+  "owner_values_missing": [],
+  "comparability_realised_fractions": {
+   "0.75": {
+    "max_keep_frac_spread": null
+   },
+   "0.875": {
+    "ea_uniform": {
+     "keep_frac_mean": 0.12487289641912167,
+     "removed_mean": 0.8751271035808783
+    },
+    "lukv_ea": {
+     "keep_frac_mean": 0.12000011371878477,
+     "removed_mean": 0.8799998862812153
+    },
+    "kvzip": {
+     "keep_frac_mean": 0.12499999850988389,
+     "removed_mean": 0.8750000014901161
+    },
+    "kvzip_plus": {
+     "keep_frac_mean": 0.12499999850988389,
+     "removed_mean": 0.8750000014901161
+    },
+    "adakv_ea_anchor": {
+     "keep_frac_mean": 0.12487289641912167,
+     "removed_mean": 0.8751271035808783
+    },
+    "max_keep_frac_spread": 0.004999884791099113
+   }
+  },
+  "anchor_vs_ea_uniform": {
+   "0.75": {
+    "ea_uniform": null,
+    "adakv_ea_anchor": null,
+    "note": "different scorer epsilon (2e-2 vs 1e-2) AND allocation (uniform pruning vs AdaKV masking)"
+   },
+   "0.875": {
+    "ea_uniform": {
+     "keep_frac_mean": 0.12487289641912167,
+     "removed_mean": 0.8751271035808783
+    },
+    "adakv_ea_anchor": {
+     "keep_frac_mean": 0.12487289641912167,
+     "removed_mean": 0.8751271035808783
+    },
+    "note": "different scorer epsilon (2e-2 vs 1e-2) AND allocation (uniform pruning vs AdaKV masking)"
+   }
+  },
+  "fp16_floor_candidates_dNLL": {
+   "n": 260,
+   "max": 0.002853497862815857,
+   "p99": 0.00211606860160828,
+   "median": 0.00017526745796203613
+  },
+  "residual_table": {
+   "aggregation": {
+    "cwe": {
+     "0.875": {
+      "best_rival": "kvzip_plus",
+      "select_damage_by_arm": {
+       "ea_uniform": 0.9982878670096398,
+       "lukv_ea": 0.31404500752687453,
+       "kvzip": 0.238021382689476,
+       "kvzip_plus": 0.16229211837053298
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       0.16229211837053298,
+       0.14441167777404187,
+       0.17772196859121323,
+       20
+      ],
+      "fp16_floor": 0.00025,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    },
+    "fwe": {
+     "0.875": {
+      "best_rival": "lukv_ea",
+      "select_damage_by_arm": {
+       "ea_uniform": 0.2773751877248287,
+       "lukv_ea": 0.021649336069822313,
+       "kvzip": 0.2737636409699917,
+       "kvzip_plus": 0.2491712413728237
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       0.021649336069822313,
+       0.014189250804483891,
+       0.02906109614297747,
+       20
+      ],
+      "fp16_floor": 0.00025,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    }
+   },
+   "niah": {
+    "niah_multikey_3": {
+     "0.875": {
+      "best_rival": "kvzip",
+      "select_damage_by_arm": {
+       "ea_uniform": 3.0915899127721786,
+       "lukv_ea": 0.04790884740650654,
+       "kvzip": 0.0040459516923874615,
+       "kvzip_plus": 0.0090788877569139
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       0.0040459516923874615,
+       0.0012651561049278825,
+       0.006906826759222894,
+       20
+      ],
+      "fp16_floor": 0.00025,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    },
+    "niah_multiquery": {
+     "0.875": {
+      "best_rival": "lukv_ea",
+      "select_damage_by_arm": {
+       "ea_uniform": 0.16519424170255662,
+       "lukv_ea": 0.0204059774056077,
+       "kvzip": 0.02788124158978462,
+       "kvzip_plus": 0.02954421080648899
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       0.0204059774056077,
+       0.013899439671076834,
+       0.026887887180782853,
+       20
+      ],
+      "fp16_floor": 0.00025,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    },
+    "niah_multivalue": {
+     "0.875": {
+      "best_rival": "lukv_ea",
+      "select_damage_by_arm": {
+       "ea_uniform": 0.22532734191045165,
+       "lukv_ea": 0.02263358705677092,
+       "kvzip": 0.028536085691303014,
+       "kvzip_plus": 0.029594052722677587
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       0.02263358705677092,
+       0.006159896202152595,
+       0.04436784446588717,
+       20
+      ],
+      "fp16_floor": 0.00025,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    },
+    "niah_single_1": {
+     "0.875": {
+      "best_rival": "kvzip_plus",
+      "select_damage_by_arm": {
+       "ea_uniform": 0.21534181982278824,
+       "lukv_ea": 0.01910087689757347,
+       "kvzip": 0.011312703788280486,
+       "kvzip_plus": 0.009144080430269241
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       0.009144080430269241,
+       0.004893530625849962,
+       0.013198212832212446,
+       20
+      ],
+      "fp16_floor": 0.00025,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    },
+    "niah_single_2": {
+     "0.875": {
+      "best_rival": "kvzip",
+      "select_damage_by_arm": {
+       "ea_uniform": 0.8243933759629727,
+       "lukv_ea": 0.11379348188638687,
+       "kvzip": -0.001899566501379013,
+       "kvzip_plus": 0.04357966855168342
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       -0.001899566501379013,
+       -0.017422768520191312,
+       0.01496295765042303,
+       20
+      ],
+      "fp16_floor": 0.00025,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    },
+    "niah_single_3": {
+     "0.875": {
+      "best_rival": "kvzip_plus",
+      "select_damage_by_arm": {
+       "ea_uniform": 1.3156620648689568,
+       "lukv_ea": 0.06350271562114358,
+       "kvzip": 0.0019362743012607097,
+       "kvzip_plus": 0.0006935387849807739
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       0.0006935387849807739,
+       -0.0017391182645224033,
+       0.0033620838355273,
+       20
+      ],
+      "fp16_floor": 0.00025,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    },
+    "niah_multikey_1": {
+     "0.875": {
+      "best_rival": "kvzip",
+      "select_damage_by_arm": {
+       "ea_uniform": 0.6284282796084881,
+       "lukv_ea": 0.10620336681604385,
+       "kvzip": -0.008383935503661632,
+       "kvzip_plus": 0.019133636355400087
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       -0.008383935503661632,
+       -0.017427954743616282,
+       0.002068350631743667,
+       20
+      ],
+      "fp16_floor": 0.00025,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    },
+    "niah_multikey_2": {
+     "0.875": {
+      "best_rival": "kvzip_plus",
+      "select_damage_by_arm": {
+       "ea_uniform": 2.4444954361766578,
+       "lukv_ea": 0.15988583154976369,
+       "kvzip": 0.030502089112997056,
+       "kvzip_plus": 0.024614332988858224
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       0.024614332988858224,
+       0.018138358695432545,
+       0.03081284876912832,
+       20
+      ],
+      "fp16_floor": 0.00025,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    }
+   },
+   "qa": {
+    "qa_1": {
+     "0.875": {
+      "best_rival": "kvzip_plus",
+      "select_damage_by_arm": {
+       "ea_uniform": 0.9664011685177684,
+       "lukv_ea": 0.14278459772467614,
+       "kvzip": 0.15812089554965497,
+       "kvzip_plus": 0.11539653707295656
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       0.11539653707295656,
+       0.04603624717798084,
+       0.20469165985472498,
+       20
+      ],
+      "fp16_floor": 0.00025,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    },
+    "qa_2": {
+     "0.875": {
+      "best_rival": "kvzip",
+      "select_damage_by_arm": {
+       "ea_uniform": 0.38906534370034934,
+       "lukv_ea": 0.06440968476235867,
+       "kvzip": 0.025011520180851222,
+       "kvzip_plus": 0.04377671806141734
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       0.025011520180851222,
+       -0.056785670509561896,
+       0.1159927331493236,
+       20
+      ],
+      "fp16_floor": 0.00025,
+      "residual_exceeds_floor (hi95 > floor)": true,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    }
+   },
+   "multihop": {
+    "vt": {
+     "0.875": {
+      "best_rival": "kvzip",
+      "select_damage_by_arm": {
+       "ea_uniform": 0.2535327828489244,
+       "lukv_ea": 0.052081567142158745,
+       "kvzip": -0.002428368246182799,
+       "kvzip_plus": -0.0014108052011579276
+      },
+      "residual_dNLL (mean, lo95, hi95, n)": [
+       -0.002428368246182799,
+       -0.003082156529999338,
+       -0.0017003540799487384,
+       20
+      ],
+      "fp16_floor": 0.00025,
+      "residual_exceeds_floor (hi95 > floor)": false,
+      "read_on_half": "A",
+      "selected_on_half": "A"
+     }
+    }
+   }
+  },
+  "n_cells_residual_exceeds_floor": 12,
+  "pre_declared_move_note": "if NO cell's residual exceeds the floor -> pre-declared move (0.9375 or 16k/LooGLE; gates.yaml G4_residual.pre_declared_move / move_order, owner)",
+  "G4_residual_verdict": "PILOT COMPLETE: 12 sub-task x budget cell(s) have a best-rival residual whose 95% CI upper bound exceeds the floor"
+ },
+ "step0": {
+  "gate": "G4_residual.step0",
+  "gates_yaml_version": "2.5.0",
+  "spec": "S5 \u00a72.3b",
+  "n_items": 200,
+  "read_half": "A",
+  "kvpress_commit": "6cf5e324be90ea9cedce66e843699b6dc655c0bd",
+  "owner_values": {
+   "search_procedure": "firstorder_refine",
+   "recoverable_share": 0.9,
+   "floor_guard": 0.001,
+   "control_tol": 0.0001
+  },
+  "owner_values_missing": [],
+  "cpu_toy_validation": {
+   "all_correct": true,
+   "detail": {
+    "K": 3,
+    "needed_budget": 6,
+    "D_sinks": 5.973499166847398,
+    "D_search_recoverable": -0.0010420994165181371,
+    "rec_recoverable": 1.000174453764437,
+    "D_search_budget_limited": 5.955443271086446,
+    "rec_budget_limited": 0.0030226664902140415,
+    "D_blind_at_full_budget": 5.109481284275072,
+    "checks": {
+     "recoverable (rec >= 0.9)": true,
+     "budget_limited (rec <= 0.5)": true,
+     "blind_search_loses (D_blind > D_recoverable)": true
+    }
+   }
+  },
+  "positive_control": {
+   "procedure": "firstorder_refine",
+   "n_items": 200,
+   "n_control_pass": 118,
+   "all_items_pass": false,
+   "planted_faults": {
+    "random_blind": {
+     "n_items_fault_loses_control": 198,
+     "n_items": 200
+    },
+    "antifirstorder": {
+     "n_items_fault_loses_control": 200,
+     "n_items": 200
+    }
+   }
+  },
+  "classification": {
+   "niah": {
+    "niah_multikey_3": [
+     {
+      "item": 1000,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9770274416595852,
+      "D_arm": 3.112396612763405,
+      "D_search": 0.07149971276521683,
+      "D_lukv": 0.06480913609266281,
+      "planted": false
+     },
+     {
+      "item": 1006,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9485365992180519,
+      "D_arm": 3.3142836689949036,
+      "D_search": 0.17056430876255035,
+      "D_lukv": 0.047298528254032135,
+      "planted": false
+     },
+     {
+      "item": 1017,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9414311570076046,
+      "D_arm": 3.0527860447764397,
+      "D_search": 0.178798146545887,
+      "D_lukv": 0.04611632972955704,
+      "planted": false
+     },
+     {
+      "item": 1039,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9361536101513555,
+      "D_arm": 3.0816313084214926,
+      "D_search": 0.1967510338872671,
+      "D_lukv": 0.053828416392207146,
+      "planted": false
+     },
+     {
+      "item": 1041,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9839567353026255,
+      "D_arm": 3.537317940965295,
+      "D_search": 0.05675012804567814,
+      "D_lukv": 0.03913348354399204,
+      "planted": false
+     },
+     {
+      "item": 1070,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9334179392091069,
+      "D_arm": 2.623866453766823,
+      "D_search": 0.17470243573188782,
+      "D_lukv": 0.042128220200538635,
+      "planted": false
+     },
+     {
+      "item": 1072,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9092026091284633,
+      "D_arm": 3.1107603684067726,
+      "D_search": 0.2824489250779152,
+      "D_lukv": 0.05434884876012802,
+      "planted": false
+     },
+     {
+      "item": 1103,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9399707278863891,
+      "D_arm": 3.391459461301565,
+      "D_search": 0.20358684286475182,
+      "D_lukv": 0.04178427532315254,
+      "planted": false
+     },
+     {
+      "item": 1109,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9949966918334503,
+      "D_arm": 3.533203089609742,
+      "D_search": 0.017677703872323036,
+      "D_lukv": 0.026989659294486046,
+      "planted": false
+     },
+     {
+      "item": 1111,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.86777542543399,
+      "D_arm": 3.1118942499160767,
+      "D_search": 0.41146889328956604,
+      "D_lukv": 0.05060704052448273,
+      "planted": false
+     },
+     {
+      "item": 1141,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.897260701832391,
+      "D_arm": 3.1448251828551292,
+      "D_search": 0.3230971321463585,
+      "D_lukv": 0.03207875043153763,
+      "planted": false
+     },
+     {
+      "item": 1159,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.7099268658386851,
+      "D_arm": 3.4588699601590633,
+      "D_search": 1.0033252499997616,
+      "D_lukv": 0.04578269645571709,
+      "planted": false
+     },
+     {
+      "item": 1170,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9250383716799341,
+      "D_arm": 2.9292344078421593,
+      "D_search": 0.21958018094301224,
+      "D_lukv": 0.034214772284030914,
+      "planted": false
+     },
+     {
+      "item": 1174,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9853643471644347,
+      "D_arm": 3.659944001585245,
+      "D_search": 0.05356566980481148,
+      "D_lukv": 0.035261522978544235,
+      "planted": false
+     },
+     {
+      "item": 1200,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9564878034488219,
+      "D_arm": 3.260041419416666,
+      "D_search": 0.14185156300663948,
+      "D_lukv": 0.046376679092645645,
+      "planted": false
+     },
+     {
+      "item": 1204,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8347068958461359,
+      "D_arm": 3.4585637524724007,
+      "D_search": 0.5716767385601997,
+      "D_lukv": 0.042885683476924896,
+      "planted": false
+     },
+     {
+      "item": 1206,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0017429294423479,
+      "D_arm": 3.080161791294813,
+      "D_search": -0.005368504673242569,
+      "D_lukv": 0.08178463950753212,
+      "planted": false
+     },
+     {
+      "item": 1212,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.5750225610375966,
+      "D_arm": 1.429196547716856,
+      "D_search": 0.6073762886226177,
+      "D_lukv": 0.05563001707196236,
+      "planted": false
+     },
+     {
+      "item": 1243,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8332324812438215,
+      "D_arm": 2.717928048223257,
+      "D_search": 0.4532621167600155,
+      "D_lukv": 0.07425453141331673,
+      "planted": false
+     },
+     {
+      "item": 1247,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0007739227064039,
+      "D_arm": 2.826328856870532,
+      "D_search": -0.0021873600780963898,
+      "D_lukv": 0.0400108452886343,
+      "planted": false
+     }
+    ],
+    "niah_multiquery": [
+     {
+      "item": 1250,
+      "class": "recoverable",
+      "rec_vs_arm": 1.1518533159869755,
+      "D_arm": 0.08520786836743355,
+      "D_search": -0.012939097359776497,
+      "D_lukv": 0.024237260222434998,
+      "planted": false
+     },
+     {
+      "item": 1256,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.7574837626688142,
+      "D_arm": 0.08487039431929588,
+      "D_search": 0.020582448691129684,
+      "D_lukv": 0.032205287367105484,
+      "planted": false
+     },
+     {
+      "item": 1267,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -0.45188239158576265,
+      "D_arm": 0.164116058498621,
+      "D_search": 0.23827721551060677,
+      "D_lukv": 0.015309643000364304,
+      "planted": false
+     },
+     {
+      "item": 1289,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9132017462197609,
+      "D_arm": 0.40346259251236916,
+      "D_search": 0.03501984849572182,
+      "D_lukv": 0.04216480627655983,
+      "planted": false
+     },
+     {
+      "item": 1291,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -1.5036920463260781,
+      "D_arm": 0.15462686866521835,
+      "D_search": 0.3871380612254143,
+      "D_lukv": -0.0035623088479042053,
+      "planted": false
+     },
+     {
+      "item": 1320,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.3791763461244024,
+      "D_arm": 0.3376923017203808,
+      "D_search": 0.20964736863970757,
+      "D_lukv": 0.010281231254339218,
+      "planted": false
+     },
+     {
+      "item": 1322,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.7597659894388346,
+      "D_arm": 0.07598612457513809,
+      "D_search": 0.01825445145368576,
+      "D_lukv": 0.021783962845802307,
+      "planted": false
+     },
+     {
+      "item": 1353,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -0.7486931916663511,
+      "D_arm": 0.09680333733558655,
+      "D_search": 0.1692793369293213,
+      "D_lukv": 0.052468881011009216,
+      "planted": false
+     },
+     {
+      "item": 1359,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -4.869017093804085,
+      "D_arm": 0.026158619672060013,
+      "D_search": 0.15352538600564003,
+      "D_lukv": -0.0022531822323799133,
+      "planted": false
+     },
+     {
+      "item": 1361,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -0.2275951604775723,
+      "D_arm": 0.09529370814561844,
+      "D_search": 0.11698209494352341,
+      "D_lukv": 0.021278738975524902,
+      "planted": false
+     },
+     {
+      "item": 1391,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.7095589241310102,
+      "D_arm": 0.2327997162938118,
+      "D_search": 0.0676146000623703,
+      "D_lukv": 0.03356868773698807,
+      "planted": false
+     },
+     {
+      "item": 1409,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.5088627209964377,
+      "D_arm": 0.1176399476826191,
+      "D_search": 0.05777736380696297,
+      "D_lukv": 0.021990705281496048,
+      "planted": false
+     },
+     {
+      "item": 1420,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.5665922563744267,
+      "D_arm": 0.10825878381729126,
+      "D_search": 0.04692019522190094,
+      "D_lukv": 0.017929255962371826,
+      "planted": false
+     },
+     {
+      "item": 1424,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0826498967961475,
+      "D_arm": 0.33180737867951393,
+      "D_search": -0.02742384560406208,
+      "D_lukv": 0.028990764170885086,
+      "planted": false
+     },
+     {
+      "item": 1450,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -0.9140732546785764,
+      "D_arm": 0.2181323543190956,
+      "D_search": 0.41752130538225174,
+      "D_lukv": 0.012290459126234055,
+      "planted": false
+     },
+     {
+      "item": 1454,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8874594824800647,
+      "D_arm": 0.3009054809808731,
+      "D_search": 0.033864058554172516,
+      "D_lukv": 0.016406971961259842,
+      "planted": false
+     },
+     {
+      "item": 1456,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.3531597625745302,
+      "D_arm": 0.19338615611195564,
+      "D_search": 0.12508994713425636,
+      "D_lukv": -0.009778168052434921,
+      "planted": false
+     },
+     {
+      "item": 1462,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -0.10752257003105216,
+      "D_arm": 0.0719069167971611,
+      "D_search": 0.0796385332942009,
+      "D_lukv": 0.013909250497817993,
+      "planted": false
+     },
+     {
+      "item": 1493,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -1.831306201119885,
+      "D_arm": 0.08351493626832962,
+      "D_search": 0.23645635694265366,
+      "D_lukv": 0.021350853145122528,
+      "planted": false
+     },
+     {
+      "item": 1497,
+      "class": "recoverable",
+      "rec_vs_arm": 1.3335087895249145,
+      "D_arm": 0.11889934167265892,
+      "D_search": -0.039653975516557693,
+      "D_lukv": 0.03788299486041069,
+      "planted": false
+     }
+    ],
+    "niah_multivalue": [
+     {
+      "item": 1500,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.439648037740189,
+      "D_arm": 0.38004956766963005,
+      "D_search": 0.21296152099967003,
+      "D_lukv": -0.0023759715259075165,
+      "planted": false
+     },
+     {
+      "item": 1506,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9770094413381775,
+      "D_arm": 0.287880327552557,
+      "D_search": 0.006618529558181763,
+      "D_lukv": 0.045977476984262466,
+      "planted": false
+     },
+     {
+      "item": 1517,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -1.6803060817717537,
+      "D_arm": 0.11578078754246235,
+      "D_search": 0.31032794900238514,
+      "D_lukv": 0.0015768352895975113,
+      "planted": false
+     },
+     {
+      "item": 1539,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.6914536799064971,
+      "D_arm": 0.37304673716425896,
+      "D_search": 0.11510219797492027,
+      "D_lukv": 0.0014154594391584396,
+      "planted": false
+     },
+     {
+      "item": 1541,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -5.139853690125571,
+      "D_arm": 0.09638047963380814,
+      "D_search": 0.5917620435357094,
+      "D_lukv": 0.007750779390335083,
+      "planted": false
+     },
+     {
+      "item": 1570,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -9.644799351291166,
+      "D_arm": 0.08008432388305664,
+      "D_search": 0.8524815589189529,
+      "D_lukv": 0.0032940078526735306,
+      "planted": false
+     },
+     {
+      "item": 1572,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -0.3392493094415187,
+      "D_arm": 0.33547363243997097,
+      "D_search": 0.449282830581069,
+      "D_lukv": -0.0009713340550661087,
+      "planted": false
+     },
+     {
+      "item": 1603,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.43043302110828685,
+      "D_arm": 0.15804745815694332,
+      "D_search": 0.09001861326396465,
+      "D_lukv": 0.03579230047762394,
+      "planted": false
+     },
+     {
+      "item": 1609,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -0.15003807505797798,
+      "D_arm": 0.37558598443865776,
+      "D_search": 0.43193818256258965,
+      "D_lukv": 0.0736946202814579,
+      "planted": false
+     },
+     {
+      "item": 1611,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -3.859579683677178,
+      "D_arm": 0.09860743209719658,
+      "D_search": 0.4791906736791134,
+      "D_lukv": -0.0017152726650238037,
+      "planted": false
+     },
+     {
+      "item": 1641,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -4.5875488926418955,
+      "D_arm": 0.13281629979610443,
+      "D_search": 0.7421175688505173,
+      "D_lukv": 0.10068574547767639,
+      "planted": false
+     },
+     {
+      "item": 1659,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.07993605103444873,
+      "D_arm": 0.2389467228204012,
+      "D_search": 0.21984626539051533,
+      "D_lukv": 0.003694126382470131,
+      "planted": false
+     },
+     {
+      "item": 1670,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.2115287742098433,
+      "D_arm": 0.17941241525113583,
+      "D_search": 0.14146152697503567,
+      "D_lukv": 0.008393490687012672,
+      "planted": false
+     },
+     {
+      "item": 1674,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -0.6837552400821516,
+      "D_arm": 0.08433091454207897,
+      "D_search": 0.1419926192611456,
+      "D_lukv": 0.007172387093305588,
+      "planted": false
+     },
+     {
+      "item": 1700,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.49992977407081884,
+      "D_arm": 0.33963482454419136,
+      "D_search": 0.16984126344323158,
+      "D_lukv": -0.006917839869856834,
+      "planted": false
+     },
+     {
+      "item": 1704,
+      "class": "recoverable",
+      "rec_vs_arm": 1.1443907981034127,
+      "D_arm": 0.09571306221187115,
+      "D_search": -0.013820085441693664,
+      "D_lukv": 0.0006973370909690857,
+      "planted": false
+     },
+     {
+      "item": 1706,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -7.874855050197934,
+      "D_arm": 0.08581897057592869,
+      "D_search": 0.7616309244185686,
+      "D_lukv": -0.0018346821889281273,
+      "planted": false
+     },
+     {
+      "item": 1712,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8348341283503411,
+      "D_arm": 0.5553906336426735,
+      "D_search": 0.09173157811164856,
+      "D_lukv": 0.006272569298744202,
+      "planted": false
+     },
+     {
+      "item": 1743,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -0.6641991803435059,
+      "D_arm": 0.3977741338312626,
+      "D_search": 0.6619753874838352,
+      "D_lukv": 0.17081819847226143,
+      "planted": false
+     },
+     {
+      "item": 1747,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -5.405787568533326,
+      "D_arm": 0.09517802856862545,
+      "D_search": 0.6096902322024107,
+      "D_lukv": -0.001656949520111084,
+      "planted": false
+     }
+    ],
+    "niah_single_1": [
+     {
+      "item": 1750,
+      "class": "recoverable",
+      "rec_vs_arm": 1.285057610003946,
+      "D_arm": 0.26264555752277374,
+      "D_search": -0.07486911490559578,
+      "D_lukv": 0.02892535924911499,
+      "planted": false
+     },
+     {
+      "item": 1756,
+      "class": "recoverable",
+      "rec_vs_arm": 1.7989362301584237,
+      "D_arm": 0.15051023662090302,
+      "D_search": -0.12024808104615659,
+      "D_lukv": 0.009780660271644592,
+      "planted": false
+     },
+     {
+      "item": 1767,
+      "class": "recoverable",
+      "rec_vs_arm": 1.5001156244393499,
+      "D_arm": 0.22022663801908493,
+      "D_search": -0.11013878259109333,
+      "D_lukv": 0.027533583343029022,
+      "planted": false
+     },
+     {
+      "item": 1789,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -1.8036334441664723,
+      "D_arm": 0.312777042388916,
+      "D_search": 0.8769121766090393,
+      "D_lukv": 0.03674642741680145,
+      "planted": false
+     },
+     {
+      "item": 1791,
+      "class": "recoverable",
+      "rec_vs_arm": 1.4755636041670612,
+      "D_arm": 0.2033761590719223,
+      "D_search": -0.09671829920989694,
+      "D_lukv": 0.0026388391852378845,
+      "planted": false
+     },
+     {
+      "item": 1820,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0453339809108735,
+      "D_arm": 0.3753492459654808,
+      "D_search": -0.017016075551509857,
+      "D_lukv": -0.0005002245306968689,
+      "planted": false
+     },
+     {
+      "item": 1822,
+      "class": "recoverable",
+      "rec_vs_arm": 1.3778655955355703,
+      "D_arm": 0.19291140884160995,
+      "D_search": -0.07289458438754082,
+      "D_lukv": 0.017925657331943512,
+      "planted": false
+     },
+     {
+      "item": 1853,
+      "class": "recoverable",
+      "rec_vs_arm": 1.664671202059104,
+      "D_arm": 0.1768452152609825,
+      "D_search": -0.11754392180591822,
+      "D_lukv": 0.021919645369052887,
+      "planted": false
+     },
+     {
+      "item": 1859,
+      "class": "recoverable",
+      "rec_vs_arm": 1.3597533201024303,
+      "D_arm": 0.32016774266958237,
+      "D_search": -0.11518140841508284,
+      "D_lukv": 0.029846705496311188,
+      "planted": false
+     },
+     {
+      "item": 1861,
+      "class": "recoverable",
+      "rec_vs_arm": 1.5357717365288475,
+      "D_arm": 0.21587897092103958,
+      "D_search": -0.11566185113042593,
+      "D_lukv": 0.006369687616825104,
+      "planted": false
+     },
+     {
+      "item": 1891,
+      "class": "recoverable",
+      "rec_vs_arm": 1.395043724151042,
+      "D_arm": 0.16232868283987045,
+      "D_search": -0.06412692740559578,
+      "D_lukv": 0.01061980426311493,
+      "planted": false
+     },
+     {
+      "item": 1909,
+      "class": "recoverable",
+      "rec_vs_arm": 1.5707370522050235,
+      "D_arm": 0.19344627112150192,
+      "D_search": -0.11040695453993976,
+      "D_lukv": -0.015468887984752655,
+      "planted": false
+     },
+     {
+      "item": 1920,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -1.1624938943205079,
+      "D_arm": 0.1285097375512123,
+      "D_search": 0.2779015228152275,
+      "D_lukv": 0.02298734337091446,
+      "planted": false
+     },
+     {
+      "item": 1924,
+      "class": "recoverable",
+      "rec_vs_arm": 1.4753873819735195,
+      "D_arm": 0.23095760494470596,
+      "D_search": -0.10979433116153814,
+      "D_lukv": 0.003710612654685974,
+      "planted": false
+     },
+     {
+      "item": 1950,
+      "class": "recoverable",
+      "rec_vs_arm": 1.5918812607022486,
+      "D_arm": 0.20155851542949677,
+      "D_search": -0.11929870821768418,
+      "D_lukv": 0.08474713563919067,
+      "planted": false
+     },
+     {
+      "item": 1954,
+      "class": "recoverable",
+      "rec_vs_arm": 1.234488968821079,
+      "D_arm": 0.16797912865877151,
+      "D_search": -0.03938925266265869,
+      "D_lukv": 0.031246744096279144,
+      "planted": false
+     },
+     {
+      "item": 1956,
+      "class": "recoverable",
+      "rec_vs_arm": 1.6695959989112201,
+      "D_arm": 0.17573992908000946,
+      "D_search": -0.11767475336091593,
+      "D_lukv": 0.023221701383590698,
+      "planted": false
+     },
+     {
+      "item": 1962,
+      "class": "recoverable",
+      "rec_vs_arm": 1.2744067154816907,
+      "D_arm": 0.16213253140449524,
+      "D_search": -0.044490255415439606,
+      "D_lukv": 0.008235111832618713,
+      "planted": false
+     },
+     {
+      "item": 1993,
+      "class": "recoverable",
+      "rec_vs_arm": 1.3654960032415362,
+      "D_arm": 0.24960487335920334,
+      "D_search": -0.09122958360239863,
+      "D_lukv": 0.012384280562400818,
+      "planted": false
+     },
+     {
+      "item": 1997,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9506120834936326,
+      "D_arm": 0.2140173390507698,
+      "D_search": 0.010569870471954346,
+      "D_lukv": 0.016346007585525513,
+      "planted": false
+     }
+    ],
+    "niah_single_2": [
+     {
+      "item": 2000,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8665969830366748,
+      "D_arm": 0.7684632614254951,
+      "D_search": 0.1025153174996376,
+      "D_lukv": 0.09289517253637314,
+      "planted": false
+     },
+     {
+      "item": 2006,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9852691592925296,
+      "D_arm": 0.9994729906320572,
+      "D_search": 0.014723077416419983,
+      "D_lukv": 0.06427618861198425,
+      "planted": false
+     },
+     {
+      "item": 2017,
+      "class": "recoverable",
+      "rec_vs_arm": 1.1190504033996842,
+      "D_arm": 0.6897388696670532,
+      "D_search": -0.08211369067430496,
+      "D_lukv": 0.0944112241268158,
+      "planted": false
+     },
+     {
+      "item": 2039,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.5778831315410391,
+      "D_arm": 0.4111200049519539,
+      "D_search": 0.17354068905115128,
+      "D_lukv": 0.11184825748205185,
+      "planted": false
+     },
+     {
+      "item": 2041,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0158405563820319,
+      "D_arm": 0.8349526301026344,
+      "D_search": -0.013226114213466644,
+      "D_lukv": 0.10415814071893692,
+      "planted": false
+     },
+     {
+      "item": 2070,
+      "class": "recoverable",
+      "rec_vs_arm": 1.1754276329024966,
+      "D_arm": 0.7751320153474808,
+      "D_search": -0.13597957463935018,
+      "D_lukv": 0.09378102421760559,
+      "planted": false
+     },
+     {
+      "item": 2072,
+      "class": "recoverable",
+      "rec_vs_arm": 1.1812120949814022,
+      "D_arm": 0.6494193524122238,
+      "D_search": -0.11768264137208462,
+      "D_lukv": 0.06275762617588043,
+      "planted": false
+     },
+     {
+      "item": 2103,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0583228322749325,
+      "D_arm": 0.786820262670517,
+      "D_search": -0.045889586210250854,
+      "D_lukv": 0.1023484468460083,
+      "planted": false
+     },
+     {
+      "item": 2109,
+      "class": "recoverable",
+      "rec_vs_arm": 1.1360051274062115,
+      "D_arm": 1.0774949938058853,
+      "D_search": -0.14654484391212463,
+      "D_lukv": 0.27841006219387054,
+      "planted": false
+     },
+     {
+      "item": 2111,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.6834515288866434,
+      "D_arm": 0.766188457608223,
+      "D_search": 0.2425357848405838,
+      "D_lukv": 0.09258578717708588,
+      "planted": false
+     },
+     {
+      "item": 2141,
+      "class": "recoverable",
+      "rec_vs_arm": 1.172222137235017,
+      "D_arm": 0.9201505333185196,
+      "D_search": -0.15847029142605606,
+      "D_lukv": 0.1616477519273758,
+      "planted": false
+     },
+     {
+      "item": 2159,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9184343890598496,
+      "D_arm": 2.2670462131500244,
+      "D_search": 0.1849130094051361,
+      "D_lukv": 0.0778399407863617,
+      "planted": false
+     },
+     {
+      "item": 2170,
+      "class": "recoverable",
+      "rec_vs_arm": 1.4208958266142722,
+      "D_arm": 0.5137312859296799,
+      "D_search": -0.21622735424898565,
+      "D_lukv": 0.207858607172966,
+      "planted": false
+     },
+     {
+      "item": 2174,
+      "class": "recoverable",
+      "rec_vs_arm": 1.1344859394485363,
+      "D_arm": 0.5965778678655624,
+      "D_search": -0.08023133501410484,
+      "D_lukv": 0.07758939266204834,
+      "planted": false
+     },
+     {
+      "item": 2200,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8645686565898486,
+      "D_arm": 1.4345634579658508,
+      "D_search": 0.1942848563194275,
+      "D_lukv": 0.12661881744861603,
+      "planted": false
+     },
+     {
+      "item": 2204,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.754354768158014,
+      "D_arm": 0.4606064110994339,
+      "D_search": 0.11314576864242554,
+      "D_lukv": 0.14367832243442535,
+      "planted": false
+     },
+     {
+      "item": 2206,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.7701988570255611,
+      "D_arm": 0.7308733239769936,
+      "D_search": 0.16795552521944046,
+      "D_lukv": 0.1048455461859703,
+      "planted": false
+     },
+     {
+      "item": 2212,
+      "class": "recoverable",
+      "rec_vs_arm": 1.259418721873372,
+      "D_arm": 0.7924045026302338,
+      "D_search": -0.20556456327904016,
+      "D_lukv": 0.052725255489349365,
+      "planted": false
+     },
+     {
+      "item": 2243,
+      "class": "recoverable",
+      "rec_vs_arm": 1.086334888310502,
+      "D_arm": 0.6570502370595932,
+      "D_search": -0.0567263588309288,
+      "D_lukv": 0.11943662166595459,
+      "planted": false
+     },
+     {
+      "item": 2247,
+      "class": "recoverable",
+      "rec_vs_arm": 1.3013967215481494,
+      "D_arm": 0.3536119982600212,
+      "D_search": -0.10657749697566032,
+      "D_lukv": 0.10294241458177567,
+      "planted": false
+     }
+    ],
+    "niah_single_3": [
+     {
+      "item": 2250,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9608154403463763,
+      "D_arm": 1.514263529330492,
+      "D_search": 0.059335749596357346,
+      "D_lukv": 0.07451537624001503,
+      "planted": false
+     },
+     {
+      "item": 2256,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9829582799421801,
+      "D_arm": 1.0957209207117558,
+      "D_search": 0.018672969192266464,
+      "D_lukv": 0.043301064521074295,
+      "planted": false
+     },
+     {
+      "item": 2267,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.6449704775428016,
+      "D_arm": 0.8988943882286549,
+      "D_search": 0.31913404539227486,
+      "D_lukv": 0.0480048768222332,
+      "planted": false
+     },
+     {
+      "item": 2289,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9138024369521538,
+      "D_arm": 1.5846943967044353,
+      "D_search": 0.13659679517149925,
+      "D_lukv": 0.10185500606894493,
+      "planted": false
+     },
+     {
+      "item": 2291,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8462061337584961,
+      "D_arm": 0.8147709220647812,
+      "D_search": 0.12530677020549774,
+      "D_lukv": 0.06162755936384201,
+      "planted": false
+     },
+     {
+      "item": 2320,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.44460029332816964,
+      "D_arm": 1.16611597687006,
+      "D_search": 0.6476604714989662,
+      "D_lukv": 0.06501909345388412,
+      "planted": false
+     },
+     {
+      "item": 2322,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8135526435428193,
+      "D_arm": 1.254321988672018,
+      "D_search": 0.23386501893401146,
+      "D_lukv": 0.11254758760333061,
+      "planted": false
+     },
+     {
+      "item": 2353,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.7895444181424904,
+      "D_arm": 1.2229516915977001,
+      "D_search": 0.2573770098388195,
+      "D_lukv": 0.05141303315758705,
+      "planted": false
+     },
+     {
+      "item": 2359,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8948433395263685,
+      "D_arm": 1.0149217881262302,
+      "D_search": 0.1067257858812809,
+      "D_lukv": 0.05491138622164726,
+      "planted": false
+     },
+     {
+      "item": 2361,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9470305130516327,
+      "D_arm": 1.5672946013510227,
+      "D_search": 0.08301879093050957,
+      "D_lukv": 0.08075453713536263,
+      "planted": false
+     },
+     {
+      "item": 2391,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9833794346845249,
+      "D_arm": 1.741282444447279,
+      "D_search": 0.028941098600625992,
+      "D_lukv": 0.06260471418499947,
+      "planted": false
+     },
+     {
+      "item": 2409,
+      "class": "recoverable",
+      "rec_vs_arm": 0.923131399826801,
+      "D_arm": 1.6197542175650597,
+      "D_search": 0.12450823932886124,
+      "D_lukv": 0.09069903939962387,
+      "planted": false
+     },
+     {
+      "item": 2420,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8452504055461342,
+      "D_arm": 1.262922652065754,
+      "D_search": 0.1954367682337761,
+      "D_lukv": 0.0556015819311142,
+      "planted": false
+     },
+     {
+      "item": 2424,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8808969562179677,
+      "D_arm": 1.5492807403206825,
+      "D_search": 0.1845240518450737,
+      "D_lukv": 0.053042083978652954,
+      "planted": false
+     },
+     {
+      "item": 2450,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9535081878934767,
+      "D_arm": 1.6578401289880276,
+      "D_search": 0.07707599177956581,
+      "D_lukv": 0.05244820937514305,
+      "planted": false
+     },
+     {
+      "item": 2454,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9570848875500734,
+      "D_arm": 1.7967704683542252,
+      "D_search": 0.07710860669612885,
+      "D_lukv": 0.06386177986860275,
+      "planted": false
+     },
+     {
+      "item": 2456,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8876261825188505,
+      "D_arm": 0.972291175276041,
+      "D_search": 0.10926007106900215,
+      "D_lukv": 0.06351689621806145,
+      "planted": false
+     },
+     {
+      "item": 2462,
+      "class": "recoverable",
+      "rec_vs_arm": 1.004527018682038,
+      "D_arm": 0.9650609828531742,
+      "D_search": -0.0043688490986824036,
+      "D_lukv": 0.03614378347992897,
+      "planted": false
+     },
+     {
+      "item": 2493,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8305454900905637,
+      "D_arm": 1.5325097627937794,
+      "D_search": 0.25969069078564644,
+      "D_lukv": 0.04107626900076866,
+      "planted": false
+     },
+     {
+      "item": 2497,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8887719097488377,
+      "D_arm": 1.0821191221475601,
+      "D_search": 0.1203620433807373,
+      "D_lukv": 0.05777435749769211,
+      "planted": false
+     }
+    ],
+    "niah_multikey_1": [
+     {
+      "item": 500,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9039825825305032,
+      "D_arm": 1.4631849452853203,
+      "D_search": 0.14049123972654343,
+      "D_lukv": 0.1009722426533699,
+      "planted": false
+     },
+     {
+      "item": 506,
+      "class": "recoverable",
+      "rec_vs_arm": 1.1203958100015645,
+      "D_arm": 0.567918673157692,
+      "D_search": -0.06837502866983414,
+      "D_lukv": 0.17865805327892303,
+      "planted": false
+     },
+     {
+      "item": 517,
+      "class": "recoverable",
+      "rec_vs_arm": 1.1301417981868225,
+      "D_arm": 0.33780986070632935,
+      "D_search": -0.04396318271756172,
+      "D_lukv": 0.11587688326835632,
+      "planted": false
+     },
+     {
+      "item": 539,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0363169502766336,
+      "D_arm": 1.3956628367304802,
+      "D_search": -0.05068621784448624,
+      "D_lukv": 0.17636676877737045,
+      "planted": false
+     },
+     {
+      "item": 541,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.5934253722250726,
+      "D_arm": 0.41221483796834946,
+      "D_search": 0.16759609431028366,
+      "D_lukv": 0.14823206514120102,
+      "planted": false
+     },
+     {
+      "item": 570,
+      "class": "recoverable",
+      "rec_vs_arm": 1.1427028681051536,
+      "D_arm": 0.46157901734113693,
+      "D_search": -0.06586864963173866,
+      "D_lukv": 0.07949540764093399,
+      "planted": false
+     },
+     {
+      "item": 572,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8945628297651125,
+      "D_arm": 0.5184298902750015,
+      "D_search": 0.05466178059577942,
+      "D_lukv": 0.12976324558258057,
+      "planted": false
+     },
+     {
+      "item": 603,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0543355391673597,
+      "D_arm": 1.6084872409701347,
+      "D_search": -0.08739802148193121,
+      "D_lukv": 0.10101259499788284,
+      "planted": false
+     },
+     {
+      "item": 609,
+      "class": "recoverable",
+      "rec_vs_arm": 0.945461514786894,
+      "D_arm": 0.3672874867916107,
+      "D_search": 0.02003130316734314,
+      "D_lukv": 0.2708438038825989,
+      "planted": false
+     },
+     {
+      "item": 611,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -2.5038046248783203,
+      "D_arm": -0.011955395340919495,
+      "D_search": -0.04188936948776245,
+      "D_lukv": -0.037887126207351685,
+      "planted": false
+     },
+     {
+      "item": 641,
+      "class": "recoverable",
+      "rec_vs_arm": 1.1028021925691358,
+      "D_arm": 0.6548084169626236,
+      "D_search": -0.06731574097648263,
+      "D_lukv": 0.19350747764110565,
+      "planted": false
+     },
+     {
+      "item": 659,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0727050000290406,
+      "D_arm": 0.8504879251122475,
+      "D_search": -0.06183472461998463,
+      "D_lukv": -0.044881511479616165,
+      "planted": false
+     },
+     {
+      "item": 670,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0578717340906976,
+      "D_arm": 0.9434648081660271,
+      "D_search": -0.05459994450211525,
+      "D_lukv": 0.13972590118646622,
+      "planted": false
+     },
+     {
+      "item": 674,
+      "class": "recoverable",
+      "rec_vs_arm": 1.2079973758641918,
+      "D_arm": 0.2700354978442192,
+      "D_search": -0.05616667494177818,
+      "D_lukv": 0.16558381170034409,
+      "planted": false
+     },
+     {
+      "item": 700,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -2.7146077200812058,
+      "D_arm": -0.03045342117547989,
+      "D_search": -0.11312251340132207,
+      "D_lukv": -0.07100794464349747,
+      "planted": false
+     },
+     {
+      "item": 704,
+      "class": "recoverable",
+      "rec_vs_arm": 2.6652134119178577,
+      "D_arm": 0.06907492130994797,
+      "D_search": -0.11502448539249599,
+      "D_lukv": -0.02995263785123825,
+      "planted": false
+     },
+     {
+      "item": 706,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0501026081558378,
+      "D_arm": 1.1195313930511475,
+      "D_search": -0.056091442704200745,
+      "D_lukv": 0.06742589175701141,
+      "planted": false
+     },
+     {
+      "item": 712,
+      "class": "recoverable",
+      "rec_vs_arm": 1.1221327409818131,
+      "D_arm": 0.7007510811090469,
+      "D_search": -0.08558465028181672,
+      "D_lukv": 0.22427840530872345,
+      "planted": false
+     },
+     {
+      "item": 743,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0721577840387042,
+      "D_arm": 0.45605773478746414,
+      "D_search": -0.0329081155359745,
+      "D_lukv": 0.06649070233106613,
+      "planted": false
+     },
+     {
+      "item": 747,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8251038237569885,
+      "D_arm": 0.40789591521024704,
+      "D_search": 0.0713394358754158,
+      "D_lukv": 0.1494174227118492,
+      "planted": false
+     }
+    ],
+    "niah_multikey_2": [
+     {
+      "item": 750,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0416928645246946,
+      "D_arm": 3.0347719490528107,
+      "D_search": -0.12652833573520184,
+      "D_lukv": 0.1020967960357666,
+      "planted": false
+     },
+     {
+      "item": 756,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0576864849663459,
+      "D_arm": 1.912439152598381,
+      "D_search": -0.1103218924254179,
+      "D_lukv": 0.08924975991249084,
+      "planted": false
+     },
+     {
+      "item": 767,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9420793067851286,
+      "D_arm": 2.495664820075035,
+      "D_search": 0.1445506364107132,
+      "D_lukv": 0.2741108387708664,
+      "planted": false
+     },
+     {
+      "item": 789,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9965985444844837,
+      "D_arm": 2.619298294186592,
+      "D_search": 0.008909426629543304,
+      "D_lukv": 0.09639500081539154,
+      "planted": false
+     },
+     {
+      "item": 791,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0123689341437967,
+      "D_arm": 2.101314052939415,
+      "D_search": -0.025991015136241913,
+      "D_lukv": 0.09874100983142853,
+      "planted": false
+     },
+     {
+      "item": 820,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0387699437614981,
+      "D_arm": 2.625102035701275,
+      "D_search": -0.10177505829233269,
+      "D_lukv": 0.20156379789113998,
+      "planted": false
+     },
+     {
+      "item": 822,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0347268279024746,
+      "D_arm": 2.7590217888355255,
+      "D_search": -0.09581207484006882,
+      "D_lukv": 0.20468184351921082,
+      "planted": false
+     },
+     {
+      "item": 853,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0072082470353079,
+      "D_arm": 2.5418529361486435,
+      "D_search": -0.018322303891181946,
+      "D_lukv": 0.19970668852329254,
+      "planted": false
+     },
+     {
+      "item": 859,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0378847808998923,
+      "D_arm": 2.0829315409064293,
+      "D_search": -0.07891140505671501,
+      "D_lukv": 0.13766098767518997,
+      "planted": false
+     },
+     {
+      "item": 861,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0150915812735302,
+      "D_arm": 2.77605439722538,
+      "D_search": -0.041895050555467606,
+      "D_lukv": 0.19386596977710724,
+      "planted": false
+     },
+     {
+      "item": 891,
+      "class": "recoverable",
+      "rec_vs_arm": 1.034424974476751,
+      "D_arm": 2.395697496831417,
+      "D_search": -0.0824718251824379,
+      "D_lukv": 0.08647315949201584,
+      "planted": false
+     },
+     {
+      "item": 909,
+      "class": "recoverable",
+      "rec_vs_arm": 1.041302091763362,
+      "D_arm": 1.595653235912323,
+      "D_search": -0.06590381637215614,
+      "D_lukv": 0.17642641067504883,
+      "planted": false
+     },
+     {
+      "item": 920,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9818037943649414,
+      "D_arm": 2.7084634453058243,
+      "D_search": 0.04928375780582428,
+      "D_lukv": 0.06260018050670624,
+      "planted": false
+     },
+     {
+      "item": 924,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9976678128057531,
+      "D_arm": 2.8060621321201324,
+      "D_search": 0.006544262170791626,
+      "D_lukv": 0.15302884578704834,
+      "planted": false
+     },
+     {
+      "item": 950,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0576058822421923,
+      "D_arm": 1.0471077412366867,
+      "D_search": -0.06031956523656845,
+      "D_lukv": 0.2038111835718155,
+      "planted": false
+     },
+     {
+      "item": 954,
+      "class": "recoverable",
+      "rec_vs_arm": 1.01044010446286,
+      "D_arm": 2.852933645248413,
+      "D_search": -0.029784925282001495,
+      "D_lukv": 0.21984174847602844,
+      "planted": false
+     },
+     {
+      "item": 956,
+      "class": "recoverable",
+      "rec_vs_arm": 0.95164883985777,
+      "D_arm": 2.907780423760414,
+      "D_search": 0.14059455692768097,
+      "D_lukv": 0.2938638776540756,
+      "planted": false
+     },
+     {
+      "item": 962,
+      "class": "recoverable",
+      "rec_vs_arm": 1.038527874842411,
+      "D_arm": 2.6375744342803955,
+      "D_search": -0.1016201376914978,
+      "D_lukv": 0.11945337057113647,
+      "planted": false
+     },
+     {
+      "item": 993,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9682958332540416,
+      "D_arm": 1.764176532626152,
+      "D_search": 0.05593174695968628,
+      "D_lukv": 0.12430314719676971,
+      "planted": false
+     },
+     {
+      "item": 997,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9808363353961592,
+      "D_arm": 3.219373919069767,
+      "D_search": 0.061695002019405365,
+      "D_lukv": 0.1574772670865059,
+      "planted": false
+     }
+    ]
+   },
+   "qa": {
+    "qa_1": [
+     {
+      "item": 2500,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9944271948766437,
+      "D_arm": 0.13731848075985909,
+      "D_search": 0.0007652491331100464,
+      "D_lukv": 0.0029350146651268005,
+      "planted": false
+     },
+     {
+      "item": 2506,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0748994828686356,
+      "D_arm": 1.1440464332699776,
+      "D_search": -0.08568848622962832,
+      "D_lukv": 0.21810532361268997,
+      "planted": false
+     },
+     {
+      "item": 2517,
+      "class": "recoverable",
+      "rec_vs_arm": 1.071168385675449,
+      "D_arm": 1.5320696383714676,
+      "D_search": -0.10903492290526628,
+      "D_lukv": 0.4709160476922989,
+      "planted": false
+     },
+     {
+      "item": 2525,
+      "class": "recoverable",
+      "rec_vs_arm": 1.1043310685588217,
+      "D_arm": 0.6293313428759575,
+      "D_search": -0.0656588114798069,
+      "D_lukv": -0.00821857899427414,
+      "planted": false
+     },
+     {
+      "item": 2541,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.7903905834667103,
+      "D_arm": 2.6287653744220734,
+      "D_search": 0.5510139763355255,
+      "D_lukv": 0.15708374977111816,
+      "planted": false
+     },
+     {
+      "item": 2592,
+      "class": "recoverable",
+      "rec_vs_arm": 1.144408908595032,
+      "D_arm": 2.161564290523529,
+      "D_search": -0.3121491400524974,
+      "D_lukv": 0.6933342814445496,
+      "planted": false
+     },
+     {
+      "item": 2603,
+      "class": "recoverable",
+      "rec_vs_arm": 1.084255446379206,
+      "D_arm": 1.3730842918157578,
+      "D_search": -0.11568982992321253,
+      "D_lukv": 0.22610752284526825,
+      "planted": false
+     },
+     {
+      "item": 2609,
+      "class": "recoverable",
+      "rec_vs_arm": 2.0752412879833644,
+      "D_arm": 0.18272803723812103,
+      "D_search": -0.19647673011058941,
+      "D_lukv": 0.10084713995456696,
+      "planted": false
+     },
+     {
+      "item": 2611,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8018502907318985,
+      "D_arm": 0.918263390660286,
+      "D_search": 0.18195362389087677,
+      "D_lukv": 0.03094334900379181,
+      "planted": false
+     },
+     {
+      "item": 2619,
+      "class": "recoverable",
+      "rec_vs_arm": 1.350686163609271,
+      "D_arm": 0.4034855514764786,
+      "D_search": -0.1414968001190573,
+      "D_lukv": -0.045575015246868134,
+      "planted": false
+     },
+     {
+      "item": 2641,
+      "class": "recoverable",
+      "rec_vs_arm": 1.206430754474697,
+      "D_arm": 1.0927319824695587,
+      "D_search": -0.22557348757982254,
+      "D_lukv": 0.17873215675354004,
+      "planted": false
+     },
+     {
+      "item": 2642,
+      "class": "recoverable",
+      "rec_vs_arm": 0.957662127611795,
+      "D_arm": 0.3246142119169235,
+      "D_search": 0.013743475079536438,
+      "D_lukv": 0.05509163439273834,
+      "planted": false
+     },
+     {
+      "item": 2659,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -0.7123282280281485,
+      "D_arm": -0.05821661651134491,
+      "D_search": -0.09968595579266548,
+      "D_lukv": -0.0508497878909111,
+      "planted": false
+     },
+     {
+      "item": 2670,
+      "class": "recoverable",
+      "rec_vs_arm": 1.101964202611092,
+      "D_arm": 0.5114792883396149,
+      "D_search": -0.05215257778763771,
+      "D_lukv": 0.03307073563337326,
+      "planted": false
+     },
+     {
+      "item": 2674,
+      "class": "recoverable",
+      "rec_vs_arm": 1.0932976440249045,
+      "D_arm": 1.7922086715698242,
+      "D_search": -0.16720884665846825,
+      "D_lukv": 0.0784660279750824,
+      "planted": false
+     },
+     {
+      "item": 2700,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.8978227559818213,
+      "D_arm": 1.5996215492486954,
+      "D_search": 0.16344492137432098,
+      "D_lukv": 0.16532905399799347,
+      "planted": false
+     },
+     {
+      "item": 2706,
+      "class": "recoverable",
+      "rec_vs_arm": 0.9176534456711146,
+      "D_arm": 1.7539979666471481,
+      "D_search": 0.14443568885326385,
+      "D_lukv": 0.327651783823967,
+      "planted": false
+     },
+     {
+      "item": 2708,
+      "class": "recoverable",
+      "rec_vs_arm": 1.273448868940985,
+      "D_arm": 0.6764800548553467,
+      "D_search": -0.18498270586133003,
+      "D_lukv": -0.005979225039482117,
+      "planted": false
+     },
+     {
+      "item": 2712,
+      "class": "recoverable",
+      "rec_vs_arm": 1.7142572245377523,
+      "D_arm": 0.16322456300258636,
+      "D_search": -0.11658432334661484,
+      "D_lukv": 0.15873439610004425,
+      "planted": false
+     },
+     {
+      "item": 2743,
+      "class": "recoverable",
+      "rec_vs_arm": 1.2932220125836904,
+      "D_arm": 0.3712521940469742,
+      "D_search": -0.10885931551456451,
+      "D_lukv": 0.06692919135093689,
+      "planted": false
+     }
+    ],
+    "qa_2": [
+     {
+      "item": 2750,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -19.119987375294635,
+      "D_arm": -0.004349470138549805,
+      "D_search": -0.08751128427684307,
+      "D_lukv": 0.013740800321102142,
+      "planted": false
+     },
+     {
+      "item": 2767,
+      "class": "recoverable",
+      "rec_vs_arm": 1.6891784757019832,
+      "D_arm": 0.487883597612381,
+      "D_search": -0.3362388741225004,
+      "D_lukv": -0.09016597270965576,
+      "planted": false
+     },
+     {
+      "item": 2786,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -1.0476953476344228,
+      "D_arm": 0.07640761137008667,
+      "D_search": 0.1564595103263855,
+      "D_lukv": 0.029430925846099854,
+      "planted": false
+     },
+     {
+      "item": 2791,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -0.3650418467857655,
+      "D_arm": -0.10630222409963608,
+      "D_search": -0.14510698430240154,
+      "D_lukv": -0.031143873929977417,
+      "planted": false
+     },
+     {
+      "item": 2825,
+      "class": "recoverable",
+      "rec_vs_arm": 1.2531362995475952,
+      "D_arm": 0.6402851790189743,
+      "D_search": -0.16207942087203264,
+      "D_lukv": 0.011718928813934326,
+      "planted": false
+     },
+     {
+      "item": 2833,
+      "class": "recoverable",
+      "rec_vs_arm": 1.3190756561906831,
+      "D_arm": 0.9549379646778107,
+      "D_search": -0.3046974577009678,
+      "D_lukv": 0.39375731348991394,
+      "planted": false
+     },
+     {
+      "item": 2834,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -4.295735706554372,
+      "D_arm": -0.05727732181549072,
+      "D_search": -0.3033255583140999,
+      "D_lukv": 0.022427648305892944,
+      "planted": false
+     },
+     {
+      "item": 2874,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.878441928235755,
+      "D_arm": 0.4937860518693924,
+      "D_search": 0.060023680329322815,
+      "D_lukv": 0.09280556440353394,
+      "planted": false
+     },
+     {
+      "item": 2879,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.21195892241626155,
+      "D_arm": 0.08371948823332787,
+      "D_search": 0.0659743957221508,
+      "D_lukv": 0.007647816091775894,
+      "planted": false
+     },
+     {
+      "item": 2892,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.5613933420060209,
+      "D_arm": 0.5716641619801521,
+      "D_search": 0.25073570758104324,
+      "D_lukv": 0.030264370143413544,
+      "planted": false
+     },
+     {
+      "item": 2902,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -2.6983105918679855,
+      "D_arm": -0.05557434260845184,
+      "D_search": -0.20553117990493774,
+      "D_lukv": -0.07815483212471008,
+      "planted": false
+     },
+     {
+      "item": 2909,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.6594186308143646,
+      "D_arm": 0.23424257338047028,
+      "D_search": 0.07977865636348724,
+      "D_lukv": 0.015582621097564697,
+      "planted": false
+     },
+     {
+      "item": 2924,
+      "class": "recoverable",
+      "rec_vs_arm": 1.3003356132192216,
+      "D_arm": 0.27318835258483887,
+      "D_search": -0.08204819139791653,
+      "D_lukv": 0.03291187435388565,
+      "planted": false
+     },
+     {
+      "item": 2930,
+      "class": "recoverable",
+      "rec_vs_arm": 2.2853878310079088,
+      "D_arm": 0.13740421831607819,
+      "D_search": -0.17661771015264094,
+      "D_lukv": 0.03836621344089508,
+      "planted": false
+     },
+     {
+      "item": 2940,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": 0.295912009208718,
+      "D_arm": -0.04018857330083847,
+      "D_search": -0.028296291828155518,
+      "D_lukv": -0.03298686444759369,
+      "planted": false
+     },
+     {
+      "item": 2948,
+      "class": "recoverable",
+      "rec_vs_arm": 1.1974937382938695,
+      "D_arm": 0.20946966111660004,
+      "D_search": -0.04136894643306732,
+      "D_lukv": 0.016431555151939392,
+      "planted": false
+     },
+     {
+      "item": 2974,
+      "class": "budget_limited (lower bound; not recovered by the search)",
+      "rec_vs_arm": -52.23457820146926,
+      "D_arm": -0.0035471469163894653,
+      "D_search": -0.18883086991263554,
+      "D_lukv": 0.1776159554719925,
+      "planted": false
+     },
+     {
+      "item": 2986,
+      "class": "recoverable",
+      "rec_vs_arm": 1.2930360648129733,
+      "D_arm": 0.7784810960292816,
+      "D_search": -0.2281230369117111,
+      "D_lukv": -0.05152757465839386,
+      "planted": false
+     },
+     {
+      "item": 2990,
+      "class": "recoverable",
+      "rec_vs_arm": 1.1000609798358867,
+      "D_arm": 1.5819514095783234,
+      "D_search": -0.15829160809516907,
+      "D_lukv": 0.5179691016674042,
+      "planted": false
+     },
+     {
+      "item": 2997,
+      "class": "recoverable",
+      "rec_vs_arm": 1.3169272156355996,
+      "D_arm": 1.5407974123954773,
+      "D_search": -0.48832063376903534,
+      "D_lukv": 0.16916537284851074,
+      "planted": false
+     }
+    ]
+   }
+  },
+  "n_recoverable": 121,
+  "n_budget_limited": 79,
+  "step0_verdict": "VOID (positive control failed: the search did not recover at least as much as LU-KV+EA at the same budget on every item; gates.yaml step0.positive_control)"
+ },
+ "owner_values_missing": []
+}

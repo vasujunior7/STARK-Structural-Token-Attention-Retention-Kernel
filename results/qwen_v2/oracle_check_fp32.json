@@ -1,0 +1,105 @@
+{
+ "info": {
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "dtype": "float32",
+  "layers": 28,
+  "q_heads": 28,
+  "kv_heads": 4,
+  "group": 7,
+  "head_dim": 128
+ },
+ "rows": [
+  {
+   "seed": 0,
+   "S": 962,
+   "mask": "rand50",
+   "anchor_kl": -1.2150183970049966e-08,
+   "replay_vs_naive": 4.302710294723511e-07
+  },
+  {
+   "seed": 0,
+   "S": 962,
+   "mask": "rand875",
+   "anchor_kl": -1.2150183970049966e-08,
+   "replay_vs_naive": 5.125999450683594e-06
+  },
+  {
+   "seed": 0,
+   "S": 962,
+   "mask": "sinks_only",
+   "anchor_kl": -1.2150183970049966e-08,
+   "replay_vs_naive": 3.337860107421875e-06
+  },
+  {
+   "seed": 1,
+   "S": 963,
+   "mask": "rand50",
+   "anchor_kl": 1.1269311872563748e-10,
+   "replay_vs_naive": 5.224719643592834e-07
+  },
+  {
+   "seed": 1,
+   "S": 963,
+   "mask": "rand875",
+   "anchor_kl": 1.1269311872563748e-10,
+   "replay_vs_naive": 1.7434358596801758e-06
+  },
+  {
+   "seed": 1,
+   "S": 963,
+   "mask": "sinks_only",
+   "anchor_kl": 1.1269311872563748e-10,
+   "replay_vs_naive": 6.9141387939453125e-06
+  },
+  {
+   "seed": 2,
+   "S": 962,
+   "mask": "rand50",
+   "anchor_kl": -5.297629002143367e-10,
+   "replay_vs_naive": 1.1641532182693481e-09
+  },
+  {
+   "seed": 2,
+   "S": 962,
+   "mask": "rand875",
+   "anchor_kl": -5.297629002143367e-10,
+   "replay_vs_naive": 1.1920928955078125e-06
+  },
+  {
+   "seed": 2,
+   "S": 962,
+   "mask": "sinks_only",
+   "anchor_kl": -5.297629002143367e-10,
+   "replay_vs_naive": 2.6226043701171875e-06
+  },
+  {
+   "seed": 3,
+   "S": 962,
+   "mask": "rand50",
+   "anchor_kl": 1.5678356390935733e-09,
+   "replay_vs_naive": 1.3457611203193665e-07
+  },
+  {
+   "seed": 3,
+   "S": 962,
+   "mask": "rand875",
+   "anchor_kl": 1.5678356390935733e-09,
+   "replay_vs_naive": 9.834766387939453e-07
+  },
+  {
+   "seed": 3,
+   "S": 962,
+   "mask": "sinks_only",
+   "anchor_kl": 1.5678356390935733e-09,
+   "replay_vs_naive": 5.7220458984375e-06
+  }
+ ],
+ "summary": {
+  "all_anchors_finite": true,
+  "max_anchor_kl": 1.2150183970049966e-08,
+  "anchor_max_thr": 0.01,
+  "max_replay_vs_naive": 6.9141387939453125e-06,
+  "replay_naive_max_thr": 0.0025,
+  "ORACLE_SOUND_ON_MODEL": true
+ }
+}

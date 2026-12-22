@@ -1,0 +1,36 @@
+{
+ "task": "niah_multiquery",
+ "length": 4096,
+ "S": 3912,
+ "n_q": 66,
+ "n_ans": 45,
+ "replay_vs_naive": {
+  "rand50": {
+   "D_replay": 0.6058180332183838,
+   "D_naive": 0.6069892644882202,
+   "abs_diff": 0.0011712312698364258
+  },
+  "rand875": {
+   "D_replay": 1.2901740074157715,
+   "D_naive": 1.2891786098480225,
+   "abs_diff": 0.0009953975677490234
+  },
+  "sinks_only": {
+   "D_replay": 1.825764536857605,
+   "D_naive": 1.8255305290222168,
+   "abs_diff": 0.0002340078353881836
+  }
+ },
+ "n_entries_sampled": 852,
+ "k_top1pct": 9,
+ "spearman_fo": 0.780693022216865,
+ "spearman_base": 0.0056214006401449,
+ "spearman_signflip": -0.780693022216865,
+ "prec_at_k_fo": 0.3333333333333333,
+ "prec_at_k_base": 0.0,
+ "prec_at_k_signflip": 0.0,
+ "top_stratum_spearman_fo": -0.35,
+ "nll0": 0.05823516845703125,
+ "max_exact_dNLL": 0.09402386844158173,
+ "seconds": 134.4
+}

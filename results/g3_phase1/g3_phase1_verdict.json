@@ -1,0 +1,728 @@
+{
+ "gate": "G3_mediation phase1_decisive",
+ "gates_yaml_version": "2.5.2",
+ "estimand": "pooled dNLL-weighted Rec; item floor 0.05; winsor (-0.5, 1.5)",
+ "owner": {
+  "delta": 0.05,
+  "recovery_floor": 0.1,
+  "r_star": 32,
+  "primary_stratum": "aggregation",
+  "primary_band": "18-21"
+ },
+ "HEADLINE_verdict": "inconclusive (not recovered in these bands)",
+ "primary_cell": "18-21|aggregation",
+ "primary_kscan": {
+  "16": {
+   "Rec_a": 0.1231,
+   "Rec_b": 0.0958,
+   "Rec_d": 0.1074,
+   "b_minus_a_lo": -0.0629
+  },
+  "32": {
+   "Rec_a": 0.128,
+   "Rec_b": 0.1222,
+   "Rec_d": 0.1092,
+   "b_minus_a_lo": -0.0446
+  },
+  "64": {
+   "Rec_a": 0.1434,
+   "Rec_b": 0.1759,
+   "Rec_d": 0.1079,
+   "b_minus_a_lo": -0.0212
+  },
+  "128": {
+   "Rec_a": 0.1531,
+   "Rec_b": 0.2357,
+   "Rec_d": 0.1099,
+   "b_minus_a_lo": 0.0263
+  }
+ },
+ "holm_p_b_minus_a_at_r_star": {
+  "10-13|aggregation": 0.0,
+  "10-13|qa": 0.3575,
+  "2-5|qa": 0.6804,
+  "18-21|aggregation": 1.0,
+  "18-21|qa": 1.0,
+  "2-5|aggregation": 1.0
+ },
+ "cells": {
+  "10-13|qa": {
+   "n": 24,
+   "by_k": {
+    "32": {
+     "k": 32,
+     "n": 24,
+     "arms": {
+      "a_heads": {
+       "point": -0.137,
+       "lo": -0.3362,
+       "hi": -0.0063
+      },
+      "b_neurons": {
+       "point": -0.0271,
+       "lo": -0.1914,
+       "hi": 0.1002
+      },
+      "d_pls": {
+       "point": 0.0376,
+       "lo": -0.1386,
+       "hi": 0.1942
+      },
+      "d_pca": {
+       "point": 0.042,
+       "lo": -0.1075,
+       "hi": 0.2026
+      },
+      "ceiling_all_neurons": {
+       "point": 0.129,
+       "lo": -0.1386,
+       "hi": 0.3648
+      },
+      "null_random_neurons": {
+       "point": -0.0076,
+       "lo": -0.0313,
+       "hi": 0.0091
+      },
+      "null_random_rotated": {
+       "point": 0.0142,
+       "lo": -0.0102,
+       "hi": 0.0453
+      }
+     },
+     "b_minus_a": {
+      "point": 0.11,
+      "lo": -0.0387,
+      "hi": 0.3068,
+      "p_le0": 0.0715
+     },
+     "b_minus_d": {
+      "point": -0.0647,
+      "lo": -0.3143,
+      "hi": 0.1366,
+      "p_le0": 0.7304
+     }
+    }
+   },
+   "verdict_at_r_star": "inconclusive (not recovered in these bands)",
+   "holm_p_b_minus_a": 0.3575
+  },
+  "10-13|aggregation": {
+   "n": 15,
+   "by_k": {
+    "32": {
+     "k": 32,
+     "n": 15,
+     "arms": {
+      "a_heads": {
+       "point": -0.0736,
+       "lo": -0.1001,
+       "hi": -0.0518
+      },
+      "b_neurons": {
+       "point": 0.0269,
+       "lo": 0.0027,
+       "hi": 0.0487
+      },
+      "d_pls": {
+       "point": -0.2558,
+       "lo": -0.3218,
+       "hi": -0.1952
+      },
+      "d_pca": {
+       "point": -0.2487,
+       "lo": -0.3079,
+       "hi": -0.1896
+      },
+      "ceiling_all_neurons": {
+       "point": -0.013,
+       "lo": -0.0915,
+       "hi": 0.0742
+      },
+      "null_random_neurons": {
+       "point": -0.0012,
+       "lo": -0.0038,
+       "hi": 0.0013
+      },
+      "null_random_rotated": {
+       "point": -0.0004,
+       "lo": -0.0019,
+       "hi": 0.001
+      }
+     },
+     "b_minus_a": {
+      "point": 0.1004,
+      "lo": 0.0718,
+      "hi": 0.1315,
+      "p_le0": 0.0
+     },
+     "b_minus_d": {
+      "point": 0.2827,
+      "lo": 0.2229,
+      "hi": 0.35,
+      "p_le0": 0.0
+     }
+    }
+   },
+   "verdict_at_r_star": "inconclusive (not recovered in these bands)",
+   "holm_p_b_minus_a": 0.0
+  },
+  "18-21|qa": {
+   "n": 24,
+   "by_k": {
+    "16": {
+     "k": 16,
+     "n": 24,
+     "arms": {
+      "a_heads": {
+       "point": 0.0629,
+       "lo": -0.0311,
+       "hi": 0.1422
+      },
+      "b_neurons": {
+       "point": -0.0283,
+       "lo": -0.1305,
+       "hi": 0.0472
+      },
+      "d_pls": {
+       "point": -0.0147,
+       "lo": -0.0845,
+       "hi": 0.0747
+      },
+      "d_pca": {
+       "point": -0.0156,
+       "lo": -0.0586,
+       "hi": 0.0108
+      },
+      "ceiling_all_neurons": {
+       "point": 0.4189,
+       "lo": 0.2415,
+       "hi": 0.6929
+      },
+      "null_random_neurons": {
+       "point": -0.0008,
+       "lo": -0.0058,
+       "hi": 0.004
+      },
+      "null_random_rotated": {
+       "point": -0.0007,
+       "lo": -0.0063,
+       "hi": 0.0036
+      }
+     },
+     "b_minus_a": {
+      "point": -0.0913,
+      "lo": -0.2266,
+      "hi": 0.0273,
+      "p_le0": 0.9332
+     },
+     "b_minus_d": {
+      "point": -0.0136,
+      "lo": -0.115,
+      "hi": 0.0336,
+      "p_le0": 0.6832
+     }
+    },
+    "32": {
+     "k": 32,
+     "n": 24,
+     "arms": {
+      "a_heads": {
+       "point": 0.043,
+       "lo": -0.0538,
+       "hi": 0.1261
+      },
+      "b_neurons": {
+       "point": -0.0197,
+       "lo": -0.1374,
+       "hi": 0.069
+      },
+      "d_pls": {
+       "point": -0.0068,
+       "lo": -0.0677,
+       "hi": 0.0757
+      },
+      "d_pca": {
+       "point": -0.0146,
+       "lo": -0.0669,
+       "hi": 0.0253
+      },
+      "ceiling_all_neurons": {
+       "point": 0.4189,
+       "lo": 0.2415,
+       "hi": 0.6929
+      },
+      "null_random_neurons": {
+       "point": 0.0009,
+       "lo": -0.004,
+       "hi": 0.0089
+      },
+      "null_random_rotated": {
+       "point": 0.0031,
+       "lo": -0.0056,
+       "hi": 0.0135
+      }
+     },
+     "b_minus_a": {
+      "point": -0.0627,
+      "lo": -0.2247,
+      "hi": 0.0728,
+      "p_le0": 0.8151
+     },
+     "b_minus_d": {
+      "point": -0.0129,
+      "lo": -0.1437,
+      "hi": 0.0607,
+      "p_le0": 0.6085
+     }
+    },
+    "64": {
+     "k": 64,
+     "n": 24,
+     "arms": {
+      "a_heads": {
+       "point": 0.0252,
+       "lo": -0.0767,
+       "hi": 0.0986
+      },
+      "b_neurons": {
+       "point": 0.0302,
+       "lo": -0.0873,
+       "hi": 0.1232
+      },
+      "d_pls": {
+       "point": -0.0216,
+       "lo": -0.0955,
+       "hi": 0.0671
+      },
+      "d_pca": {
+       "point": -0.0413,
+       "lo": -0.1129,
+       "hi": 0.0244
+      },
+      "ceiling_all_neurons": {
+       "point": 0.4189,
+       "lo": 0.2415,
+       "hi": 0.6929
+      },
+      "null_random_neurons": {
+       "point": 0.0067,
+       "lo": -0.0,
+       "hi": 0.0168
+      },
+      "null_random_rotated": {
+       "point": -0.0053,
+       "lo": -0.0177,
+       "hi": 0.0036
+      }
+     },
+     "b_minus_a": {
+      "point": 0.005,
+      "lo": -0.1372,
+      "hi": 0.1423,
+      "p_le0": 0.4702
+     },
+     "b_minus_d": {
+      "point": 0.0518,
+      "lo": -0.0675,
+      "hi": 0.1255,
+      "p_le0": 0.1772
+     }
+    },
+    "128": {
+     "k": 128,
+     "n": 24,
+     "arms": {
+      "a_heads": {
+       "point": 0.0596,
+       "lo": -0.0459,
+       "hi": 0.1568
+      },
+      "b_neurons": {
+       "point": 0.0894,
+       "lo": -0.0332,
+       "hi": 0.1933
+      },
+      "d_pls": {
+       "point": -0.0688,
+       "lo": -0.168,
+       "hi": 0.0262
+      },
+      "d_pca": {
+       "point": -0.0358,
+       "lo": -0.1475,
+       "hi": 0.0624
+      },
+      "ceiling_all_neurons": {
+       "point": 0.4189,
+       "lo": 0.2415,
+       "hi": 0.6929
+      },
+      "null_random_neurons": {
+       "point": 0.0047,
+       "lo": -0.006,
+       "hi": 0.0154
+      },
+      "null_random_rotated": {
+       "point": 0.0055,
+       "lo": -0.0058,
+       "hi": 0.0196
+      }
+     },
+     "b_minus_a": {
+      "point": 0.0298,
+      "lo": -0.1387,
+      "hi": 0.1907,
+      "p_le0": 0.3588
+     },
+     "b_minus_d": {
+      "point": 0.1582,
+      "lo": 0.0709,
+      "hi": 0.2242,
+      "p_le0": 0.0008
+     }
+    }
+   },
+   "verdict_at_r_star": "inconclusive (not recovered in these bands)",
+   "holm_p_b_minus_a": 1.0
+  },
+  "18-21|aggregation": {
+   "n": 15,
+   "by_k": {
+    "16": {
+     "k": 16,
+     "n": 15,
+     "arms": {
+      "a_heads": {
+       "point": 0.1231,
+       "lo": 0.0918,
+       "hi": 0.1583
+      },
+      "b_neurons": {
+       "point": 0.0958,
+       "lo": 0.0779,
+       "hi": 0.113
+      },
+      "d_pls": {
+       "point": 0.1074,
+       "lo": 0.0726,
+       "hi": 0.1434
+      },
+      "d_pca": {
+       "point": 0.1038,
+       "lo": 0.0695,
+       "hi": 0.1402
+      },
+      "ceiling_all_neurons": {
+       "point": 0.3194,
+       "lo": 0.2639,
+       "hi": 0.3643
+      },
+      "null_random_neurons": {
+       "point": -0.0007,
+       "lo": -0.0015,
+       "hi": 0.0
+      },
+      "null_random_rotated": {
+       "point": -0.0011,
+       "lo": -0.0022,
+       "hi": -0.0001
+      }
+     },
+     "b_minus_a": {
+      "point": -0.0273,
+      "lo": -0.0629,
+      "hi": 0.0053,
+      "p_le0": 0.9485
+     },
+     "b_minus_d": {
+      "point": -0.0115,
+      "lo": -0.0439,
+      "hi": 0.0176,
+      "p_le0": 0.7736
+     }
+    },
+    "32": {
+     "k": 32,
+     "n": 15,
+     "arms": {
+      "a_heads": {
+       "point": 0.128,
+       "lo": 0.0886,
+       "hi": 0.1679
+      },
+      "b_neurons": {
+       "point": 0.1222,
+       "lo": 0.0969,
+       "hi": 0.1447
+      },
+      "d_pls": {
+       "point": 0.1092,
+       "lo": 0.0738,
+       "hi": 0.1457
+      },
+      "d_pca": {
+       "point": 0.1068,
+       "lo": 0.0741,
+       "hi": 0.141
+      },
+      "ceiling_all_neurons": {
+       "point": 0.3194,
+       "lo": 0.2639,
+       "hi": 0.3643
+      },
+      "null_random_neurons": {
+       "point": 0.0004,
+       "lo": -0.0008,
+       "hi": 0.0016
+      },
+      "null_random_rotated": {
+       "point": 0.0001,
+       "lo": -0.001,
+       "hi": 0.001
+      }
+     },
+     "b_minus_a": {
+      "point": -0.0058,
+      "lo": -0.0446,
+      "hi": 0.0316,
+      "p_le0": 0.6171
+     },
+     "b_minus_d": {
+      "point": 0.013,
+      "lo": -0.0171,
+      "hi": 0.041,
+      "p_le0": 0.2066
+     }
+    },
+    "64": {
+     "k": 64,
+     "n": 15,
+     "arms": {
+      "a_heads": {
+       "point": 0.1434,
+       "lo": 0.103,
+       "hi": 0.1859
+      },
+      "b_neurons": {
+       "point": 0.1759,
+       "lo": 0.1411,
+       "hi": 0.2049
+      },
+      "d_pls": {
+       "point": 0.1079,
+       "lo": 0.0738,
+       "hi": 0.1432
+      },
+      "d_pca": {
+       "point": 0.1101,
+       "lo": 0.0771,
+       "hi": 0.1446
+      },
+      "ceiling_all_neurons": {
+       "point": 0.3194,
+       "lo": 0.2639,
+       "hi": 0.3643
+      },
+      "null_random_neurons": {
+       "point": 0.0003,
+       "lo": -0.0011,
+       "hi": 0.0019
+      },
+      "null_random_rotated": {
+       "point": 0.0,
+       "lo": -0.001,
+       "hi": 0.0008
+      }
+     },
+     "b_minus_a": {
+      "point": 0.0325,
+      "lo": -0.0212,
+      "hi": 0.0806,
+      "p_le0": 0.1148
+     },
+     "b_minus_d": {
+      "point": 0.068,
+      "lo": 0.0326,
+      "hi": 0.099,
+      "p_le0": 0.0003
+     }
+    },
+    "128": {
+     "k": 128,
+     "n": 15,
+     "arms": {
+      "a_heads": {
+       "point": 0.1531,
+       "lo": 0.1143,
+       "hi": 0.1946
+      },
+      "b_neurons": {
+       "point": 0.2357,
+       "lo": 0.1984,
+       "hi": 0.2663
+      },
+      "d_pls": {
+       "point": 0.1099,
+       "lo": 0.0775,
+       "hi": 0.1437
+      },
+      "d_pca": {
+       "point": 0.1113,
+       "lo": 0.077,
+       "hi": 0.1462
+      },
+      "ceiling_all_neurons": {
+       "point": 0.3194,
+       "lo": 0.2639,
+       "hi": 0.3643
+      },
+      "null_random_neurons": {
+       "point": 0.0017,
+       "lo": -0.0006,
+       "hi": 0.0047
+      },
+      "null_random_rotated": {
+       "point": 0.0001,
+       "lo": -0.0009,
+       "hi": 0.0011
+      }
+     },
+     "b_minus_a": {
+      "point": 0.0827,
+      "lo": 0.0263,
+      "hi": 0.1325,
+      "p_le0": 0.0018
+     },
+     "b_minus_d": {
+      "point": 0.1259,
+      "lo": 0.0907,
+      "hi": 0.1591,
+      "p_le0": 0.0
+     }
+    }
+   },
+   "verdict_at_r_star": "inconclusive (not recovered in these bands)",
+   "holm_p_b_minus_a": 1.0
+  },
+  "2-5|qa": {
+   "n": 24,
+   "by_k": {
+    "32": {
+     "k": 32,
+     "n": 24,
+     "arms": {
+      "a_heads": {
+       "point": 0.017,
+       "lo": -0.1566,
+       "hi": 0.1726
+      },
+      "b_neurons": {
+       "point": 0.179,
+       "lo": -0.0207,
+       "hi": 0.4665
+      },
+      "d_pls": {
+       "point": 0.1011,
+       "lo": -0.0715,
+       "hi": 0.2935
+      },
+      "d_pca": {
+       "point": 0.1061,
+       "lo": -0.0395,
+       "hi": 0.3233
+      },
+      "ceiling_all_neurons": {
+       "point": -0.0307,
+       "lo": -0.3815,
+       "hi": 0.29
+      },
+      "null_random_neurons": {
+       "point": -0.009,
+       "lo": -0.0301,
+       "hi": 0.0035
+      },
+      "null_random_rotated": {
+       "point": -0.0041,
+       "lo": -0.0242,
+       "hi": 0.0074
+      }
+     },
+     "b_minus_a": {
+      "point": 0.162,
+      "lo": -0.1527,
+      "hi": 0.5956,
+      "p_le0": 0.1701
+     },
+     "b_minus_d": {
+      "point": 0.078,
+      "lo": -0.2547,
+      "hi": 0.4732,
+      "p_le0": 0.3375
+     }
+    }
+   },
+   "verdict_at_r_star": "inconclusive (not recovered in these bands)",
+   "holm_p_b_minus_a": 0.6804
+  },
+  "2-5|aggregation": {
+   "n": 15,
+   "by_k": {
+    "32": {
+     "k": 32,
+     "n": 15,
+     "arms": {
+      "a_heads": {
+       "point": 0.1092,
+       "lo": 0.077,
+       "hi": 0.1427
+      },
+      "b_neurons": {
+       "point": 0.0892,
+       "lo": 0.0571,
+       "hi": 0.1239
+      },
+      "d_pls": {
+       "point": 0.0588,
+       "lo": 0.0213,
+       "hi": 0.0948
+      },
+      "d_pca": {
+       "point": 0.0541,
+       "lo": 0.0197,
+       "hi": 0.0875
+      },
+      "ceiling_all_neurons": {
+       "point": 0.0747,
+       "lo": 0.0386,
+       "hi": 0.1148
+      },
+      "null_random_neurons": {
+       "point": 0.0005,
+       "lo": -0.0008,
+       "hi": 0.0016
+      },
+      "null_random_rotated": {
+       "point": -0.0002,
+       "lo": -0.0013,
+       "hi": 0.0009
+      }
+     },
+     "b_minus_a": {
+      "point": -0.02,
+      "lo": -0.0412,
+      "hi": 0.0001,
+      "p_le0": 0.9741
+     },
+     "b_minus_d": {
+      "point": 0.0304,
+      "lo": 0.0103,
+      "hi": 0.051,
+      "p_le0": 0.002
+     }
+    }
+   },
+   "verdict_at_r_star": "inconclusive (not recovered in these bands)",
+   "holm_p_b_minus_a": 1.0
+  }
+ }
+}

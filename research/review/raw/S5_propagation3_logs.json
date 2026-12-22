@@ -1,0 +1,1929 @@
+{
+ "fixes": [
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\MASTER_RESEARCH_PLAN.md",
+   "edits": [
+    {
+     "section": "§1 'Adversarial review' bullet (gates/pools drafts)",
+     "change": "gates.yaml 'version 2.3' -> 'version 2.4' with supersedes list extended to 'version 2.3, commit a29693c, version 2.2 ...'; data_pools.yaml 'version 1.3' -> 'version 1.4'; 'three sets of resolutions (§10, §10.1, §10.2)' -> 'four sets (§10, §10.1, §10.2, §10.3; §10.3, R51-R61, is the last Stage 5 round)'",
+     "source": "Version citations; gates.yaml header/supersedes; spec §10.3 intro",
+     "verification": "grep 'version [12]\\.3' returns only the supersedes note at l.55; checker shows no MASTER version-citation hits"
+    },
+    {
+     "section": "All other version citations (§3 x5, §4 Phase 0/1/3 steps 1.2, 1.5, 1.10, 3.1, 3.6, 3.8, pre-declared move, §6 items 4, 7, 17, 19)",
+     "change": "Every current-version citation 'gates.yaml version 2.3' -> 'version 2.4' and 'data_pools.yaml version 1.3' -> 'version 1.4'; item 7 'supersedes versions 2.2, 2.1 and 2' -> 'versions 2.3, 2.2, 2.1 and 2'; history notes kept ('added in v2.2', 'added in v1.2', 'Rename note ... v2'); §10.3 pointers added to global-rules cite, Phase 0 flagged-commit header, items 7, 17, 18, 19",
+     "source": "Version citations",
+     "verification": "grep for 'version [12]\\.3' and 'versions 2\\.2' returns only l.55 supersedes note; 'added in v2.2'/'added in v1.2' still present"
+    },
+    {
+     "section": "§3 'What decides the reading' global rules",
+     "change": "Added void rule: a gate whose named null passes or planted fault is not caught cannot pass, is void, re-run rule applies (global_rules.void_rule). Added to 'inconclusive -> add data up to n_max': at most two looks (initial n and n_max), Bonferroni over looks (α/2 each), labelled '(lead proposal; R57; global_rules.look_schedule)'; venue-trigger items one look at the signed n",
+     "source": "R55, R57",
+     "verification": "Wording matches gates.yaml global_rules.void_rule and look_schedule; 'lead proposal' label present; this is the only 'add data up to n_max' site in MASTER (grep)"
+    },
+    {
+     "section": "§3 pool-rule exceptions + re-run rule paragraph",
+     "change": "Residual-table exception now notes its confirmatory 4k cells use reserved-seed RULER-4k items in pool P that G0 did not run (R59). Re-run rule rewritten: items not used in any earlier run of that control, from two reserved slices B_reserve_1 / B_reserve_2 (data_pools.yaml v1.4); at most two repairs per control '(lead proposal, fixed at the pool freeze)'; when the slices are used up the last failure stands (R49, R54)",
+     "source": "R54, R59",
+     "verification": "grep 'B_reserve[^_]' and 'not used in the failed|not used in that run' both empty; matches gates.yaml global_rules.rerun_rule and data_pools.yaml halves"
+    },
+    {
+     "section": "§3 Result/Consequence table",
+     "change": "G1b, Step 0, G3-pilot-void rows: '(R49)' -> '(R49, R54)'. G2-void row: void = neither finding nor pass whatever the coverage (R25, R55) and 'G2 passes only if coverage clears the floor AND the positive control passes AND both nulls fail (G2_coverage.pass_requires; R55)'. G4-residual row: b* fixed on half A of pool G; trigger residual and any 'rivals suffice' interval read on half B outside the reserved slices; confirmatory residual = pool-P table (R56). Phase 1 decisive-test row: four mutually exclusive verdicts with full criteria copied from gates.yaml G3_mediation.phase1_decisive.decision (superiority adds point estimate Rec(b)-Rec(a) >= δ and 95% CI lower bound of Rec(b) >= recovery floor; diffuse = every arm's 95% CI upper bound below the floor; base criteria Holm lower bounds > 0 and heads-suffice 90% CI inside ±δ come from gates.yaml, not R53); Rec defined from gates.yaml endpoint; primary band unset (set by the owner in a flagged commit before the G3 pilot runs, week 4, declared with the band-placement rule), other bands secondary",
+     "source": "R53, R54, R55, R56",
+     "verification": "Text checked against gates.yaml G2_coverage.pass_requires, G4_residual.best_rival_halves, G3_mediation.phase1_decisive.decision (incl. exclusivity, primary_band); gate-names check PASS"
+    },
+    {
+     "section": "§3 failure-controls table intro",
+     "change": "Intro restated as a sentence; added void rule (S5 R55; global_rules.void_rule) and G2's pass requirement (coverage AND positive control AND both nulls fail)",
+     "source": "R55",
+     "verification": "Matches gates.yaml void_rule / G2_coverage.pass_requires; table rows unchanged"
+    },
+    {
+     "section": "§3 Venue rule",
+     "change": "Item (i) now states b* selected on half A of pool G and the residual read on half B outside the reserved slices (R56); added 'A trigger that cannot be evaluated has not held (R60; G4_residual.venue_trigger.evaluability)'",
+     "source": "R56, R60",
+     "verification": "Matches gates.yaml best_rival_halves and venue_trigger.evaluability"
+    },
+    {
+     "section": "§3 trigger-rules paragraph",
+     "change": "Split events: residual endpoint and unit, the noise floor's definition and measurement procedure, and the form of the per-item margin relative to the floor are 'unset (set by the owner in a flagged commit before the floor is measured in week 2, that is, in the week-1 gates commit) (R51, which supersedes R44's week-3 event for these three)'; trigger margin, power rule and item margin stay at week 3. Added Axis-2 item set (axis2_item_set) and rule for cells whose best rival B3 cannot label (unlabellable_best_rival_cells) as week-3 trigger rules, reachable n computed under them (R52). Added venue-trigger items read once at the signed n (R57). 'Rivals suffice' CI upper bound read on half B outside the reserved slices (R56). Reflowed one short line",
+     "source": "R51, R52, R56, R57",
+     "verification": "Matches gates.yaml venue_trigger.residual_endpoint_and_floor / axis2_item_set / unlabellable_best_rival_cells comments; checker R19 pattern scan of MASTER returns nothing"
+    },
+    {
+     "section": "§4 Phase 0 pools paragraph",
+     "change": "'a reserved slice of half B, B_reserve' -> two reserved slices B_reserve_1 and B_reserve_2 for deciding readings after a first and second repair (§10.3 R54); added 'Pool P also holds reserved-seed RULER-4k, for the confirmatory 4k residual cells, items G0 never runs (R59)'; pools version 1.4",
+     "source": "R54, R59",
+     "verification": "Matches data_pools.yaml v1.4 halves and P_report.contents; Phase 0 table untouched (checker phase0-table MASTER PASS)"
+    },
+    {
+     "section": "§4 Phase 0 flagged-commits list",
+     "change": "Header cites §10.3. New bullet: before the fp16 noise floor is measured (week 2), in the week-1 gates commit: endpoint and unit, floor definition and measurement procedure, form of the per-item margin (R51); these removed from the week-3 bullet. Week-3 bullet adds Axis-2 item set and unlabellable-cell rule (R52). Week-4 bullet adds the primary band (R53). Repair sentence: at most two repairs per control, a lead proposal; last failure stands when slices used up (R49, R54)",
+     "source": "R51, R52, R53, R54",
+     "verification": "Event order checked against Phase 0 table week 1 'gates commit (flagged) lands first' and week 2 'fp16 noise floor'"
+    },
+    {
+     "section": "§4 Phase 1 intro and step 1.1",
+     "change": "Earlier-event lists add: form of the item margin (week-1 gates commit, before the floor is measured, R51); Axis-2 item set and unlabellable-cell rule (week 3, R52); primary band with the band rule (week 4, R53). Step 1.1's n_max clause reordered (wording only) to 'signed before the decision meeting (week 5) and computed from the pilots under the trigger rules' to clear the checker's R19 pattern",
+     "source": "R51, R52, R53",
+     "verification": "Checker previously flagged step 1.1 under R19; now zero MASTER hits"
+    },
+    {
+     "section": "§4 steps 1.2, 1.3, 1.4, 3.1",
+     "change": "1.2: b* fixed on half A of pool G; trigger residual and 'rivals suffice' interval read on half B outside reserved slices (R56); this table is the confirmatory residual; its 4k cells come from reserved-seed RULER-4k items in pool P that G0 did not run, disclosed with the table (R59). 1.3: deciding reading on items not used in any earlier run of that control; at most two repairs (lead proposal); last failure stands (R49, R54). 1.4: headline verdict read in the primary band, other bands secondary; deliverable 'one of the four mutually exclusive branches' (R53). 3.1: best rival on pool G '(b* selected on half A; S5 R56)'",
+     "source": "R53, R54, R56, R59",
+     "verification": "Matches gates.yaml best_rival_halves, rerun_rule, decision.primary_band, data_pools.yaml P_report"
+    },
+    {
+     "section": "§6 item 17 (unset quantities)",
+     "change": "Header cites §10.3. G2 bullet adds pass requirement (G2_coverage.pass_requires, added in v2.4; R55). Power-rule bullet notes the margin's form is fixed earlier with the floor definition (R51). δ bullet adds primary band (decision.primary_band), unset before the G3 pilot, week 4 (R41, R53). n_max bullet adds Axis-2 item set and unlabellable-cell rule (R52). New bullet 'Residual endpoint and noise floor' with the week-1/before-week-2 event (R51); removed from venue-trigger bullet, which gains the R52 items. Best-rival bullet: b* on half A, trigger residual on half B, confirmatory residual = pool-P table (R56)",
+     "source": "R51, R52, R53, R55, R56",
+     "verification": "Every unset value uses 'unset (set by the owner in a flagged commit before <event>)' with events from §10.3 / gates.yaml v2.4"
+    },
+    {
+     "section": "§6 items 18 and 19",
+     "change": "Item 18: title cites §10.3; appended an R51-R61 summary (lead proposals labelled for two repairs and two looks). Item 19: header 'settled in §10.1, §10.2 or §10.3'; unevaluable-trigger choice marked *resolved* (R60) with venue_trigger.evaluability (was 'unset ... R48'); unlabellable-cell and item-set choices marked *resolved* (R52): trigger rules, unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3) (was 'before pool P opens'). Reflow-only line in the venue-trigger bullet",
+     "source": "R52, R60 (and R51-R61 listing)",
+     "verification": "Matches gates.yaml axis2_item_set / unlabellable_best_rival_cells / evaluability"
+    },
+    {
+     "section": "§8 summary",
+     "change": "Trigger-rule list adds Axis-2 item set and unlabellable-cell rule (week 3); endpoint and unit, floor definition and procedure, and margin form moved to 'unset (set by the owner in a flagged commit before the floor is measured, week 2: the week-1 gates commit)'. Last three lines reflowed only",
+     "source": "R51, R52",
+     "verification": "No remaining week-3 event for the R51 three (grep of endpoint/floor-definition/form-of-margin sites); checker numbers-provenance PASS, zero MASTER hits"
+    }
+   ],
+   "not_applicable": [
+    "R58 (RECOMMENDED_DIRECTION citation and checker exemptions): no MASTER text applies; mentioned only in item 18's confirmation list",
+    "R61 (gates.yaml pools comment and data_pools.yaml used_for wording): config-only; MASTER's pool rule already uses the R47 wording; mentioned only in item 18's confirmation list",
+    "§3 Thesis Axis-2 bullet and §8 summary's Axis-2 sentence: left unchanged on purpose because they describe the axis without stating decision rules (R53)",
+    "Item 18's R39-R50 wording 're-run rule on a reserved slice of half B': kept as history of R49; R54 is listed separately in the appended R51-R61 list",
+    "G3-pilot-void row's list (δ, floor, r* rule, band rule): primary band not added, since the organism classification is not the headline verdict",
+    "Phase 0 week table and the 8-baseline table: not touched (MASTER has no baseline table; phase0-table check PASS)",
+    "Checker scope: the run shows zero FAIL lines and zero MASTER hits. The overall zero-FAIL result also depends on other fixers' concurrent edits to other documents and is not claimed as this file's result"
+   ],
+   "new_numbers": [
+    {
+     "number": "2.4 (gates.yaml version)",
+     "where": "§1, §3, §4, §6 version citations",
+     "source": "configs/gates.yaml version: \"2.4\""
+    },
+    {
+     "number": "1.4 (data_pools.yaml version)",
+     "where": "§1, §3, §4, §6 version citations",
+     "source": "configs/data_pools.yaml version: \"1.4\""
+    },
+    {
+     "number": "a29693c (commit of v2.3)",
+     "where": "§1 supersedes note",
+     "source": "configs/gates.yaml supersedes field"
+    },
+    {
+     "number": "§10.3 / R51–R61",
+     "where": "§1, §3, §4 Phase 0 header, §6 items 7, 17, 18, 19",
+     "source": "S5_CHANGE_SPEC.md §10.3"
+    },
+    {
+     "number": "90% CI (heads suffice)",
+     "where": "§3 Phase 1 decisive-test row; new to MASTER",
+     "source": "gates.yaml G3_mediation.phase1_decisive.decision.heads_suffice"
+    },
+    {
+     "number": "95% CI lower/upper bounds; > 0 (superiority and diffuse criteria)",
+     "where": "§3 Phase 1 decisive-test row",
+     "source": "gates.yaml G3_mediation.phase1_decisive.decision (S5 R53)"
+    },
+    {
+     "number": "two looks, α/2 each (labelled lead proposal)",
+     "where": "§3 global rules; item 18",
+     "source": "S5 R57; gates.yaml global_rules.look_schedule; lead proposal per task instruction"
+    },
+    {
+     "number": "at most two repairs per control (labelled lead proposal, fixed at the pool freeze); two reserved slices B_reserve_1 / B_reserve_2",
+     "where": "§3 re-run rule; §4 Phase 0 pools paragraph and repair sentence; step 1.3; item 18",
+     "source": "S5 R54; gates.yaml global_rules.rerun_rule; data_pools.yaml halves"
+    },
+    {
+     "number": "week 1 / week 2 (R51 event); week 4 (primary-band event); week 3 (R52 event)",
+     "where": "§3 trigger paragraph and decisive-test row, §4 flagged-commit list, Phase 1 intro, step 1.1, item 17, item 19, §8",
+     "source": "S5 R51, R52, R53; gates.yaml venue_trigger comments and decision.primary_band"
+    },
+    {
+     "number": "4k (confirmatory residual cells on reserved-seed RULER-4k)",
+     "where": "§3 pool-rule exceptions, §4 Phase 0 pools paragraph, step 1.2, item 18",
+     "source": "S5 R59; data_pools.yaml P_report.contents"
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\RECOMMENDED_DIRECTION.md",
+   "edits": [
+    {
+     "section": "§1 thesis note (stated prior vs verdict)",
+     "change": "Rivals-suffice citation extended: 'the interval is read on half B of pool G, §4.2a; §10.3 R56'.",
+     "source": "R56",
+     "verification": "Python context scan shows the phrase; check script shows no RECOMMENDED_DIRECTION hits"
+    },
+    {
+     "section": "§1 Venue paragraph",
+     "change": "(a) Trigger qualified: best rival selected on half A, trigger residual read on half B outside the reserved slices. (b) The residual's endpoint and unit, the floor's definition and measurement procedure, and the form of the per-item ΔNLL margin relative to the floor are moved out of the week-3 list to 'unset (set by the owner in a flagged commit before the floor is measured, Phase 0 week 2: the week-1 gates commit; S5 §10.2 R44, §10.3 R51)'. (c) Axis-2 item set and the rule for cells whose best rival B3 cannot label added to the week-3 trigger rules. (d) 'reading each trigger item once, at the signed n'. (e) 'a trigger that cannot be evaluated has not held'. (f) Paragraph citation now also carries §10.3 R51, R52.",
+     "source": "R51, R52, R56, R57, R60",
+     "verification": "Context scan of 'item set', 'cannot be evaluated', R44 (every R44 now sits beside §10.3 R51); the R19 checker regex is not triggered"
+    },
+    {
+     "section": "§3 Damage",
+     "change": "Added: margin form relative to the floor and the floor's definition and measurement procedure are unset (set before the floor is measured, Phase 0 week 2: the week-1 gates commit; R51). Axis-2 item set (which items count toward n) and the unlabellable-best-rival-cell rule are trigger rules, unset (set before the G4-residual pilot runs, Phase 0 week 3; R52).",
+     "source": "R51, R52",
+     "verification": "Context scan of 'item set'; the unset format matches the integrity template"
+    },
+    {
+     "section": "§3 Axis 1",
+     "change": "M* (best rival keep-set) is 'selected on half A of pool G (§4.2a; S5 §10.3 R56)' (was 'fixed on pool G').",
+     "source": "R56",
+     "verification": "Read-back of the edit"
+    },
+    {
+     "section": "§4.1 item 6 (G1b)",
+     "change": "Re-run pointer cites 'S5 §10.2 R49, §10.3 R54'. Anchor-tolerance citation 'version 2.3' (split over a line break, so the checker missed it) changed to 'version 2.4'.",
+     "source": "R54; version citation",
+     "verification": "grep '2\\.3' returns 0"
+    },
+    {
+     "section": "§4.2 intro (pool mapping)",
+     "change": "data_pools.yaml version 1.3 → 1.4. Best rival: selected on half A, trigger residual read on half B outside the reserved slices. Pool P reported results include the confirmatory 4k residual cells on reserved-seed RULER-4k items that G0 did not run. 'a slice of half B (B_reserve)' replaced by two hashed slices B_reserve_1, B_reserve_2, with at most two repairs per control (lead proposal).",
+     "source": "R54, R56, R59; version citation",
+     "verification": "grep 'B_reserve[^_]' returns 0; grep '1\\.3' returns 0"
+    },
+    {
+     "section": "§4.2a Residual table",
+     "change": "b* per sub-task × budget selected on half A of pool G. Trigger residual and any rivals-suffice interval at the decision meeting read on half B, outside the reserved slices. Confirmatory residual is this table, measured once on pool P; its 4k cells come from reserved-seed RULER-4k items G0 did not run, and this is disclosed (§8).",
+     "source": "R56, R59",
+     "verification": "Context scan of 'G0 did not run'"
+    },
+    {
+     "section": "§4.2a Step 0 (re-run)",
+     "change": "Deciding reading on pool-G items 'not used in any earlier run of that control' (reserved slices B_reserve_1 / B_reserve_2); at most two repairs (lead proposal); when the slices are used up, the last failure stands.",
+     "source": "R54",
+     "verification": "grep 'not used in the failed run' returns 0"
+    },
+    {
+     "section": "§4.2a Pre-declared move",
+     "change": "Endpoint/unit and floor definition changed from 'are trigger rules' to 'unset (set by the owner in a flagged commit before the floor is measured, Phase 0 week 2: the week-1 gates commit)' with §10.3 R51. data_pools version 1.3 → 1.4. Rivals-suffice interval 'read on half B of pool G outside the reserved slices (S5 §10.3 R56)'.",
+     "source": "R51, R56; version citation",
+     "verification": "R44 context scan; grep '1\\.3' returns 0"
+    },
+    {
+     "section": "§4.2b item 1 (units / G2)",
+     "change": "Added 'G2 passes only if coverage clears the floor and the positive control passes and both nulls fail (S5 §10.3 R55)'. Re-run pointer cites §10.3 R54.",
+     "source": "R55, R54",
+     "verification": "Read-back; consistent with the G2 fail/void branches"
+    },
+    {
+     "section": "§4.2b item 2 (bands)",
+     "change": "Added: the primary band, in which the headline verdict is read (item 6), is declared with the band-placement rule: unset (set by the owner in a flagged commit before the G3 pilot runs, Phase 0 week 4; S5 §10.3 R53). Kept separate from R41's pilot-value allowance.",
+     "source": "R53",
+     "verification": "Context scan of 'primary band'"
+    },
+    {
+     "section": "§4.2b item 4 (endpoint)",
+     "change": "Added: margin form relative to the floor, and the floor's definition and measurement procedure: unset (set before the floor is measured, Phase 0 week 2: the week-1 gates commit; S5 §10.3 R51). The margin itself stays a week-3 trigger rule (R40).",
+     "source": "R51",
+     "verification": "R44/R51 context scan"
+    },
+    {
+     "section": "§4.2b item 5 (organisms)",
+     "change": "Re-run pointer cites §10.3 R54.",
+     "source": "R54",
+     "verification": "Read-back"
+    },
+    {
+     "section": "§4.2b item 6 (decision)",
+     "change": "Headline verdict read in the primary band (unset, before the G3 pilot, week 4); other bands secondary. Verdicts mutually exclusive (cites G3_mediation.phase1_decisive.decision.exclusivity). Superiority adds: point estimate of Rec(b) − Rec(a) ≥ δ AND 95% CI lower bound of Rec(b) ≥ the floor (so it cannot co-occur with heads suffice). Diffuse now reads 'every arm's 95% CI upper bound is below the floor'. Pool-G add-data limited to at most two looks (initial n and n_max), Bonferroni over looks, α/2 each (lead proposal; R57). gates version 2.3 → 2.4. Heads-suffice wording and 'Holm over bands × strata' unchanged.",
+     "source": "R53, R57; version citation",
+     "verification": "Read back lines 490–508; checked against gates.yaml decision keys"
+    },
+    {
+     "section": "§4.2b item 7 (strata and n)",
+     "change": "data_pools 1.3 → 1.4. Axis-2 item set and unlabellable-cell rule added to the week-3 trigger rules (§10.3 R52). Per-item margin points to item 4 for its earlier form event (§10.3 R51).",
+     "source": "R51, R52; version citation",
+     "verification": "Read-back; R19 regex not triggered"
+    },
+    {
+     "section": "§4.2b item 10 (dependencies)",
+     "change": "G3-pilot prerequisites now include the Axis-2 item set and the unlabellable-cell rule (week 3) and the primary band (week 4). The harness-refusal list adds the primary band.",
+     "source": "R52, R53",
+     "verification": "Context scan of 'primary band' and 'item set'"
+    },
+    {
+     "section": "§4.2b Output",
+     "change": "'one of the mutually exclusive verdicts …, the headline verdict being the one in the primary band (item 6; S5 §10.3 R53)'.",
+     "source": "R53",
+     "verification": "Context scan of 'mutually exclusive'"
+    },
+    {
+     "section": "§4.4 G6 bullet; §6 global rules; §6 G0, G2_precision, G6, G8 rows",
+     "change": "'`configs/gates.yaml` v2.3; added in v2.1' → 'v2.4; added in v2.1' (6 occurrences; history notes kept).",
+     "source": "version citation",
+     "verification": "grep 'v2\\.[0-3]': only the 7 'added in v2.1' history notes remain"
+    },
+    {
+     "section": "§5 Consequence for the paper",
+     "change": "The week-3 trigger-rule commit now notes that the endpoint/unit, floor definition/procedure and per-item margin form come earlier: before the floor is measured in week 2, in the week-1 gates commit (S5 §10.3 R51).",
+     "source": "R51",
+     "verification": "R19 regex not triggered (check script)"
+    },
+    {
+     "section": "§6 intro",
+     "change": "gates.yaml version 2.3 → 2.4.",
+     "source": "version citation",
+     "verification": "grep '2\\.3' returns 0"
+    },
+    {
+     "section": "§6 Global rules",
+     "change": "Added void rule: a gate whose named null passes, or whose planted fault is not caught, cannot pass; it is void and the re-run rule applies (R55). Residual-table pool exception: confirmatory 4k cells on reserved-seed RULER-4k items G0 did not run (R59). Add-data: at most two looks, Bonferroni α/2 each (lead proposal); venue-trigger items one look at the signed n (R57). Re-run rule: items not used in any earlier run of that control; two hashed reserved slices B_reserve_1 / B_reserve_2 (data_pools version 1.4); at most two repairs per control (lead proposal, fixed at the pool freeze); when used up, the last failure stands (R54).",
+     "source": "R54, R55, R57, R59; version citation",
+     "verification": "Read back lines 680–706"
+    },
+    {
+     "section": "§6 G0 carve-out",
+     "change": "Best rival chosen on pool G 'on half A' (R56). Added: since G0 runs the rival arms on the leaderboard RULER-4k items, pool P also holds reserved-seed RULER-4k, the confirmatory 4k residual cells come from items G0 did not run, and this is disclosed (R59).",
+     "source": "R56, R59",
+     "verification": "Read back lines 708–714"
+    },
+    {
+     "section": "§6 gate table: G1b row",
+     "change": "Re-run pointer cites §10.3 R54.",
+     "source": "R54",
+     "verification": "Read-back"
+    },
+    {
+     "section": "§6 gate table: G2_coverage row",
+     "change": "Pass cell: 'G2 passes only if coverage clears the floor AND the positive control passes AND both nulls fail (S5 §10.3 R55); a failed positive control or a passing null makes the screen void, not failed'. This scoping keeps a plain coverage shortfall a reportable fail. Branches citation version 2.3 → 2.4. Re-run pointer cites §10.3 R54.",
+     "source": "R55, R54; version citation",
+     "verification": "Consistent with the row's fail branch and the outcome-map G2 rows"
+    },
+    {
+     "section": "§6 gate table: G3_mediation row",
+     "change": "Decisive test: verdicts mutually exclusive, headline read in the primary band. Trigger-rule list adds the Axis-2 item set and the unlabellable-cell rule (week 3). Margin form: unset (before the floor is measured, Phase 0 week 2: the week-1 gates commit). Primary band: unset (before the G3 pilot runs, Phase 0 week 4). gates version 2.3 → 2.4.",
+     "source": "R51, R52, R53; version citation",
+     "verification": "Check script: no R19/version hits for this file"
+    },
+    {
+     "section": "§6 gate table: G4_residual row",
+     "change": "Pass cell: endpoint/unit, floor definition/procedure and margin form split out to the week-2 event (R51). Axis-2 item set and unlabellable-cell rule added (R52). b* on half A; trigger residual and rivals-suffice interval on half B outside the reserved slices; confirmatory residual is the pool-P table, its 4k cells on reserved-seed RULER-4k items G0 did not run (R56, R59). Each trigger item read once at the signed n (R57). A trigger that cannot be evaluated has not held (R60). Fail cell: re-run pointer adds R54; 'venue trigger fails, or cannot be evaluated (it has then not held)' (R60); rivals-suffice 'read on half B' with §10.3 R56.",
+     "source": "R51, R52, R54, R56, R57, R59, R60",
+     "verification": "R19 regex checked within the single table line; check script: no hits for this file"
+    },
+    {
+     "section": "§6 G3 pilot outcomes (Void)",
+     "change": "Re-run pointer cites §10.3 R54.",
+     "source": "R54",
+     "verification": "Read-back"
+    },
+    {
+     "section": "§6 Outcome map",
+     "change": "G1b-fails, Step-0-fails and G3-pilot-void rows: re-run pointer adds §10.3 R54. G2-void row cites §10.3 R55 and R54. Rivals-suffice row: residual 'read on half B of pool G' plus §10.3 R56. 'Venue trigger fails' → 'Venue trigger fails, or cannot be evaluated (a trigger that cannot be evaluated has not held; S5 §10.3 R60)'.",
+     "source": "R54, R55, R56, R60",
+     "verification": "Context scan of 'cannot be evaluated'; the schedule table is unchanged (phase0-table PASS)"
+    },
+    {
+     "section": "§8 claims list",
+     "change": "Rivals-suffice restatement adds 'read on half B of pool G' and §10.3 R56.",
+     "source": "R56",
+     "verification": "Read-back"
+    },
+    {
+     "section": "§8 Stated openly in the paper",
+     "change": "Added disclosure: the confirmatory 4k residual cells come from reserved-seed RULER-4k items that G0 did not run (§4.2a; S5 §10.3 R59).",
+     "source": "R59",
+     "verification": "Context scan of 'G0 did not run'. Overall: check_s5_docs.py snapshot after the final edit shows no FAIL lines; phase0-table and baselines PASS for this file; zero resolution, priority, gate-name or number-provenance hits for this file. Other files are edited concurrently, so this is a snapshot. All LF line endings."
+    }
+   ],
+   "not_applicable": [
+    "R58: already applied before this pass. The G4_residual row's '`configs/gates.yaml` version 2.4 `G4_residual.on_fail`, added in v2.1' predates these edits, and the narrowed checker exemptions live in the check script, not in this document.",
+    "R61: config-only (gates.yaml `pools:` comment and data_pools.yaml `used_for`). The §6 global rules here already carry the R47 wording.",
+    "Scope judgement: only the Week/Card A/B/C/Decided schedule table and the `# | Method` 8-baseline table were treated as frozen (both untouched; phase0-table and baselines PASS). The §6 gate table and the outcome map were edited; flag this if 'the Phase 0 table' meant something else.",
+    "Left alone on purpose: 'fixed on pool G' for the best rival in §2 and the §4.2b intro (true, just less specific than half A); the §3 Axis-2 verdict list (names only; exclusivity is stated in item 6 and the Output line); the LU-KV-curves pointer in §4.2a ('above'); the rivals-suffice mentions in §8 'Not claimed'; the heads-suffice wording; 'Holm over bands × strata'; the strata / source-of-n event (before pool P opens).",
+    "Bare re-run-rule pointers were not rewritten. Their citation was only extended to 'R49, §10.3 R54'; the full R54 content appears where the rule is restated (§4.2 intro, §4.2a Step 0, §6 global rules).",
+    "For the lead (config mismatch, outside my scope): gates.yaml `G2_coverage.pass_requires` ends 'otherwise the screen is void'. Read literally, that makes a coverage shortfall with good controls void, contradicting `G2_coverage.void_rule`, `branches.fail` and spec R55, which has no 'otherwise void'. This document uses the scoped reading: only a failed positive control or a passing null voids the screen."
+   ],
+   "new_numbers": [
+    {
+     "number": "two (at most two repairs per control)",
+     "where": "§4.2 intro; §4.2a Step 0; §6 global rules re-run rule (each labelled 'lead proposal')",
+     "source": "S5 §10.3 R54; gates.yaml v2.4 global_rules.rerun_rule"
+    },
+    {
+     "number": "two reserved slices (B_reserve_1, B_reserve_2)",
+     "where": "§4.2 intro; §4.2a Step 0; §6 global rules",
+     "source": "S5 §10.3 R54; data_pools.yaml v1.4 G_gates_and_design.halves / halves_hash"
+    },
+    {
+     "number": "two looks (initial n and n_max), α/2 each",
+     "where": "§4.2b item 6; §6 global rules (each labelled 'lead proposal')",
+     "source": "S5 §10.3 R57; gates.yaml v2.4 global_rules.look_schedule"
+    },
+    {
+     "number": "one look at the signed n (venue-trigger items)",
+     "where": "§1 Venue; §6 global rules; §6 G4_residual row",
+     "source": "S5 §10.3 R57; gates.yaml v2.4 global_rules.look_schedule"
+    },
+    {
+     "number": "95% CI bounds (lower bound of Rec(b) ≥ floor in superiority; every arm's upper bound below the floor for diffuse)",
+     "where": "§4.2b item 6",
+     "source": "S5 §10.3 R53; gates.yaml v2.4 G3_mediation.phase1_decisive.decision"
+    },
+    {
+     "number": "week 1 / week 2 (week-1 gates commit, before the floor is measured in week 2)",
+     "where": "§1 Venue; §3 Damage; §4.2a pre-declared move; §4.2b item 4; §5; §6 G3_mediation and G4_residual rows",
+     "source": "S5 §10.3 R51; gates.yaml v2.4 G4_residual.venue_trigger.residual_endpoint_and_floor"
+    },
+    {
+     "number": "week 3 (Axis-2 item set, unlabellable-cell rule)",
+     "where": "§1 Venue; §3 Damage; §4.2b items 7 and 10; §6 G3_mediation and G4_residual rows",
+     "source": "S5 §10.3 R52; gates.yaml v2.4 venue_trigger.axis2_item_set, unlabellable_best_rival_cells"
+    },
+    {
+     "number": "week 4 (primary band, declared before the G3 pilot)",
+     "where": "§4.2b items 2, 6 and 10; §6 G3_mediation row",
+     "source": "S5 §10.3 R53; gates.yaml v2.4 G3_mediation.phase1_decisive.decision.primary_band"
+    },
+    {
+     "number": "4k (confirmatory 4k residual cells; reserved-seed RULER-4k)",
+     "where": "§4.2 intro; §4.2a residual table; §6 global rules; §6 G0 carve-out; §6 G4_residual row; §8 Stated openly",
+     "source": "S5 §10.3 R59; data_pools.yaml v1.4 P_report.contents; gates.yaml v2.4 G4_residual.best_rival_halves"
+    },
+    {
+     "number": "2.4 and 1.4 (config versions)",
+     "where": "all version citations (§4.1, §4.2, §4.2a, §4.2b items 6–7, §4.4, §6)",
+     "source": "gates.yaml version \"2.4\"; data_pools.yaml version \"1.4\""
+    },
+    {
+     "number": "10.3 (spec section in citations)",
+     "where": "every new 'S5 §10.3 R5x/R6x' citation",
+     "source": "research/review/S5_CHANGE_SPEC.md §10.3"
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\EXPERIMENTAL_PLAN.md",
+   "edits": [
+    {
+     "section": "Header (Revised 2026-11-21 paragraph)",
+     "change": "Added the citation 'and §10.3 (R51–R61, the last Stage 5 round)' to the list of lead resolutions that override earlier spec text. 'configs/gates.yaml (version 2.3' -> 'version 2.4'; 'configs/data_pools.yaml (version 1.3' -> 'version 1.4'. Adding the §10.3 citation goes slightly beyond the literal item list.",
+     "source": "Version citations; header provenance for R51–R61",
+     "verification": "gates.yaml has version: \"2.4\" and data_pools.yaml has version: \"1.4\". check_s5_docs.py 'config/pools version citation': 0 EXPERIMENTAL_PLAN hits."
+    },
+    {
+     "section": "§1 principle 9 (gate rules): void rule",
+     "change": "New clause: a gate whose named null passes, or whose planted fault is not caught, cannot pass: it is void and the re-run rule applies (spec §10.3 R55; global_rules.void_rule).",
+     "source": "R55",
+     "verification": "Wording mirrors gates.yaml global_rules.void_rule."
+    },
+    {
+     "section": "§1 principle 9: inconclusive -> add data up to n_max",
+     "change": "Appended to the 'adding data applies only to gates on pool G' clause: at most two looks (the initial n and n_max), Bonferroni over looks, α/2 each, labelled '(lead proposal)'; venue-trigger items get one look, at the signed n (spec §10.3 R57; global_rules.look_schedule). This is the only passage in the file containing 'add data up to n_max'.",
+     "source": "R57",
+     "verification": "Mirrors gates.yaml global_rules.look_schedule. Grep shows 'add data' only in principle 9."
+    },
+    {
+     "section": "§1 principle 9: Re-run rule",
+     "change": "Citation now 'spec §10.2 R49, §10.3 R54'. The deciding reading now uses pool-G items not used in ANY earlier run of that control, from the two reserved hashed slices B_reserve_1 / B_reserve_2. Added: at most two repairs per control (lead proposal, fixed at the pool freeze); when the slices are used up, the last failure stands.",
+     "source": "R54",
+     "verification": "Mirrors gates.yaml global_rules.rerun_rule and data_pools.yaml G_gates_and_design.halves.B_reserve_1/B_reserve_2. Grep finds no bare 'B_reserve' and no 'not used in the failed run'."
+    },
+    {
+     "section": "§1 principle 9: pool-rule exceptions",
+     "change": "The Phase 1 residual table exception now adds: its confirmatory 4k cells use reserved-seed RULER-4k items that G0 did not run (spec §10.3 R59).",
+     "source": "R59",
+     "verification": "Mirrors data_pools.yaml P_report.contents and gates.yaml G4_residual.best_rival_halves."
+    },
+    {
+     "section": "§2 Venue paragraph: trigger definition",
+     "change": "After item (iii), added: the trigger residual is read on half B of pool G, outside the reserved slices, for the best rival b* selected on half A (R56; G4_residual.best_rival_halves). Also added: 'A trigger that cannot be evaluated has not held' (R60; venue_trigger.evaluability).",
+     "source": "R56, R60",
+     "verification": "Mirrors gates.yaml best_rival_halves and venue_trigger.evaluability."
+    },
+    {
+     "section": "§2 Venue paragraph: trigger rules",
+     "change": "Split the rule list into two events. First: the residual's endpoint and unit, the floor's definition and measurement procedure, and the form of the per-item margin are 'unset (set by the owner in a flagged commit before the floor is measured in week 2, namely the week-1 gates commit; spec §10.3 R51, which supersedes the event of spec §10.2 R44 for these)'. The rest stay before the G4-residual pilot runs (week 3), now including the Axis-2 item set (venue_trigger.axis2_item_set) and the rule for cells whose best rival B3 cannot label (venue_trigger.unlabellable_best_rival_cells) (R52). The per-item margin itself stays at week 3 (R40), 'in the form fixed in week 1'. Owner flag: I read R51 as moving only the form of the margin; the margin itself, the power rule and the margin over the noise floor stay before week 3, per R40 and item_margin_over_fp16_floor.",
+     "source": "R51, R52",
+     "verification": "Mirrors gates.yaml venue_trigger.residual_endpoint_and_floor (week 1, before the floor is measured), axis2_item_set and unlabellable_best_rival_cells (week 3), and G3_mediation.item_margin_over_fp16_floor (still week 3). R19 checker: 0 hits."
+    },
+    {
+     "section": "§2 Phase 0 schedule paragraph (below the table; table unchanged)",
+     "change": "Rule events are now split: the R51 trio in the week-1 gates commit, before the floor is measured (week 2); the other trigger rules before week 3, now including the Axis-2 item set and the unlabellable-cell rule (R52); δ, floor, r*-rule and band-placement rule, with the primary band (R53), before the G3 pilot (week 4). Adding the primary band here goes slightly beyond the literal item list.",
+     "source": "R51, R52, R53",
+     "verification": "phase0-table check PASS for EXPERIMENTAL_PLAN (the schedule table is untouched)."
+    },
+    {
+     "section": "§4.1 paragraph after the benchmark table",
+     "change": "Added: the residual table's confirmatory 4k cells use reserved-seed RULER-4k items of pool P that G0 did not run, and this is disclosed (R59).",
+     "source": "R59",
+     "verification": "Mirrors data_pools.yaml P_report.contents."
+    },
+    {
+     "section": "§4.2 pool table, row P",
+     "change": "Contents now include 'reserved-seed RULER-4k (the confirmatory 4k residual cells, on items G0 did not run; spec §10.3 R59)'.",
+     "source": "R59",
+     "verification": "Mirrors data_pools.yaml P_report.contents. This is the pool table, not the Phase 0 table or the baseline table."
+    },
+    {
+     "section": "§4.2 'Pool P's entry' note",
+     "change": "data_pools.yaml 'version 1.3' -> 'version 1.4'. Added reserved-seed RULER-4k for the confirmatory 4k residual cells, which G0 never runs, disclosed wherever those cells are reported.",
+     "source": "Version citations; R59",
+     "verification": "Checker pools-version citation: 0 hits. Mirrors data_pools.yaml P_report.contents."
+    },
+    {
+     "section": "§4.2 pool G halves paragraph",
+     "change": "The single B_reserve becomes two hashed slices, B_reserve_1 and B_reserve_2, for the first and second repair. Added the re-run summary: items not used in any earlier run; at most two repairs per control (a lead proposal fixed at the pool freeze); the last failure stands when the slices are used up. Citation now R49 and R54.",
+     "source": "R54",
+     "verification": "Mirrors data_pools.yaml halves (B_reserve_1, B_reserve_2) and halves_hash."
+    },
+    {
+     "section": "§4.2 'Objects estimated for the audit'",
+     "change": "'the best rival per sub-task × budget' -> 'the best rival b* … (selected on half A; its trigger residual and any \"rivals suffice\" interval are read on half B, outside the reserved slices; spec §10.3 R56)'.",
+     "source": "R56",
+     "verification": "Mirrors gates.yaml best_rival_halves."
+    },
+    {
+     "section": "§4.2 G0 carve-out",
+     "change": "'best rival is chosen on pool G only' gains '(half A; spec §10.3 R56)'. New sentence: because G0 runs the rival arms on the leaderboard RULER-4k items, the confirmatory 4k residual cells on pool P use reserved-seed RULER-4k items G0 did not run (R59). This added sentence goes slightly beyond the literal item list.",
+     "source": "R56, R59",
+     "verification": "The rationale is quoted from the issue column of spec R59."
+    },
+    {
+     "section": "§7 Metrics, Recovery row",
+     "change": "Margin events split: the form of the margin relative to the floor is unset until the week-1 gates commit, before the floor is measured in week 2 (R51); the margin itself remains a trigger rule before week 3 (R40, unchanged). Added the Axis-2 item set and the unlabellable-cell rule as trigger rules, unset before the G4-residual pilot runs, week 3 (R52). Adding R52 to this row goes slightly beyond the literal item list.",
+     "source": "R51, R52",
+     "verification": "Mirrors gates.yaml residual_endpoint_and_floor, item_margin_over_fp16_floor and venue_trigger.axis2_item_set / unlabellable_best_rival_cells."
+    },
+    {
+     "section": "§8.1 intro",
+     "change": "'version 2.3 … supersedes version 2.2' -> 'version 2.4 … supersedes version 2.3'. The gate rules of principle 9 now name the void rule, the look schedule and the re-run rule (R54, R55, R57).",
+     "source": "Version citations; R54, R55, R57",
+     "verification": "Matches the gates.yaml header and supersedes field. Checker: 0 hits."
+    },
+    {
+     "section": "§8.1 table, G1b row (If it fails)",
+     "change": "The re-run citation now reads 'spec §10.2 R49, §10.3 R54'.",
+     "source": "R54",
+     "verification": "Points to the amended rule in principle 9."
+    },
+    {
+     "section": "§8.1 table, G2 coverage row",
+     "change": "Pass column now reads: passes only if coverage clears the floor AND the positive control (180900) passes AND both nulls (shuffled dictionary, matched random neurons) fail (G2_coverage.pass_requires; R55). The R25 void_rule text in the fail column is kept separate, and its re-run citation adds R54. Owner flag: pass_requires says 'otherwise void', which is broader than void_rule (R25). The document keeps R25's reading: a below-floor result with healthy controls is a reportable fail, not void.",
+     "source": "R55, R54",
+     "verification": "Mirrors gates.yaml G2_coverage.pass_requires; G2_coverage.void_rule is unchanged."
+    },
+    {
+     "section": "§8.1 table, G4-residual row",
+     "change": "Test column: b* is selected on half A, and the trigger residual and any 'rivals suffice' interval at the decision meeting are read on half B, outside the reserved slices (R56). The venue-trigger rule list adds the Axis-2 item set and the unlabellable-cell rule (R52). The R51 trio moves earlier, to the week-1 gates commit before the floor is measured. Pass column: the week-3 event now cites R40, R42 and R52, with the R51 trio as an explicit exception (week 1; supersedes R44 for these). Fail column: the re-run citation adds R54, and 'venue trigger fails' gains '(a trigger that cannot be evaluated has not held; R60)'.",
+     "source": "R51, R52, R54, R56, R60",
+     "verification": "Mirrors gates.yaml best_rival_halves, the venue_trigger keys and evaluability. R19 checker: 0 hits. The 'before the decision meeting' phrase applies only to reachable n."
+    },
+    {
+     "section": "§8.1 table, G3 pilot row",
+     "change": "Added the Axis-2 item set and the unlabellable-cell rule as trigger rules, unset (before the G4-residual pilot runs, week 3; R52). Added the margin's form as unset (week-1 gates commit, before the floor is measured in week 2; R51). Added the primary band as unset (before the G3 pilot runs, week 4, declared with the band-placement rule; R53). The fail column's re-run citation adds R54. Adding the primary band to this row goes slightly beyond the literal item list.",
+     "source": "R51, R52, R53, R54",
+     "verification": "Mirrors G3_mediation.phase1_decisive.decision.primary_band and the venue_trigger keys. Uses 'G3 pilot' wording; gate-names check PASS."
+    },
+    {
+     "section": "§8.1 paragraph after the table",
+     "change": "Added: the verdicts are mutually exclusive, and the headline verdict is read in the primary band (R53). The primary band joins the list of unset values. The item margin's form is week 1 (R51). R53 joins R40/R41 as rules giving an event earlier than pool P. Added a sentence: the R52 rules are trigger rules under G4_residual.venue_trigger.",
+     "source": "R51, R52, R53",
+     "verification": "Consistent with §8.3 Axis 2 items 7 and 10 and with gates.yaml."
+    },
+    {
+     "section": "§8.3 Axis 1 item 2 (residual table)",
+     "change": "b* is selected on half A; the trigger residual and any rivals-suffice interval at the decision meeting are read on half B, outside the reserved slices; the confirmatory residual is this pool-P table (R56). Its 4k cells use reserved-seed RULER-4k items G0 did not run, disclosed with the table (R59). The endpoint and unit, the floor's definition and procedure, and the margin's form are unset until the week-1 gates commit, before the floor is measured in week 2 (R51; supersedes R44's event). Previously these were dated 'before the G4-residual pilot runs, week 3'.",
+     "source": "R51, R56, R59",
+     "verification": "Mirrors gates.yaml best_rival_halves and residual_endpoint_and_floor. Hand grep finds no week-3 event attached to the endpoint or floor definition."
+    },
+    {
+     "section": "§8.3 Axis 1 item 3 (Step 0)",
+     "change": "The re-run citation adds §10.3 R54.",
+     "source": "R54",
+     "verification": "Points to the amended principle 9."
+    },
+    {
+     "section": "§8.3 Axis 2 item 5 (primary cells)",
+     "change": "Added '(b* selected on half A; spec §10.3 R56)'.",
+     "source": "R56",
+     "verification": "Mirrors best_rival_halves."
+    },
+    {
+     "section": "§8.3 Axis 2 item 7 (Decision)",
+     "change": "Superiority now also requires the point estimate of Rec(neuron) − Rec(head) ≥ δ AND the 95% CI lower bound of Rec(neuron) ≥ the floor. Diffuse is now 'every arm's 95% CI upper bound is below the floor'. Heads-suffice is unchanged. New sub-bullet: the verdicts are mutually exclusive by construction (decision.exclusivity); the headline verdict is read in a primary band, unset (before the G3 pilot runs, week 4, declared with the band-placement rule; decision.primary_band); other bands are secondary.",
+     "source": "R53",
+     "verification": "Mirrors gates.yaml G3_mediation.phase1_decisive.decision (neurons_beyond_heads_and_pls, diffuse, exclusivity, primary_band). Grep finds no 'every arm is below the floor'."
+    },
+    {
+     "section": "§8.3 Axis 2 item 8 (strata and n)",
+     "change": "Added the margin's form as unset until the week-1 gates commit, before the floor is measured (R51). Added the Axis-2 item set and the unlabellable-cell rule as trigger rules, unset before the G4-residual pilot runs, week 3 (R52). The margin and the power rule stay at week 3 (R40).",
+     "source": "R51, R52",
+     "verification": "Mirrors the venue_trigger keys. R19 checker: 0 hits."
+    },
+    {
+     "section": "§8.3 Axis 2 item 10 (unset until signed)",
+     "change": "'gates.yaml version 2.3' -> 'version 2.4'. Scope widened to 'G3_mediation, and G4_residual.venue_trigger for the trigger rules that decide n'. New bullets: margin form with endpoint/unit and floor definition (week 1; R51); Axis-2 item set and unlabellable-cell rule (week 3; R52); primary band (week 4, with the band-placement rule; R53). Widening the scope to G4_residual.venue_trigger goes slightly beyond the literal item list.",
+     "source": "Version citations; R51, R52, R53",
+     "verification": "Each event mirrors its gates.yaml comment. The key paths are under G4_residual.venue_trigger, not G3_mediation."
+    },
+    {
+     "section": "§8.3 G2 coverage screen, Branches bullet",
+     "change": "Added: G2 passes only if coverage clears the floor AND the positive control (180900) passes AND both nulls fail (G2_coverage.pass_requires; R55). The re-run citation adds R54. The R25 void_rule sentence is kept.",
+     "source": "R55, R54",
+     "verification": "Mirrors G2_coverage.pass_requires and void_rule."
+    },
+    {
+     "section": "§8.6 intro",
+     "change": "Added the void rule (R55). The re-run sentence now summarises R54: items not used in any earlier run; at most two repairs per control (lead proposal, fixed at the pool freeze); when both reserved slices are used up, the last failure stands.",
+     "source": "R54, R55",
+     "verification": "Mirrors global_rules.void_rule and rerun_rule."
+    },
+    {
+     "section": "§8.6 table, Axis-1 row",
+     "change": "Experiment column: b* is selected on half A and the trigger residual read on half B, outside the reserved slices (R56); the confirmatory residual table on pool P has its 4k cells on reserved-seed RULER-4k items G0 did not run (R59). Disproved column: the rivals-suffice 95% CI upper bound is 'read on half B' (R56).",
+     "source": "R56, R59",
+     "verification": "Mirrors best_rival_halves and P_report.contents."
+    },
+    {
+     "section": "§8.6 table, Axis-2 instrument (organisms) row",
+     "change": "Added '(the primary band is declared with the band-placement rule, spec §10.3 R53)'. This does not claim that the organisms are judged in that band. The re-run citation adds R54. This addition goes slightly beyond the literal item list.",
+     "source": "R53, R54",
+     "verification": "Consistent with the primary_band comment in gates.yaml."
+    },
+    {
+     "section": "§8.6 table, neurons-beyond-heads row",
+     "change": "Disproved if the 'neurons beyond heads and beyond PLS' rule of §8.3 item 7 fails: either Holm-adjusted CI lower bound is not > 0, OR the point estimate of neuron − head is < δ, OR the 95% CI lower bound of the neuron arm's Rec is < the floor. The outcomes ('heads suffice', 'diffuse', 'inconclusive') are mutually exclusive, with the headline verdict read in the primary band.",
+     "source": "R53",
+     "verification": "Mirrors decision.neurons_beyond_heads_and_pls and exclusivity."
+    },
+    {
+     "section": "§8.6 table, released-communities (G2) row",
+     "change": "Prefixed: G2 passes only if coverage clears the floor AND the positive control passes AND both nulls fail (R55). The existing fail and void wording is kept.",
+     "source": "R55",
+     "verification": "Mirrors G2_coverage.pass_requires."
+    },
+    {
+     "section": "§8.6 table, G2-precision row",
+     "change": "'added in `configs/gates.yaml` v2.1' -> 'added in v2.1 of `configs/gates.yaml`'. The history note and v2.1 are kept; only the form changes, to the one R58's narrowed exemption requires ('added in v2.x').",
+     "source": "Version citations (R58 exemption form)",
+     "verification": "This line was a checker hit before the edit; after it, 0 hits."
+    },
+    {
+     "section": "§10 header line",
+     "change": "'gates.yaml (version 2.3)' -> '(version 2.4)'.",
+     "source": "Version citations",
+     "verification": "Checker: 0 hits."
+    },
+    {
+     "section": "§10 C1 paragraph",
+     "change": "The 'rivals suffice' 95% CI upper bound is now read on half B of pool G, outside the reserved slices, for b* selected on half A (R56). Trigger-rule events split: trigger margin, task family and reachable-n rules, now with the Axis-2 item set and the unlabellable-cell rule, before week 3 (R40, R52); the R51 trio in the week-1 gates commit, before the floor is measured (supersedes R44's event). Added 'A trigger that cannot be evaluated has not held' (R60). The Axis-2 verdicts are mutually exclusive, with the headline read in the primary band (R53).",
+     "source": "R51, R52, R53, R56, R60",
+     "verification": "Mirrors rivals_suffice_rule, best_rival_halves, the venue_trigger keys and evaluability. R19 checker: 0 hits (reachable n alone is 'before the decision meeting')."
+    },
+    {
+     "section": "§10 'Community in the claim'",
+     "change": "'the G2 coverage screen passes' gains '(coverage clears the floor AND the positive control passes AND both nulls fail; spec §10.3 R55)'.",
+     "source": "R55",
+     "verification": "Mirrors G2_coverage.pass_requires."
+    },
+    {
+     "section": "§11 Risks, unverified-feasibility row",
+     "change": "The floor's definition and measurement procedure: event changed from 'before the G4-residual pilot runs, week 3' to 'before the floor is measured in week 2, namely the week-1 gates commit' (R51, superseding R44's event).",
+     "source": "R51",
+     "verification": "Mirrors residual_endpoint_and_floor. Overall: check_s5_docs.py (read-only) gives 23 checks, 0 failing. EXPERIMENTAL_PLAN has 0 hits on lead resolutions; numbers-provenance, phase0-table, baselines, priority-wording and gate-names all PASS. No diff review against HEAD was possible, because the working copy already carried uncommitted earlier rounds; the edited regions were re-read directly."
+    }
+   ],
+   "not_applicable": [
+    "R58: the RECOMMENDED_DIRECTION §6 citation and the checker's exemptions are outside this document. Its only effect here is the rewording in the §8.6 G2-precision row, which keeps the v2.1 history note.",
+    "R61: config-only (the gates.yaml pools comment and data_pools.yaml used_for). This document already uses the R47 pool wording.",
+    "Phase 0 schedule table (Week | Card A …) and the 8-baseline table: unchanged, as instructed. The phase0-table and baselines checks PASS.",
+    "Deliberately left unchanged for R56/R59: the §2 Phases overview table, row 1 ('best rival per sub-task fixed on pool G, residual measured once on pool P'); the §9.3 Phase 1 row ('best rival fixed on pool G, measured on pool P'); and the §8.4 rival-repair-table mention. All remain true (half A is part of pool G; the table runs on P), and gates.yaml keeps the short best_rival line beside best_rival_halves.",
+    "R57 appears only in principle 9, the only passage containing 'add data up to n_max'. The venue-trigger single look is stated there as well.",
+    "R60 is added at the three places that discuss whether the trigger holds or fails: §2 venue, the §8.1 G4-residual fail column and §10. No other passage discusses trigger evaluability.",
+    "§8.3 Axis 1 item 7 ('endpoint and floor as defined by the trigger rule of item 2'): no event is stated there, so it is left as is. Item 2 carries the week-1 event.",
+    "Owner flag (R51 reading): only the FORM of the per-item margin was moved to week 1. The margin itself (item_margin_over_fp16_floor, R40), the power rule and residual_margin_over_noise_floor stay 'before the G4-residual pilot runs (week 3)', as gates.yaml v2.4 still dates them.",
+    "Owner flag (G2): G2_coverage.pass_requires says 'otherwise the screen is void', which is broader than G2_coverage.void_rule (R25). The document keeps R25's reading: below-floor coverage with the positive control passing and the nulls failing is a reportable fail, not void."
+   ],
+   "new_numbers": [
+    {
+     "number": "2.4 (gates.yaml version)",
+     "where": "Header; §8.1 intro; §8.3 Axis 2 item 10; §10 header line",
+     "source": "configs/gates.yaml version: \"2.4\""
+    },
+    {
+     "number": "1.4 (data_pools.yaml version)",
+     "where": "Header; §4.2 pool-P note",
+     "source": "configs/data_pools.yaml version: \"1.4\""
+    },
+    {
+     "number": "at most two looks (the initial n and n_max), Bonferroni α/2 each, labelled lead proposal",
+     "where": "§1 principle 9",
+     "source": "gates.yaml global_rules.look_schedule; S5 R57 (the task brief says to label it a lead proposal)"
+    },
+    {
+     "number": "one look at the signed n (venue-trigger items)",
+     "where": "§1 principle 9",
+     "source": "gates.yaml global_rules.look_schedule; S5 R57"
+    },
+    {
+     "number": "at most two repairs per control (lead proposal, fixed at the pool freeze)",
+     "where": "§1 principle 9; §4.2 halves paragraph; §8.6 intro",
+     "source": "gates.yaml global_rules.rerun_rule; S5 R54"
+    },
+    {
+     "number": "two reserved hashed slices B_reserve_1 / B_reserve_2",
+     "where": "§1 principle 9; §4.2 halves paragraph; §8.6 intro",
+     "source": "data_pools.yaml G_gates_and_design.halves; S5 R54"
+    },
+    {
+     "number": "95% CI lower bound of Rec(neuron arm) ≥ floor; point estimate of Rec(neuron) − Rec(head) ≥ δ; every arm's 95% CI upper bound < floor",
+     "where": "§8.3 Axis 2 item 7; §8.6 neurons-beyond-heads row",
+     "source": "gates.yaml G3_mediation.phase1_decisive.decision (neurons_beyond_heads_and_pls, diffuse, exclusivity); S5 R53"
+    },
+    {
+     "number": "week-1 gates commit / floor measured in week 2 (events for the endpoint and unit, the floor definition and procedure, and the margin form)",
+     "where": "§2 venue and schedule paragraphs; §7 Recovery row; §8.1 G4-residual and G3-pilot rows; §8.1 post-table paragraph; §8.3 Axis 1 item 2 and Axis 2 items 8 and 10; §10; §11",
+     "source": "gates.yaml G4_residual.venue_trigger.residual_endpoint_and_floor comment; S5 R51 (week 2 from R44)"
+    },
+    {
+     "number": "week 3 (event for axis2_item_set and unlabellable_best_rival_cells)",
+     "where": "§2; §7; §8.1; §8.3 Axis 2 items 8 and 10; §10",
+     "source": "gates.yaml venue_trigger.axis2_item_set and unlabellable_best_rival_cells comments; S5 R52"
+    },
+    {
+     "number": "week 4 (event for primary_band)",
+     "where": "§2 schedule paragraph; §8.1 G3-pilot row; §8.3 Axis 2 items 7 and 10; §8.6 instrument row",
+     "source": "gates.yaml G3_mediation.phase1_decisive.decision.primary_band comment; S5 R53"
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\ARCHITECTURE.md",
+   "edits": [
+    {
+     "section": "§1 Overview (ASCII diagram, mermaid B7 node, block table), §3 repository layout, B1 pools, B2 Step 0, B3 V100, B5 G3b / G3-heads on-fail, B7 diagram and thresholds bullet, §6 pool-manifest row",
+     "change": "Every 'gates.yaml version 2.3' became 'version 2.4' and every 'data_pools.yaml version 1.3' became 'version 1.4' (replace_all). The 'added in v2.1' history notes on the same lines are kept.",
+     "source": "Version citations (gates.yaml v2.4 header; data_pools.yaml version 1.4)",
+     "verification": "Grep 'version [12]\\.3' returns 0. Before this pass the checker's config/pools version-citation rule flagged 13 ARCHITECTURE lines; after it, 0."
+    },
+    {
+     "section": "§2 Stage 5 paragraph; §9 'Unset quantities' header",
+     "change": "The resolution list now reads 'R1–R17 in §10, R18–R38 in §10.1, R39–R50 in §10.2 and R51–R61 in §10.3'. The §9 header citation adds §10.3. Disclosed: these two edits go beyond the literal item list.",
+     "source": "spec §10.3 (R51–R61)",
+     "verification": "Read back; the checker's numbers-provenance check passes."
+    },
+    {
+     "section": "B4 G2-precision null; B6 fork-B G6 null",
+     "change": "'added in gates.yaml v2.1' was reordered to 'gates.yaml, added in v2.1'. The history note is kept, and the wording now has the literal 'added in v2' form that the narrowed version-citation rule requires. Disclosed: this goes beyond the literal item list.",
+     "source": "Version-citation item; R58's narrowed checker exemption ('a version citation must carry added in v2.x')",
+     "verification": "Both lines were flagged by the checker before the change and are not flagged after it."
+    },
+    {
+     "section": "B2 'Pre-declared move and rivals suffice'",
+     "change": "The residual's endpoint and unit, the floor's definition and measurement procedure, and the form of the per-item margin relative to the floor now read: 'unset (set by the owner in a flagged commit before the floor is measured, week 2), i.e. in the week-1 gates commit'. This replaces 'before the G4-residual pilot runs, week 3' for these three. post_move_residual_counts stays at week 3, now in its own sentence. The 'rivals suffice' 95% CI upper bound is read on half B of pool G, outside the reserved slices, with b* selected on half A. The header now cites §10.3 R51, R56 and `best_rival_halves`.",
+     "source": "R51, R56 (gates.yaml G4_residual.venue_trigger.residual_endpoint_and_floor, best_rival_halves)",
+     "verification": "Grep for 'endpoint and unit' / 'definition and measurement' finds all five mentions (B2, B5 x2, B7, §9), and every one uses the week-2 / week-1-commit event. Line-based R19 regex: 0 matches in the file."
+    },
+    {
+     "section": "B2 Residual table bullet; B1 dataset diagram and pools bullet",
+     "change": "In B2, b* is selected on half A of pool G. The trigger residual and any 'rivals suffice' interval at the decision meeting are read on half B, outside the reserved slices. The confirmatory residual is the pool-P table, and its 4k cells come from pool P's reserved-seed RULER-4k items, which G0 did not run (disclosed). The B1 diagram's P entry adds reserved-seed RULER-4k, and the B1 pools bullet adds a sentence on the same point.",
+     "source": "R56, R59 (gates.yaml best_rival_halves; data_pools.yaml v1.4 P_report.contents)",
+     "verification": "Read back; the gate-names check passes for the new key G4_residual.best_rival_halves."
+    },
+    {
+     "section": "Re-run rule: B1 pools, B2 Step 0 on-fail, B3 G1b on-fail, B4 G2 fix, B5 organisms, B7 re-run bullet, B7 G3-pilot void bullet, §6 manifest row, B4 and §7 mermaid nodes",
+     "change": "The deciding reading now uses pool-G items not used in ANY earlier run of that control. The single slice became two slices, B_reserve_1 then B_reserve_2 (including the halves_hash row and the pool-freeze node). Each mention adds 'at most two repairs (lead proposal)' (B7: 'per control (lead proposal, fixed at the pool freeze)') and 'when the slices are used up, the last failure stands'. Short references cite §10.3 R54.",
+     "source": "R54 (gates.yaml global_rules.rerun_rule; data_pools.yaml v1.4 halves B_reserve_1, B_reserve_2)",
+     "verification": "Grep 'B_reserve([^_]|$)' returns 0. Grep 'not used in the failed' returns 0. Every 'two repairs' mention (5 lines) carries the lead-proposal label."
+    },
+    {
+     "section": "B7 thresholds bullet (global rules); B7 re-run bullet",
+     "change": "Added a 'Global void rule (every gate)': a gate whose named null passes, or whose planted fault is not caught, cannot pass; it is void and the re-run rule applies. It is named differently from the existing G3-pilot 'Void rule' bullet. Disclosed: the re-run bullet now also covers 'a gate made void by the global void rule', taken from gates.yaml void_rule ('the re-run rule applies').",
+     "source": "R55 (gates.yaml global_rules.void_rule)",
+     "verification": "Read back. Note for the lead (inherited, not resolved): the re-run slices are in pool G, but G0 runs on pool P under its carve-out, so a voided G0 has no reserved slice."
+    },
+    {
+     "section": "B4 G2 branches bullet; B4 mermaid edges; §7 mermaid G2 edges",
+     "change": "Added 'G2 passes only if coverage clears the floor AND the positive control passes AND both nulls fail' (`G2_coverage.pass_requires`). If the positive control fails or a null passes, the screen is void whether or not coverage clears the floor. The diagram pass edges now state all three conditions, and the void edge reads 'positive control fails or a null passes' instead of 'fail, but …'. The three outcomes (pass, reportable fail, void) follow spec R25 + R55.",
+     "source": "R55, R25",
+     "verification": "Read back; gate-names passes. Note for the lead (config not touched): gates.yaml G2_coverage.pass_requires ends 'otherwise the screen is void'. Read alone, that would void a clean coverage failure, which contradicts G2_coverage.void_rule and branches.fail. The document follows the spec."
+    },
+    {
+     "section": "B5 Decision (two-sided Axis-2 test)",
+     "change": "Superiority now also requires the point estimate of Rec(neuron arm) − Rec(head arm) ≥ δ and the 95% CI lower bound of Rec(neuron arm) ≥ the recovery floor. Diffuse now reads 'every arm's 95% CI upper bound is below the recovery floor'. In heads-suffice, 'the floor' became 'the recovery floor' (disclosed clarity edit). A new bullet says the four verdicts are mutually exclusive and why (paraphrasing gates.yaml exclusivity). It adds that the headline verdict is read in a primary band declared with the band-placement rule: unset (set by the owner in a flagged commit before the G3 pilot runs, week 4); the other bands are secondary.",
+     "source": "R53 (gates.yaml G3_mediation.phase1_decisive.decision incl. exclusivity, primary_band)",
+     "verification": "Read back against gates.yaml lines 210–214."
+    },
+    {
+     "section": "B5 Decision 'inconclusive' bullet; B7 thresholds bullet; B7 venue-trigger paragraph",
+     "change": "'Adding data up to n_max' on pool G now carries 'at most two looks (the initial n and n_max) and Bonferroni over looks (α/2 each; lead proposal)'. Venue-trigger items get one look, at the signed n. Cites `global_rules.look_schedule`.",
+     "source": "R57 (gates.yaml global_rules.look_schedule)",
+     "verification": "Both 'two looks' mentions carry the lead-proposal label. The R19 regex has 0 matches."
+    },
+    {
+     "section": "B5 Primary cells; B5 Unset values; §5 step 4; B7 venue-trigger paragraph; §9 venue-trigger bullet; §9 review lists",
+     "change": "The rule for cells whose best rival B3 may not label, and the Axis-2 item set (which items count toward n), are now trigger rules: unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3), with reachable n computed under them. Cites `G4_residual.venue_trigger.unlabellable_best_rival_cells` and `axis2_item_set`. This replaces 'before pool P opens' and the stale 'not in the spec or gates.yaml' note. The enumerated options are still labelled as the Stage 5 review's (an in-project AI reading). Disclosed: in §9 the item moved from the 'added by the Stage 5 review … not in the spec' list to the 'now resolved in spec §10.1 and §10.3' list.",
+     "source": "R52",
+     "verification": "Grep 'may not label|cannot label|item set' shows no remaining 'before pool P opens' event for these choices."
+    },
+    {
+     "section": "B5 Endpoint; B5 Unset values; B7 venue-trigger paragraph; §9 venue-trigger list plus a new §9 bullet",
+     "change": "Only the form of the per-item margin moved to 'unset (set by the owner in a flagged commit before the floor is measured, week 2), i.e. in the week-1 gates commit'. The margin itself (item_margin_over_fp16_floor) and the trigger margin over the noise floor stay at week 3, as gates.yaml lines 207 and 288 state. In B7 and §9, endpoint/unit, floor definition/procedure and margin form were taken out of the week-3 lists and given the week-1-commit event ('Three trigger rules are fixed earlier …').",
+     "source": "R51 (supersedes R44's event for these three)",
+     "verification": "Read back. Note for the lead: with only the form fixed in week 1, the margin's value is still signed at week 3, after the floor is measured in week 2. This is not resolved here."
+    },
+    {
+     "section": "B5 Unset values; §9 Axis-2 bullets",
+     "change": "Added the primary band as its own bullet: unset (set by the owner in a flagged commit before the G3 pilot runs, week 4), declared with the band-placement rule. It sits outside the R41 'explicit pilot values allowed / re-checked on organisms' clause, which gates.yaml decision_values_signed_before limits to δ, the floor, the r* rule and the band rule.",
+     "source": "R53",
+     "verification": "Read back."
+    },
+    {
+     "section": "B5 Primary cells; §5 step 2; B7 venue-trigger paragraph",
+     "change": "b* is selected on half A of pool G. The trigger residual is read on half B, outside the reserved slices, and the confirmatory residual is the pool-P table. Diagram labels that say 'fixed on pool G' are still true and were left unchanged.",
+     "source": "R56",
+     "verification": "Read back."
+    },
+    {
+     "section": "B7 venue-trigger paragraph; §9 venue-trigger bullet",
+     "change": "Added 'A trigger that cannot be evaluated has not held' (`G4_residual.venue_trigger.evaluability`).",
+     "source": "R60",
+     "verification": "Read back; gate-names passes."
+    },
+    {
+     "section": "Whole file (formatting)",
+     "change": "Re-wrapped some lines in edited paragraphs (B2, B5, B7) after the insertions. Wording is unchanged. The Phase 0 table and the 8-baseline table were not touched.",
+     "source": "none (formatting)",
+     "verification": "phase0-table ARCHITECTURE PASS and baselines ARCHITECTURE PASS. Final checker run: numbers-provenance PASS (0 unsourced numerals), priority-wording 0 hits, gate-names 0 problems, lead-resolutions 0 hits (13 ARCHITECTURE hits before this pass); the run printed '23 checks, 0 failing'."
+    }
+   ],
+   "not_applicable": [
+    "R58: not assigned to this file (RECOMMENDED_DIRECTION citation and checker exemptions). Its narrowed checker form only motivated reordering the two 'added in v2.1' history notes.",
+    "R61: not assigned to this file (gates.yaml pools comment and data_pools.yaml used_for). B7's pool rule already uses the R47 wording, so no edit was needed.",
+    "B3 V100 bullet ('the fp16 noise floor is measured with G1 (week 2, §7)'): left unchanged because it gives no conflicting event.",
+    "Diagram labels that say the best rival is 'fixed on pool G' (B2 and B5 mermaid, §5 sequence diagram): left unchanged because they are still true; the half-A / half-B rule is in the text.",
+    "Phase 0 table and 8-baseline table: not changed, as instructed."
+   ],
+   "new_numbers": [
+    {
+     "number": "2.4 (gates.yaml version)",
+     "where": "§1, §2, §3, B2, B5, B7 version citations",
+     "source": "configs/gates.yaml version: \"2.4\""
+    },
+    {
+     "number": "1.4 (data_pools.yaml version)",
+     "where": "§2, §3, B1, B2, B3, B7, §6",
+     "source": "configs/data_pools.yaml version: \"1.4\""
+    },
+    {
+     "number": "R51–R61, §10.3",
+     "where": "§2 resolution list; §9 header; citations throughout",
+     "source": "spec §10.3"
+    },
+    {
+     "number": "at most two repairs per control (LEAD PROPOSAL)",
+     "where": "B1 pools, B2 Step 0, B3 G1b, B4 G2, B7 re-run rule",
+     "source": "R54; gates.yaml global_rules.rerun_rule ('lead proposal, fixed at the pool freeze')"
+    },
+    {
+     "number": "two reserved slices B_reserve_1, B_reserve_2",
+     "where": "B1, B2, B3, B4, B7, §6, §7 diagrams",
+     "source": "R54; data_pools.yaml v1.4 halves"
+    },
+    {
+     "number": "at most two looks (initial n and n_max) (LEAD PROPOSAL)",
+     "where": "B5 Decision inconclusive bullet; B7 thresholds bullet",
+     "source": "R57; gates.yaml global_rules.look_schedule; labelled a lead proposal as the task instructs"
+    },
+    {
+     "number": "α/2 each, Bonferroni over looks (LEAD PROPOSAL)",
+     "where": "B5 Decision; B7 thresholds bullet",
+     "source": "R57; gates.yaml global_rules.look_schedule"
+    },
+    {
+     "number": "one look at the signed n (venue-trigger items)",
+     "where": "B7 thresholds bullet; B7 venue-trigger paragraph",
+     "source": "R57"
+    },
+    {
+     "number": "95% CI lower bound of Rec(neuron arm) ≥ recovery floor; point estimate ≥ δ; every arm's 95% CI upper bound; 90% CI inside ±δ (exclusivity sentence)",
+     "where": "B5 Decision",
+     "source": "R53; gates.yaml G3_mediation.phase1_decisive.decision"
+    },
+    {
+     "number": "four verdicts (mutually exclusive)",
+     "where": "B5 Decision; B7 G3 decision",
+     "source": "R53 ('The four Axis-2 verdicts')"
+    },
+    {
+     "number": "week 1 (gates commit) / week 2 (floor measured)",
+     "where": "B2, B5 Endpoint and Unset values, B7, §9",
+     "source": "R51; gates.yaml residual_endpoint_and_floor"
+    },
+    {
+     "number": "three trigger rules fixed earlier",
+     "where": "B7 venue-trigger paragraph",
+     "source": "Count of the three items R51 lists (floor definition/procedure, endpoint/unit, margin form)"
+    },
+    {
+     "number": "week 3 (event for the R52 trigger rules)",
+     "where": "B5 Primary cells and Unset values, §5 step 4, B7, §9",
+     "source": "R52; gates.yaml axis2_item_set, unlabellable_best_rival_cells"
+    },
+    {
+     "number": "week 4 (primary band event)",
+     "where": "B5 Decision and Unset values, B7 G3 decision, §9",
+     "source": "R53; gates.yaml primary_band"
+    },
+    {
+     "number": "reserved-seed RULER-4k",
+     "where": "B1 diagram and pools bullet, B2 residual table, B7 thresholds bullet",
+     "source": "R59; data_pools.yaml v1.4 P_report.contents"
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\RESEARCH_HYPOTHESES.md",
+   "edits": [
+    {
+     "section": "Header (date / revision line)",
+     "change": "'including its §10, §10.1 and §10.2 lead resolutions R1–R50' -> 'including its §10, §10.1, §10.2 and §10.3 lead resolutions R1–R61'. This edit goes beyond the listed bullets: the header was stale once the body cites R51+.",
+     "source": "S5 §10.3 (header accuracy)",
+     "verification": "Read back. numbers-provenance passes ('10.3' is in the spec)."
+    },
+    {
+     "section": "Gate/pool naming line (old L36)",
+     "change": "`configs/gates.yaml` version 2.3 -> version 2.4; `configs/data_pools.yaml` version 1.3 -> version 1.4. The rename-note history is kept.",
+     "source": "Version citations (gates.yaml v2.4, data_pools.yaml v1.4)",
+     "verification": "Grep 'version 2\\.3|version 1\\.3' finds 0 hits. This line had escaped the checker only because 'Rename note' sits on the same line."
+    },
+    {
+     "section": "Global gate rules paragraph: history note (old L43)",
+     "change": "'added in gates.yaml v2.1' -> 'gates.yaml, added in v2.1'. The history note is kept and now carries the literal 'added in v2.x' marker that the narrowed checker exemption requires.",
+     "source": "Version citations; R58 marker rule",
+     "verification": "The pre-edit checker run flagged this line ('config version citation'); the final run shows 0 hits for this file."
+    },
+    {
+     "section": "Global gate rules paragraph: void rule",
+     "change": "Added: a gate whose named null passes, or whose planted fault is not caught, cannot pass; it is void and the re-run rule applies (gates.yaml global_rules.void_rule).",
+     "source": "R55",
+     "verification": "Read back. Wording matches gates.yaml global_rules.void_rule."
+    },
+    {
+     "section": "Global gate rules paragraph: pool exceptions and look schedule",
+     "change": "Residual-table exception now notes that its confirmatory 4k cells use reserved-seed RULER-4k items that G0 did not run. 'Inconclusive -> add data up to n_max, then fail, on pool G only' now adds: at most two looks (the initial n and n_max), Bonferroni over looks (α/2 each; labelled lead proposal; gates.yaml global_rules.look_schedule); venue-trigger items are read in one look, at the signed n.",
+     "source": "R59, R57",
+     "verification": "Read back. Grep for 'two looks' finds 2 occurrences, both labelled 'lead proposal'."
+    },
+    {
+     "section": "Global gate rules paragraph: re-run rule",
+     "change": "'not used in the failed run, a reserved slice of half B (…halves.B_reserve)' -> not used in ANY earlier run of that control, from two hashed reserved slices (halves.B_reserve_1, B_reserve_2); at most two repairs per control (lead proposal, fixed at the pool freeze); when the slices are used up, the last failure stands. Cites §10.2 R49 and §10.3 R54.",
+     "source": "R54",
+     "verification": "Grep 'not used in it|not used in the failed run|B_reserve\\b|reserved slice of half B' finds 0 hits. Every 'two repairs' occurrence (8) carries 'lead proposal'."
+    },
+    {
+     "section": "H0 Method step 2 (Residual table)",
+     "change": "Best rival fixed on pool G is now selected on half A. The trigger residual and any 'rivals suffice' interval at the decision meeting are read on half B, outside the reserved slices. The confirmatory residual is this pool-P table (gates.yaml G4_residual.best_rival_halves). Added: the confirmatory 4k cells come from reserved-seed RULER-4k items in pool P that G0 did not run (G0 runs the rival arms on the leaderboard set); this is disclosed with the table (data_pools.yaml P_report).",
+     "source": "R56, R59",
+     "verification": "Read back. Keys exist in gates.yaml v2.4 and data_pools.yaml v1.4."
+    },
+    {
+     "section": "H0 Method step 3 (Step 0) re-run restatement",
+     "change": "Rewritten to the R54 form: items not used in any earlier run of Step 0, reserved slices B_reserve_1 / B_reserve_2, at most two repairs (lead proposal), and the last failure stands.",
+     "source": "R54",
+     "verification": "Read back. Stale-pattern grep finds 0 hits."
+    },
+    {
+     "section": "H0 Mathematical formulation",
+     "change": "b* is chosen on half A of pool G (u_G read on half A). res_P is the confirmatory table, whose 4k cells use reserved-seed RULER-4k items G0 did not run. For the residual endpoint and unit, the floor definition and measurement procedure, and (added) the form of the per-item margin relative to the floor, the event 'before the G4-residual pilot runs, Phase 0 week 3' becomes 'unset (set by the owner in a flagged commit before the floor is measured, Phase 0 week 2)' in the week-1 gates commit, with R51 superseding R44's event. res_G is read on half B outside the reserved slices for the b* selected on half A; the venue trigger and any 'rivals suffice' interval read it.",
+     "source": "R51, R56, R59",
+     "verification": "Grep for the unset string 'before the floor is measured, Phase 0 week 2)' finds 4 places (L203, 328, 395, 804). All 3 R44 cites now also carry R51."
+    },
+    {
+     "section": "H0 Novelty risk",
+     "change": "'best rival fixed on fresh-seed pool G, residual measured once on pool P' -> 'best rival selected on half A of fresh-seed pool G, confirmatory residual measured once on pool P'. Goes beyond the listed bullets.",
+     "source": "R56",
+     "verification": "Read back."
+    },
+    {
+     "section": "H0 Failure modes",
+     "change": "The re-run-rule pointer now cites '§10.3 R54'. The line was rewrapped.",
+     "source": "R54",
+     "verification": "Read back."
+    },
+    {
+     "section": "H0 Experiments: residual table and venue trigger",
+     "change": "Phase 1 residual table: on pool P, with its confirmatory 4k cells on reserved-seed RULER-4k items G0 did not run. Venue-trigger item (i): res_G is read on half B outside the reserved slices for the b* selected on half A. Added: each venue-trigger item is read in one look, at the signed n; a trigger that cannot be evaluated has not held (gates.yaml G4_residual.venue_trigger.evaluability). Lines rewrapped.",
+     "source": "R59, R56, R57, R60",
+     "verification": "Read back. The R19 regex (trigger rule ... before the decision meeting on one line) finds 0 lines."
+    },
+    {
+     "section": "H0 Experiments: trigger-rule list",
+     "change": "Added to the week-3 trigger rules: the Axis-2 item set (which items count toward n) and the rule for cells whose best rival B3 cannot label; reachable n is computed under both (keys axis2_item_set, unlabellable_best_rival_cells). The per-item margin entry is clarified as the margin itself, its form being set earlier. Endpoint/unit, floor definition/procedure and margin form moved out of the 'before week 3' list into their own sentence: 'unset (set by the owner in a flagged commit before the floor is measured, Phase 0 week 2)', in the week-1 gates commit, R51 superseding R44's event.",
+     "source": "R52, R51",
+     "verification": "Read back. Checker shows 0 hits for this file; the R19 regex finds 0 lines."
+    },
+    {
+     "section": "H0 Experiments: 'Rivals suffice'",
+     "change": "Added: the 95% CI upper-bound interval is read on half B outside the reserved slices for the b* selected on half A.",
+     "source": "R56",
+     "verification": "Read back."
+    },
+    {
+     "section": "H1 Core question and Method (Axis-2 item set)",
+     "change": "Core question: 'which items enter the decisive test is open' -> 'is a trigger rule'. Method: best rival 'fixed on pool G' -> 'selected on half A of pool G'. 'Not specified in S5 or gates.yaml … open choice, unset (default event, before pool P opens)' -> settled by the Axis-2 item set, a trigger rule, like the rule for cells whose best rival B3 cannot label; both 'unset (set by the owner in a flagged commit before the G4-residual pilot runs, Phase 0 week 3)', and reachable n is computed under them. INTERPRETATION: reading the 'all residual items vs Step-0-recovered items' choice as `axis2_item_set` is this fixer's reading of R52 (the spec's 'deferred to pool P' matches the old default-event text).",
+     "source": "R52, R56",
+     "verification": "Grep 'not specified in S5 or gates|is open, see Method|open choice of which items' finds 0 hits. Spec grep confirms R52 is the only spec text on the item set and the B3 labelling rule."
+    },
+    {
+     "section": "H1 Endpoint (per-item margin)",
+     "change": "Split the event. The margin's form relative to the floor is 'unset (set by the owner in a flagged commit before the floor is measured, Phase 0 week 2)', in the week-1 gates commit. The margin itself stays a week-3 trigger rule (R40, item_margin_over_fp16_floor).",
+     "source": "R51",
+     "verification": "Read back. Matches gates.yaml L207 (week-3 margin) and L282 (week-1 form)."
+    },
+    {
+     "section": "H1 Primary endpoint",
+     "change": "Added: the headline verdict is read in one primary band, declared with the band-placement rule, and the other bands are secondary. Primary band: 'unset (set by the owner in a flagged commit before the G3 pilot runs, Phase 0 week 4)' (decision.primary_band).",
+     "source": "R53",
+     "verification": "Read back. The key exists in gates.yaml v2.4."
+    },
+    {
+     "section": "H1 Void rule and Strata and n",
+     "change": "Void rule: re-run restatement rewritten to the R54 form. Strata and n: reachable n / n_max is computed under the trigger rules, among them the Axis-2 item set and the unlabellable-best-rival rule.",
+     "source": "R54, R52",
+     "verification": "Read back. The R19 regex finds 0 lines."
+    },
+    {
+     "section": "H1 Communities (G2 coverage screen)",
+     "change": "Added: G2 passes only if coverage clears the floor AND the positive control passes AND both nulls fail (G2_coverage.pass_requires). The screen is also void when coverage clears the floor but a control misbehaves. Re-run restatement rewritten to the R54 form.",
+     "source": "R55, R54",
+     "verification": "Read back. Consistent with gates.yaml void_rule plus pass_requires."
+    },
+    {
+     "section": "H1 Mathematical formulation: Decision",
+     "change": "Headline verdict read in the primary band; other bands secondary. 'Neurons beyond heads and beyond PLS' additionally requires the point estimate of Rec(b) − Rec(a) ≥ δ and the 95% CI lower bound of Rec(b) ≥ the floor. Diffuse: every arm's 95% CI upper bound below the floor. New paragraph: the verdicts are mutually exclusive by construction (decision.exclusivity). 'Add data up to n_max' on pool G: at most two looks, Bonferroni α/2 each (lead proposal).",
+     "source": "R53, R57",
+     "verification": "Grep 'every arm is below the floor' finds 0 hits. Wording mirrors gates.yaml G3_mediation.phase1_decisive.decision."
+    },
+    {
+     "section": "H1 Expected advantage, Failure modes, Experiments",
+     "change": "Expected advantage (beyond the listed bullets): 'mutually exclusive verdicts, the headline one read in the primary band'. Failure modes: diffuse is now 'every arm's 95% CI upper bound is below the floor'. Experiments: 'with the primary band' added to the before-G3-pilot list, and the re-run pointer cites §10.3 R54.",
+     "source": "R53, R54",
+     "verification": "Read back."
+    },
+    {
+     "section": "H2 Method (G1b) and Compute",
+     "change": "G1b: re-run restatement rewritten to the R54 form. Compute: the noise floor's definition and measurement procedure, a trigger rule, are 'unset (set by the owner in a flagged commit before the floor is measured, Phase 0 week 2)', in the week-1 gates commit (was: a trigger rule citing R44 only).",
+     "source": "R54, R51",
+     "verification": "Read back. The R44 cite here now also carries R51."
+    },
+    {
+     "section": "What would falsify the programme: Axis 1",
+     "change": "Rivals suffice: the interval is read on half B outside the reserved slices for the best rival selected on half A; rewrapped. (c): 'the open choice of which items enter the decisive test' -> 'the trigger rule that fixes which items enter the decisive test (the Axis-2 item set, R52)'. Step 0 broken: re-run restatement rewritten to the R54 form.",
+     "source": "R56, R52, R54",
+     "verification": "Read back. Stale-pattern grep finds 0 hits."
+    },
+    {
+     "section": "What would falsify the programme: Axis 2 and Units",
+     "change": "Axis 2 intro: the verdicts are mutually exclusive, and the headline verdict is read in the primary band (declared with the band rule before the G3 pilot, week 4). Neurons beyond: point estimate ≥ δ and the 95% CI lower bound of Rec(neuron arm) ≥ the floor. Diffuse: every arm's 95% CI upper bound. Void: re-run restatement in the R54 form. Coverage screen fails (G2): pass rule added (coverage AND positive control AND both nulls fail); cites R54 and R55.",
+     "source": "R53, R54, R55",
+     "verification": "Read back."
+    },
+    {
+     "section": "Several (cosmetic)",
+     "change": "Rewrapped the over-long lines my edits created: H0 Failure modes, H0 venue trigger, H1 Core question / Method, and falsification 'Rivals suffice'. No content change.",
+     "source": "n/a (formatting)",
+     "verification": "Read back. The Phase 0 table and 8-baseline table were not touched (neither exists in this file)."
+    }
+   ],
+   "not_applicable": [
+    "R58 as a resolution: its citation fix is in RECOMMENDED_DIRECTION §6 and its narrowed exemptions are in the checker. Only its 'added in v2.x' marker was used, for the old L43 history note.",
+    "R61: configs only (gates.yaml pools comment, data_pools.yaml used_for). This file's pool rule already carried the R47 wording.",
+    "Phase 0 table and 8-baseline table: neither is present in this file, so nothing was touched.",
+    "R55 for the G3-concentration positive control: the global void rule covers nulls and planted faults only. The existing R48 unset event ('what a failed positive control means… before G3-concentration runs') is still accurate and is unchanged.",
+    "R55 at gate-specific passages (G1b, G3b, G2-precision, G3-heads, G3-concentration): not restated. The global void rule now in the global-rules paragraph applies to all gates, and none of these passages contradicts it.",
+    "R60 elsewhere: only the H0 venue-trigger passage discusses whether the trigger can be evaluated.",
+    "Verification note: the final checker run (python -I research/review/checks/check_s5_docs.py .) exited 0 overall with 0 hits for this file; numbers-provenance, gate-names, priority-wording, lead-resolutions and scope all pass. An intermediate run exited 1 only because of version citations in EXPERIMENTAL_PLAN (another fixer's file). No git diff is cited, because HEAD predates the earlier uncommitted Stage 5 rounds."
+   ],
+   "new_numbers": [
+    {
+     "number": "2.4",
+     "where": "Gate/pool naming line (gates.yaml version)",
+     "source": "configs/gates.yaml version: \"2.4\""
+    },
+    {
+     "number": "1.4",
+     "where": "Gate/pool naming line (data_pools.yaml version)",
+     "source": "configs/data_pools.yaml version: \"1.4\""
+    },
+    {
+     "number": "10.3 (§10.3) and R61 (range R1–R61)",
+     "where": "Header and all new R51–R60 citations",
+     "source": "S5_CHANGE_SPEC.md §10.3 heading and table R51–R61"
+    },
+    {
+     "number": "two looks (initial n and n_max), α/2 each",
+     "where": "Global rules paragraph; H1 Decision ('add data up to n_max')",
+     "source": "S5 R57; gates.yaml global_rules.look_schedule. Labelled 'lead proposal' at every occurrence, as the task requires."
+    },
+    {
+     "number": "one look at the signed n",
+     "where": "Global rules paragraph; H0 venue trigger",
+     "source": "S5 R57; gates.yaml global_rules.look_schedule"
+    },
+    {
+     "number": "two repairs per control",
+     "where": "Global re-run rule and all 7 restatements (H0 Step 0, H1 Void rule, H1 G2, H2 G1b, falsification Step 0 broken, falsification Void)",
+     "source": "S5 R54; gates.yaml global_rules.rerun_rule. Labelled 'lead proposal' at every occurrence."
+    },
+    {
+     "number": "two reserved slices B_reserve_1 / B_reserve_2",
+     "where": "Global re-run rule and restatements",
+     "source": "S5 R54; data_pools.yaml v1.4 G_gates_and_design.halves"
+    },
+    {
+     "number": "95% CI lower bound / upper bound; point estimate ≥ δ",
+     "where": "H1 Decision; falsification Axis 2; H1 Failure modes",
+     "source": "S5 R53; gates.yaml G3_mediation.phase1_decisive.decision (no new threshold; δ and the floor stay unset)"
+    },
+    {
+     "number": "week-1 gates commit / Phase 0 week 2",
+     "where": "R51 events (H0 Mathematical formulation, H0 Experiments, H1 Endpoint, H2 Compute)",
+     "source": "S5 R51; gates.yaml G4_residual.venue_trigger.residual_endpoint_and_floor"
+    },
+    {
+     "number": "Phase 0 week 3 / week 4",
+     "where": "R52 event (H1 Method); R53 primary-band event (H1 Primary endpoint, falsification Axis 2)",
+     "source": "S5 R52, R53; gates.yaml axis2_item_set, unlabellable_best_rival_cells, decision.primary_band"
+    },
+    {
+     "number": "4k (reserved-seed RULER-4k)",
+     "where": "Global rules, H0 Method step 2, H0 Mathematical formulation, H0 Experiments",
+     "source": "S5 R59; data_pools.yaml v1.4 P_report"
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\NOVELTY_AUDIT.md",
+   "edits": [
+    {
+     "section": "Header, dated update note (lines 6-8)",
+     "change": "Added §10.3 (R51–R61) to the list of applied lead resolutions: '... §10.1 (R18–R38), §10.2 (R39–R50) and §10.3 (R51–R61), all pending owner sign-off.'",
+     "source": "§10.3 bookkeeping",
+     "verification": "Re-read in place. The check script's priority-wording and numbers-provenance rules have 0 hits in this file."
+    },
+    {
+     "section": "Header, naming note (lines 23-24)",
+     "change": "'configs/gates.yaml version 2.3' changed to 'version 2.4'; 'configs/data_pools.yaml version 1.3' changed to 'version 1.4'.",
+     "source": "Version citations (gates.yaml version \"2.4\"; data_pools.yaml version \"1.4\")",
+     "verification": "grep for 'version 2\\.3' and a multiline search for 'data_pools\\.yaml\\s+version 1\\.3': 0 hits. The script's config/pools version-citation rules: 0 hits in this file."
+    },
+    {
+     "section": "§3 intro note",
+     "change": "The list of resolutions applied in §3 now ends '... §10.2 R40, R41, R44, R49 and §10.3 R51–R56, R59'.",
+     "source": "§10.3 bookkeeping",
+     "verification": "Re-read in place."
+    },
+    {
+     "section": "§3 table, Axis 1 row ('Explaining eviction failures')",
+     "change": "(a) After 'best rival fixed on pool G ... measured once on pool P', added: the best rival is selected on half A of pool G; the trigger residual and any 'rivals suffice' interval at the decision meeting are read on half B (outside the reserved slices); the confirmatory residual is the pool-P table, whose 4k cells come from reserved-seed RULER-4k items that G0 did not run (`G4_residual.best_rival_halves`). (b) The residual endpoint and unit, the floor's definition and measurement procedure, and (new) the form of the per-item margin relative to the floor are now 'unset (set by the owner in a flagged commit before the floor is measured in week 2, i.e. in the week-1 gates commit; S5 §10.3 R51, which supersedes the week-3 event of §10.2 R44 for these)'. It said 'before the G4-residual pilot runs, week 3'. (c) Step 0 re-run: reads pool-G items not used in any earlier run of that control, from two reserved, hashed slices `B_reserve_1` and `B_reserve_2` (data_pools.yaml version 1.4); at most two repairs per control (lead proposal, fixed at the pool freeze); when the slices are used up, the last failure stands. The removed key `B_reserve` is gone.",
+     "source": "R56, R59, R51, R54; version citation",
+     "verification": "Checked against gates.yaml best_rival_halves, venue_trigger.residual_endpoint_and_floor and global_rules.rerun_rule, and data_pools.yaml halves. grep 'week 3; S5 §10.2 R44': 0 hits. The two remaining 'endpoint ... week 3' hits are the best-rival selection rule (R23), which correctly stays at week 3. 'B_reserve' not followed by '_': 0 hits."
+    },
+    {
+     "section": "§3 table, Axis 2 row ('Where the remaining damage is mediated')",
+     "change": "Added the primary band as a separate sentence: 'unset (set by the owner in a flagged commit before the G3 pilot runs, week 4, declared with the band-placement rule)', with other bands secondary (`G3_mediation.phase1_decisive.decision.primary_band`). The per-item ΔNLL margin stays a week-3 trigger rule (R40). Its form relative to the floor is now 'unset (set by the owner in a flagged commit before the floor is measured in week 2, i.e. in the week-1 gates commit)'. Added the Axis-2 item set (which items count toward n) and the rule for cells whose best rival B3 cannot label as trigger rules, unset (before the G4-residual pilot runs, week 3; `axis2_item_set`, `unlabellable_best_rival_cells`), and that reachable n is computed under them.",
+     "source": "R53, R51, R52",
+     "verification": "Checked against gates.yaml item_margin_over_fp16_floor (still week 3), residual_endpoint_and_floor (week 1), axis2_item_set and unlabellable_best_rival_cells (week 3), and primary_band (week 4). The row's pipe count matches its header."
+    },
+    {
+     "section": "§3 table, 'Role of community structure' row",
+     "change": "Added 'G2 passes only if coverage clears the coverage floor AND the positive control (community 180900) passes AND both nulls fail (`G2_coverage.pass_requires`)'. The void clause now notes that any gate whose named null passes or whose planted fault is not caught is void (`global_rules.void_rule`). The re-run reads items not used in any earlier run of that control (`B_reserve_1`, `B_reserve_2`; at most two repairs per control, a lead proposal; when the slices are used up, the last failure stands). G2 keeps three outcomes: pass, reportable fail, void.",
+     "source": "R55, R54",
+     "verification": "Re-read: pass, reportable fail and void are all still stated. 'not used in the failed run' / 'not used in that run': 0 hits in the file."
+    },
+    {
+     "section": "§5 intro note",
+     "change": "Now reads 'including its §10, §10.1, §10.2 and §10.3 lead resolutions'. Rows changed (5, 11, 19, 20, 21) are already in the listed row set.",
+     "source": "§10.3 bookkeeping",
+     "verification": "Re-read in place."
+    },
+    {
+     "section": "§5 row 5 (dictionary coverage)",
+     "change": "Re-run text changed to: items not used in any earlier run of that control (`B_reserve_1`, `B_reserve_2`; at most two repairs per control, a lead proposal; when the slices are used up, the last failure stands; `global_rules.rerun_rule`). Added 'G2 passes only if coverage clears the coverage floor AND the positive control passes AND both nulls fail (S5 §10.3 R55; `G2_coverage.pass_requires`)'.",
+     "source": "R54, R55",
+     "verification": "Edited with text unique to row 5 (rows 5 and 21 shared re-run text). The row's pipe count matches its header."
+    },
+    {
+     "section": "§5 row 11 (only one model has communities)",
+     "change": "'the G2 branches are drafted in configs/gates.yaml version 2.3' changed to 'version 2.4'. The G2 branches are still present in v2.4.",
+     "source": "Version citation",
+     "verification": "The script's version-citation rule: 0 hits in this file."
+    },
+    {
+     "section": "§5 row 19 (winner's-curse objection)",
+     "change": "Added: 'Selection and reading use different items: the best rival is selected on half A of pool G; the trigger residual and any \"rivals suffice\" interval at the decision meeting are read on half B (outside the reserved slices); the confirmatory residual is the pool-P table, whose 4k cells come from reserved-seed RULER-4k items that G0 did not run (S5 §10.3 R56, R59; `G4_residual.best_rival_halves`)'.",
+     "source": "R56, R59",
+     "verification": "Checked against gates.yaml best_rival_halves and data_pools.yaml P_report.contents."
+    },
+    {
+     "section": "§5 row 20 (restored rank / power)",
+     "change": "'Neurons beyond heads' now also needs the point estimate of Rec(neuron arm) − Rec(head arm) ≥ δ and the 95% CI lower bound of Rec(neuron arm) ≥ the recovery floor, so it cannot co-occur with 'heads suffice'. 'Diffuse' requires every arm's 95% CI upper bound below the recovery floor. The four verdicts are mutually exclusive. The headline verdict is read in a primary band, unset (set by the owner in a flagged commit before the G3 pilot runs, week 4, declared with the band-placement rule); other bands are secondary. The trigger-rule list now includes the Axis-2 item set and the rule for cells whose best rival B3 cannot label (week 3), so n_max is computed under them. The margin's form relative to the floor is unset (before the floor is measured in week 2, i.e. in the week-1 gates commit).",
+     "source": "R53, R52, R51",
+     "verification": "Checked against gates.yaml decision.neurons_beyond_heads_and_pls, diffuse, exclusivity and primary_band. The R19 rule ('trigger rule ... before the decision meeting') has 0 hits in this file."
+    },
+    {
+     "section": "§5 row 21 (released dictionary mostly local)",
+     "change": "Added 'it passes only if coverage clears the coverage floor AND the positive control passes AND both nulls fail (S5 §10.3 R55; `G2_coverage.pass_requires`)'. Re-run text changed to: items not used in any earlier run of that control (`B_reserve_1`, `B_reserve_2`; at most two repairs per control, a lead proposal; last failure stands; `global_rules.rerun_rule`).",
+     "source": "R55, R54",
+     "verification": "The row's pipe count matches its header. G2's three outcomes are kept."
+    },
+    {
+     "section": "§7, C1 bullet",
+     "change": "After the only occurrence of 'add data up to n_max', added: a pool-G gate that adds data takes at most two looks (the initial n and n_max), with a Bonferroni correction over looks (α/2 each); 'this look schedule is a lead proposal'. Venue-trigger items get one look at the signed n (`global_rules.look_schedule`). Added the R53 rules: verdicts are mutually exclusive; superiority needs, beyond the Holm bounds of §5 row 20, the point estimate ≥ δ and the 95% CI lower bound of Rec(neuron arm) ≥ the recovery floor; 'diffuse' needs every arm's 95% CI upper bound below the floor; the primary band is unset (before the G3 pilot runs, week 4, declared with the band-placement rule). The G3-pilot re-run now reads items not used in any earlier run of that control; at most two repairs per control (lead proposal, fixed at the pool freeze); when the slices are used up, the last failure stands. The key `B_reserve` is replaced by `B_reserve_1`, `B_reserve_2`.",
+     "source": "R57, R53, R54",
+     "verification": "grep 'add data': one occurrence, now followed by the look schedule. Checked against gates.yaml look_schedule and rerun_rule."
+    },
+    {
+     "section": "§7, C2 bullet",
+     "change": "Added 'A planted fault that is not caught makes G1b void, not passed, and the re-run rule applies (S5 §10.3 R55; `global_rules.void_rule`)'. The G1b repair now reads items not used in any earlier run of that control (`B_reserve_1`, `B_reserve_2`; at most two repairs per control, a lead proposal; last failure stands). The 'F1–F6' line and its 'F7, F8' neighbour are not moved, so the script's R12 rule still passes.",
+     "source": "R55, R54",
+     "verification": "The script's lead-resolutions rule: 0 hits in this file."
+    },
+    {
+     "section": "§7, Rival-repair bullet",
+     "change": "(a) After the rivals-suffice rule, added: at the decision meeting the 'rivals suffice' interval and the trigger residual are read on half B of pool G (outside the reserved slices), with the best rival selected on half A; the confirmatory residual is the pool-P table, whose 4k cells come from reserved-seed RULER-4k items that G0 did not run. (b) data_pools.yaml 'version 1.3' changed to 'version 1.4' (the citation is split across a line break). (c) The endpoint and unit, the floor's definition and measurement procedure, and the form of the per-item margin were taken out of the week-3 list. They now have their own event: 'unset (set by the owner in a flagged commit before the floor is measured in week 2, i.e. in the week-1 gates commit; S5 §10.3 R51, which supersedes the week-3 event of §10.2 R44 for these)'. The rest is now 'The other trigger rules — ...' and stays at week 3. (d) The Axis-2 item set and the unlabellable-best-rival-cells rule were added to that week-3 list. (e) Added 'A trigger that cannot be evaluated has not held (S5 §10.3 R60; `G4_residual.venue_trigger.evaluability`)'.",
+     "source": "R56, R59, R51, R52, R60; version citation",
+     "verification": "Multiline search for the data_pools 1.3 citation: 0 hits. The R19 rule: 0 hits. Re-read the whole bullet for sense."
+    },
+    {
+     "section": "Whole file (global checks)",
+     "change": "No content change.",
+     "source": "verification",
+     "verification": "check_s5_docs.py: numbers-provenance, priority-wording and gate-names pass; lead-resolutions has 0 hits in NOVELTY_AUDIT. The script still exits non-zero because of 3 version-citation hits in EXPERIMENTAL_PLAN and RECOMMENDED_DIRECTION, which other fixers own. In all four tables, every row has its header's pipe count (4/4/5/5); a comparison against HEAD was not possible because the working file already differed from HEAD before this round. Zero hits for 'version 2.3', multiline 'data_pools.yaml version 1.3', 'B_reserve' not followed by '_', 'not used in the failed run' / 'not used in that run', and 'week 3; S5 §10.2 R44'. Every new unset uses 'unset (set by the owner in a flagged commit before <event>)'. No priority wording. Only NOVELTY_AUDIT.md was edited."
+    }
+   ],
+   "not_applicable": [
+    "R58: applies only to RECOMMENDED_DIRECTION §6 and the check script's exemptions. This file has no 'v2.x' or 'added in' citations (grep: 0 hits).",
+    "R61: changes config comments only (gates.yaml pools: comment, data_pools.yaml used_for). This file has no pool-rule wording (grep 'gate decision|pool G only|uses pool G': 0 hits).",
+    "R56 in §2.1 (LU-KV entry), the 'rivals suffice' sentence: left unchanged. It is a one-line condition that defers to §7, which now says where the interval is read (half B).",
+    "R53 in §1 Consequence, Axis-2 bullet: left unchanged. It names the outcomes but states no decision rule.",
+    "R55 in the §3 Axis-2 row ('Nulls that must fail') and §5 row 4: the void clause was not added. Config tension: global_rules.void_rule says the re-run rule applies, but that rule reads pool-G reserved slices, while the G3_mediation.phase1_decisive nulls run on pool P with a single look. This is for the owner's list; this fixer cannot edit NOTES.md or FINAL_SUMMARY.md.",
+    "R55 config tension: G2_coverage.pass_requires ends 'otherwise the screen is void', which contradicts the reportable fail in G2_coverage.void_rule and branches.fail. This file states three outcomes (pass, reportable fail, void) and does not copy 'otherwise ... void'. For the owner's list.",
+    "R57's 'venue-trigger items: one look at the signed n' was added only where 'add data up to n_max' appears (§7 C1, its only occurrence), as the task scoped it.",
+    "Phase 0 table and 8-baseline table: neither is in this file; nothing touched."
+   ],
+   "new_numbers": [
+    {
+     "number": "two (repairs per control)",
+     "where": "§3 Axis 1 row; §3 community row; §5 rows 5 and 21; §7 C1 and C2 bullets",
+     "source": "S5 §10.3 R54; gates.yaml global_rules.rerun_rule. Labelled 'lead proposal' at every occurrence."
+    },
+    {
+     "number": "two (reserved hashed slices `B_reserve_1`, `B_reserve_2`)",
+     "where": "§3 Axis 1 row ('two reserved, hashed slices'); named by key in the other re-run passages",
+     "source": "S5 §10.3 R54; data_pools.yaml v1.4 G_gates_and_design.halves.B_reserve_1 / B_reserve_2"
+    },
+    {
+     "number": "two looks (the initial n and n_max)",
+     "where": "§7 C1 bullet",
+     "source": "S5 §10.3 R57; gates.yaml global_rules.look_schedule. Labelled lead proposal ('this look schedule is a lead proposal')."
+    },
+    {
+     "number": "α/2 each (Bonferroni over looks)",
+     "where": "§7 C1 bullet",
+     "source": "S5 §10.3 R57; gates.yaml global_rules.look_schedule ('alpha/2 each'). Labelled lead proposal."
+    },
+    {
+     "number": "one look at the signed n (venue-trigger items)",
+     "where": "§7 C1 bullet",
+     "source": "S5 §10.3 R57; gates.yaml global_rules.look_schedule"
+    },
+    {
+     "number": "week 1 (week-1 gates commit, before the floor is measured in week 2)",
+     "where": "§3 Axis 1 row; §3 Axis 2 row; §5 row 20; §7 Rival-repair bullet",
+     "source": "S5 §10.3 R51; gates.yaml G4_residual.venue_trigger.residual_endpoint_and_floor comment"
+    },
+    {
+     "number": "week 4 (primary band, before the G3 pilot)",
+     "where": "§3 Axis 2 row; §5 row 20; §7 C1 bullet",
+     "source": "S5 §10.3 R53; gates.yaml G3_mediation.phase1_decisive.decision.primary_band comment"
+    },
+    {
+     "number": "week 3 (Axis-2 item set; unlabellable-best-rival-cells rule)",
+     "where": "§3 Axis 2 row; §5 row 20; §7 Rival-repair bullet (week-3 list)",
+     "source": "S5 §10.3 R52; gates.yaml G4_residual.venue_trigger.axis2_item_set / unlabellable_best_rival_cells comments"
+    },
+    {
+     "number": "four (verdicts, mutually exclusive)",
+     "where": "§5 row 20; §7 C1 bullet",
+     "source": "S5 §10.3 R53 ('The four Axis-2 verdicts')"
+    },
+    {
+     "number": "95% CI lower bound of Rec(neuron arm) ≥ recovery floor; every arm's 95% CI upper bound below the floor",
+     "where": "§5 row 20; §7 C1 bullet",
+     "source": "S5 §10.3 R53; gates.yaml G3_mediation.phase1_decisive.decision.neurons_beyond_heads_and_pls and diffuse"
+    },
+    {
+     "number": "4k (confirmatory residual cells on reserved-seed RULER-4k)",
+     "where": "§3 Axis 1 row; §5 row 19; §7 Rival-repair bullet",
+     "source": "S5 §10.3 R59; gates.yaml G4_residual.best_rival_halves; data_pools.yaml P_report.contents"
+    },
+    {
+     "number": "§10.3, R51–R61 (section and resolution ids)",
+     "where": "Header note; §3 and §5 intro notes; inline citations",
+     "source": "S5_CHANGE_SPEC.md §10.3"
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\KV_CACHE_SOTA.md",
+   "edits": [
+    {
+     "section": "§3 One consistent setting: the KVPress leaderboard — pool-P paragraph, line 141",
+     "change": "\"This RULER-4k set is the project's report pool P\" -> \"This RULER-4k set is in the project's report pool P\". Pool P now also holds reserved-seed RULER-4k, so the leaderboard set is one member of P, not all of it. One-word change; the lead may revert it.",
+     "source": "R59 (data_pools.yaml v1.4, P_report.contents)",
+     "verification": "The diff against a pre-edit copy (saved outside the repo in %TEMP%\\kvsota_fix) shows only the added word 'in' on this line. The citation `configs/data_pools.yaml`, P_report is unchanged."
+    },
+    {
+     "section": "§3 pool-P paragraph, lines 148-154 (new sentence after '...which run on pool P after the freeze commit.')",
+     "change": "Inserted: \"The best rival b* is selected on half A of pool G; the venue-trigger residual and any \"rivals suffice\" interval at the decision meeting are read on half B, outside the reserved slices (`B_reserve_1`, `B_reserve_2`); the confirmatory residual is the pool-P residual table, whose 4k cells are read on reserved-seed RULER-4k items of pool P that G0 did not run, not on this leaderboard set, and this is disclosed (S5 §10.3 R56, R59; `configs/gates.yaml` version 2.4, G4_residual best_rival_halves; `configs/data_pools.yaml` version 1.4, P_report).\" Scoped to the 4k cells only. The re-run rule and the repair limit are not explained here: the file has no re-run text, and that is where the lead-proposal number lives.",
+     "source": "R56, R59",
+     "verification": "The wording follows gates.yaml v2.4 G4_residual.best_rival_halves (line 268), data_pools.yaml v1.4 P_report.contents (line 45) and G_gates_and_design.halves B_reserve_1 / B_reserve_2 (lines 26-27). The lead's checker (python -I research/review/checks/check_s5_docs.py ., stdout only) gives numbers-provenance PASS (0 unsourced numerals), gate-names PASS, priority-wording PASS, baselines KV_CACHE_SOTA PASS and no lead-resolution hits in this file. Overall it reports 23 checks with 1 failing: 'lead-resolutions R1-R13 applied: 54 hits', all in other documents (MASTER_RESEARCH_PLAN 16, ARCHITECTURE 13, RECOMMENDED_DIRECTION 7, EXPERIMENTAL_PLAN 6, GOODFIRE_ANALYSIS 4, PUBLICATION_STRATEGY 4, NOVELTY_AUDIT 3, RESEARCH_HYPOTHESES 1). I did not investigate those. The checker runs read-only git commands (diff/show/status), and I ran one read-only `git diff --no-index` against the temp copy; no git state was changed."
+    },
+    {
+     "section": "§3 pool-P paragraph, line 157",
+     "change": "Citation \"`configs/gates.yaml` version 2.3, global_rules pool and pool_P_single_look, and G3_mediation phase1_decisive decision\" -> \"version 2.4\"; the rest is unchanged.",
+     "source": "Version citation (gates.yaml v2.4)",
+     "verification": "global_rules.pool, pool_P_single_look and phase1_decisive.decision exist in v2.4 (lines 38, 43, 209-215). A grep for 'version 2.[0-3]', 'v2.[0-3]', 'version 1.[0-3]' and 'v1.[0-3]' finds nothing left in the file."
+    },
+    {
+     "section": "§8 Baselines a submission must include — notes paragraph after the 8-baseline table, line 576",
+     "change": "Citation \"`configs/gates.yaml` version 2.3, global_rules default_event\" -> \"version 2.4\".",
+     "source": "Version citation (gates.yaml v2.4)",
+     "verification": "global_rules.default_event exists unchanged in v2.4 (line 44). The 8-baseline table is byte-identical to the pre-edit copy (sed-extracted and diffed), and the checker's 'baselines KV_CACHE_SOTA' check passes."
+    },
+    {
+     "section": "§9 Conflicts, unverified items — Leaderboard caveats, LU-KV curve provenance bullet, lines 600-603",
+     "change": "Appended to the rivals-suffice rule sentence: \"; at the decision meeting its interval is read on half B of pool G, outside the reserved slices (§3), with the best rival selected on half A (§10.3 R56)\". Citation \"(`configs/gates.yaml` version 2.3, G4_residual rivals_suffice_rule)\" -> \"(`configs/gates.yaml` version 2.4, G4_residual rivals_suffice_rule and best_rival_halves)\".",
+     "source": "R56; version citation (gates.yaml v2.4)",
+     "verification": "This matches gates.yaml v2.4 best_rival_halves (line 268) and rivals_suffice_rule (line 273). The checker's R19 pattern is not triggered (no trigger rule is set 'before the decision meeting'), and the config-version-citation pattern does not match 'version 2.4'."
+    }
+   ],
+   "not_applicable": [
+    "R51: the file has no text on the noise floor's definition or measurement, the residual endpoint or unit, or the per-item margin. The only margin (§3 QA 2x2, lines 322-326) is axis1_b_vs_c_margin, which stays 'before pool P opens' in v2.4 and is not R51's item margin. Left unchanged.",
+    "R52: the file has no trigger-rule list and no 'reachable n' ('trigger' and 'reachable' do not occur before this edit). The only related mention is line 144, 'the best rival, strata, n and n_max are fixed on pool G only'. That is a pool-assignment statement, and I left it unchanged so as not to start a new partial list of trigger rules. The lead may overrule this and add axis2_item_set / unlabellable_best_rival_cells there, as unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3).",
+    "R53: the Axis-2 decision branches (neurons beyond heads and PLS / heads suffice / diffuse / primary band) are not stated anywhere in the file. The §3 paragraph states only the pool-P inconclusive outcome (R39), which is unchanged.",
+    "R54: the file has no re-run rule. The 'repairs' in §6 item 1 and in the §8 table are published rival repairs, not repaired controls.",
+    "R55: the file has no gate pass-rule or G2 summary. A grep for 'G0|pass(es|ed)|tolerance|within ±' hits only method descriptions, the G0 carve-out (lines 145-147), 'editor pass', and the §9 caveat 'until G0 reproduces it'.",
+    "R57: the file has no 'add data up to n_max' on pool G. The only sentence about adding data (line 155) concerns pool P and is unchanged.",
+    "R60: the file does not discuss trigger evaluability anywhere.",
+    "R58: concerns RECOMMENDED_DIRECTION §6 and the checker's exemptions, not this file.",
+    "R61: config-only. The §3 paragraph (lines 146-148) already carries the R47 wording ('every gate decision, in any phase, uses pool G only, never P', with the exceptions).",
+    "data_pools.yaml 'version 1.3' -> 'version 1.4': the file had no data_pools.yaml version citation to update. The one new citation (line 154) says version 1.4.",
+    "Phase 0 table: not present in this file. 8-baseline table: unchanged (verified byte-identical)."
+   ],
+   "new_numbers": [
+    {
+     "number": "2.4",
+     "where": "gates.yaml version citations at lines 153, 157, 576, 602",
+     "source": "configs/gates.yaml, version: \"2.4\""
+    },
+    {
+     "number": "1.4",
+     "where": "data_pools.yaml version citation at line 154",
+     "source": "configs/data_pools.yaml, version: \"1.4\""
+    },
+    {
+     "number": "§10.3 (with R56, R59)",
+     "where": "spec citations at lines 152 and 602",
+     "source": "research/review/S5_CHANGE_SPEC.md §10.3, rows R56 and R59"
+    },
+    {
+     "number": "4k (in '4k cells', 'RULER-4k')",
+     "where": "line 151-152, context-length label",
+     "source": "S5 §10.3 R59; data_pools.yaml v1.4 P_report ('reserved-seed RULER-4k for the confirmatory 4k residual cells')"
+    },
+    {
+     "number": "B_reserve_1, B_reserve_2 (key names)",
+     "where": "line 150",
+     "source": "configs/data_pools.yaml v1.4, G_gates_and_design.halves"
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\GOODFIRE_ANALYSIS.md",
+   "edits": [
+    {
+     "section": "Header, Date line (l.3-5)",
+     "change": "Changed 'the lead resolutions in §10, §10.1 and §10.2' to '§10, §10.1, §10.2 and §10.3'. Changed `configs/gates.yaml` version 2.3 to 2.4 and `configs/data_pools.yaml` version 1.3 to 1.4.",
+     "source": "Version citations; S5 §10.3",
+     "verification": "gates.yaml reads version: \"2.4\" and data_pools.yaml reads version: \"1.4\". Grepping the file for 'version (2.3|1.3)|v2.3|v1.3' returns nothing. Overall check: check_s5_docs.py prints 0 GOODFIRE_ANALYSIS lines. It exits 1 only because of 3 hits in EXPERIMENTAL_PLAN, which another fixer owns. numbers-provenance, priority-wording and gate-names pass. The script tests nothing in R51-R60 and misses version citations split across a line break, so for R51-R60 the greps and the key checks listed per edit are the verification, not the script."
+    },
+    {
+     "section": "§1 item 4, G1b planted faults F1/F2 (l.61-62)",
+     "change": "Added after 'both must fail': '; if either is not caught, G1b is void (global void rule, §4.4 Axis 1; S5 §10.3 R55)'.",
+     "source": "R55",
+     "verification": "Matches gates.yaml global_rules.void_rule ('whose planted fault is not caught, cannot pass: it is void'). G1b's planted_faults are marked 'each must FAIL'."
+    },
+    {
+     "section": "§1 item 2, G7 pass summary (l.47-49)",
+     "change": "Added after the unset named null: '; if that null passes, G7 is void (global void rule, §4.4 Axis 1; S5 §10.3 R55)'. The null stays unset and its event is unchanged.",
+     "source": "R55",
+     "verification": "global_rules.void_rule; G7_writer_side.named_null is still unset, to be named before G7 runs."
+    },
+    {
+     "section": "§4.2 fork B / G6 null (l.341-343)",
+     "change": "Added after the seeded-R3 null: '; if it does, G6 is void (global void rule, §4.4 Axis 1; S5 §10.3 R55)'.",
+     "source": "R55",
+     "verification": "G6_mlp_path.nulls_must_fail plus global_rules.void_rule. The R2 regex check is not triggered."
+    },
+    {
+     "section": "§4.4 Axis 1, re-run rule (l.407-416)",
+     "change": "Changed 'items not used in the failed run' to 'items not used in any earlier run of that control'. Replaced the single `B_reserve` slice with '`B_reserve_1` for a first repair, then `B_reserve_2` for a second (two hashed slices, `G_gates_and_design.halves` in `configs/data_pools.yaml` version 1.4)'. Added 'At most two repairs are allowed per control (lead proposal, fixed at the pool freeze); when the reserved slices are used up, the last failure stands (S5 §10.2 R49, §10.3 R54)'. Added a new sentence stating the global void rule in full: 'Void rule (global): a gate whose named null passes, or whose planted fault is not caught, cannot pass; it is void and this re-run rule applies (S5 §10.3 R55; `global_rules.void_rule`)'.",
+     "source": "R54, R55; version citation",
+     "verification": "Matches global_rules.rerun_rule and global_rules.void_rule in v2.4 and data_pools.yaml halves.B_reserve_1 / B_reserve_2. The 'two repairs' limit is labelled lead proposal. No bare `B_reserve` and no 'used in the failed run' remain."
+    },
+    {
+     "section": "§4.4 Axis 2 bullet, pool-rule exceptions (l.427-429)",
+     "change": "Added: 'The table's confirmatory 4k residual cells come from pool P's reserved-seed RULER-4k items, which G0 never runs, and this is disclosed (S5 §10.3 R59; `P_report.contents` in `configs/data_pools.yaml`)'.",
+     "source": "R59",
+     "verification": "data_pools.yaml P_report.contents: 'reserved-seed RULER-4k for the confirmatory 4k residual cells, which G0 never runs (S5 R59)'."
+    },
+    {
+     "section": "§4.4 decision bullet, Axis-2 verdicts (l.431-441)",
+     "change": "Neuron verdict: added 'the point estimate of Rec(neuron) − Rec(head) is ≥ δ, and the 95% CI lower bound of Rec(neuron) is ≥ the recovery floor'. Diffuse: changed 'every arm is below the floor' to 'every arm's 95% CI upper bound is below the floor'. New sentences: the four verdicts are mutually exclusive by construction (the neuron verdict needs a point estimate ≥ δ, which no 90% CI inside ±δ allows, and diffuse needs every arm's upper bound below the floor); the headline verdict is read in one primary band, declared with the band-placement rule; the other bands are secondary.",
+     "source": "R53",
+     "verification": "Matches G3_mediation.phase1_decisive.decision.neurons_beyond_heads_and_pls, .diffuse, .exclusivity and .primary_band in v2.4. heads_suffice is unchanged."
+    },
+    {
+     "section": "§4.4 decision bullet, look schedule (l.442-445)",
+     "change": "Extended 'adding data up to n_max applies only to gates on pool G' with ', with at most two looks (the initial n and n_max) and a Bonferroni correction over looks (α/2 each; lead proposal; S5 §10.3 R57; `global_rules.look_schedule`); venue-trigger items have one look, at the signed n'.",
+     "source": "R57",
+     "verification": "global_rules.look_schedule in v2.4. The two looks and α/2 are labelled lead proposal as the task requires. The pool-P single-look text is unchanged."
+    },
+    {
+     "section": "§4.4 decision bullet, G3-pilot void pointer (l.453)",
+     "change": "Changed 'S5 §10.2 R49' to 'S5 §10.2 R49, §10.3 R54' in the re-run pointer.",
+     "source": "R54",
+     "verification": "The pointer leads to the updated Axis 1 re-run rule."
+    },
+    {
+     "section": "§4.4 decision bullet, primary-band event (new sentence, l.461-463)",
+     "change": "Added: 'The primary band, in which the headline verdict is read, is declared with the band-placement rule: unset (set by the owner in a flagged commit before the G3 pilot runs, Phase 0 week 4) (S5 §10.3 R53; `G3_mediation.phase1_decisive.decision.primary_band`)'. It is a separate sentence so the band does not inherit R41's 'explicit pilot values allowed' and re-check clauses. The R41 list itself is left as it was.",
+     "source": "R53",
+     "verification": "The gates.yaml primary_band comment reads 'declared with the band-placement rule before the G3 pilot (week 4)'."
+    },
+    {
+     "section": "§4.4 decision bullet, per-item margin form (l.468-470)",
+     "change": "Added: 'The form of that margin relative to the floor is fixed earlier, with the floor's definition: unset (set by the owner in a flagged commit before the floor is measured in Phase 0 week 2: the week-1 gates commit) (S5 §10.3 R51; `G4_residual.venue_trigger.residual_endpoint_and_floor`)'. The margin itself stays a trigger rule before week 3.",
+     "source": "R51",
+     "verification": "residual_endpoint_and_floor comment: 'form of the item margin relative to the floor -- all set in the week-1 gates commit, BEFORE the floor is measured (week 2)'. item_margin_over_fp16_floor still says week 3 in v2.4."
+    },
+    {
+     "section": "§4.4 decision bullet, R52 trigger rules and reachable n (l.470-479)",
+     "change": "Added: 'Two further trigger rules, the Axis-2 item set (which items count toward n) and the rule for cells whose best rival B3 cannot label, are unset (set by the owner in a flagged commit before the G4-residual pilot runs, Phase 0 week 3) (S5 §10.3 R52; `G4_residual.venue_trigger.axis2_item_set`, `G4_residual.venue_trigger.unlabellable_best_rival_cells`)'. Changed 'computed under those rules from the pilots' to 'computed from the pilots under these trigger rules'. The n_max citation now includes §10.3 R52.",
+     "source": "R52",
+     "verification": "Both keys exist in v2.4 venue_trigger with week-3 comments. The line-based R19 regex (trigger rule ... before the decision meeting) finds no hit. Open item for the lead: G3_mediation.phase1_decisive.n_source and strata still default to 'before pool P opens' in v2.4, while axis2_item_set ('which items count toward n') is week 3. The two overlap in meaning. Both are kept as the config has them."
+    },
+    {
+     "section": "§4.4 'A prior, not a verdict' bullet, citations and version (l.493-500)",
+     "change": "Added '§10.3 R51, R52, R56, R59, R60' to the bullet's citation list. Changed data_pools.yaml version 1.3 to 1.4.",
+     "source": "Version citation; R51, R52, R56, R59, R60",
+     "verification": "The grep finds no 1.3 citation left."
+    },
+    {
+     "section": "§4.4 'A prior, not a verdict', best rival and confirmatory residual (l.504-508)",
+     "change": "Added: 'The best rival b* is selected on half A of pool G; the trigger residual and any \"rivals suffice\" interval at the decision meeting are read on half B, outside the reserved slices; the confirmatory residual is the pool-P residual table, whose 4k cells come from reserved-seed RULER-4k items that G0 never runs, and this is disclosed (S5 §10.3 R56, R59; `G4_residual.best_rival_halves`)'.",
+     "source": "R56, R59",
+     "verification": "Matches G4_residual.best_rival_halves in v2.4."
+    },
+    {
+     "section": "§4.4 'A prior, not a verdict', R51 split of the trigger-rule events (l.509-517)",
+     "change": "Moved the residual's endpoint and unit and the floor's definition and measurement procedure out of the week-3 list, and added the form of the per-item margin. New sentence: 'Three parts of the trigger's rules come first, because the floor is measured in Phase 0 week 2: ... are unset (set by the owner in a flagged commit before the floor is measured: the week-1 gates commit) (S5 §10.3 R51, which supersedes the week-3 event of §10.2 R44 for these; ...residual_endpoint_and_floor)'. The list that follows now opens 'The other trigger rules this uses are unset (... before the G4-residual pilot runs, Phase 0 week 3)'. The trigger margin, the task-family definition, the post-move rule, the power rule and the item margin stay at week 3.",
+     "source": "R51",
+     "verification": "S5 §5 Phase 0 table: week 1 is 'gates commit (flagged) lands first' and week 2 is 'fp16 noise floor'. That table was only read, not changed. A grep of week-3 references shows none still ties the three R51 items to week 3; the only remaining mention is 'supersedes the week-3 event of §10.2 R44'."
+    },
+    {
+     "section": "§4.4 'A prior, not a verdict', R52 additions to the week-3 list (l.521-526)",
+     "change": "Added to the list: 'the Axis-2 item set (which items count toward n) and the rule for cells whose best rival B3 cannot label (S5 §10.3 R52; keys)'. Split the old 'power rule and per-item ΔNLL margin under which reachable n is computed' clause into a list item plus a new sentence: 'Reachable n is computed from the pilots under the Axis-2 item set, the rule for unlabellable cells, the power rule and the per-item margin (S5 §10.2 R40, §10.3 R52)'.",
+     "source": "R52",
+     "verification": "axis2_item_set and unlabellable_best_rival_cells are both week 3 in v2.4. The R19 check finds no hit."
+    },
+    {
+     "section": "§4.4 'A prior, not a verdict', incidental rewrite (l.527-529)",
+     "change": "Changed 'Declared with them, and unset until the same event' to 'Declared with the week-3 trigger rules, and unset until the same event', so move_order cannot be read as inheriting the new week-1 event.",
+     "source": "R51 (consequence); R20",
+     "verification": "The move_order comment in gates.yaml reads 'declared with the trigger rules before week 3'."
+    },
+    {
+     "section": "§4.4 'A prior, not a verdict', trigger evaluability (l.534-535)",
+     "change": "Appended: 'A trigger that cannot be evaluated has not held (S5 §10.3 R60; `G4_residual.venue_trigger.evaluability`)'. It sits after the sentence where the meeting applies the trigger rules, because the file has no other passage about evaluating the trigger.",
+     "source": "R60",
+     "verification": "The text of G4_residual.venue_trigger.evaluability in v2.4."
+    },
+    {
+     "section": "§4.5 intro (l.596-597)",
+     "change": "Changed gates.yaml version 2.3 to 2.4 and added §10.3 R55 to the citation.",
+     "source": "Version citation; R55",
+     "verification": "The citation was split across a line break, so the script missed it; the grep confirms it is fixed."
+    },
+    {
+     "section": "§4.5 table, Branches row (l.608)",
+     "change": "Changed 'Pass →' to 'Pass (as defined in the next row) →'.",
+     "source": "R55",
+     "verification": "The table still has 2 columns (3 pipes in every row)."
+    },
+    {
+     "section": "§4.5 table, row 'Void rule' renamed 'Pass, fail and void' (l.609)",
+     "change": "Relabelled the row and rewrote it as three outcomes. Pass: coverage clears the floor AND the positive control (180900) passes AND both nulls fail (R55; G2_coverage.pass_requires). Fail, a reportable finding: coverage does not clear the floor while the control passes and both nulls fail (R25). Void: the control fails or a null passes, whatever the coverage; the screen cannot pass, the instrument is fixed and the re-run rule applies (global void rule; R25, R55). Re-run: items 'not used in any earlier run of the screen', from a reserved slice of half B (`B_reserve_1`, then `B_reserve_2`), 'under the repair limit and the last-failure rule of §4.4 Axis 1' (S5 §10.2 R49, §10.3 R54). The repair limit is not repeated here; this row points to §4.4, where it carries the lead-proposal label.",
+     "source": "R55, R54 (R25 kept)",
+     "verification": "Open item for the lead: gates.yaml G2_coverage.pass_requires ends 'otherwise the screen is void and the re-run rule applies'. Read literally, that voids a below-floor screen with sound controls, which contradicts G2_coverage.void_rule and branches.fail (a failed screen is reportable, R25). I wrote the three outcomes that R25 and R55 together imply instead of copying pass_requires."
+    },
+    {
+     "section": "§4.5 'Not specified' list, pool-G halves (l.615-618)",
+     "change": "Changed data_pools.yaml version 1.3 to 1.4. Changed 'a slice of half B (`B_reserve`) for the deciding reading after a repaired control (S5 §10.2 R49)' to 'two hashed slices of half B (`B_reserve_1`, `B_reserve_2`) for the deciding readings after repaired controls (S5 §10.2 R49, §10.3 R54)'. Changed 'B outside `B_reserve`' to 'B outside the reserved slices'. The [I] label is kept.",
+     "source": "R54; version citation",
+     "verification": "data_pools.yaml halves and halves_hash list B_reserve_1 and B_reserve_2."
+    },
+    {
+     "section": "§4.5 'Not specified' list, positive-control item (l.620-621)",
+     "change": "Changed the citation '(S5 §10.1 R25)' to '(S5 §10.1 R25, §10.3 R55)'.",
+     "source": "R55",
+     "verification": "The citation points to the updated table row."
+    },
+    {
+     "section": "§4.5 G2-precision paragraph (l.642-644)",
+     "change": "Changed '`configs/gates.yaml` v2.3, added in v2.1' to 'v2.4, added in v2.1'; the history note is kept. Added ', and if it passes the gate is void (global void rule, §4.4 Axis 1; S5 §10.3 R55)'.",
+     "source": "Version citation; R55",
+     "verification": "G2_precision.nulls_must_fail plus global_rules.void_rule. 'added in v2.1' is kept as required."
+    }
+   ],
+   "not_applicable": [
+    "R58: concerns a citation in RECOMMENDED_DIRECTION §6 and the checker's exemptions; nothing in this file.",
+    "R61: config comments only. This file's pool-rule text (§4.4 Axis 2 bullet) already has the R47 wording: every gate decision, in any phase, uses pool G only, with the stated exceptions.",
+    "R55 at G3b (§4.2): G3b has no named null in gates.yaml. Its existing text already makes it void if a validation circuit is misclassified, so nothing was changed.",
+    "R55 at G3-concentration and community_word_in_claim (§4.5, 'must pass with every null failing'): already consistent; not changed.",
+    "R55 at the Phase 1 decisive test: the global void rule (stated in §4.4 Axis 1) covers it, but this file does not spell out what a void plus a re-run means for a pool-P test with a single look and reserved slices drawn from pool G. The spec gives no meaning, so nothing was invented. Open item for the lead.",
+    "R52 vs n_source / strata: G3_mediation.phase1_decisive.n_source and strata are kept at 'before pool P opens', as in gates.yaml v2.4. axis2_item_set was added as a separate week-3 trigger rule, and the overlap is flagged in the R52 edit.",
+    "Phase 0 table and 8-baseline table: this file has neither, and neither was touched. The spec §5 table was only read, to confirm week 1 (gates commit) and week 2 (fp16 noise floor).",
+    "Not touched: research/NOTES.md, configs/, other documents, git. The check script was run read-only. Nothing was committed."
+   ],
+   "new_numbers": [
+    {
+     "number": "2.4",
+     "where": "Header l.4; §4.5 intro l.597; G2-precision l.643",
+     "source": "gates.yaml version: \"2.4\""
+    },
+    {
+     "number": "1.4",
+     "where": "Header l.5; §4.4 Axis 1 l.412; 'A prior' bullet l.500; §4.5 list l.615",
+     "source": "data_pools.yaml version: \"1.4\""
+    },
+    {
+     "number": "§10.3 (R51-R60 citations)",
+     "where": "Throughout the edited passages",
+     "source": "S5_CHANGE_SPEC.md §10.3"
+    },
+    {
+     "number": "two repairs per control (at most)",
+     "where": "§4.4 Axis 1 l.412-413, labelled 'lead proposal, fixed at the pool freeze'; §4.5 row only points to it",
+     "source": "R54; global_rules.rerun_rule"
+    },
+    {
+     "number": "two hashed slices (B_reserve_1, B_reserve_2)",
+     "where": "§4.4 Axis 1 l.411; §4.5 list l.616-617; §4.5 table row l.609 (names only)",
+     "source": "R54; data_pools.yaml halves.B_reserve_1 / B_reserve_2"
+    },
+    {
+     "number": "two looks (the initial n and n_max)",
+     "where": "§4.4 decision bullet l.443, labelled lead proposal",
+     "source": "R57; global_rules.look_schedule"
+    },
+    {
+     "number": "α/2 each (Bonferroni over looks)",
+     "where": "§4.4 decision bullet l.444, labelled lead proposal",
+     "source": "R57; global_rules.look_schedule"
+    },
+    {
+     "number": "one look, at the signed n (venue-trigger items)",
+     "where": "§4.4 decision bullet l.445",
+     "source": "R57; global_rules.look_schedule"
+    },
+    {
+     "number": "95% CI lower bound of Rec(neuron) ≥ recovery floor; every arm's 95% CI upper bound < floor",
+     "where": "§4.4 decision bullet l.434-436",
+     "source": "R53; G3_mediation.phase1_decisive.decision.neurons_beyond_heads_and_pls / diffuse"
+    },
+    {
+     "number": "90% CI (reused in the exclusivity sentence)",
+     "where": "§4.4 decision bullet l.438",
+     "source": "Already in the file for heads suffice; G3_mediation.phase1_decisive.decision.exclusivity"
+    },
+    {
+     "number": "four verdicts",
+     "where": "§4.4 decision bullet l.437",
+     "source": "R53 issue text ('The four Axis-2 verdicts')"
+    },
+    {
+     "number": "week 1 (week-1 gates commit) / week 2 (floor measured)",
+     "where": "§4.4 decision bullet l.469-470; 'A prior' bullet l.510-514",
+     "source": "R51; residual_endpoint_and_floor comment; S5 §5 Phase 0 table (week 1 gates commit, week 2 fp16 noise floor)"
+    },
+    {
+     "number": "week 3 (Axis-2 item set, unlabellable-cell rule)",
+     "where": "§4.4 decision bullet l.473",
+     "source": "R52; axis2_item_set / unlabellable_best_rival_cells comments"
+    },
+    {
+     "number": "week 4 (primary band)",
+     "where": "§4.4 decision bullet l.462",
+     "source": "R53; decision.primary_band comment"
+    },
+    {
+     "number": "Three parts (endpoint and unit, floor definition and procedure, margin form)",
+     "where": "'A prior' bullet l.510",
+     "source": "R51 (three items listed)"
+    },
+    {
+     "number": "Two further trigger rules",
+     "where": "§4.4 decision bullet l.470-471",
+     "source": "R52 ('Both are trigger rules')"
+    },
+    {
+     "number": "4k / RULER-4k (confirmatory 4k residual cells)",
+     "where": "§4.4 Axis 2 bullet l.428; 'A prior' bullet l.507",
+     "source": "R59; data_pools.yaml P_report.contents"
+    }
+   ]
+  },
+  {
+   "file": "C:\\Users\\Kundan kumar\\Desktop\\ML\\STARK\\research\\PUBLICATION_STRATEGY.md",
+   "edits": [
+    {
+     "section": "Header (date / provenance paragraph)",
+     "change": "Now names the lead's fourth (last) set of resolutions (spec §10.3, R51–R61) alongside the second and third sets. Citations now read `configs/gates.yaml` version 2.4 and `configs/data_pools.yaml` version 1.4.",
+     "source": "Version citations; spec §10.3",
+     "verification": "Grep for 'version 2.3|version 1.3|v2.3|v1.3' in the file returns 0 hits. The check script's config and pools version-citation patterns report 0 hits in this file. (The script still exits non-zero overall because of hits in other documents that other fixers are editing.)"
+    },
+    {
+     "section": "§1 'The trigger' opening paragraph",
+     "change": "Reachable n is now computed under the trigger rules, which include the Axis-2 item set and the rule for cells whose best rival B3 cannot label (R52). Added: b* is selected on half A of pool G; the trigger residual (item 1) and any 'rivals suffice' interval are read at the decision meeting on half B, outside the reserved slices; the confirmatory residual is the pool-P table, whose 4k cells come from reserved-seed RULER-4k items that G0 did not run (R56, R59).",
+     "source": "R52, R56, R59",
+     "verification": "Re-read against spec R52/R56/R59 and gates.yaml G4_residual.best_rival_halves and venue_trigger.axis2_item_set / unlabellable_best_rival_cells. Also checked data_pools.yaml v1.4 P_report.contents."
+    },
+    {
+     "section": "§1 paragraph 'Item 1 is decided on the 95% CI…'",
+     "change": "Before: the endpoint, unit and floor were trigger rules with R44's event. Now: the residual's endpoint and unit, the noise floor's definition and measurement procedure, and the form of the per-item margin relative to that floor are fixed in the week-1 gates commit, before the noise floor is measured in Phase 0 week 2. R51 supersedes R44's event for these. The re-run citation gains §10.3 R54.",
+     "source": "R51, R54",
+     "verification": "Re-read against spec R51 and gates.yaml G4_residual.venue_trigger.residual_endpoint_and_floor (comment: 'all set in the week-1 gates commit, BEFORE the floor is measured (week 2)')."
+    },
+    {
+     "section": "§1 paragraph 'The trigger rules are fixed…'",
+     "change": "Added an exception to the blanket 'before the G4-residual pilot runs (week 3)': three rules are fixed earlier, in the week-1 gates commit, before the noise floor is measured (week 2). These are the floor's definition and measurement procedure, the residual's endpoint and unit, and the form of the per-item margin. Citations gain §10.3 R51, R52, and the gates version is now 2.4. Added: the venue-trigger items get one look, at the signed n (R57; global_rules.look_schedule). No sentence pairs 'trigger rule' with 'before the decision meeting'.",
+     "source": "R51, R52, R57; version citation",
+     "verification": "Re-read against spec R51/R57 and gates.yaml global_rules.look_schedule. The check script's R19 pattern has 0 hits in this file."
+    },
+    {
+     "section": "§1 trigger-rules table (rows 'endpoint and floor' and 'How reachable n is computed')",
+     "change": "Endpoint-and-floor row: adds 'the form of the per-item ΔNLL margin relative to the noise floor' (items 1 and 3). The event is now 'unset (set by the owner in a flagged commit before the noise floor is measured, Phase 0 week 2: the week-1 gates commit)', with a note that R51 supersedes R44's event. Power-rule / item-margin row: still due before week 3, but notes that the margin's form relative to the noise floor is fixed earlier, in the week-1 gates commit (R51). The residual-margin row (item 1) is unchanged and stays at week 3.",
+     "source": "R51",
+     "verification": "Re-read against gates.yaml v2.4. residual_endpoint_and_floor = week 1. item_margin_over_fp16_floor and power_rule stay 'before the G4-residual pilot runs (week 3)'. residual_margin_over_noise_floor is unchanged."
+    },
+    {
+     "section": "§1 trigger-rules table (new rows; reachable-n row)",
+     "change": "Two new rows: 'The Axis-2 item set: which items count toward n' (`G4_residual.venue_trigger.axis2_item_set`) and 'The rule for cells whose best rival B3 cannot label' (`G4_residual.venue_trigger.unlabellable_best_rival_cells`). Each is 'unset (set by the owner in a flagged commit before the G4-residual pilot runs, Phase 0 week 3). Reachable n is computed under it.' The reachable-n value row now cites R40, R52 and says 'the rules in the three rows above'.",
+     "source": "R52",
+     "verification": "Both keys exist in gates.yaml v2.4 under venue_trigger with the event 'before the G4-residual pilot runs (week 3)'. FLAG for the lead: the 'items 1 and 3' tag on the two new rows is my inference from the reachable-n row, not spec text."
+    },
+    {
+     "section": "§1 trigger-rules table (best-rival selection row)",
+     "change": "The status stays unset (before week 3). Added: 'Already fixed (R56): b* is selected on half A of pool G, and the trigger residual is read on half B, outside the reserved slices'. Key `G4_residual.best_rival_halves` added.",
+     "source": "R56",
+     "verification": "Re-read against gates.yaml G4_residual.best_rival_halves."
+    },
+    {
+     "section": "§1 paragraph after the table (evaluability)",
+     "change": "Replaced the old 'Reading of spec §1's \"only if\" (not stated in the spec; for the lead to confirm)' with the recorded rule: a trigger that cannot be evaluated has not held, so the fallback venues apply. The lead has recorded this (spec §10.3 R60; `G4_residual.venue_trigger.evaluability`), and it replaces the file's earlier reading.",
+     "source": "R60",
+     "verification": "Re-read against spec R60 and gates.yaml venue_trigger.evaluability. Grep for 'for the lead to confirm' returns 0 hits."
+    },
+    {
+     "section": "§1 'Gaps in the trigger' intro, *Timing* and *Setting* bullets",
+     "change": "Intro: adds §10.3 (R51, R52, R56); gates version is now 2.4. *Timing*: adds that R51 fixes three of the rules earlier still, in the week-1 gates commit before the noise floor is measured (under R44 they were due before week 3, so they could be set after the floor was measured). Also adds that R52 brings in the Axis-2 item set and the unlabellable-cell rule, which also decide reachable n. *Setting*: the 'rivals suffice' interval is read on half B of pool G, outside the reserved slices, with b* selected on half A (R56). 'the floor' is now 'the noise floor'.",
+     "source": "R51, R52, R56; version citation",
+     "verification": "Re-read against spec R51/R52/R56 and gates.yaml rivals_suffice_rule and best_rival_halves. R19 pattern: 0 hits."
+    },
+    {
+     "section": "§1 Owner decisions, item 2",
+     "change": "The list is split by event. Week-1 gates commit, before the noise floor is measured (Phase 0 week 2): endpoint and unit, the floor's definition and measurement procedure, and the form of the per-item margin (R51). Before the G4-residual pilot runs (week 3): the residual margin, the power rule and per-item ΔNLL margin, the Axis-2 item set and the unlabellable-cell rule (R52), task family, testable neuron arm, cell aggregation, move order, post-move residual, and the best-rival rule. Step 0 is before week 3. Reachable n is signed before the decision meeting. Citations gain §10.3 R51, R52. Removed a line that began with '3.' mid-item.",
+     "source": "R51, R52",
+     "verification": "Re-read against spec R51/R52 and FINAL_SUMMARY's split into week 1 and before week 3. R19 pattern: 0 hits."
+    },
+    {
+     "section": "§1 Owner decisions, item 3",
+     "change": "Pilot sentence: b* is selected on half A and the trigger residual read on half B (R56). The residual table, the confirmatory residual, is measured once on pool P, with its 4k cells on reserved-seed RULER-4k items that G0 did not run, as the paper discloses (R59).",
+     "source": "R56, R59",
+     "verification": "Re-read against spec R56/R59, gates.yaml best_rival_halves and data_pools.yaml v1.4 P_report.contents."
+    },
+    {
+     "section": "§2 Venue table, row 'ICLR 2027 workshops'",
+     "change": "Residual table: adds that its 4k cells are on reserved-seed RULER-4k items G0 did not run, disclosed (R59). G2 result: adds that G2 passes only if coverage clears the coverage floor AND its positive control (community 180900) passes AND both nulls fail; a screen whose control fails or whose null passes is void (R55). Pilot residuals: b* selected on half A, trigger residual read on half B, so they are not the reported residual (R56).",
+     "source": "R55, R56, R59",
+     "verification": "Re-read against spec R55/R56/R59 and gates.yaml G2_coverage.pass_requires and best_rival_halves. 180900 was already in the file and in the configs."
+    },
+    {
+     "section": "§3 'Known public cells' bullet",
+     "change": "Removed the stale example '(for example the 4k rival-repair table)'. Added: the confirmatory 4k residual cells do not use the leaderboard items. G0 runs the rival arms on the leaderboard RULER-4k set, so these cells come from reserved-seed RULER-4k items in pool P that G0 did not run, and the paper discloses this (spec §10.3 R59; data_pools.yaml version 1.4, P_report.contents). The general disclosure rule is kept.",
+     "source": "R59",
+     "verification": "Re-read against spec R59 and data_pools.yaml v1.4 P_report.contents ('reserved-seed RULER-4k for the confirmatory 4k residual cells, which G0 never runs')."
+    },
+    {
+     "section": "§4 bullet 'The two-sided test'",
+     "change": "Added: the verdicts are mutually exclusive. 'Neurons beyond heads and beyond PLS' also needs the point estimate of Rec(b) − Rec(a) ≥ δ and the 95% CI lower bound of Rec(b) ≥ the recovery floor. 'Diffuse' needs every arm's 95% CI upper bound below the recovery floor. Gates version is now 2.4. Added a sentence: the headline verdict is read in a primary band, 'unset (set by the owner in a flagged commit before the G3 pilot runs, Phase 0 week 4, declared with the band-placement rule)'; other bands are secondary. This sentence is kept separate so R41's re-check clause is not extended to the primary band.",
+     "source": "R53; version citation",
+     "verification": "Re-read against spec R53 and gates.yaml G3_mediation.phase1_decisive.decision (neurons_beyond_heads_and_pls, diffuse, exclusivity, primary_band)."
+    },
+    {
+     "section": "§5 Axis-2 bullet 'A pre-registered two-sided test…'",
+     "change": "Adds: the verdicts are mutually exclusive, and the headline verdict is read in one primary band (table below; spec §10.3 R53).",
+     "source": "R53",
+     "verification": "Re-read against spec R53."
+    },
+    {
+     "section": "§5 bullet on the word 'community' (G2)",
+     "change": "Added: G2 passes only if coverage clears the coverage floor AND the positive control passes AND both nulls fail. A screen whose positive control fails or whose null passes is void, whatever its coverage (R55; G2_coverage.pass_requires). The existing R25 sentence is kept and now points to the re-run rule. FLAG for the lead: gates.yaml G2_coverage.pass_requires says 'otherwise the screen is void'. Read literally, that would void a below-floor screen whose controls are fine, which contradicts branches.fail and R25. The doc follows spec R55 plus R25: void only if the control fails or a null passes. Configs were not touched.",
+     "source": "R55",
+     "verification": "Re-read against spec R55/R25 and gates.yaml G2_coverage (void_rule, pass_requires, branches.fail)."
+    },
+    {
+     "section": "§5 'Re-run rule' paragraph and new 'Void rule' paragraph",
+     "change": "Re-run rule: the deciding reading uses pool-G items not used in ANY earlier run of that control, from two hashed reserved slices of half B (`G_gates_and_design.halves.B_reserve_1` and `B_reserve_2`). 'At most two repairs per control (lead proposal, fixed at the pool freeze)'. When the slices are used up, the last failure stands. Versions are now gates 2.4 and pools 1.4. New paragraph: a gate whose named null passes, or whose planted fault is not caught, cannot pass; it is void, and the re-run rule applies (global_rules.void_rule).",
+     "source": "R54, R55; version citations",
+     "verification": "Re-read against gates.yaml global_rules.rerun_rule / void_rule and data_pools.yaml v1.4 halves B_reserve_1 / B_reserve_2. Grep for 'B_reserve' with no _1/_2 suffix returns 0 hits."
+    },
+    {
+     "section": "§5 branch table: rows 'No 4k residual…' and '\"Rivals suffice\"'",
+     "change": "'No 4k residual': data_pools citation is now version 1.4. 'Rivals suffice': the CI upper bound is now against 'the noise floor plus the trigger margin' and is read on half B of pool G outside the reserved slices, with b* selected on half A. Source gains §10.3 R56 and G4_residual.best_rival_halves.",
+     "source": "R56; version citation",
+     "verification": "Re-read against gates.yaml best_rival_halves and rivals_suffice_rule."
+    },
+    {
+     "section": "§5 branch table: rows Step 0 positive control, G1b, G2 void, G3 pilot misclassified",
+     "change": "The source cells that cite the re-run rule gain §10.3 R54. G2-void row: the outcome is now 'its positive control fails, or a null does not fail, whatever the coverage', and the report is 'Not reported as a finding, and not a pass'. Its source gains R55, G2_coverage.pass_requires and global_rules.void_rule. G3-pilot row: adds 'the primary band is declared with the band-placement rule'. Its source gains R53 and G3_mediation.phase1_decisive.decision.primary_band.",
+     "source": "R53, R54, R55",
+     "verification": "All cited keys exist in gates.yaml v2.4. Re-read against spec R53/R54/R55."
+    },
+    {
+     "section": "§5 branch table: row 'G3 decisive test (Phase 1, pool P)'",
+     "change": "The four verdicts are now stated as mutually exclusive, with the R53 superiority conditions (point estimate of Rec(b) − Rec(a) ≥ δ; 95% CI lower bound of Rec(b) ≥ the recovery floor) and the diffuse condition (every arm's 95% CI upper bound below the recovery floor). The headline verdict is read in the primary band, 'unset (set by the owner in a flagged commit before the G3 pilot runs, Phase 0 week 4, declared with the band-placement rule)'; other bands are secondary. 'Adding data up to n_max applies only to gates on pool G (lead proposal: at most two looks, the initial n and n_max, Bonferroni over looks, α/2 each)'. The venue-trigger items get one look, at the signed n. Source gains R53, R57, global_rules.look_schedule and decision (exclusivity, primary_band, inconclusive).",
+     "source": "R53, R57",
+     "verification": "Re-read against spec R53/R57 and gates.yaml G3_mediation.phase1_decisive.decision and global_rules.look_schedule. The single-look-on-P wording (R22/R39) is unchanged."
+    }
+   ],
+   "not_applicable": [
+    "R58 (RECOMMENDED_DIRECTION §6 citation and the checker's exemptions): nothing to change in this file. Its version citations now all read 2.4 / 1.4, and the check script finds 0 hits in this file.",
+    "R61 (gates.yaml pools comment and data_pools.yaml used_for wording): config-only. This file does not quote either text.",
+    "Phase 0 table: this file has none, and PUBLICATION_STRATEGY is not in the checker's PHASE0_FILES.",
+    "8-baseline table (§4): untouched; the check 'baselines PUBLICATION_STRATEGY' passes.",
+    "Other flags for the lead (no file change): I treated the 'noise floor' (R51 / endpoint-and-floor row) and the 'fp16 floor' (item_margin_over_fp16_floor row) as the same floor, following gates.yaml's 'form of the item margin relative to the floor'.",
+    "Check results for this file: numbers-provenance (0 unsourced numerals), priority-wording (0 hits), gate-names (0 problems), baselines and scope all pass. The R19 and version-citation patterns have 0 hits here. The script still reports '23 checks, 1 failing' and exits non-zero because of hits in other documents that other fixers are editing. Its patterns do not test R51–R60, so those edits were checked by re-reading them against the spec and the configs."
+   ],
+   "new_numbers": [
+    {
+     "number": "2.4 / 1.4 (gates.yaml version, data_pools.yaml version)",
+     "where": "Header; §1 rules paragraph; Gaps intro; §3 Known public cells; §4 two-sided test; §5 Re-run rule; branch-table row 'No 4k residual'",
+     "source": "Version citations (gates.yaml version \"2.4\", data_pools.yaml version \"1.4\")"
+    },
+    {
+     "number": "week 1 / week 2 ('week-1 gates commit', 'before the noise floor is measured, Phase 0 week 2')",
+     "where": "§1 Item-1 paragraph, rules paragraph, endpoint-and-floor row, item-margin row, *Timing* bullet, Owner decision 2",
+     "source": "R51; gates.yaml G4_residual.venue_trigger.residual_endpoint_and_floor"
+    },
+    {
+     "number": "three (rules moved to the week-1 commit)",
+     "where": "§1 rules paragraph; *Timing* bullet",
+     "source": "R51 (count of the three items it names)"
+    },
+    {
+     "number": "week 4 (primary band event)",
+     "where": "§4 two-sided test; branch-table row 'G3 decisive test'",
+     "source": "R53; gates.yaml G3_mediation.phase1_decisive.decision.primary_band"
+    },
+    {
+     "number": "95% (CI bounds in the R53 conditions)",
+     "where": "§4 two-sided test; branch-table row 'G3 decisive test'",
+     "source": "R53; gates.yaml decision.neurons_beyond_heads_and_pls and decision.diffuse"
+    },
+    {
+     "number": "two reserved slices (B_reserve_1, B_reserve_2)",
+     "where": "§5 Re-run rule",
+     "source": "R54; data_pools.yaml v1.4 G_gates_and_design.halves"
+    },
+    {
+     "number": "at most two repairs per control (labelled 'lead proposal, fixed at the pool freeze')",
+     "where": "§5 Re-run rule",
+     "source": "R54; gates.yaml global_rules.rerun_rule"
+    },
+    {
+     "number": "at most two looks, Bonferroni, α/2 each (labelled 'lead proposal')",
+     "where": "Branch-table row 'G3 decisive test'",
+     "source": "R57; gates.yaml global_rules.look_schedule"
+    },
+    {
+     "number": "one look at the signed n (venue-trigger items)",
+     "where": "§1 rules paragraph; branch-table row 'G3 decisive test'",
+     "source": "R57; gates.yaml global_rules.look_schedule"
+    },
+    {
+     "number": "4k / RULER-4k (reserved-seed confirmatory cells)",
+     "where": "§1 trigger paragraph; Owner decision 3; ICLR 2027 workshops row; §3 Known public cells",
+     "source": "R59; data_pools.yaml v1.4 P_report.contents"
+    }
+   ]
+  }
+ ],
+ "final": {
+  "issues": [
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/gates.yaml",
+    "quote": "coverage clears coverage_floor AND the positive control passes AND both nulls fail; otherwise the screen is void and the re-run rule applies (S5 R55)",
+    "problem": "Line 150 (G2_coverage.pass_requires). Read literally, every non-pass becomes void, including the case where coverage is below the floor while the positive control passes and both nulls fail. G2_coverage.void_rule (line 149), branches.fail (lines 154-156) and all eight documents that state the G2 rule treat that case as a reportable fail ('drop community, keep neurons'). Examples: the GOODFIRE_ANALYSIS §4.5 'Pass, fail and void' row, and RECOMMENDED_DIRECTION §6 ('a failed positive control or a passing null makes the screen void, not failed'). Spec R55 asks only that G2 pass on all three conditions; it has no 'otherwise' clause. A harness built from the config would turn an unfavourable but valid G2 result into a void. It could then re-run up to twice on fresh reserved slices, giving three chances to pass.",
+    "fix": "Reword to: 'pass = coverage clears coverage_floor AND the positive control passes AND both nulls fail; coverage below the floor with the positive control passing and both nulls failing = fail (branches.fail, a reportable finding); a failed positive control or a passing null = void, and the re-run rule applies (S5 R25, R55)'. No document needs changing.",
+    "severity": "must-fix"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/gates.yaml",
+    "quote": "a gate whose named null passes, or whose planted fault is not caught, cannot pass: it is void and the re-run rule applies (S5 R55)",
+    "problem": "Line 46 (void_rule) sends every void gate to the re-run rule. But rerun_rule (line 45) is written for four pool-G controls (Step 0, G2 void, G3-pilot void, G1b) and takes the deciding reading on 'pool-G items not used in ANY earlier run' (B_reserve_1/2). For gates that do not read pool-G half-B items, the consequence is undefined or contradicts another global rule:\n- G0 runs on pool P (the fixed leaderboard cells) and has a planted question-visible fault.\n- G2-precision runs on Goodfire's released prompts; GOODFIRE_ANALYSIS line 644 makes it void under this rule.\n- The Phase 1 pool-P runs: G3_mediation.phase1_decisive has three nulls_must_fail (line 195), and the residual table carries the Afterglow planted faults (the pool of those checks is not stated).\nFor the decisive test, 'the re-run rule applies' means either a second look at pool P, which contradicts pool_P_single_look (line 38), or a deciding reading on pool G, which contradicts global_rules.pool (line 43). After the single pool-P look, an unfavourable result could be declared void and re-read. ARCHITECTURE line 981 is the only document that writes this extension into the re-run rule ('or after a gate made void by the global void rule'). The other documents repeat the config's two rules side by side.",
+    "fix": "Scope void_rule by where each gate reads its data:\n- Pool-G gates: the re-run rule applies.\n- Pool-P runs (phase1_decisive, the residual table): a void result is reported as void, with no claim and no re-run on P.\n- G0: follows its own on_fail (fix the harness and re-run on its fixed set, with the failed run recorded).\n- G2-precision: state where its deciding reading is taken.\nThen align ARCHITECTURE B7 (line 981) and GOODFIRE_ANALYSIS (line 644; §1 items 2 and 4).",
+    "severity": "must-fix"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/gates.yaml",
+    "quote": "CI lower bound above the 95th percentile of each null",
+    "problem": "R55 now makes 'a named null passes' decide void versus verdict, but no criterion says when a null passes.\n- G3_concentration_secondary (line 226): the null is also the pass comparator. 'The real statistic is not above the null's 95th percentile' can be read as a final fail (on_fail: no community-level claim) or as 'the null passed', which means void and a re-run on reserved slices. That choice can be made after seeing the result.\n- G2_coverage (line 144) and G3_mediation.phase1_decisive (line 195): no null-failure criterion exists at all. G2_precision (line 134) and G6 (line 301) do state one.\ndefault_event (R48, line 44) nominally makes such open choices unset until before the run they govern. But there is no unset key the harness could refuse on, and MASTER §6 items 17 and 19 do not list them.",
+    "fix": "Add a null-failure criterion as an unset key, with an event already attached to that gate:\n- G2_coverage: unset (set by the owner in a flagged commit before any G2 result).\n- phase1_decisive: unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P).\n- G3_concentration_secondary: set with its other open choices, before G3-concentration runs (Phase 0 week 4). State there that a real statistic not above its comparator null is a fail, not a void.\nList all three in MASTER §6 item 17.",
+    "severity": "must-fix"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/gates.yaml",
+    "quote": "90% CI of Rec(b) - Rec(a) inside +/- delta AND Rec(a) >= recovery_floor",
+    "problem": "Line 211. This rule is inherited from spec §2.4; R53 restated it but did not introduce it. 'Heads suffice' is an equivalence verdict: it holds only if neurons recover within δ of heads. When heads recover more than neurons by more than δ (Rec(a) - Rec(b) > δ, Rec(a) ≥ floor), superiority fails and diffuse fails, so the only verdict left is 'inconclusive'. Yet the thesis names 'by head-output directions' as one of Axis 2's answers. RESEARCH_HYPOTHESES line 1253 reads the equivalence outcome as 'the residual is a head-level effect', which is more than equal recovery by the two arms shows. A conditional consequence, since no file says how O1 is built: a head-sparse O1, and the 'LU-KV-repairable needle damage → head-sparse' validation, may well give Rec(a) much larger than Rec(b) and be scored 'inconclusive'. That would void the G3 pilot by construction, and the obvious repair (widening δ under R41) would be chosen after seeing the organisms. R53's exclusivity statement covers overlap between verdicts, not coverage of outcomes.",
+    "fix": "In the commit that fixes δ before the G3 pilot runs (Phase 0 week 4):\n- Record whether 'heads suffice' is an equivalence or a one-sided test. One-sided example: the 95% CI upper bound of Rec(b) - Rec(a) below δ and Rec(a) at least the floor. This keeps exclusivity, because superiority needs a point estimate ≥ δ.\n- Name the verdict for head-dominant recovery.\n- State how O1 is built relative to the rule chosen.\nAlign RESEARCH_HYPOTHESES line 1253 and the verdict texts in the other documents.",
+    "severity": "must-fix"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/gates.yaml",
+    "quote": "any later change is re-checked on the organisms before pool P opens (S5 R41)",
+    "problem": "Line 182. δ and the recovery floor are proposed on pool G by design (data_pools.yaml line 34). The loophole is narrower. After the G3 pilot, δ, the floor, the r*-selection rule and the band-placement rule may change with only an organism re-check: no flagged record of the run that prompted the change, no fresh reserved items, and no cap. Nothing says whether such a change counts as a repair under R54's two-repair limit. After a void pilot, δ can therefore be adjusted until O1-O3 classify, outside the re-run rule. Aggravating factor: the pilot records Rec for arms (a)-(d) on real pool-G items (ARCHITECTURE §5 steps 4-5). δ and the floor can therefore be moved after Rec(b) - Rec(a) is seen. That steers the single pool-P verdict towards 'heads suffice' (wider δ) or 'neurons beyond heads' (smaller δ).",
+    "fix": "Make any change to these four values after the G3 pilot runs a repair under global_rules.rerun_rule:\n- a new flagged commit that records the pilot run and the pool-G arm recoveries already seen;\n- organisms re-run on unused reserved items;\n- within the two-repair cap (lead proposal).\nAlternatively, freeze the four values at the G3-pilot commit and report any later change as exploratory. Mirror the text wherever R41 is restated.",
+    "severity": "must-fix"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/gates.yaml",
+    "quote": "pool-G gates that add data: at most two looks (the initial n and n_max), Bonferroni over looks (alpha/2 each); venue-trigger items: one look at the signed n (S5 R57)",
+    "problem": "Line 47. The two-look, α/2 schedule is a lead proposal, and every document mention labels it so (e.g. MASTER §3: '(lead proposal; R57; global_rules.look_schedule)'). The config states it without the label, while rerun_rule (line 45) carries '(lead proposal, fixed at the pool freeze)'. Spec §10.3 R57 also lacks the label.",
+    "fix": "Append '(lead proposal)' to global_rules.look_schedule and to the resolution text of spec R57.",
+    "severity": "should-fix"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/research/RECOMMENDED_DIRECTION.md",
+    "quote": "Output: per stratum, one of the mutually exclusive verdicts *heads suffice*, *neurons beyond heads",
+    "problem": "Line 560. R53 fixes the headline band, but the decision is taken per band × stratum (gates.yaml line 208). The strata are QA vs aggregation, plus needles if non-empty. The primary band therefore yields one verdict per stratum. No rule says which stratum's verdict is the headline or how the verdicts combine, so the headline stratum could be picked after the single pool-P look. No config key or document closes this.",
+    "fix": "Declare with the strata, unset (set by the owner in a flagged commit before pool P opens), either a primary stratum or that the headline reports every stratum's verdict in the primary band without selection. Add the key next to decision.primary_band and to the documents that restate R53.",
+    "severity": "should-fix"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/gates.yaml",
+    "quote": "= venue_trigger.reachable_n: computed under the trigger rules from the pilots; signed before the decision meeting (week 5) (S5 R40)",
+    "problem": "Line 206. n_max (= reachable n) is signed before week 5. But two quantities it depends on stay unset until pool P opens: the source of n (line 205: 4k QA, 0.9375 removal, or 16k / LooGLE) and the strata (line 204; Holm over bands × strata). Spec §2.4 gave n_max and the source of n the same event; R40 moved n_max earlier without moving them. Two outcomes follow. Either the signed n_max does not correspond to the source chosen later, or reachable n cannot be computed at the meeting. In the second case R60 makes the trigger fail by construction, because a trigger that cannot be evaluated has not held.",
+    "fix": "Choose one:\n- State the source of n and the strata under which reachable n is computed together with the trigger rules: unset (set by the owner in a flagged commit before the G4-residual pilot runs, Phase 0 week 3).\n- Or sign reachable n per candidate source and stratum, and require the pool-P n_source and strata to be ones for which n_max was signed.",
+    "severity": "should-fix"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/gates.yaml",
+    "quote": "power pilot: per-item damage on pool G -> n and n_max",
+    "problem": "Line 179. R56 selects b* on half A and reads the trigger residual on half B, and R57 gives the trigger items one look at the signed n. The files leave two halves unstated:\n- the half used by the power pilot, which computes reachable n and so decides which task families count in item (i);\n- the half on which Step 0's item (ii) is read. data_pools.yaml lists 'Step 0 search settings' on pool G without a half, and MASTER step 1.3 leaves Step 0's reported pool to the default event.\nIf the power pilot uses the half-B items the trigger then reads, n is set from the data it judges.",
+    "fix": "State in phase0_pilot.tests and in data_pools.yaml used_for that the power pilot and Step 0's search settings use half A of pool G, and that item (ii) is read on the same half-B items, outside the reserved slices, as item (i).",
+    "severity": "should-fix"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/data_pools.yaml",
+    "quote": "the Phase 1 oracle-set items for reported results; reserved-seed RULER-4k for the confirmatory 4k residual cells, which G0 never runs (S5 R59)",
+    "problem": "Line 45. R59 keeps the confirmatory residual table off the items on which G0 ran the rival arms. The decisive Axis-2 test also runs on pool P, and its primary cells are the same best-rival residual. It reads 'the Phase 1 oracle-set items for reported results' (MASTER step 1.10), and no file says these exclude the leaderboard RULER-4k items G0 ran. Separately, gates.yaml line 205 lists '16k fresh-seed RULER / LooGLE on pool G' as a source of n for this pool-P test, but pool P holds no LooGLE. A LooGLE-sourced residual therefore has no pool-P items to confirm it on.",
+    "fix": "State in P_report and in phase1_decisive that the decisive test's pool-P items exclude the items G0 ran, disclosed as for R59. Give a pool-P counterpart for each n_source option (reserved-seed RULER-4k for 4k and 0.9375; reserved-seed RULER-16k for 16k), or drop LooGLE from n_source.",
+    "severity": "should-fix"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/gates.yaml",
+    "quote": "on the 95% CI bound: lower bound for '>=' criteria, upper bound for '<=' criteria",
+    "problem": "Line 39. look_schedule (line 47) splits α over two looks. A pool-G gate that may add data must therefore use the 1 − α/2 interval at both looks, including the first, before it is known whether data will be added. The decision rule and the gate texts still say 95% (e.g. G3-concentration's 'paired bootstrap 95% CI', G3b's 'lower 95% bound'), and no document reconciles the two. Also, n_max is defined only for G3_mediation (= reachable n), so for every other pool-G gate the n of the second look is undefined.",
+    "fix": "Add to global_rules.decision: 'a pool-G gate that may add data uses the 1 − α/2 interval at both looks (look_schedule; lead proposal)'. Give each such gate an n_max key, unset (set by the owner in a flagged commit before the run it governs), or state that the gate takes one look.",
+    "severity": "should-fix"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/gates.yaml",
+    "quote": "every arm's 95% CI upper bound below recovery_floor (S5 R53)",
+    "problem": "Line 212. 'Diffuse' is declared whenever no arm reaches the floor at r* in the primary band. That includes the case where the band ceiling (all neurons in the band, line 196) also stays below the floor, i.e. the damage is not recovered in these bands at all. It may be mediated in layers above 25 or through Q rows, or the band placement may have missed it. RESEARCH_HYPOTHESES lines 1260-1261 then read the verdict as 'no sparse mediation at this budget', which in that case claims more than the evidence shows.",
+    "fix": "Require for 'diffuse' that the all-neurons-in-band ceiling clears the recovery floor (95% CI lower bound) in the primary band. If the ceiling also stays below the floor, report 'not recovered in the bands' as inconclusive. Set this with δ before the G3 pilot runs (week 4), check it on O3, and align RESEARCH_HYPOTHESES lines 1260-1261.",
+    "severity": "should-fix"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/data_pools.yaml",
+    "quote": "second slice, for a second repair; at most two repairs per control (S5 R54)",
+    "problem": "Line 27. The two-repair cap is a lead proposal. Its home in gates.yaml (rerun_rule, line 45) is labelled, but this restatement is not.",
+    "fix": "Append '(lead proposal, fixed at the pool freeze)'.",
+    "severity": "nit"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/gates.yaml",
+    "quote": "the branches are mutually exclusive by construction",
+    "problem": "Line 213. The claim holds only if each interval contains its point estimate and 'inside ±δ' is strict. A bootstrap percentile or BCa interval need not contain the point estimate. A point estimate equal to δ with a 90% upper bound equal to δ satisfies both rules. Also, heads_suffice names no statistic for 'Rec(a) >= recovery_floor', while superiority now names the 95% CI lower bound.",
+    "fix": "Make 'inside' strict and state that the intervals used contain the point estimate, or add a precedence rule (if two verdicts hold, inconclusive). Name the statistic for Rec(a) ≥ floor: the 95% CI lower bound, per global_rules.decision.",
+    "severity": "nit"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/gates.yaml",
+    "quote": "every gate names a null that must fail; its result is recorded with the gate result",
+    "problem": "Line 41. G4_residual names no null and no Phase-0 planted fault; it has only the Step 0 positive control and the Phase-1 Afterglow faults. Under R55 the measurement of the trigger residual can therefore never be void, and no check on the residual reading itself can fail.",
+    "fix": "Add a null for the residual reading (e.g. a second fp16 run of the same keep-set, scored as an arm, must not exceed the floor plus margin), or record G4_residual's exception to null_must_fail.",
+    "severity": "nit"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/data_pools.yaml",
+    "quote": "first slice of half B held back for the deciding reading after a repaired control (S5 R49, R54)",
+    "problem": "Lines 26-27 give the reserved slices no size. A slice must hold a full deciding reading for each control it serves; G1b tier 2, for example, needs at least 200 context-necessary items (gates.yaml line 105). If a slice is smaller, a repaired control cannot pass, and 'the last failure stands' by construction.",
+    "fix": "At the pool freeze, state that each slice holds at least the largest item minimum among the controls it serves, or list the controls whose deciding readings use a smaller minimum.",
+    "severity": "nit"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/research/GOODFIRE_ANALYSIS.md",
+    "quote": "Declared with the week-3 trigger rules, and unset until the same",
+    "problem": "Line 527 does not use the canonical form 'unset (set by the owner in a flagged commit before <event>)'. NOVELTY_AUDIT lines 390 and 406 (§5 rows 5 and 21) also insert ', with sign-off,' inside the canonical parenthesis.",
+    "fix": "GOODFIRE: 'The order of the move (G4_residual.move_order) is unset (set by the owner in a flagged commit before the G4-residual pilot runs, Phase 0 week 3); lead proposal: …'. NOVELTY: 'unset (set by the owner in a flagged commit before any G2 result), with owner sign-off'.",
+    "severity": "nit"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/configs/gates.yaml",
+    "quote": "on V100 in fp16 with SDPA, with sub-task scores.",
+    "problem": "Line 56. G0 is decided in week 2 and reads V100 fp16 sub-task scores of the rival arms (EA, LU-KV + EA, KVzip, KVzip+) on the leaderboard set. The task-family definition, the cell aggregation for item (ii) and the trigger margin are fixed later, before week 3, so they can be fitted to the observed per-sub-task rival gaps. The public sub-task values were already known, so the extra information is limited to V100 fp16 behaviour.",
+    "fix": "Move task_family_definition and cell_aggregation_for_item_ii into the week-1 gates commit (with residual_endpoint_and_floor), or disclose that they were set after G0's sub-task scores were seen.",
+    "severity": "nit"
+   },
+   {
+    "file": "C:/Users/Kundan kumar/Desktop/ML/STARK/research/review/checks/check_s5_docs.py",
+    "quote": "# version citations (narrowed per R58): anything but the current gates v2.4 / pools v1.4 must carry a history marker",
+    "problem": "Lines 241-245. The R58 pattern matches only a version written on the same physical line, directly after the file name. A stale citation wrapped onto the next line, or one not adjacent to 'gates.yaml', cannot fail it. The script also has no patterns for R51-R57 or R59-R61, so its 23/23 PASS is not evidence for those resolutions. An independent tally over unwrapped text found no stale citation.",
+    "fix": "Match on paragraph-unwrapped text and on any 'version 2.x / v2.x / version 1.x / v1.x' token. Record in FINAL_SUMMARY that R51-R61 consistency rests on this read-only check, not on the script.",
+    "severity": "nit"
+   }
+  ],
+  "summary": "Read-only check; nothing was edited. Five must-fix issues remain, plus 7 should-fix and 7 nits.\n\nMust-fix:\n1. gates.yaml's G2 pass_requires says 'otherwise void', which turns a valid G2 fail into a re-runnable void.\n2. The global void rule has no defined outcome for gates on pool P or outside pool G.\n3. No criterion says when a null 'passes' for G2 coverage and the decisive test, and G3-concentration's null comparator is ambiguous.\n4. A result where heads clearly beat neurons gets no verdict except 'inconclusive'.\n5. Under R41, δ and the floor can change after the G3 pilot outside the two-repair cap.\n\nWhat passed:\n(1) R51–R61 are carried consistently. Every document that covers a subject gives the same rule and event as gates.yaml v2.4 / data_pools.yaml v1.4:\n- R51: floor definition, endpoint and margin form go in the week-1 gates commit.\n- R52: item set and unlabellable cells are fixed before week 3.\n- R53: verdict texts, exclusivity and primary band are fixed before week 4.\n- R54: two hashed slices, 'any earlier run', at most two repairs.\n- R55: void rule, and G2 pass/fail/void as three outcomes. This is in all eight documents that state G2, though not in the config (issue 1).\n- R56: b* chosen on half A, trigger read on half B.\n- R57: look schedule.\n- R59: reserved-seed RULER-4k, with disclosure.\n- R60: a trigger that cannot be evaluated has not held.\n- R61: pool wording.\nKV_CACHE_SOTA covers only R56, R59 and the single pool-P look, and does so consistently. Sweeps over unwrapped text found no stale wording.\n(2) Version citations are current. Every gates/pools citation is v2.4/v1.4, older versions appear only as history, and the supersedes chain matches git log.\n(3) 'Two repairs' and 'two looks, α/2' are labelled lead proposals wherever a document mentions them. Three places lack the label: gates.yaml look_schedule, the data_pools.yaml B_reserve_2 entry and spec R57.\n\nPriority wording and number provenance rest only on check_s5_docs.py (23/23 PASS). Its provenance check covers added lines only and skips integers of 20 or less, and it has no R51–R57 or R59–R61 patterns.\n\nBasis: gate, trigger, decision and pool sections were read in full in all nine documents. Literature, compute and derivation sections were only keyword-searched."
+ }
+}

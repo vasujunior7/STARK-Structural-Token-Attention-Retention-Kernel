@@ -1,0 +1,33 @@
+{
+ "gate": "G3_mediation phase2_curve_claim",
+ "gates_yaml_version": "2.5.3",
+ "pre_registered": false,
+ "mode": "ceilings_only",
+ "cell": "25-26-27-28|aggregation",
+ "n_items": 60,
+ "H1_primary": {
+  "b_minus_a@k128": null,
+  "Rec_neurons@k128": null,
+  "Rec_heads@k128": null,
+  "nulls": "not_run (ceilings_only)",
+  "ceiling_all_neurons": [
+   0.3569,
+   0.313,
+   0.4121
+  ],
+  "ceiling_full_attn_HEAD": [
+   0.2666,
+   0.245,
+   0.2872
+  ],
+  "evaluable": true,
+  "carrier": "neurons",
+  "pass": null
+ },
+ "H2_monotonicity": {
+  "result": "not_run (ceilings_only)",
+  "pass": null
+ },
+ "VERDICT": "NEURON-MEDIATED: MLP neurons have the higher ceiling (all-neuron 0.36 vs head 0.27, non-overlapping 95% CI); heads recover less at full capacity",
+ "monotone": null
+}

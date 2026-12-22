@@ -1,0 +1,459 @@
+{
+ "model": "meta-llama/Llama-3.1-8B-Instruct",
+ "limits": {
+  "kl": 0.001,
+  "shift_ratio": 10.0,
+  "tokenwise_sanity": 0.01
+ },
+ "prompt": {
+  "S": 2334,
+  "n_q": 29,
+  "ctx_head": "<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\nCutting Knowledge Date: December 2023\nToday Date: 26 Jul 2024\n\n<|eot_id|><|start_header_id|>user<|end_header_id|>\n\nIn 1897, students repainted the golden station near the crowded garden",
+  "q_text": "\n\nWhat is the special magic number for Lisbon mentioned in the text above?<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\nAnswer: The special magic number for Lisbon is",
+  "g1_style_S": 2309,
+  "g1_style_head": "<|begin_of_text|><|start_header_id|>user<|end_header_id|>\n\nIn 1897, students rep",
+  "answer": " 4829163.<|eot_id|>",
+  "n_ans": 6
+ },
+ "T0": {
+  "max_abs_dK": 0.0,
+  "max_abs_dV": 0.0
+ },
+ "T1": {
+  "none": {
+   "keep_all": true,
+   "kl_vs_full_forward_scored": {
+    "max": 4.5060005504637957e-07,
+    "q99": 4.425880433700513e-07,
+    "q999": 4.4979885387874675e-07,
+    "mean": 1.501620664849194e-07,
+    "n": 6
+   },
+   "kl_vs_full_forward_all": {
+    "max": 3.293354529887438e-05,
+    "q99": 3.1343409791588766e-05,
+    "q999": 3.277453174814582e-05,
+    "mean": 5.5972709026202436e-06,
+    "n": 35
+   },
+   "kl_oracle_vs_b1tf_scored": {
+    "max": 3.4608456189744174e-07,
+    "q99": 3.4305485314689576e-07,
+    "q999": 3.4578159102238715e-07,
+    "mean": 1.4453619382829666e-07,
+    "n": 6
+   }
+  },
+  "knorm_0.0": {
+   "keep_all": true,
+   "kl_vs_full_forward_scored": {
+    "max": 4.5060005504637957e-07,
+    "q99": 4.425880433700513e-07,
+    "q999": 4.4979885387874675e-07,
+    "mean": 1.501620664849194e-07,
+    "n": 6
+   },
+   "kl_vs_full_forward_all": {
+    "max": 3.293354529887438e-05,
+    "q99": 3.1343409791588766e-05,
+    "q999": 3.277453174814582e-05,
+    "mean": 5.5972709026202436e-06,
+    "n": 35
+   },
+   "kl_oracle_vs_b1tf_scored": {
+    "max": 3.4608456189744174e-07,
+    "q99": 3.4305485314689576e-07,
+    "q999": 3.4578159102238715e-07,
+    "mean": 1.4453619382829666e-07,
+    "n": 6
+   }
+  }
+ },
+ "T4": {
+  "none": {
+   "max": 3.1518953619524837e-05,
+   "q99": 3.096361935604363e-05,
+   "q999": 3.146342019317672e-05,
+   "mean": 5.867719742699819e-06,
+   "n": 35
+  },
+  "snapkv_0.5": {
+   "max": 0.0003281532262917608,
+   "q99": 0.0002379752480192101,
+   "q999": 0.00031913542846450613,
+   "mean": 1.9977804388572724e-05,
+   "n": 35
+  },
+  "ea_0.75_physical": {
+   "max": 6.185797974467278e-05,
+   "q99": 5.959490430541334e-05,
+   "q999": 6.163167220074684e-05,
+   "mean": 1.1926209844143439e-05,
+   "n": 35
+  },
+  "adakv_ea_0.75": {
+   "max": 2.8957845643162727e-05,
+   "q99": 2.8326604515314095e-05,
+   "q999": 2.8894721530377866e-05,
+   "mean": 6.822981263333884e-06,
+   "n": 35
+  },
+  "lukv_ea_0.875": {
+   "max": 0.00020620779832825065,
+   "q99": 0.0001577297819312657,
+   "q999": 0.00020135999668855235,
+   "mean": 1.3611837745516752e-05,
+   "n": 35
+  },
+  "kvzip_0.875": {
+   "max": 3.3763848477974534e-05,
+   "q99": 3.258004871895535e-05,
+   "q999": 3.364546850207262e-05,
+   "mean": 6.264058183823554e-06,
+   "n": 35
+  }
+ },
+ "T4_scored": {
+  "none": {
+   "max": 2.4830078473314643e-06,
+   "q99": 2.3936547250968947e-06,
+   "q999": 2.4740725351080075e-06,
+   "mean": 6.554865574770474e-07,
+   "n": 6
+  },
+  "snapkv_0.5": {
+   "max": 9.621609933674335e-06,
+   "q99": 9.583993232809007e-06,
+   "q999": 9.617848263587803e-06,
+   "mean": 5.379652369204753e-06,
+   "n": 6
+  },
+  "ea_0.75_physical": {
+   "max": 1.0561954695731401e-05,
+   "q99": 1.0379901505075395e-05,
+   "q999": 1.0543749376665802e-05,
+   "mean": 4.2288390886824345e-06,
+   "n": 6
+  },
+  "adakv_ea_0.75": {
+   "max": 2.710125409066677e-05,
+   "q99": 2.5999695571954367e-05,
+   "q999": 2.6991098238795533e-05,
+   "mean": 6.890658823976992e-06,
+   "n": 6
+  },
+  "lukv_ea_0.875": {
+   "max": 1.859830808825791e-05,
+   "q99": 1.7699621082556408e-05,
+   "q999": 1.850843938768776e-05,
+   "mean": 3.4349306285245498e-06,
+   "n": 6
+  },
+  "kvzip_0.875": {
+   "max": 6.264446710702032e-06,
+   "q99": 6.2421288021141665e-06,
+   "q999": 6.262214919843245e-06,
+   "mean": 2.0467995026270578e-06,
+   "n": 6
+  }
+ },
+ "T5": {
+  "none": {
+   "values_equal": true,
+   "kept_keys_equal": true,
+   "masks_equal": true,
+   "answers_equal": true,
+   "pipeline_answer": " 4829163.",
+   "b1_greedy_answer": " 4829163."
+  },
+  "snapkv_0.5": {
+   "values_equal": true,
+   "kept_keys_equal": true,
+   "masks_equal": true,
+   "answers_equal": true,
+   "pipeline_answer": " not explicitly mentioned in the text.",
+   "b1_greedy_answer": " not explicitly mentioned in the text."
+  },
+  "ea_0.75_physical": {
+   "values_equal": true,
+   "kept_keys_equal": true,
+   "masks_equal": true,
+   "answers_equal": true,
+   "pipeline_answer": " not explicitly mentioned in the text.",
+   "b1_greedy_answer": " not explicitly mentioned in the text."
+  },
+  "adakv_ea_0.75": {
+   "values_equal": true,
+   "kept_keys_equal": true,
+   "masks_equal": true,
+   "answers_equal": true,
+   "pipeline_answer": " not explicitly mentioned in the text. However, the text does mention the special magic",
+   "b1_greedy_answer": " not explicitly mentioned in the text. However, the text does mention the special magic"
+  },
+  "lukv_ea_0.875": {
+   "values_equal": true,
+   "kept_keys_equal": true,
+   "masks_equal": true,
+   "answers_equal": true,
+   "pipeline_answer": " 4829163.",
+   "b1_greedy_answer": " 4829163."
+  },
+  "kvzip_0.875": {
+   "values_equal": true,
+   "kept_keys_equal": true,
+   "masks_equal": true,
+   "answers_equal": true,
+   "pipeline_answer": " 4829163.",
+   "b1_greedy_answer": " 4829163."
+  }
+ },
+ "T2": {
+  "snapkv_0.5": {
+   "kept_frac_mean": 0.5,
+   "kept_per_head_min_max": [
+    1167,
+    1167
+   ],
+   "cache_len_min_max": [
+    1167,
+    1167
+   ],
+   "kl_oracle_vs_b1tf_scored": {
+    "max": 1.7863581888377666e-05,
+    "q99": 1.7691231914795934e-05,
+    "q999": 1.7846346891019495e-05,
+    "mean": 9.51143738348037e-06,
+    "n": 6
+   },
+   "kl_oracle_vs_b1tf_all": {
+    "max": 0.0007757553248666227,
+    "q99": 0.0005329787323717003,
+    "q999": 0.0007514776656171315,
+    "mean": 3.250217981758079e-05,
+    "n": 35
+   },
+   "kl_oracle_vs_b1tf_all_argmax_row": 17,
+   "argmax_agree_scored": 1.0
+  },
+  "ea_0.75_physical": {
+   "kept_frac_mean": 0.24978578090667725,
+   "kept_per_head_min_max": [
+    583,
+    583
+   ],
+   "cache_len_min_max": [
+    583,
+    583
+   ],
+   "kl_oracle_vs_b1tf_scored": {
+    "max": 1.5291967429220676e-05,
+    "q99": 1.520022051408887e-05,
+    "q999": 1.5282792737707496e-05,
+    "mean": 6.515609432729737e-06,
+    "n": 6
+   },
+   "kl_oracle_vs_b1tf_all": {
+    "max": 4.9239955842494965e-05,
+    "q99": 4.55709756352007e-05,
+    "q999": 4.8873057821765555e-05,
+    "mean": 9.446874460387611e-06,
+    "n": 35
+   },
+   "kl_oracle_vs_b1tf_all_argmax_row": 11,
+   "argmax_agree_scored": 1.0
+  },
+  "adakv_ea_0.75": {
+   "kept_frac_mean": 0.24978578090667725,
+   "kept_per_head_min_max": [
+    116,
+    2326
+   ],
+   "cache_len_min_max": [
+    2334,
+    2334
+   ],
+   "kl_oracle_vs_b1tf_scored": {
+    "max": 5.070411134511232e-06,
+    "q99": 4.942261512042024e-06,
+    "q999": 5.057596172264312e-06,
+    "mean": 2.1451708865546e-06,
+    "n": 6
+   },
+   "kl_oracle_vs_b1tf_all": {
+    "max": 3.116045263595879e-05,
+    "q99": 3.0473787919618183e-05,
+    "q999": 3.109178616432473e-05,
+    "mean": 7.08069595824392e-06,
+    "n": 35
+   },
+   "kl_oracle_vs_b1tf_all_argmax_row": 20,
+   "argmax_agree_scored": 1.0
+  },
+  "lukv_ea_0.875": {
+   "kept_frac_mean": 0.12000086903572083,
+   "kept_per_head_min_max": [
+    23,
+    2005
+   ],
+   "cache_len_min_max": [
+    2334,
+    2334
+   ],
+   "curve_row": 87,
+   "lukv_count_mismatch": [],
+   "lukv_layers_with_tie_at_cut": 2,
+   "kl_oracle_vs_b1tf_scored": {
+    "max": 2.352287992835045e-05,
+    "q99": 2.2843589249532673e-05,
+    "q999": 2.3454950860468673e-05,
+    "mean": 5.727035244262879e-06,
+    "n": 6
+   },
+   "kl_oracle_vs_b1tf_all": {
+    "max": 0.00013396466965787113,
+    "q99": 0.00010285147407557783,
+    "q999": 0.00013085335009964193,
+    "mean": 9.535139364517325e-06,
+    "n": 35
+   },
+   "kl_oracle_vs_b1tf_all_argmax_row": 11,
+   "argmax_agree_scored": 1.0
+  },
+  "kvzip_0.875": {
+   "kept_frac_mean": 0.125,
+   "kept_per_head_min_max": [
+    4,
+    2304
+   ],
+   "cache_len_min_max": [
+    2334,
+    2334
+   ],
+   "kl_oracle_vs_b1tf_scored": {
+    "max": 1.1057971278205514e-05,
+    "q99": 1.0523287710384468e-05,
+    "q999": 1.100450292142341e-05,
+    "mean": 1.929280115220422e-06,
+    "n": 6
+   },
+   "kl_oracle_vs_b1tf_all": {
+    "max": 3.173375444021076e-05,
+    "q99": 3.1617469794582575e-05,
+    "q999": 3.172212597564794e-05,
+    "mean": 5.861912618251467e-06,
+    "n": 35
+   },
+   "kl_oracle_vs_b1tf_all_argmax_row": 8,
+   "argmax_agree_scored": 1.0
+  }
+ },
+ "T3": {
+  "snapkv_0.5": {
+   "shift1_scored": {
+    "max": 2.036220073699951,
+    "q99": 1.9712336003780366,
+    "q999": 2.0297214263677597,
+    "mean": 0.5050655044615269,
+    "n": 6
+   },
+   "shift1_ratio_mean": 53100.86582897428,
+   "F1_full_cache_tail_vs_b1tf_scored": {
+    "max": 7.672100067138672,
+    "q99": 7.44219321012497,
+    "q999": 7.649109381437302,
+    "mean": 2.3571389789382615,
+    "n": 6
+   },
+   "positions_from_compressed_len_scored": {
+    "max": 0.2762898802757263,
+    "q99": 0.26875318139791493,
+    "q999": 0.2755362103879452,
+    "mean": 0.12403206030527751,
+    "n": 6
+   }
+  },
+  "ea_0.75_physical": {
+   "shift1_scored": {
+    "max": 6.163599014282227,
+    "q99": 6.095793986320496,
+    "q999": 6.156818511486054,
+    "mean": 2.612559619049231,
+    "n": 6
+   },
+   "shift1_ratio_mean": 400969.3305335896,
+   "F1_full_cache_tail_vs_b1tf_scored": {
+    "max": 2.1656723022460938,
+    "q99": 2.102102828025818,
+    "q999": 2.1593153548240664,
+    "mean": 0.5587916965596378,
+    "n": 6
+   },
+   "positions_from_compressed_len_scored": {
+    "max": 0.6066638231277466,
+    "q99": 0.5815117366611958,
+    "q999": 0.6041486144810916,
+    "mean": 0.16778701481719813,
+    "n": 6
+   }
+  },
+  "adakv_ea_0.75": {
+   "shift1_scored": {
+    "max": 6.427073955535889,
+    "q99": 6.177929270267487,
+    "q999": 6.402159487009049,
+    "mean": 1.655177176464349,
+    "n": 6
+   },
+   "shift1_ratio_mean": 771582.8187907399,
+   "F1_full_cache_tail_vs_b1tf_scored": {
+    "max": 1.2906514406204224,
+    "q99": 1.2721171736717225,
+    "q999": 1.2887980139255524,
+    "mean": 0.3918561181053519,
+    "n": 6
+   }
+  },
+  "lukv_ea_0.875": {
+   "shift1_scored": {
+    "max": 5.0560712814331055,
+    "q99": 4.841516292095185,
+    "q999": 5.034615782499314,
+    "mean": 1.096383133282264,
+    "n": 6
+   },
+   "shift1_ratio_mean": 191439.9022916203,
+   "F1_full_cache_tail_vs_b1tf_scored": {
+    "max": 0.2869901955127716,
+    "q99": 0.2743945244699717,
+    "q999": 0.2857306284084916,
+    "mean": 0.055401256249751896,
+    "n": 6
+   }
+  },
+  "kvzip_0.875": {
+   "shift1_scored": {
+    "max": 10.094606399536133,
+    "q99": 9.625108194351197,
+    "q999": 10.04765657901764,
+    "mean": 1.8978789527900517,
+    "n": 6
+   },
+   "shift1_ratio_mean": 983723.8245764558,
+   "F1_full_cache_tail_vs_b1tf_scored": {
+    "max": 0.027626369148492813,
+    "q99": 0.026826684363186363,
+    "q999": 0.027546400669962168,
+    "mean": 0.0071119024678409914,
+    "n": 6
+   }
+  }
+ },
+ "T4_summary": {
+  "max_q999_over_presses": 0.00031913542846450613,
+  "max_over_presses": 0.0003281532262917608,
+  "tau_if_from_this": 0.0031913542846450614,
+  "scored_rows_max_over_presses": 2.710125409066677e-05
+ },
+ "fails": [],
+ "seconds": 55.92861461639404
+}
