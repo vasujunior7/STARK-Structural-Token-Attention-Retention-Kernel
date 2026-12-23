@@ -1,13 +1,13 @@
 # Research Hypotheses
 
 Date: 2026-11-20 (revised after three novelty searches; see `NOVELTY_AUDIT.md`). Revised
-2026-11-21 (Stage 5) from `review/S5_CHANGE_SPEC.md` (S5), including its §10, §10.1, §10.2 and
+2026-11-21 (Stage 5) from `paper/review/S5_CHANGE_SPEC.md` (S5), including its §10, §10.1, §10.2 and
 §10.3 lead resolutions R1–R61 (owner sign-off pending). S1–S4 below are the Stage 1–4 review files in
 `review/`; each is an in-project AI reading, not peer review.
 
 Eleven entries, H0–H10; H3 is withdrawn and H4 is optional and deferred. **None has been tested
 by us; every statement of expected benefit is a hypothesis.** "Closest work" and "novelty risk"
-reflect the searches recorded in `NOTES.md` and `review/S1_LITERATURE_REPORT.md`.
+reflect the searches recorded in `NOTES.md` and `paper/review/S1_LITERATURE_REPORT.md`.
 
 **Thesis** (S5 §1; S4 council decision adopted as default, owner sign-off pending): *a two-axis audit
 of question-hidden KV-eviction damage on Llama-3.1-8B-Instruct.* H0 is Axis 1 (why selection
@@ -125,7 +125,7 @@ regime the needle failure is largely a head-budget effect on the public leaderbo
 LU-KV's offline head budgets, Expected Attention scores 92.6 on `niah_single_3` at nominal 0.875
 removed (LU-KV's row removes 0.880; leaderboard set, pool P; not reproduced on V100 fp16). The
 public cell is
-lead-recomputed (2026-11-21, Space commit e81fc403a5; review/checks/recompute_leaderboard_cells.py).
+lead-recomputed (2026-11-21, Space commit e81fc403a5; paper/review/checks/recompute_leaderboard_cells.py).
 Afterglow (abstract only) gives a span-by-head account of query-aware needle failures. KVzip+
 adds output normalisation to reconstruction scoring (the rival repair for aggregation; S5 §4).
 Stated prior (S5 §1; from verified public cells, not V100 fp16; a judgement, not data): the most
@@ -255,7 +255,7 @@ query-aware regime); KVzip and KVzip+ (reconstruction scoring, the latter with o
 normalisation); Expected Attention (analytic future query); DuoAttention, with the released gates
 and the on-the-fly-gates variant (S5 §4, §10 R1; on-the-fly gates at the leaderboard's nominal
 ratio 0.75: mean 93.71,
-lead-recomputed (2026-11-21, Space commit e81fc403a5; review/checks/recompute_leaderboard_cells.py),
+lead-recomputed (2026-11-21, Space commit e81fc403a5; paper/review/checks/recompute_leaderboard_cells.py),
 not V100 fp16; the released-gates cells are a different configuration, S5 §7).
 
 **Novelty risk.** No novelty claim: every arm is published, and S5 claims none for Axis 1. What H0
@@ -278,7 +278,7 @@ is worded conditionally).
 **Experiments.** Phase 0, week 3: the G4-residual pilot (8 cells) and the Step 0 pilot; decided in
 week 4 (gate G4_residual). Pre-declared move: if no 4k residual exceeds the measured fp16 floor, go
 to 0.9375 removal (public cells: KVzip 74.37, KVzip+ 74.16;
-lead-recomputed (2026-11-21, Space commit e81fc403a5; review/checks/recompute_leaderboard_cells.py),
+lead-recomputed (2026-11-21, Space commit e81fc403a5; paper/review/checks/recompute_leaderboard_cells.py),
 also verified by the council judge, S4 App. D; cross-run: both cells are filed under the model-id
 string `Meta-Llama-3.1-8B-Instruct`) or to 16k fresh-seed RULER / LooGLE on pool G (LongBench as
 pool-P reporting only) (S5 §10.2 R46; gates.yaml G4_residual.pre_declared_move). The order of the
@@ -360,7 +360,7 @@ estimators lose needle retrieval, which in the question-hidden regime is largely
 effect on the public RULER-4k leaderboard cells (LU-KV's head budgets lift Expected Attention's
 `niah_single_3` from 11.4 to 100.0 at 0.75 removed and from 0.0 to 92.6 at nominal 0.875, a row
 that removes 0.880;
-lead-recomputed (2026-11-21, Space commit e81fc403a5; review/checks/recompute_leaderboard_cells.py),
+lead-recomputed (2026-11-21, Space commit e81fc403a5; paper/review/checks/recompute_leaderboard_cells.py),
 reported in S1 §4; not reproduced on V100 fp16, and not shown under a uniform physical per-head
 budget or at longer contexts), while Afterglow (abstract only) gives a span-by-head account of
 query-aware needle failures (`KV_CACHE_SOTA.md` §3; H0); binding is
@@ -609,7 +609,7 @@ unset (set by the owner in a flagged commit before the smoke test)
 (S5 §10.2 R50). Coverage screen G2: est. 3–13 V100-h (seat estimates, unmeasured). Targeted
 discovery, only if run: 200k–500k prompts with causal tests only on units flagged as
 context-reading, ≈ 35–150 V100-h per model, conditional on batched screening and a prefix-shared
-harvest (S3 re-estimate, `review/raw/S3_verification_final.md` §5.3), else ≈ 45–180 V100-h (the
+harvest (S3 re-estimate, `paper/review/raw/S3_verification_final.md` §5.3), else ≈ 45–180 V100-h (the
 sum of the GPU rows of `EXPERIMENTAL_PLAN.md` §9.4) (S5 §10.1 R31); its graph build is CPU-only on
 a ≥ 128 GB Linux host (0 V100-h; S3 §2). The old ≈ 50–200 is retired: it priced the CPU-only
 graph build in V100-h, which S3 calls a category error (S5 §10.1 R31). A full replication of the
@@ -1116,7 +1116,7 @@ train and test; report rank correlation and keep-set sufficiency on held-out con
 
 **Closest work.** KVzap, Fast KVzip, KVgrad's distilled predictor, TRIM-KV, "Make Each Token
 Count", ForesightKV, LookaheadKV, Locret; *The Gating Mechanism of KV Cache Eviction*
-(arXiv:2611.07605, cited by title per S5 §7, S1 §8 and `review/S1_citation_check.md`; "IndexMem++"
+(arXiv:2611.07605, cited by title per S5 §7, S1 §8 and `paper/review/S1_citation_check.md`; "IndexMem++"
 is its repository's method name) argues against regressing per-key labels.
 
 **Novelty risk.** Very high.

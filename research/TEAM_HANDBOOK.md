@@ -373,7 +373,7 @@ in `results/` with a committed verdict.
 | Paper section | Content | Comes from |
 |---|---|---|
 | **1. Introduction** | Eviction fails when the question is hidden; known repairs fix part of it; our two questions | leaderboard cells (E0.2), LU-KV/KVzip facts |
-| **2. Related work** | Eviction methods; head-level accounts (LU-KV, Afterglow, DuoAttention); neuron attribution and communities (Goodfire, Arora et al.) | `NOVELTY_AUDIT.md`, `review/S1_LITERATURE_REPORT.md` §7 |
+| **2. Related work** | Eviction methods; head-level accounts (LU-KV, Afterglow, DuoAttention); neuron attribution and communities (Goodfire, Arora et al.) | `NOVELTY_AUDIT.md`, `paper/review/S1_LITERATURE_REPORT.md` §7 |
 | **3. Setup** | Model, benchmarks, pools and pre-registration, V100 harness validation | E0.1, E0.2, E0.3, `configs/` |
 | **4. Method: the oracle** | Segment-aware replay, first-order map, restoration, certification | E0.4 (G1), E0.6 (G1b), E0.7 (G3b) |
 | **5. Axis 1 results** | Residual after the best rivals; recoverable vs not | E1.2, E1.3 |
@@ -512,5 +512,5 @@ in `results/` with a committed verdict.
 | Experiment details and compute | `EXPERIMENTAL_PLAN.md` |
 | Hypotheses | `RESEARCH_HYPOTHESES.md` |
 | Prior work and objections | `NOVELTY_AUDIT.md`, `KV_CACHE_SOTA.md`, `GOODFIRE_ANALYSIS.md` |
-| Why each rule exists | `review/S5_CHANGE_SPEC.md` (R1–R61, E1–E5), `review/FINAL_SUMMARY.md` |
+| Why each rule exists | `paper/review/S5_CHANGE_SPEC.md` (R1–R61, E1–E5), `paper/review/FINAL_SUMMARY.md` |
 | Every edit and result log | `NOTES.md` |

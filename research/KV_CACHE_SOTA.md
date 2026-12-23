@@ -1,8 +1,8 @@
 # KV-Cache Eviction — State of the Art (as of 2026-11-20; updated 2026-11-21)
 
 Sources are primary papers and official repositories, plus, where marked, the in-project review
-files in `research/review/`: S1–S4 are review reports, each an in-project AI reading, not peer
-review; S5 is the Stage 5 change spec (`review/S5_CHANGE_SPEC.md`), the lead's instructions for
+files in `paper/review/`: S1–S4 are review reports, each an in-project AI reading, not peer
+review; S5 is the Stage 5 change spec (`paper/review/S5_CHANGE_SPEC.md`), the lead's instructions for
 these edits, not a review reading. `arXiv:ID` means https://arxiv.org/abs/ID.
 
 **How to read the numbers.** Papers use opposite budget conventions and different harnesses. Each
@@ -15,17 +15,17 @@ across papers.
 **Verification.**
 - *Verified by the lead:* the scores and sub-task values marked ✓ in §3, recomputed from the
   Space's raw `metrics.json`. All but one are lead-recomputed (2026-11-21, Space commit
-  e81fc403a5; `review/checks/recompute_leaderboard_cells.py`): the script's `--assert` run
+  e81fc403a5; `paper/review/checks/recompute_leaderboard_cells.py`): the script's `--assert` run
   recomputes the 13 means it checks and each matches the stated value (exit 0; a planted wrong
   value is caught), and the sub-task values are the ones the same run prints
-  (`review/checks/recompute_leaderboard_cells.out.txt`; S5 §10.1 R36). The exception, and the
+  (`paper/review/checks/recompute_leaderboard_cells.out.txt`; S5 §10.1 R36). The exception, and the
   unmarked cells of the §3 rows named "as first tabulated", come from the lead's earlier
   recomputation (2026-11-20, exact match; §3 legend). Also verified by the lead: the KVPress
   README method list; Behavior-Preserving KV method, tables and ablation (from its LaTeX source);
   Expected Attention's method (arXiv HTML); existence, title and date of every arXiv ID named in
   §3 and §6 before 2026-11-21 (IDs added later carry their own source label where they appear).
 - *Verified by the S4 council judge* (an in-project AI reading, not peer review): the leaderboard
-  cells marked † in §3, at Space commit e81fc403a5 (`review/S4_COUNCIL_REPORT.md` Appendix D); on
+  cells marked † in §3, at Space commit e81fc403a5 (`paper/review/S4_COUNCIL_REPORT.md` Appendix D); on
   cells also marked ✓ it is an additional check.
 - *Agent-reported, sample-checked by the agent:* all other tables.
 - *Unverified:* listed in §9.
@@ -140,7 +140,7 @@ not with SDPA in fp16 on a V100; none has been reproduced in this project yet.
 
 This RULER-4k set is in the project's report pool P (`configs/data_pools.yaml`, P_report). Its public
 aggregates are already known to the authors (the S4 council used them when proposing the strata
-and the QA 2×2, `review/S4_COUNCIL_REPORT.md` Appendix C), and nothing in this section fixes a
+and the QA 2×2, `paper/review/S4_COUNCIL_REPORT.md` Appendix C), and nothing in this section fixes a
 design choice: the best rival, strata, n and n_max are fixed on pool G only (S5 §2.6;
 `configs/gates.yaml`, G4_residual best_rival). G0 reads this set only for the harness verdict, with
 sealed per-item outputs (G0_harness carve_out). Every gate decision, in any phase, uses pool G
@@ -182,16 +182,16 @@ pool_P_single_look, and G3_mediation phase1_decisive decision).
 | SnapKV | 94.52 | **88.90** ✓ | 78.76 | 67.96 | — |
 
 ✓ = lead-recomputed (2026-11-21, Space commit e81fc403a5;
-`review/checks/recompute_leaderboard_cells.py`; S5 §10.1 R36): the script's `--assert` run
+`paper/review/checks/recompute_leaderboard_cells.py`; S5 §10.1 R36): the script's `--assert` run
 recomputes the 13 means it checks and each matches the stated value (exit 0; a planted wrong value
 is caught); one of the 13 is the no-compression mean in the heading above (95.69). The
 `niah_single_3`, `niah_multikey_3`, `cwe` and `qa_1` values are the ones the same run prints
-(`review/checks/recompute_leaderboard_cells.out.txt`) and are not asserted. The LU-KV and
-DuoAttention on-the-fly cells were initially tabulated in `review/S1_citation_check.md` (`cwe`
+(`paper/review/checks/recompute_leaderboard_cells.out.txt`) and are not asserted. The LU-KV and
+DuoAttention on-the-fly cells were initially tabulated in `paper/review/S1_citation_check.md` (`cwe`
 rounded to one decimal there). Exception:
 SnapKV question visible at 0.50 (88.90) is not in that run; its ✓ is the lead's earlier
 recomputation from `metrics.json` (2026-11-20; Space commit not recorded). † = verified by the S4
-council judge from `metrics.json` at Space commit e81fc403a5 (`review/S4_COUNCIL_REPORT.md`
+council judge from `metrics.json` at Space commit e81fc403a5 (`paper/review/S4_COUNCIL_REPORT.md`
 Appendix D; the council is an in-project AI reading, not peer review); on a cell marked ✓ † it is
 an additional check. Other cells are agent-reported. The leaderboard's path label for 0.875 is
 "0.88". The KVzip 0.9375 cell and the KVzip+ 0.875 and 0.9375 cells use the model-id string
@@ -220,12 +220,12 @@ S5 §10.1 R36).
     tie (57 of the 256 KV-group gates are exactly 1.0; 234 are ≥ 0.5; verified by the S4 council
     judge from the released `config.json`, Appendix D), so a small "retrieval head" set cannot be
     taken from them; LU-KV's curve is the head-level rival.
-  - *On-the-fly gates*, labelled 0.75 in `review/S1_citation_check.md` (unit not recorded there;
+  - *On-the-fly gates*, labelled 0.75 in `paper/review/S1_citation_check.md` (unit not recorded there;
     DuoAttention's ratio is a head fraction, S4 Appendix D); entry fraction not recorded — mean
     93.71 ✓ (`niah_single_3` 99.8 ✓, `niah_multikey_3` 99.6 ✓, `cwe` 95.18 ✓). The name points to
     KVPress's experimental `on_the_fly_scoring`, which an S1 agent describes, from reading the code
     (not run), as an attention-statistic approximation, not the trained gates
-    (`review/raw/S1_head_level_literature.md`).
+    (`paper/review/raw/S1_head_level_literature.md`).
 
 ### Qwen3-8B (no compression 95.32)
 
@@ -276,7 +276,7 @@ KVzap (trained surrogate, threshold-based): Llama, linear: 95.19 at 0.78 removed
 (Recomputed by the lead from `metrics.json`: the Expected Attention, SnapKV, AdaKV + SnapKV 0.75
 and KVzip-0.75 rows as first tabulated (the lead's earlier recomputation, 2026-11-20), and the cells
 marked ✓, lead-recomputed (2026-11-21, Space commit e81fc403a5;
-`review/checks/recompute_leaderboard_cells.py`; legend above). Cells marked † were verified by the
+`paper/review/checks/recompute_leaderboard_cells.py`; legend above). Cells marked † were verified by the
 S4 council judge (legend above); on cells marked ✓ † both checks apply. The KVzip+ row and the
 rows that carry only † cells were added from the council's check. Other cells are
 agent-reported. "—" = not tabulated here.)
@@ -294,7 +294,7 @@ dtype auto, not V100 fp16 runs, and this project has not reproduced them:
   (caveats below) lift `niah_single_3` from 11.4 to 100.0 at 0.75 removed and from 0.0 to 92.6 at
   0.875, and `niah_multikey_3` from 28.2 to 99.8 and from 0.2 to 95.2 ✓. Caveats: the leaderboard
   Expected Attention row is AdaKV-wrapped (ε 0.01, alpha_safeguard 0.2, as summarised by the S4
-  council judge, `review/S4_COUNCIL_REPORT.md` Appendix C; not on its verified list), while LU-KV
+  council judge, `paper/review/S4_COUNCIL_REPORT.md` Appendix C; not on its verified list), while LU-KV
   wraps Expected Attention with ε 0.02, sink 4 and window 1 (S5 §2.3b), so the lift mixes
   allocation with scorer settings; LU-KV's 0.875 cell removes 0.880; and which model and data built
   LU-KV's shipped curves is open, so this reading is conditional (§9).
@@ -437,8 +437,8 @@ the eight candidate failures in the project brief.
 |---|---|---|
 | **Context-dependent token importance** (query dependence) | **Documented, strongest** | E: SnapKV 88.90 Q-visible vs 69.66 Q-hidden at 50% removed (leaderboard; both recomputed by the lead, ✓ in §3). E: SCBench — SnapKV 20.9 vs 48.7 full on multi-turn. E: KVzip T2 — SnapKV 32.15 vs 94.37. E: arXiv:2608.25230 — question-agnostic compression "lowers retrieval accuracy by 87.6 points". Theory: arXiv:2607.01520 — beating random sampling uniformly requires information about future queries (abstract only). |
 | **Causal influence on generation** (attention ≠ importance) | **Documented, contested** | E: CriticalKV, OBCache, CAOTE, Behavior-Preserving all gain by replacing attention mass with output effect. E: Attic-KV — rehearsing the question with its answer keeps a 5% subset at 93.5 vs 37.8 for rehearsing the document. Against: arXiv:2605.08234 and arXiv:2512.12008 find value-aware scoring helps only on part of the grid; LORE-KV reports ≤0.09 LongBench change from swapping the error metric. |
-| **Functional importance / internal computational roles** | **Not found at the level of model functions** (within the searches of `review/S1_LITERATURE_REPORT.md` §6; moderate confidence) | No paper found that asks *which model functions* lose their inputs under eviction. Nearest: head-role work (retrieval heads, DuoAttention, HeadKV), head-budget and span-by-head accounts of needle failures (LU-KV; Afterglow, abstract only; §3), probing ("Binding Breaks First", ICLR 2027 submission, abstract only), and behavioural studies ("Pitfalls", ACL 2026: eviction "disproportionally targets certain instructions"). |
-| **Redundant information** | **Asserted; no measurement found** | F: R-KV — repeated content gets disproportionate attention in reasoning traces. A: Compactor. No quantification of duplication or coverage of a top-k kept set was found in the sources read (not specifically searched; `review/S1_LITERATURE_REPORT.md` §5, H5 row). |
+| **Functional importance / internal computational roles** | **Not found at the level of model functions** (within the searches of `paper/review/S1_LITERATURE_REPORT.md` §6; moderate confidence) | No paper found that asks *which model functions* lose their inputs under eviction. Nearest: head-role work (retrieval heads, DuoAttention, HeadKV), head-budget and span-by-head accounts of needle failures (LU-KV; Afterglow, abstract only; §3), probing ("Binding Breaks First", ICLR 2027 submission, abstract only), and behavioural studies ("Pitfalls", ACL 2026: eviction "disproportionally targets certain instructions"). |
+| **Redundant information** | **Asserted; no measurement found** | F: R-KV — repeated content gets disproportionate attention in reasoning traces. A: Compactor. No quantification of duplication or coverage of a top-k kept set was found in the sources read (not specifically searched; `paper/review/S1_LITERATURE_REPORT.md` §5, H5 row). |
 | **Complementary information** | **Asserted; one quantification found (E)** | Mask-level refinement in Behavior-Preserving adds ≈1.9 points over singleton scoring (E), which is the only quantification found of set effects. |
 | **Cross-layer dependencies** | **Partly documented** | E: joint selection across layers lifts DefensiveKV 46.68 → 48.01 at 20% kept. E: LU-KV global budgets lift SnapKV on RULER-16K from 43.82 to 83.70. No controlled measurement of how evicting at layer ℓ changes later layers' need for the token was found in the sources read. |
 | **Semantic relevance** | **Weakly supported as a gap** | Chunk/sentence methods exist (ChunkKV, SentenceKV, EpiCache). A program-evolution study attributes +67.2 RULER points to the scorer and ≈0.1 to chunk structure (arXiv:2608.14555, one cell, own baseline). |
@@ -476,23 +476,23 @@ the eight candidate failures in the project brief.
    (t8K5QVa4lU, IhsolEaSIb, eAMLpW74rV, mzHYHjcJev) and Afterglow (w2RJU9nP89), whose full texts
    are unread; Google Scholar (403); DBLP (bot check); Semantic Scholar (429 on most calls); one
    arXiv export-API batch (searches, the four submissions and the indexes:
-   `review/S1_LITERATURE_REPORT.md` §5–§6; Afterglow: `review/S4_COUNCIL_REPORT.md` Appendix D,
-   "NOT RE-CHECKED", and `review/raw/S1_gapfill_full.json`).
+   `paper/review/S1_LITERATURE_REPORT.md` §5–§6; Afterglow: `paper/review/S4_COUNCIL_REPORT.md` Appendix D,
+   "NOT RE-CHECKED", and `paper/review/raw/S1_gapfill_full.json`).
 3. **No score found in the sources read models the MLP hop explicitly.** The strongest
    question-visible score follows only the direct path to the unembedding and states that MLP and
    later-attention responses are treated as error (arXiv:2610.06479). KVgrad's gradient of the
    final hidden-state norms passes through the MLPs implicitly (our reading of its rule in §2.1),
-   and SWIFT's second-order score was read at abstract level only (`review/S1_LITERATURE_REPORT.md`
+   and SWIFT's second-order score was read at abstract level only (`paper/review/S1_LITERATURE_REPORT.md`
    §3, C4 row).
 4. **Not found measured in the sources searched:** redundancy/coverage of kept sets;
    layer-to-layer propagation of an eviction.
 5. **Causal ground truth at entry granularity.** Causal intervention sets exist at head level
    (*Beyond Attention Entropy*: ≈1.5M single-head interventions; Zenodo preprint, not peer
    reviewed) and at block level (*Causal Evidence Sets*, arXiv:2607.21692: necessity / sufficiency
-   by attention masking) (`review/S1_LITERATURE_REPORT.md` §3, C2 row). The entry-level knockout
+   by attention masking) (`paper/review/S1_LITERATURE_REPORT.md` §3, C2 row). The entry-level knockout
    sets found in the sources read are small (AvoKV-E: 892 and 5,440 token-level candidates on one
    model; Behavior-Preserving: mask-level KL for validation; arXiv:2610.17365: 150 decision points,
-   agent-read, `review/raw/S1_gapfill_full.json`). No count of entry-level studies was made (S1 §5).
+   agent-read, `paper/review/raw/S1_gapfill_full.json`). No count of entry-level studies was made (S1 §5).
 
 **Not supported — do not claim**
 
@@ -533,11 +533,11 @@ the eight candidate failures in the project brief.
 
 ## 8. Baselines a submission must include
 
-This project's set, cut to 8 plus references, copied from `review/S5_CHANGE_SPEC.md` §4 (it
+This project's set, cut to 8 plus references, copied from `paper/review/S5_CHANGE_SPEC.md` §4 (it
 replaces the earlier regime-by-regime list). The copied text includes lead resolutions made after
 the editor pass (S5 §10 R1, R7, R9, R13); owner sign-off on them is pending (S5 §8, §10). "Fork B"
 is the optional output-aware method branch (optional, deferred; not in Phase 0;
-`RECOMMENDED_DIRECTION.md` §4.4); "S3" is `review/S3_FEASIBILITY_REPORT.md`.
+`RECOMMENDED_DIRECTION.md` §4.4); "S3" is `paper/review/S3_FEASIBILITY_REPORT.md`.
 
 References (not counted): full cache; random.
 
@@ -587,7 +587,7 @@ default_event).
 - KVzip on Qwen3-8B LongBench at 75% removed: 49.8 in one paper, 38.00 in another.
 - CriticalKV on Llama RULER-32K at 20% kept: 66.57 (DefensiveKV's table) vs 58.26 (LaProx's).
 
-**Leaderboard caveats** (`review/S4_COUNCIL_REPORT.md` Appendix D)
+**Leaderboard caveats** (`paper/review/S4_COUNCIL_REPORT.md` Appendix D)
 - Every cell ran with `flash_attention_2` and dtype auto. This project's V100 runs use SDPA in
   fp16, so no cell is a V100 anchor until G0 reproduces it.
 - KVzip vs KVzip+ at 0.875 is cross-run: the two cells use different model-id strings and config

@@ -1,12 +1,12 @@
 # Publication Strategy
 
 Date: 2026-11-20. Revised 2026-11-21 from the Stage 5 change specification
-(`review/S5_CHANGE_SPEC.md`, "the spec" below): the venue choice is now conditional on a Phase 0
+(`paper/review/S5_CHANGE_SPEC.md`, "the spec" below): the venue choice is now conditional on a Phase 0
 trigger (§1); §2–§5 and §7 follow. Updated the same day for the lead's second, third and fourth
 (last) sets of resolutions (spec §10.1, R18–R38; §10.2, R39–R50; §10.3, R51–R61; lead
 resolutions, owner sign-off pending), `configs/gates.yaml` version 2.4.1 and
 `configs/data_pools.yaml` version 1.4. The
-Stage 1–4 reports cited here (`review/S1_*` to `review/S4_*`, "S1"–"S4") are each an in-project AI
+Stage 1–4 reports cited here (`paper/review/S1_*` to `paper/review/S4_*`, "S1"–"S4") are each an in-project AI
 reading, not peer review.
 
 Dates are labelled **CONFIRMED** (on an official page) or **ESTIMATE** (last cycle's actual
@@ -42,7 +42,7 @@ re-verify every date.
 
 ## 1. Recommendation (original, pre-results — superseded by §0)
 
-**Venue rule** (`review/S5_CHANGE_SPEC.md` §1, from the Stage 4 council — an in-project AI
+**Venue rule** (`paper/review/S5_CHANGE_SPEC.md` §1, from the Stage 4 council — an in-project AI
 reading, not peer review; adopted as the default, owner sign-off pending). It replaces the
 unconditional NeurIPS 2027 recommendation of 2026-11-20.
 
@@ -162,7 +162,7 @@ rule is supplied here:
   above, fixed with the Step 0 search procedure;
   `G4_residual.venue_trigger.step0_recoverable_required` stays `true`.
 
-**Novelty and odds** (the council judge's judgement, not data; `review/S4_COUNCIL_REPORT.md`
+**Novelty and odds** (the council judge's judgement, not data; `paper/review/S4_COUNCIL_REPORT.md`
 App. B, an in-project AI reading, not peer review):
 
 - Novelty 4/10 (the seats gave 4, 5 and 4). About 6/10 if a held-out, band-matched neuron effect
@@ -217,7 +217,7 @@ Reasoning:
 - **MLSys** expects integration into a real serving system (e.g. vLLM). Possible for a later
   systems-focused follow-up; 2027 deadline has passed.
 
-**Owner decisions on publication** (`review/S5_CHANGE_SPEC.md` §8, which assigns them to
+**Owner decisions on publication** (`paper/review/S5_CHANGE_SPEC.md` §8, which assigns them to
 `MASTER_RESEARCH_PLAN.md` §6):
 
 1. Confirm the council's reframed central claim (the two-axis audit, §5) and the conditional venue
@@ -240,7 +240,7 @@ Reasoning:
    themselves are still unset.
 3. **Decide whether to publish the rival-repair table early as a workshop paper, given the
    Goodfire race.** The Goodfire team has named linking neuron communities across positions to
-   heads (the C1a question, defined in §5) as its next step (`review/S1_LITERATURE_REPORT.md` §3,
+   heads (the C1a question, defined in §5) as its next step (`paper/review/S1_LITERATURE_REPORT.md` §3,
    an in-project AI reading, not peer review). The rival-repair pilot runs in Phase 0 on pool G
    (b* selected on half A, the trigger residual read on half B; spec §10.3 R56); the residual
    table, the confirmatory residual, is Phase 1, measured once on pool P, with its 4k cells on
@@ -299,7 +299,7 @@ Agent-reported from official CFPs; confirm before submitting.
   project uses AI assistance for literature search and planning; keep a record so disclosure is
   accurate.
 - **Final novelty claims wait for five full texts** (internal requirement, not from a CFP;
-  `review/S5_CHANGE_SPEC.md` §8; `review/S4_COUNCIL_REPORT.md`, "What the judge says still needs a
+  `paper/review/S5_CHANGE_SPEC.md` §8; `paper/review/S4_COUNCIL_REPORT.md`, "What the judge says still needs a
   human", item 1 — an in-project AI reading, not peer review). The four blocked OpenReview papers
   (t8K5QVa4lU, IhsolEaSIb, eAMLpW74rV, mzHYHjcJev) and Afterglow's full text (w2RJU9nP89) must be
   read before the novelty claims are finalised (spec §8); until then only the §5 wording, with its
@@ -343,19 +343,19 @@ The floor for a main-track submission:
 
 For this paper, reviewers will also expect three things that the head-level evidence makes
 necessary (from the Stage 2 referee and Stage 4 council readings, each an in-project AI reading,
-not peer review; `review/S5_CHANGE_SPEC.md` §2.4, §4):
+not peer review; `paper/review/S5_CHANGE_SPEC.md` §2.4, §4):
 
 - **The head-level rival.** LU-KV + Expected Attention is a mandatory baseline. On the public
   leaderboard it scores 91.83 on RULER-4k at 0.875 removed, against 45.13 for the Expected
   Attention row (leaderboard cells,
-  lead-recomputed (2026-11-21, Space commit e81fc403a5; review/checks/recompute_leaderboard_cells.py),
+  lead-recomputed (2026-11-21, Space commit e81fc403a5; paper/review/checks/recompute_leaderboard_cells.py),
   spec §10.1 R36; G0 reference cells in `configs/gates.yaml`), and a Stage 2 referee question asks
   why that baseline is not in the tables. Scope of the two cells: they are not at the same
   retained fraction (LU-KV's 0.875 row
   removes 0.880; spec §2.3b); the Expected Attention row is the AdaKV-EA anchor, with different
   scorer settings and allocation, so the gap is not LU-KV's budgets alone (spec §2.3b; S4 App. C);
   LU-KV's budgets are non-uniform and evaluated by masking, and nothing is claimed under a uniform
-  physical budget (`review/S1_citation_check.md`); both ran with flash_attention_2 and dtype auto,
+  physical budget (`paper/review/S1_citation_check.md`); both ran with flash_attention_2 and dtype auto,
   not V100 fp16 (`configs/gates.yaml`, G0 `provenance_note`). Afterglow (abstract only) gives a
   span-by-head account of query-aware needle failures and is cited next to LU-KV.
 - **The two-sided test.** Given head-level restoration, reviewers will ask what neurons explain
@@ -379,7 +379,7 @@ not peer review; `review/S5_CHANGE_SPEC.md` §2.4, §4):
 
 The current repo meets none of these. `EXPERIMENTAL_PLAN.md` is built toward this floor, but the
 available hardware (3–4 V100 32 GB) caps what it can reach. Every answer below is an estimate,
-none measured (no experiment has run; `review/S3_FEASIBILITY_REPORT.md` worked from code,
+none measured (no experiment has run; `paper/review/S3_FEASIBILITY_REPORT.md` worked from code,
 documentation and arithmetic, without a GPU); the smoke test gives the first measurements
 (spec §6):
 
@@ -389,11 +389,11 @@ documentation and arithmetic, without a GPU); the smoke test gives the first mea
 | One larger (≈70B) model | **No** |
 | Full LongBench + RULER/SCBench + needle | Yes, with contexts ≤ 16k (32k if the smoke test allows); no 128k |
 | 3–5 budgets | Yes (sweeps on subsets, reported cells at full size) |
-| Baselines | Yes, with two exceptions: `ObservedAttentionPress` (H2O-style) runs out of memory from ≈ 8k, and `KVComposePress` is limited to short contexts and dropped from 16k tables (`review/S3_FEASIBILITY_REPORT.md` §2–§3, an in-project AI reading from code, not measured); neither is used. A maskless prefill of a grouped-query model needs the SDPA GQA fix on V100 (S3 §1). Official KVzip code needs FlashAttention, so its KVPress port is used. The main table is cut to 8 by choice (below) |
+| Baselines | Yes, with two exceptions: `ObservedAttentionPress` (H2O-style) runs out of memory from ≈ 8k, and `KVComposePress` is limited to short contexts and dropped from 16k tables (`paper/review/S3_FEASIBILITY_REPORT.md` §2–§3, an in-project AI reading from code, not measured); neither is used. A maskless prefill of a grouped-query model needs the SDPA GQA fix on V100 (S3 §1). Official KVzip code needs FlashAttention, so its KVPress port is used. The main table is cut to 8 by choice (below) |
 | Efficiency | Peak memory: yes. Latency and throughput: only on V100 without FlashAttention, so relative numbers only |
 | Ablations | Yes, on subsets and on one model |
 
-**Baselines in this plan** (`review/S5_CHANGE_SPEC.md` §4, cut to 8; see also
+**Baselines in this plan** (`paper/review/S5_CHANGE_SPEC.md` §4, cut to 8; see also
 `EXPERIMENTAL_PLAN.md` §5). References (not counted): full cache; random.
 
 | # | Method | Family | Regime | Source |
@@ -418,10 +418,10 @@ unset (set by the owner in a flagged commit before the Afterglow wrapper runs, P
 
 **Owner decision (flagged):** KVzip+ replaces KeyDiff in the 8 on the council's recommendation
 (Stage 4, an in-project AI reading, not peer review; KVzip+ cwe 93.94 vs KVzip 84.34 at 0.875,
-lead-recomputed (2026-11-21, Space commit e81fc403a5; review/checks/recompute_leaderboard_cells.py),
+lead-recomputed (2026-11-21, Space commit e81fc403a5; paper/review/checks/recompute_leaderboard_cells.py),
 spec §10.1 R36, and also verified by the council judge, S4 App. D; cross-run: the KVzip+ cell uses
 the model-id string `Meta-Llama-3.1-8B-Instruct` and the KVzip cell `Llama-3.1-8B-Instruct` (R36;
-`review/checks/recompute_leaderboard_cells.out.txt`), and the council judge reports different
+`paper/review/checks/recompute_leaderboard_cells.out.txt`), and the council judge reports different
 config schemas too, S4 App. C; leaderboard runs used flash_attention_2 and dtype auto, not V100
 fp16); KeyDiff moves to the appendix.
 
@@ -457,14 +457,14 @@ assigns the venue rule and its trigger quantities to the owner's decision list i
   Mechanistically Explains Long-Context Factuality* (ICLR 2025 oral) and its descendants
   DuoAttention and HeadKV. Reviewers will compare against those. The head-level account is now
   strong (LU-KV, from leaderboard cells
-  lead-recomputed (2026-11-21, Space commit e81fc403a5; review/checks/recompute_leaderboard_cells.py),
+  lead-recomputed (2026-11-21, Space commit e81fc403a5; paper/review/checks/recompute_leaderboard_cells.py),
   spec §10.1 R36; *Lost in a Few Heads*, full text read in S1, on block selection in
   sparse-attention models; *Beyond Attention Entropy*, full text
   read in S1, a Zenodo preprint, not peer reviewed, on three models, none of them
   Llama-3.1-8B, S4 App. D), and Afterglow (abstract only) already gives a span-by-head account of
   query-aware needle failures, so the paper must show what neurons add beyond heads (§4;
-  `review/S1_LITERATURE_REPORT.md` §4, an in-project AI reading, not peer review).
-- **The paper is a two-axis audit** (`review/S5_CHANGE_SPEC.md` §1; Stage 4 council decision, an
+  `paper/review/S1_LITERATURE_REPORT.md` §4, an in-project AI reading, not peer review).
+- **The paper is a two-axis audit** (`paper/review/S5_CHANGE_SPEC.md` §1; Stage 4 council decision, an
   in-project AI reading, not peer review; adopted as the default, owner sign-off pending):
   *a two-axis audit of question-hidden KV-eviction damage on Llama-3.1-8B-Instruct.*
   - *Axis 1 — why selection fails.* After the strongest training-free repairs (token-level span
@@ -506,7 +506,7 @@ assigns the venue rule and its trigger quantities to the owner's decision list i
     suffice" is declared only after the move, under the conditions in the table below (spec §10.1
     R18, §10.2 R43).
 
-Contributions (`review/S5_CHANGE_SPEC.md` §1):
+Contributions (`paper/review/S5_CHANGE_SPEC.md` §1):
 
 | | Contribution | Status |
 |---|---|---|
@@ -550,17 +550,17 @@ Every branch and what it reports:
 | G3 decisive test (Phase 1, pool P) | "Neurons beyond heads and beyond PLS", "heads suffice", "diffuse", or "inconclusive", mutually exclusive: "neurons beyond heads and beyond PLS" also needs the point estimate of Rec(b) − Rec(a) ≥ δ and the 95% CI lower bound of Rec(b) ≥ the recovery floor; "diffuse" needs every arm's 95% CI upper bound below the recovery floor, and the all-neurons-in-band ceiling clears the floor (95% CI lower bound; otherwise inconclusive: not recovered in these bands; erratum E3). The headline verdict is read in the primary band, unset (set by the owner in a flagged commit before the G3 pilot runs, Phase 0 week 4, declared with the band-placement rule); other bands are secondary. Pool P is analysed once, at the pre-declared n, with no interim looks, and no data are added on P; adding data up to n_max applies only to gates on pool G (lead proposal: at most two looks, the initial n and n_max, Bonferroni over looks, α/2 each); the venue-trigger items get one look, at the signed n. On P, "inconclusive" means no claim in either direction, results reported descriptively, as declared in advance | spec §2.4 (its "add data up to n_max" clause is superseded by §10.1 R22 and §10.2 R39), §10 R3, §10.1 R22, §10.2 R39, §10.3 R53, R57; `configs/gates.yaml` `global_rules.pool_P_single_look`, `global_rules.look_schedule`, `global_rules.inconclusive_in_G3_mediation`, `G3_mediation.phase1_decisive.decision` (`exclusivity`, `primary_band`, `inconclusive`) |
 | `G3_concentration_secondary` fails | No community-level claim | `configs/gates.yaml` `G3_concentration_secondary.on_fail` |
 
-- **Novelty wording** (`review/S5_CHANGE_SPEC.md` §1). C1a (context-reading neuron communities
+- **Novelty wording** (`paper/review/S5_CHANGE_SPEC.md` §1). C1a (context-reading neuron communities
   linked across positions to heads and cache entries) and C1b_i (exact value-side and query-side
   attributions at raw-neuron level) are cited, not claimed (definitions from
-  `review/S1_LITERATURE_REPORT.md` §3). The one distinctive element is a restoration-based
+  `paper/review/S1_LITERATURE_REPORT.md` §3). The one distinctive element is a restoration-based
   decomposition of KV-eviction damage over neuron units vs heads vs same-space subspaces — "not
   found within reach (moderate confidence); four close OpenReview papers and Afterglow's full text
   unread". No "first": a priority sentence takes only the form "Searches of X found no earlier
-  statement; Y could not be opened" (`review/S1_LITERATURE_REPORT.md` §5), and it waits for the
+  statement; Y could not be opened" (`paper/review/S1_LITERATURE_REPORT.md` §5), and it waits for the
   five full texts (§3).
 - Withdrawn (2026-11-21): the method-paper framing, because fork A is withdrawn as specified —
-  `review/S2_REFEREE_REPORT.md` M14 (an in-project AI reading, not peer review).
+  `paper/review/S2_REFEREE_REPORT.md` M14 (an in-project AI reading, not peer review).
   Idea: a mechanistically derived score that beats same-setting baselines, with causal analysis
   explaining why. Fork B (C4) stays optional, deferred; not in Phase 0.
   Full text in git history before this commit.
@@ -601,12 +601,12 @@ so ICLR 2027 submissions on this topic were not surveyed in detail — a novelty
 `NOVELTY_AUDIT.md`; the five full texts listed in §3 are still unread.
 
 Blocked sources (the one list every plan file uses, spec §10.1 R35; agent-reported; a blocked
-source is not evidence of absence, `review/S1_LITERATURE_REPORT.md` §6): OpenReview note endpoints
+source is not evidence of absence, `paper/review/S1_LITERATURE_REPORT.md` §6): OpenReview note endpoints
 (403) for t8K5QVa4lU, IhsolEaSIb, eAMLpW74rV, mzHYHjcJev and Afterglow w2RJU9nP89 (full texts
 unread); Google Scholar (403); DBLP (bot check); Semantic Scholar (429 on most calls); one arXiv
 export-API batch.
 
 NeurIPS 2027 dates were not verified: they are not announced, and "about early May 2027" is an
 estimate from the 2026 cycle. The NeurIPS main-track acceptance rate was not verified either, so
-the odds in §1 are judgement, not data (`review/S4_COUNCIL_REPORT.md` App. B and App. D, an
+the odds in §1 are judgement, not data (`paper/review/S4_COUNCIL_REPORT.md` App. B and App. D, an
 in-project AI reading, not peer review).

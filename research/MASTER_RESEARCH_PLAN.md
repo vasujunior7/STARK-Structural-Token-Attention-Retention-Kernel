@@ -44,18 +44,18 @@ this one first.
 - A five-stage review checked the literature (Stage 1), the plan's logic (Stage 2: 51 issues,
   five of them kill-level), feasibility on the V100s (Stage 3), and alternatives through an LLM
   council on three models (Stage 4); Stage 5 turned the findings into a change specification. The
-  reports are in `research/review/`. Each is an in-project AI reading, not peer review.
+  reports are in `paper/review/`. Each is an in-project AI reading, not peer review.
 - Result: the project is reframed as a two-axis audit of question-hidden KV-eviction damage on
   Llama-3.1-8B-Instruct (§3). Fork A is withdrawn as specified, because LU-KV's offline head
   budgets remove the needle failure that motivated it on the leaderboard's RULER-4k cells
-  (non-uniform budgets evaluated by masking; Stage 2, M14; `review/S1_citation_check.md`), and
+  (non-uniform budgets evaluated by masking; Stage 2, M14; `paper/review/S1_citation_check.md`), and
   Afterglow (abstract only) gives a span-by-head account of the query-aware needle failures;
   fork B is optional and deferred.
 - The gates were rewritten as a flagged draft, `configs/gates.yaml` version 2.4.1 (draft, flagged;
   supersedes version 2.3, commit a29693c, version 2.2, commit 67d4c25, version 2.1, commit
   18829d3, and version 2, commit 3019959), and four data pools (E estimation, G gates and design,
   D dev, P report) are drafted in `configs/data_pools.yaml` (version 1.4.1). Both carry the config
-  parts of the lead's four sets of resolutions (`review/S5_CHANGE_SPEC.md` §10, §10.1, §10.2,
+  parts of the lead's four sets of resolutions (`paper/review/S5_CHANGE_SPEC.md` §10, §10.1, §10.2,
   §10.3; §10.3, R51–R61, is the last Stage 5 round). The owner has not signed off on any of this
   (§6). No experiment has been run.
 
@@ -67,11 +67,11 @@ this one first.
 - Neuron communities are small sets of MLP neurons, found by attribution co-occurrence and
   CPM-Leiden, shown necessary and sufficient for next-token predictions — at the predicting
   position only, on Llama-3.1-8B base, covering 10.3% of held-out prompts (arXiv v1,
-  `review/S1_LITERATURE_REPORT.md` §4; the same value is in the released `index.json`, verified
-  by the council judge, `review/S4_COUNCIL_REPORT.md` App. D). The OpenReview abstract's 13.9% is
+  `paper/review/S1_LITERATURE_REPORT.md` §4; the same value is in the released `index.json`, verified
+  by the council judge, `paper/review/S4_COUNCIL_REPORT.md` App. D). The OpenReview abstract's 13.9% is
   a pre-correction figure: one Stage 1 checker quotes a signed author response attributing it to
   "a bug in our data processing pipeline", another found the forum blocked, and the lead has not
-  re-read it (agent-read; `review/S5_CHANGE_SPEC.md` §10 R17).
+  re-read it (agent-read; `paper/review/S5_CHANGE_SPEC.md` §10 R17).
 - They need a gradient to find. Activation alone did not find them.
 - 1,941 communities with neuron IDs are public, and the code includes a cached-prefix replay
   harness. Reused as is, its single-row tail would read question and template K/V from the full
@@ -86,7 +86,7 @@ this one first.
   Outside that paper, Goodfire's *Neural Networks Are Already Clean* essay shows heads reading
   neurons at source tokens and writing onto a destination neuron, on hand-picked examples, and
   Tigges et al. (*Neurons as an Interpretable Basis*) name attention mediation as next work (both
-  read in full by Stage 1 agents, `review/S1_LITERATURE_REPORT.md` §3; not re-read by the lead,
+  read in full by Stage 1 agents, `paper/review/S1_LITERATURE_REPORT.md` §3; not re-read by the lead,
   §7). Stage 1 judges this a live race: the Goodfire team has named it as its next step.
 
 **KV-cache eviction** (`KV_CACHE_SOTA.md`)
@@ -106,17 +106,17 @@ this one first.
   sources searched: redundancy among kept entries, cross-layer dependency. Not found within reach
   (moderate confidence): a restoration-based decomposition of eviction damage over neuron units vs
   heads vs same-space subspaces; four close OpenReview papers (t8K5QVa4lU, IhsolEaSIb,
-  eAMLpW74rV, mzHYHjcJev) and Afterglow's full text are unread (`review/S5_CHANGE_SPEC.md` §1).
+  eAMLpW74rV, mzHYHjcJev) and Afterglow's full text are unread (`paper/review/S5_CHANGE_SPEC.md` §1).
   Two of them report probing and readout-path analyses of eviction damage, read at abstract level
   only (*Binding Breaks First*, IhsolEaSIb; *How Active Readout Paths Shape KV-Cache Sensitivity*,
   t8K5QVa4lU).
 - Evaluation is fragile: question visibility, masking versus real eviction, and incomparable
   anchors each move results by tens of points.
 - Sources of the cells above: every one is lead-recomputed (2026-11-21, Space commit e81fc403a5;
-  `review/checks/recompute_leaderboard_cells.py`) from the leaderboard's raw `metrics.json`
-  (`review/S5_CHANGE_SPEC.md` §10.1 R36). The script's `--assert` check covers the means (exit 0;
+  `paper/review/checks/recompute_leaderboard_cells.py`) from the leaderboard's raw `metrics.json`
+  (`paper/review/S5_CHANGE_SPEC.md` §10.1 R36). The script's `--assert` check covers the means (exit 0;
   a planted wrong value is caught); the sub-task cells (`niah_single_3`, `cwe`) are read from the
-  same run's printed output (`review/checks/recompute_leaderboard_cells.out.txt`), which the
+  same run's printed output (`paper/review/checks/recompute_leaderboard_cells.out.txt`), which the
   assertion does not cover. KVzip+ and the `cwe` cells were also verified by the Stage 4 council
   judge. The KVzip+ cells use the model-id string `Meta-Llama-3.1-8B-Instruct` (cross-run). Every
   leaderboard cell ran with `flash_attention_2` and dtype auto, not on a V100 in fp16.
@@ -126,7 +126,7 @@ this one first.
 - *LU-KV* (arXiv:2602.08585) removes the needle failure that motivated fork A: offline head
   budgets around Expected Attention give 95.06 at 75% removed and 91.83 at 87.5%, 3.86 points
   below full cache at 87.5% (cells lead-recomputed (2026-11-21, Space commit e81fc403a5;
-  `review/checks/recompute_leaderboard_cells.py`)). The `niah_single_3` lift (11.4 →
+  `paper/review/checks/recompute_leaderboard_cells.py`)). The `niah_single_3` lift (11.4 →
   100.0) mixes allocation with scorer settings, because the leaderboard's Expected Attention row
   is an AdaKV variant with different settings (Stage 4); the Phase 0 pilot therefore runs Expected
   Attention at uniform budgets as LU-KV's inner scorer. Which model (base or Instruct) and which
@@ -147,18 +147,18 @@ this one first.
   the lead) that some compression methods fail because they remove retrieval heads —
   supported by head masking, not by eviction experiments. The Stage 4 judge's "contradicted"
   verdict on this sentence rested on the abstract only and is overruled
-  (`review/S5_CHANGE_SPEC.md` §9).
+  (`paper/review/S5_CHANGE_SPEC.md` §9).
 - DuoAttention's released gates for Llama-3.1-8B-Instruct tie (57 KV groups exactly 1.0; 234 of
   256 ≥ 0.5; verified by the council judge), so a small "retrieval head" set cannot be taken from
   them; LU-KV's curve serves as the head-level rival. DuoAttention is reported and compared by the
   fraction of entries removed, with its nominal head fraction stated alongside, and both the
-  released gates and the on-the-fly-gates variant run (`review/S5_CHANGE_SPEC.md` §2.4a, §10 R1).
+  released gates and the on-the-fly-gates variant run (`paper/review/S5_CHANGE_SPEC.md` §2.4a, §10 R1).
   Leaderboard cells at DuoAttention's nominal ratios (S4 App. D notes that its
   `head_compression_ratio` is a head fraction): on-the-fly gates at 0.75, mean 93.71 (also in
-  `review/S1_citation_check.md`); released gates at 0.75, mean 73.20, and at 0.88, mean 26.50
+  `paper/review/S1_citation_check.md`); released gates at 0.75, mean 73.20, and at 0.88, mean 26.50
   (also verified by the council judge, S4 App. D), a different configuration. All three are
   lead-recomputed (2026-11-21, Space commit e81fc403a5;
-  `review/checks/recompute_leaderboard_cells.py`) (S5 §10.1 R36).
+  `paper/review/checks/recompute_leaderboard_cells.py`) (S5 §10.1 R36).
 
 **Prior stated by the Stage 4 council** (from verified public cells, which did not run on V100
 fp16; suggestive only)
@@ -170,15 +170,15 @@ fp16; suggestive only)
 - The most likely 4k answer is therefore "rival accounts suffice"; a neuron result, if any, likely
   needs 0.9375 removal or 16k / LongBench.
 
-**Novelty** (`NOVELTY_AUDIT.md`; `review/S1_LITERATURE_REPORT.md` §3, §5 —
+**Novelty** (`NOVELTY_AUDIT.md`; `paper/review/S1_LITERATURE_REPORT.md` §3, §5 —
 an in-project AI reading, not peer review)
 - The existing SubKV idea has concurrent near-neighbours (CommunityKV, PRKV, ChunkKV).
 - "Downstream-aware payload", "mixture of future queries", "knockout oracle", "functional head
   budgets" and "learned predictor" are each already published in some form.
 - Linking communities to cache entries across positions (C1a) is cited, not claimed (§3;
-  `review/S5_CHANGE_SPEC.md` §1). Stage 1 judged it a minor-to-moderate extension: the linking
+  `paper/review/S5_CHANGE_SPEC.md` §1). Stage 1 judged it a minor-to-moderate extension: the linking
   itself is shown qualitatively outside KV work (Goodfire's essay; Neo et al., arXiv:2402.15055).
-  The narrowed claim wording Stage 1 offered (`review/S1_LITERATURE_REPORT.md` §5) is therefore
+  The narrowed claim wording Stage 1 offered (`paper/review/S1_LITERATURE_REPORT.md` §5) is therefore
   not used (S5 §7 still points to it; open, lead decision).
 - Exact query- and value-side attributions at neuron level (C1b_i) are already done (Arora et al.,
   arXiv:2601.22594; *Every Component Is a Lookup*, arXiv:2605.23393): cited, not claimed.
@@ -226,7 +226,7 @@ KV-eviction damage on Llama-3.1-8B-Instruct.*
 | C3 (fork A) | **Withdrawn as specified** (M14). A successor only if it beats LU-KV + EA under both budget modes | withdrawn |
 | C4 (fork B) | Neuron-mediated path in output-aware scoring | optional, deprioritised |
 
-Issue ids such as M14 refer to `review/S2_REFEREE_REPORT.md`. EA = Expected Attention.
+Issue ids such as M14 refer to `paper/review/S2_REFEREE_REPORT.md`. EA = Expected Attention.
 
 **Novelty.** C1a (context-reading communities linked across positions to heads and cache
 entries) and C1b_i (exact query- and value-side attributions at neuron level) are cited, not
@@ -244,7 +244,7 @@ machinery (C1b_i): a tool here, cited, not claimed.
 **What decides the reading.** Phase 0 (five weeks, §4) runs the draft gates of
 `configs/gates.yaml` version 2.4.1 on pool G, except G0, which reproduces public cells on pool P
 under a carve-out (published baselines only, per-item outputs sealed, read only for the harness
-verdict). Global rules (`review/S5_CHANGE_SPEC.md` §3.1, §10.1, §10.2, §10.3): one endpoint per
+verdict). Global rules (`paper/review/S5_CHANGE_SPEC.md` §3.1, §10.1, §10.2, §10.3): one endpoint per
 gate; n from a power calculation on pool G, with contexts as the resampling unit; decisions on 95%
 CI bounds (lower bound for "≥", upper for "≤") with Holm correction within a gate; a named null
 that must fail, or a planted fault where a gate has no natural null, with its result recorded; a
@@ -280,7 +280,7 @@ slices are used up, the last failure stands (R54).
 | G2-precision fails | fp16 is unsafe for attribution and tests: use fp32 for the target-position tail |
 | G2 coverage screen fails, with the positive control (community 180900) passing and the nulls failing | drop community, keep neurons: the unclustered attribution-selected neuron arm stays primary, "community" leaves the title and abstract, and the failed screen is a reportable finding |
 | G2 coverage screen: the positive control fails or a null passes | the screen is void, neither a finding nor a pass, whatever the coverage: fix the instrument (S5 R25, R55), under the re-run rule above (R49, R54). G2 passes only if coverage clears the floor AND the positive control passes AND both nulls fail (`G2_coverage.pass_requires`; S5 R55) |
-| G3b relay split | validation: the hand-wired 2-layer CPU circuits (relay, direct, redundant, synergistic) must be classified correctly, else G3b is void and no claims about read paths at the answer are made until it is fixed; otherwise such claims only where the lower 95% bound of φ_dir / D_both ≥ 0.5, and where φ_rel / D_both ≥ 0.2 the analysis also runs at Q positions (question in the hidden regime, template suffix, answer prefix; `review/S5_CHANGE_SPEC.md` §2.1) |
+| G3b relay split | validation: the hand-wired 2-layer CPU circuits (relay, direct, redundant, synergistic) must be classified correctly, else G3b is void and no claims about read paths at the answer are made until it is fixed; otherwise such claims only where the lower 95% bound of φ_dir / D_both ≥ 0.5, and where φ_rel / D_both ≥ 0.2 the analysis also runs at Q positions (question in the hidden regime, template suffix, answer prefix; `paper/review/S5_CHANGE_SPEC.md` §2.1) |
 | G4-residual pilot and Step 0 | fix the best rival (b*) per sub-task × budget on half A of pool G, and the residual cells; the selection rule (endpoint: teacher-forced answer-token ΔNLL or task score; tie rule) is unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3) (S5 R23); the trigger residual and any "rivals suffice" interval at the decision meeting are read on half B, outside the reserved slices, and the confirmatory residual is the pool-P table (step 1.2) (S5 R56); feed the venue trigger (below), including item (ii) from Step 0. If no 4k residual exceeds the measured fp16 floor: the pre-declared move to 0.9375 removal or to 16k (fresh-seed RULER at 16k and LooGLE, on pool G; LongBench only as pool-P reporting; S5 R46), in the order declared with the trigger rules (below); at 4k this triggers the move, not a "rivals suffice" verdict (S5 R18, R20) |
 | Step 0 positive control fails (on the same pool-G items the search recovers less than LU-KV + EA's keep-set at the same budget) | search broken: fix it before Axis 2, under the re-run rule above (R49, R54) |
 | G3 pilot: an organism or planted case misclassified | Axis 2 void: report Axis 1 only, or fix and re-run the pilot under the re-run rule above (R49, R54). The organisms are classified with δ, the recovery floor, the r*-selection rule and the band-placement rule fixed before the pilot runs (R41; §6, item 17) |
@@ -325,7 +325,7 @@ from the rival-repair table plus the coverage measurement. Novelty 4/10; main-tr
 overall (judgement, not data; the base acceptance rate was not verified).
 
 The trigger **rules** are fixed before the pilots whose results they judge
-(`review/S5_CHANGE_SPEC.md` §10.1 R19, §10.2 R40, R42, R44, §10.3 R51, R52; `configs/gates.yaml`
+(`paper/review/S5_CHANGE_SPEC.md` §10.1 R19, §10.2 R40, R42, R44, §10.3 R51, R52; `configs/gates.yaml`
 version 2.4.1, `G4_residual.venue_trigger`). Three come first, before the floor they refer to is
 measured: the residual's endpoint and unit (per-sub-task task-score points or per-item
 answer-token ΔNLL), the noise floor's definition and measurement procedure, and the form of the
@@ -380,7 +380,7 @@ deliverable.
 
 All four pools (E; G with halves A and B and two reserved slices of half B, `B_reserve_1` and
 `B_reserve_2`, for the deciding readings after a first and a second repair of a control; D; P) are
-frozen by content hash before Phase 0 (`review/S5_CHANGE_SPEC.md` §2.6, §10.2 R46, R49, §10.3
+frozen by content hash before Phase 0 (`paper/review/S5_CHANGE_SPEC.md` §2.6, §10.2 R46, R49, §10.3
 R54, R59; `configs/data_pools.yaml` version 1.4.1); a pool with a null hash cannot be used. Pool G
 holds fresh-seed RULER at 4k, 8k and 16k (8k for the oracle's 8k subset; 16k used only if the
 pre-declared move goes to 16k) and LooGLE, and no LongBench (R46). Pool P also holds reserved-seed
@@ -399,7 +399,7 @@ G3's restoration uses; G3b fixes the row set). G4-residual (week 3) defines the 
 that G3's primary test uses. Nothing else (no method work, no G6–G8) sits between G0/G1 and G2/G3.
 
 **The decisive held-out G3 test is no longer in Phase 0**: Phase 0 runs only the G3 pilot
-(organisms, instrument validation, power), with three outcomes (`review/S5_CHANGE_SPEC.md` §3.2;
+(organisms, instrument validation, power), with three outcomes (`paper/review/S5_CHANGE_SPEC.md` §3.2;
 listed in §3); the decisive test runs on pool P in Phase 1.
 
 Out of Phase 0 (council): the full rival factorial, KeyDiff × Afterglow, LU-KV curve regeneration,
@@ -407,9 +407,9 @@ construction (b) of the old G2, P3 GPU work; G6 (fork B) deferred; G7, G8 out.
 
 Week 1's KVPress environment is pinned to one kvpress commit, with the model-id keys patched so
 that one model load serves LU-KV and DuoAttention (they key on different id strings), and
-`results/` logging is set up (`review/S5_CHANGE_SPEC.md` §2.3b; the earlier step 0.2).
+`results/` logging is set up (`paper/review/S5_CHANGE_SPEC.md` §2.3b; the earlier step 0.2).
 
-Flagged commits due inside Phase 0 that follow from `review/S5_CHANGE_SPEC.md` §10.1, §10.2 and
+Flagged commits due inside Phase 0 that follow from `paper/review/S5_CHANGE_SPEC.md` §10.1, §10.2 and
 §10.3, in week order (a partial list: every unset value, with its event, is in §6, items 17 and
 19):
 - before the smoke test: the G1b anchor tolerance (R45) and the smoke test's top-5 agreement rate
@@ -457,26 +457,26 @@ decision meeting (week 5; R40). Until every value is signed, the harness refuses
 | # | Step | Deliverable |
 |---|---|---|
 | 1.1 | Freeze commit for pool P. In this commit the owner signs strata, the source of n and the Axis-1 (b)/(c) margin (§6, item 17). Already signed by then: the form of the item margin relative to the floor (in the week-1 gates commit, before the floor is measured, week 2; S5 R51); the power rule, the item margin over the fp16 floor, the Axis-2 item set and the rule for cells whose best rival B3 cannot label (trigger rules, before the G4-residual pilot runs, week 3; S5 R40, R52); δ, the recovery floor, the r*-selection rule and the band-placement rule, with the primary band (before the G3 pilot runs, week 4; a value changed since then is treated as a repair under the re-run rule (a flagged commit recording the pilot run and the arm recoveries already seen; organisms re-run on unused reserved items; within the two-repair cap; erratum E5); S5 R41, R53; r* and the bands follow from these rules on pool G); n_max, signed before the decision meeting (week 5) and computed from the pilots under the trigger rules (the same quantity as the venue trigger's "reachable n"; S5 R21, R40) | frozen report pool; signed Axis-1 and Axis-2 values |
-| 1.2 | **Rival-repair residual table** (`review/S5_CHANGE_SPEC.md` §2.3b): the best rival (b*) per sub-task × budget is fixed on half A of pool G, by a selection rule (endpoint: teacher-forced answer-token ΔNLL or task score; tie rule) that is unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3; S5 R23); the trigger residual and any "rivals suffice" interval at the decision meeting were read on half B, outside the reserved slices (S5 R56); this table is the confirmatory residual, measured once on pool P, at the pre-declared n, with no interim looks (S5 R22) (≈ 25–35 cells, est. 8–15 V100-h). Its confirmatory 4k cells come from reserved-seed RULER-4k items in pool P that G0 did not run, and this is disclosed with the table (S5 R59; `configs/data_pools.yaml` version 1.4.1, `P_report`). The public leaderboard aggregates on the pool-P RULER-4k set are already known to us; this is stated with every P result on those cells (S5 §2.6). Comparability: all arms at the same retained fraction (LU-KV's 0.875 row removes 0.880); DuoAttention by the fraction of entries removed, its nominal head fraction stated alongside; Holm across the hypothesis hierarchy. Afterglow runs only in the query-aware regime, as a rival-repair wrapper configured as KVPress's registry entry `critical_adakv_snapkv_afterglow`; the leaderboard snapshot has no Afterglow cell, so there is no leaderboard anchor (S4 App. D). Its planted faults: at γ = 1e-3 its keep-sets must be near-identical to the unwrapped press within an overlap tolerance; at the configured γ they must differ from the unwrapped press beyond that tolerance on at least one needle sub-task, or the wrapper is treated as broken (S5 R26); tolerances unset (set by the owner in a flagged commit before the Afterglow wrapper runs, in Phase 1). A 2×2 on the QA cells: question used for scoring (yes / no) × question K/V computed before or after compression. Branch (b) "needs the question" vs (c) "missed for other reasons" is read from the 2×2's contrasts with a pre-declared margin, unset (set by the owner in a flagged commit before pool P opens). The (b)/(c) split is for QA cells only; non-QA cells report "recovered by the search" vs "not recovered by the search" (S5 R33). With Step 0 (1.3), this gives the Axis-1 reading (a) / (b) / (c) on QA cells | rival-repair table (candidate early workshop paper); Axis 1 |
-| 1.3 | **Step 0** (`review/S5_CHANGE_SPEC.md` §2.3b; before Axis 2, so before 1.4): on the residual cells of 1.2, an answer-aware subset keep-set search at the same budget splits the damage into "recovered by the search" (recoverable) and "not recovered by the search" (a lower bound, possibly budget-limited; never "unrecoverable"). Search settings are fixed on pool G; the search procedure is unset (set by the owner in a flagged commit before Phase 0 week 3); the share of an item's damage the search must recover for the item to count as "recovered by the search" is also unset (set by the owner in a flagged commit before Phase 0 week 3, with the search procedure; S5 R24); its positive control (§3) is a G4-residual check on pool G; if it fails, the repaired search is a new flagged commit that records the failed run, and the deciding reading uses pool-G items not used in any earlier run of that control (re-run rule, §3: at most two repairs, a lead proposal; when the reserved slices are used up, the last failure stands; S5 R49, R54). The pool on which the reported split is measured is not stated in the spec: unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P; S5 R48) | Axis-1 split: (a) vs (b) / (c) on QA cells; "recovered" vs "not recovered by the search" on non-QA cells (S5 R33) |
-| 1.4 | **Decisive held-out two-sided test** (G3, `G3_mediation`; `review/S5_CHANGE_SPEC.md` §2.4) on the residual cells fixed on pool G: arms at matched rank k ∈ {8, 16, 32, 64, 128} — (a) head-output directions, (b) unclustered attribution-selected MLP neurons (primary), (c) certified communities only if G2 passed, (d) same-space PLS / PCA directions; nulls and ceilings as in `configs/gates.yaml`; decision at r* with Holm over bands × strata; the headline verdict is read in the primary band, the other bands being secondary (S5 R53) | Axis-2 verdict (one of the four mutually exclusive branches in §3; S5 R53) |
-| 1.5 | Head-level arm Rec_h (per KV group, and per query head in the top-16 groups chosen on pool G), which feeds arm (a); G3-heads (secondary, descriptive), a gate and so run on held-out contexts of pool G only, never P (`configs/gates.yaml` version 2.4.1, `global_rules.pool` and `G3_heads_secondary.test`; S5 R38, R47). G3-concentration (secondary) runs in Phase 0 week 4 on the released dictionary (fit on half A, evaluated on half B of pool G; whether it runs after a G2 fail: §6, item 17, S5 R48); it is re-run here, on the same halves, only if later phases load a different dictionary (1.9), because a community-level claim needs it on the dictionary later phases load, checked by hash (`review/S5_CHANGE_SPEC.md` §2.5); that run is the one that counts | secondary tables |
+| 1.2 | **Rival-repair residual table** (`paper/review/S5_CHANGE_SPEC.md` §2.3b): the best rival (b*) per sub-task × budget is fixed on half A of pool G, by a selection rule (endpoint: teacher-forced answer-token ΔNLL or task score; tie rule) that is unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3; S5 R23); the trigger residual and any "rivals suffice" interval at the decision meeting were read on half B, outside the reserved slices (S5 R56); this table is the confirmatory residual, measured once on pool P, at the pre-declared n, with no interim looks (S5 R22) (≈ 25–35 cells, est. 8–15 V100-h). Its confirmatory 4k cells come from reserved-seed RULER-4k items in pool P that G0 did not run, and this is disclosed with the table (S5 R59; `configs/data_pools.yaml` version 1.4.1, `P_report`). The public leaderboard aggregates on the pool-P RULER-4k set are already known to us; this is stated with every P result on those cells (S5 §2.6). Comparability: all arms at the same retained fraction (LU-KV's 0.875 row removes 0.880); DuoAttention by the fraction of entries removed, its nominal head fraction stated alongside; Holm across the hypothesis hierarchy. Afterglow runs only in the query-aware regime, as a rival-repair wrapper configured as KVPress's registry entry `critical_adakv_snapkv_afterglow`; the leaderboard snapshot has no Afterglow cell, so there is no leaderboard anchor (S4 App. D). Its planted faults: at γ = 1e-3 its keep-sets must be near-identical to the unwrapped press within an overlap tolerance; at the configured γ they must differ from the unwrapped press beyond that tolerance on at least one needle sub-task, or the wrapper is treated as broken (S5 R26); tolerances unset (set by the owner in a flagged commit before the Afterglow wrapper runs, in Phase 1). A 2×2 on the QA cells: question used for scoring (yes / no) × question K/V computed before or after compression. Branch (b) "needs the question" vs (c) "missed for other reasons" is read from the 2×2's contrasts with a pre-declared margin, unset (set by the owner in a flagged commit before pool P opens). The (b)/(c) split is for QA cells only; non-QA cells report "recovered by the search" vs "not recovered by the search" (S5 R33). With Step 0 (1.3), this gives the Axis-1 reading (a) / (b) / (c) on QA cells | rival-repair table (candidate early workshop paper); Axis 1 |
+| 1.3 | **Step 0** (`paper/review/S5_CHANGE_SPEC.md` §2.3b; before Axis 2, so before 1.4): on the residual cells of 1.2, an answer-aware subset keep-set search at the same budget splits the damage into "recovered by the search" (recoverable) and "not recovered by the search" (a lower bound, possibly budget-limited; never "unrecoverable"). Search settings are fixed on pool G; the search procedure is unset (set by the owner in a flagged commit before Phase 0 week 3); the share of an item's damage the search must recover for the item to count as "recovered by the search" is also unset (set by the owner in a flagged commit before Phase 0 week 3, with the search procedure; S5 R24); its positive control (§3) is a G4-residual check on pool G; if it fails, the repaired search is a new flagged commit that records the failed run, and the deciding reading uses pool-G items not used in any earlier run of that control (re-run rule, §3: at most two repairs, a lead proposal; when the reserved slices are used up, the last failure stands; S5 R49, R54). The pool on which the reported split is measured is not stated in the spec: unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P; S5 R48) | Axis-1 split: (a) vs (b) / (c) on QA cells; "recovered" vs "not recovered by the search" on non-QA cells (S5 R33) |
+| 1.4 | **Decisive held-out two-sided test** (G3, `G3_mediation`; `paper/review/S5_CHANGE_SPEC.md` §2.4) on the residual cells fixed on pool G: arms at matched rank k ∈ {8, 16, 32, 64, 128} — (a) head-output directions, (b) unclustered attribution-selected MLP neurons (primary), (c) certified communities only if G2 passed, (d) same-space PLS / PCA directions; nulls and ceilings as in `configs/gates.yaml`; decision at r* with Holm over bands × strata; the headline verdict is read in the primary band, the other bands being secondary (S5 R53) | Axis-2 verdict (one of the four mutually exclusive branches in §3; S5 R53) |
+| 1.5 | Head-level arm Rec_h (per KV group, and per query head in the top-16 groups chosen on pool G), which feeds arm (a); G3-heads (secondary, descriptive), a gate and so run on held-out contexts of pool G only, never P (`configs/gates.yaml` version 2.4.1, `global_rules.pool` and `G3_heads_secondary.test`; S5 R38, R47). G3-concentration (secondary) runs in Phase 0 week 4 on the released dictionary (fit on half A, evaluated on half B of pool G; whether it runs after a G2 fail: §6, item 17, S5 R48); it is re-run here, on the same halves, only if later phases load a different dictionary (1.9), because a community-level claim needs it on the dictionary later phases load, checked by hash (`paper/review/S5_CHANGE_SPEC.md` §2.5); that run is the one that counts | secondary tables |
 | 1.6 | Read-path analysis and the head → community map B (carried over): claims about read paths at the answer only where G3b allows them; B is built only if G2 passes (community arm) or fork B runs, and the Axis-2 head arm does not need it (S5 R29) | C1 figures |
-| 1.7 | C2: entry-granular causal labels with set-level tests; method keep-set labels from the harness's teacher-forced pass (B1-TF), counterfactual masks from the replay (B3) where G1b certifies it; B3 labels only presses that keep a subset of full-prefill entries at their original positions, prefill in one pass and never compress during decoding (`review/S5_CHANGE_SPEC.md` §2.1). Causal-fidelity ranking of the scoring rules of the eight baselines of `review/S5_CHANGE_SPEC.md` §4 plus the appendix entries (SubKV, GraphEviction, KeyDiff); this replaces "≥ 12 published scores" (lead decision; the owner may widen it; S5 §10 R13) | C2 tables |
-| 1.8 | Secondary: retrieval-vs-readout taxonomy ("R-repairable / non-R-repairable", with a size-matched random-complement null and a size-only null). R is defined one way — by threshold on DuoAttention's gates (gate = 1.0: 57 KV groups), by the continuous LU-KV curve, or on half A — and the choice, a design decision, is made on pool G (`review/S5_CHANGE_SPEC.md` §2.3b, §2.6); R's primary definition: unset (set by the owner in a flagged commit before the Phase 1 residual table runs; S5 R34). Dose-response only on units that pass G2: planted sources plus source-mask and source-swap; L ∈ {128, 1k, 4k} × d ∈ {16, 1k, 4k}, Instruct vs base; the old construction (b) is exploratory only (S5 §2.4b) | secondary results |
-| 1.9 | Targeted discovery, if run, on context-necessary prompts from pool E (`configs/data_pools.yaml`, `E_estimation`), Llama-3.1-8B-Instruct (200k–500k prompts; certify flagged context readers only); flagging (F) and Δ are fixed on half A of pool G (`review/S5_CHANGE_SPEC.md` §2.5, §10 R8) (carried over) | context-reading dictionary |
+| 1.7 | C2: entry-granular causal labels with set-level tests; method keep-set labels from the harness's teacher-forced pass (B1-TF), counterfactual masks from the replay (B3) where G1b certifies it; B3 labels only presses that keep a subset of full-prefill entries at their original positions, prefill in one pass and never compress during decoding (`paper/review/S5_CHANGE_SPEC.md` §2.1). Causal-fidelity ranking of the scoring rules of the eight baselines of `paper/review/S5_CHANGE_SPEC.md` §4 plus the appendix entries (SubKV, GraphEviction, KeyDiff); this replaces "≥ 12 published scores" (lead decision; the owner may widen it; S5 §10 R13) | C2 tables |
+| 1.8 | Secondary: retrieval-vs-readout taxonomy ("R-repairable / non-R-repairable", with a size-matched random-complement null and a size-only null). R is defined one way — by threshold on DuoAttention's gates (gate = 1.0: 57 KV groups), by the continuous LU-KV curve, or on half A — and the choice, a design decision, is made on pool G (`paper/review/S5_CHANGE_SPEC.md` §2.3b, §2.6); R's primary definition: unset (set by the owner in a flagged commit before the Phase 1 residual table runs; S5 R34). Dose-response only on units that pass G2: planted sources plus source-mask and source-swap; L ∈ {128, 1k, 4k} × d ∈ {16, 1k, 4k}, Instruct vs base; the old construction (b) is exploratory only (S5 §2.4b) | secondary results |
+| 1.9 | Targeted discovery, if run, on context-necessary prompts from pool E (`configs/data_pools.yaml`, `E_estimation`), Llama-3.1-8B-Instruct (200k–500k prompts; certify flagged context readers only); flagging (F) and Δ are fixed on half A of pool G (`paper/review/S5_CHANGE_SPEC.md` §2.5, §10 R8) (carried over) | context-reading dictionary |
 | 1.10 | Scale the oracle set from its 300 contexts (pool G; `configs/gates.yaml`, `oracle_contexts`) to ≈1,000 contexts (≤ 8k tokens) (carried over). The pool follows the use (S5 §2.6, §10.1 R30; `configs/data_pools.yaml` version 1.4.1, `P_report`): the scale-up uses pool G (halves A/B) for gates and design, and pool P only for Phase 1 reported results (among them the decisive test, 1.4), after its freeze commit. R30 assigns pools by use only; how many of the added contexts go to each pool: unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P; S5 R48) | benchmark data |
 | 1.11 | Missing measurements: kept-set redundancy and coverage; cross-layer propagation; pool: unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P; S5 §2.6, R48) (carried over) | two short results |
 
-Rows marked "carried over" are steps of the earlier plan that `review/S5_CHANGE_SPEC.md` neither
+Rows marked "carried over" are steps of the earlier plan that `paper/review/S5_CHANGE_SPEC.md` neither
 keeps nor withdraws. The earlier step "damage decomposition for all baselines at two budgets" is
 replaced by 1.4: plain Expected Attention / SnapKV failures now serve only to validate the
 instrument (it must classify LU-KV-repairable needle damage as head-sparse).
 
-Pre-declared move (`review/S5_CHANGE_SPEC.md` §2.3b, §10.1 R18, R20, §10.2 R46): if no 4k
+Pre-declared move (`paper/review/S5_CHANGE_SPEC.md` §2.3b, §10.1 R18, R20, §10.2 R46): if no 4k
 residual exceeds the measured fp16 floor, go to 0.9375 removal (KVzip 74.37, KVzip+ 74.16;
 lead-recomputed (2026-11-21, Space commit e81fc403a5;
-`review/checks/recompute_leaderboard_cells.py`); both cells use the model-id string
+`paper/review/checks/recompute_leaderboard_cells.py`); both cells use the model-id string
 `Meta-Llama-3.1-8B-Instruct`, cross-run) or to 16k (fresh-seed RULER at 16k and LooGLE, on pool G;
 LongBench only as pool-P reporting; R46; `configs/gates.yaml` version 2.4.1,
 `G4_residual.pre_declared_move`). At 4k alone, "no residual above the floor" triggers the move,
@@ -496,10 +496,10 @@ leaves a needle residual above the floor.
 
 | # | Step (not tied to a fork) | Deliverable |
 |---|---|---|
-| 2.1 | Main results (carried over from the earlier step 2.3): the eight baselines of `review/S5_CHANGE_SPEC.md` §4, with the full-cache and random references, on Llama-3.1-8B-Instruct, on pool P once after its freeze commit: 1,300-sample sweeps and full-size cells at two budgets. Any choice of methods for full-size cells is made on pool G, never from pool-P results (S5 §2.6) | main tables |
+| 2.1 | Main results (carried over from the earlier step 2.3): the eight baselines of `paper/review/S5_CHANGE_SPEC.md` §4, with the full-cache and random references, on Llama-3.1-8B-Instruct, on pool P once after its freeze commit: 1,300-sample sweeps and full-size cells at two budgets. Any choice of methods for full-size cells is made on pool G, never from pool-P results (S5 §2.6) | main tables |
 
 **Fork A (C3, H3).** Withdrawn (2026-11-21): LU-KV + Expected Attention removes its motivating
-needle failure — `review/S2_REFEREE_REPORT.md` M14; `review/S5_CHANGE_SPEC.md` §1.
+needle failure — `paper/review/S2_REFEREE_REPORT.md` M14; `paper/review/S5_CHANGE_SPEC.md` §1.
 Idea: estimate future attention per context-reading function when the query is unseen.
 Full text in git history before this commit.
 
@@ -510,7 +510,7 @@ seeded-R3 null is listed in §3). The Behavior-Preserving KV re-implementation m
 end-task claim is dropped; the margin over it is the re-implementation error + 1.5 points
 (`success_criteria.fork_B`).
 Behavior-Preserving KV enters the main table only if fork B runs; otherwise it appears in the
-question-visible appendix table (`review/S5_CHANGE_SPEC.md` §4).
+question-visible appendix table (`paper/review/S5_CHANGE_SPEC.md` §4).
 
 | # | Step (fork B, if run) | Deliverable |
 |---|---|---|
@@ -526,20 +526,20 @@ Breadth follows the venue rule (§3): 16k / LongBench and a second model family 
 
 | # | Step | Deliverable |
 |---|---|---|
-| 3.1 | The audit at 16k / LongBench (pool P: reserved-seed RULER-16k; LongBench): a confirmatory test only if 16k was declared as the source of n before pool P opened (`review/S5_CHANGE_SPEC.md` §2.4; the options in `configs/gates.yaml` version 2.4.1, `G3_mediation.phase1_decisive.n_source`, are 4k QA with fresh seeds, 0.9375 removal, or 16k fresh-seed RULER / LooGLE on pool G, with LongBench as pool-P reporting only; S5 R46); otherwise descriptive only. A 16k oracle subset only if the move to 16k is taken (§4, Phase 1; S5 §10 R10). The pool on which its best rival, residual cells and n are fixed: pool G (b* selected on half A; S5 R56), which holds fresh-seed RULER at 16k (used only if the pre-declared move goes to 16k, the branch that reads it) and LooGLE (S5 §10.2 R46; `configs/data_pools.yaml` version 1.4.1, `G_gates_and_design.contents`); if the move does not go to 16k, the pool on which the 16k RULER cells are fixed: unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P; S5 R48). LongBench stays in pool P, for reporting only (R46) | 16k / LongBench evidence |
+| 3.1 | The audit at 16k / LongBench (pool P: reserved-seed RULER-16k; LongBench): a confirmatory test only if 16k was declared as the source of n before pool P opened (`paper/review/S5_CHANGE_SPEC.md` §2.4; the options in `configs/gates.yaml` version 2.4.1, `G3_mediation.phase1_decisive.n_source`, are 4k QA with fresh seeds, 0.9375 removal, or 16k fresh-seed RULER / LooGLE on pool G, with LongBench as pool-P reporting only; S5 R46); otherwise descriptive only. A 16k oracle subset only if the move to 16k is taken (§4, Phase 1; S5 §10 R10). The pool on which its best rival, residual cells and n are fixed: pool G (b* selected on half A; S5 R56), which holds fresh-seed RULER at 16k (used only if the pre-declared move goes to 16k, the branch that reads it) and LooGLE (S5 §10.2 R46; `configs/data_pools.yaml` version 1.4.1, `G_gates_and_design.contents`); if the move does not go to 16k, the pool on which the 16k RULER cells are fixed: unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P; S5 R48). LongBench stays in pool P, for reporting only (R46) | 16k / LongBench evidence |
 | 3.2 | Second model family (Qwen3-8B, or Qwen2.5-7B-Instruct if fp16 is unsafe): six methods, full-size cells, the six chosen on pool G (S5 §2.6); targeted discovery, if run (pool E); reduced replication of the audit (carried over from the earlier step 3.1) | cross-model evidence |
 | 3.3 | Optional: Qwen2.5-14B-Instruct on two cards, three methods, RULER-4k (carried over) | scale check |
 | 3.4 | Ablations (`EXPERIMENTAL_PLAN.md` §8.5) (carried over) | ablation tables |
 | 3.5 | Efficiency: peak memory (comparable), and prefill / selection / decode latency relative to SnapKV and full cache (V100, no FlashAttention) (carried over) | efficiency table |
 | 3.6 | SCBench, multi-query SQuAD, LongBench-v2, IFEval, NeedleBench (carried over). The reported runs of SCBench, multi-query SQuAD (KVzip protocol) and IFEval belong to pool P, after its freeze commit (S5 R30; `configs/data_pools.yaml` version 1.4.1); LongBench-v2 and NeedleBench are not named in `configs/data_pools.yaml` version 1.4.1 (pool P lists "all of LongBench"), so their pool: unset (set by the owner in a flagged commit before the run it governs, and before pool P opens if it affects pool P; S5 R48) | extra tables |
 | 3.7 | G7 and G8 (moved out of Phase 0; thresholds unchanged); G7's named null: unset (set by the owner in a flagged commit before G7 runs); G8's named null: time-shuffled activity; a decode-time extension only if G8 passes | optional section |
-| 3.8 | Appendix: SubKV and GraphEviction (v1 project code), ported to KVPress presses with real eviction and run once in the new harness, and KeyDiff (`review/S5_CHANGE_SPEC.md` §4, §10 R7); Behavior-Preserving KV in the question-visible appendix table if fork B does not run, after the re-implementation is validated (carried over from the earlier step 0.5). The appendix check (S5 R28; `configs/gates.yaml` version 2.4.1, `success_criteria.behavior_preserving_appendix_check`) is the pre-edit `EXPERIMENTAL_PLAN.md` §5 rule: at least two cells of the original table within 2 points; a failure is reported, not hidden. If fork B runs, the S2 M32 rule applies instead (≥ 4 cells within ±1.0, including the full-cache anchor; Phase 2). Reporting rule (pre-edit `EXPERIMENTAL_PLAN.md` §5): a baseline that cannot be reproduced within 2 points is reported, not hidden; a re-implementation that fails validation is reported as such | appendix tables |
+| 3.8 | Appendix: SubKV and GraphEviction (v1 project code), ported to KVPress presses with real eviction and run once in the new harness, and KeyDiff (`paper/review/S5_CHANGE_SPEC.md` §4, §10 R7); Behavior-Preserving KV in the question-visible appendix table if fork B does not run, after the re-implementation is validated (carried over from the earlier step 0.5). The appendix check (S5 R28; `configs/gates.yaml` version 2.4.1, `success_criteria.behavior_preserving_appendix_check`) is the pre-edit `EXPERIMENTAL_PLAN.md` §5 rule: at least two cells of the original table within 2 points; a failure is reported, not hidden. If fork B runs, the S2 M32 rule applies instead (≥ 4 cells within ±1.0, including the full-cache anchor; Phase 2). Reporting rule (pre-edit `EXPERIMENTAL_PLAN.md` §5): a baseline that cannot be reproduced within 2 points is reported, not hidden; a re-implementation that fails validation is reported as such | appendix tables |
 
 ### Phase 4 — Writing (weeks 18–22)
 
 | # | Step | Deliverable |
 |---|---|---|
-| 4.1 | Repeat the novelty searches (`review/S1_LITERATURE_REPORT.md` §6); read the blocked full texts (Afterglow w2RJU9nP89; t8K5QVa4lU, IhsolEaSIb, eAMLpW74rV, mzHYHjcJev) before the novelty claims are finalised (§6); update related work | current audit |
+| 4.1 | Repeat the novelty searches (`paper/review/S1_LITERATURE_REPORT.md` §6); read the blocked full texts (Afterglow w2RJU9nP89; t8K5QVa4lU, IhsolEaSIb, eAMLpW74rV, mzHYHjcJev) before the novelty claims are finalised (§6); update related work | current audit |
 | 4.2 | Draft; internal review (in-project, not peer review) against `NOVELTY_AUDIT.md` §5 objections | draft |
 | 4.3 | Release plan: code, oracle data, dictionaries | artefacts |
 | 4.4 | Submit under the venue rule (§3): NeurIPS 2027 main track (deadline estimated early May 2027, not announced) only if the Phase 0 trigger held; otherwise TMLR, or ICLR 2028 (late September 2027, estimated) with 16k / LongBench and a second model family | submission |
@@ -555,13 +555,13 @@ date was 24 Apr, and the mech-interp workshop used 8 May and was non-archival; e
 
 - **Compute:** 3–4 × NVIDIA V100 32 GB (stated by the project owner). fp16 only, no
   FlashAttention; 8B models on one card, 14B on two, 70B not possible; contexts up to 16k
-  (32k if the smoke test allows). Planned use (Stage 3, `review/S3_FEASIBILITY_REPORT.md` §4,
+  (32k if the smoke test allows). Planned use (Stage 3, `paper/review/S3_FEASIBILITY_REPORT.md` §4,
   an in-project AI reading, not peer review; all estimates, made by Stage 3 before the Stage 4
-  changes and not re-derived, `review/S5_CHANGE_SPEC.md` §6, §10 R14; one Stage 4 proposer
+  changes and not re-derived, `paper/review/S5_CHANGE_SPEC.md` §6, §10 R14; one Stage 4 proposer
   estimated ≈ 60–125 V100-hours for all five proposals together): Phase 0 ≈ 90–240 V100-hours
   (≈ 7–19% of the 1,260 V100-hours available in weeks 1–5 on 3 cards at 50% utilisation: 90–240
-  of 1,260, lead arithmetic on S3's capacity, `review/raw/S3_verification_final.md`;
-  `review/S5_CHANGE_SPEC.md` §10.2 R50); whole programme ≈ 1,750–4,070, or ≈ 1,535–3,640 with
+  of 1,260, lead arithmetic on S3's capacity, `paper/review/raw/S3_verification_final.md`;
+  `paper/review/S5_CHANGE_SPEC.md` §10.2 R50); whole programme ≈ 1,750–4,070, or ≈ 1,535–3,640 with
   the RULER-16k cut (full-size RULER-16k only for the top ≈ 3 methods); optional 14B on two
   cards + 100–200. Available: ≈ 4,500 V100-hours on 3 dedicated cards at 50% utilisation over
   18 weeks, ≈ 2,300 if the cards are about half available. The
@@ -569,10 +569,10 @@ date was 24 Apr, and the mech-interp workshop used 8 May and was non-archival; e
   list in `EXPERIMENTAL_PLAN.md` §2 applies. In Phase 0 the calendar, not GPU-hours, binds. No
   training. Every V100 throughput, memory and V100-hour figure stays an estimate until the smoke
   test measures it (`EXPERIMENTAL_PLAN.md` §0, §9); the smoke test also checks that grouped-query
-  prefill does not fall back silently to SDPA's math kernel (`review/S3_FEASIBILITY_REPORT.md`
+  prefill does not fall back silently to SDPA's math kernel (`paper/review/S3_FEASIBILITY_REPORT.md`
   §1). It also asserts the pre-declared prefill bounds (≤ 18 / 22 / 27 GB at 4k / 16k / 32k): a
   breach fails the smoke test, and measurements replace only the planning estimates in the compute
-  plan, not these bounds (`review/S5_CHANGE_SPEC.md` §6, §10.1 R32).
+  plan, not these bounds (`paper/review/S5_CHANGE_SPEC.md` §6, §10.1 R32).
 - **Census** (the co-attribution graph build for community discovery): CPU-only on a ≥ 128 GB
   Linux host, 0 V100-hours (the earlier "5–20 V100-h" was a category error). Estimates: ≈ 70–100 GB
   host RAM with 10 workers; ≈ 135–1,620 CPU core-hours over ≥ 3 runs; Linux `fork` required. The
@@ -591,7 +591,7 @@ date was 24 Apr, and the mech-interp workshop used 8 May and was non-archival; e
 ## 6. Decisions needed from the project owner
 
 Items 1–6 date from 2026-11-20. Items 7–18 come from the Stage 1–5 review
-(`review/S5_CHANGE_SPEC.md` §8; an in-project AI reading, not peer review). Item 19 lists choices
+(`paper/review/S5_CHANGE_SPEC.md` §8; an in-project AI reading, not peer review). Item 19 lists choices
 that the Stage 5 editors flagged in the other plan documents; they were not in the spec or the
 configs when flagged (parts were resolved later, item 19). Items not marked superseded stay open
 until the owner's answer is recorded here.
@@ -624,7 +624,7 @@ until the owner's answer is recorded here.
    *Status (2026-11-21): superseded by the conditional venue rule (§3), pending owner
    confirmation (item 10).*
 7. **Sign off the flagged gate changes** (`configs/gates.yaml` version 2.4.1, which supersedes
-   versions 2.3, 2.2, 2.1 and 2; `review/S5_CHANGE_SPEC.md` §3.2, §10.1, §10.2, §10.3) before any
+   versions 2.3, 2.2, 2.1 and 2; `paper/review/S5_CHANGE_SPEC.md` §3.2, §10.1, §10.2, §10.3) before any
    gated run.
    *Status: open.*
 8. **Confirm a ≥ 128 GB Linux host for the census** (CPU-only; §5). *Status: open.*
@@ -632,10 +632,10 @@ until the owner's answer is recorded here.
    IhsolEaSIb, eAMLpW74rV and mzHYHjcJev before the novelty claims are finalised. *Status: open.*
 10. **Confirm the council's reframed central claim and the conditional venue rule** (§3).
     *Status: open.*
-11. **Confirm KVzip+ replacing KeyDiff in the eight baselines** (`review/S5_CHANGE_SPEC.md` §4;
+11. **Confirm KVzip+ replacing KeyDiff in the eight baselines** (`paper/review/S5_CHANGE_SPEC.md` §4;
     flagged). The council recommends it (KVzip+ `cwe` 93.94 vs KVzip 84.34 at 0.875, cross-run;
     lead-recomputed (2026-11-21, Space commit e81fc403a5;
-    `review/checks/recompute_leaderboard_cells.py`), read from the run's printed sub-task output,
+    `paper/review/checks/recompute_leaderboard_cells.py`), read from the run's printed sub-task output,
     and also verified by the council judge; §2); KeyDiff moves to the appendix. *Status: open.*
 12. **Approve the Phase 0 displacement list** (§4, Phase 0: the schedule and what moved out of
     it). *Status: open.*
@@ -646,7 +646,7 @@ until the owner's answer is recorded here.
     attention mediation as its next step (§2), so this is a race. *Status: open.*
 16. **GPU access** (SSH pending) for the smoke test, the per-item fp16 noise floor and V100
     reproduction of the anchor cells (see item 5). *Status: open.*
-17. **Fix the unset quantities** (`review/S5_CHANGE_SPEC.md` §3.2, §10.1, §10.2, §10.3;
+17. **Fix the unset quantities** (`paper/review/S5_CHANGE_SPEC.md` §3.2, §10.1, §10.2, §10.3;
     `configs/gates.yaml` version 2.4.1). *Status: open.* As they stand:
     - G1b anchor tolerance (`G1b_oracle_equals_harness.anchor.tolerance`; for example a per-row KL
       bound plus argmax agreement): unset (set by the owner in a flagged commit before the smoke
@@ -733,7 +733,7 @@ until the owner's answer is recorded here.
       of LongBench-v2 and NeedleBench (step 3.6): each unset (set by the owner
       in a flagged commit before the run it governs, and before pool P opens if it affects pool
       P). Item 19 lists the editors' open choices that take the same default.
-18. **Confirm the lead resolutions of `review/S5_CHANGE_SPEC.md` §10, §10.1, §10.2 and §10.3**
+18. **Confirm the lead resolutions of `paper/review/S5_CHANGE_SPEC.md` §10, §10.1, §10.2 and §10.3**
     (R1–R17: DuoAttention variants and reporting unit, GraphEviction in the appendix, the C2 score
     set, F on pool G; R18–R38: the "rivals suffice" criterion, trigger rules fixed before the pilots,
     the order of the move, the power rule, pool P analysed once, the best-rival selection rule,
@@ -759,10 +759,10 @@ until the owner's answer is recorded here.
     RULER-4k items G0 did not run; a trigger that cannot be evaluated has not held; and the
     citation, checker and config-comment fixes, R58 and R61). *Status: open.*
 19. **Choices flagged by the Stage 5 editors in the other plan documents** (not in
-    `review/S5_CHANGE_SPEC.md` or the configs when they were flagged; each an in-project AI
+    `paper/review/S5_CHANGE_SPEC.md` or the configs when they were flagged; each an in-project AI
     reading, not peer review; for the lead first, then the owner). Each is given with the event
-    its source states or, where none is stated, the default event of `review/S5_CHANGE_SPEC.md`
-    §10.2 R48. Parts marked *resolved* were settled by the lead in `review/S5_CHANGE_SPEC.md`
+    its source states or, where none is stated, the default event of `paper/review/S5_CHANGE_SPEC.md`
+    §10.2 R48. Parts marked *resolved* were settled by the lead in `paper/review/S5_CHANGE_SPEC.md`
     §10.1, §10.2 or §10.3 (owner sign-off pending, item 18). *Status: open.*
     - Smoke test: the rate of top-5 agreement of fp16 attribution gradients with fp32: unset (set
       by the owner in a flagged commit before the smoke test) (`EXPERIMENTAL_PLAN.md` §0,
@@ -828,14 +828,14 @@ until the owner's answer is recorded here.
 **Not verified by me (agent-reported only)**
 - The Neuron Atlas / "Neurons as an Interpretable Basis" content (Qwen3.6-35B-A3B), and
   Goodfire's *Neural Networks Are Already Clean* essay (both read in full by Stage 1 agents;
-  `review/S1_citation_check.md` lists the passages the lead read directly).
+  `paper/review/S1_citation_check.md` lists the passages the lead read directly).
 - Most numeric tables in `KV_CACHE_SOTA.md` beyond the cells marked as recomputed or verified.
 - Most venue details other than the ICML 2027 and ACL 2027 dates. The NeurIPS 2027 dates and
   acceptance rate are not verified; the main-track odds in §3 are judgement, not data.
 - Method details of roughly 60 papers read by agents in full text.
 - Whether PyTorch ≥ 2.14 wheels still support sm_70 (V100). An agent reports that 2.14 lifts the
   memory-efficient kernel's restriction on unequal head counts; the PyTorch build script returned
-  404, so sm_70 support is unverified (`review/S3_FEASIBILITY_REPORT.md` §1).
+  404, so sm_70 support is unverified (`paper/review/S3_FEASIBILITY_REPORT.md` §1).
 
 **Abstract-only evidence used in arguments**
 - SWIFT; "How Active Readout Paths Shape KV-Cache Sensitivity"; "Binding Breaks First";
@@ -844,17 +844,17 @@ until the owner's answer is recorded here.
 - Afterglow (OpenReview w2RJU9nP89): the span-by-head account of query-aware needle failures in §2.
 
 **Could not be accessed**
-- Blocked sources (one list for every plan document, `review/S5_CHANGE_SPEC.md` §10.1 R35):
+- Blocked sources (one list for every plan document, `paper/review/S5_CHANGE_SPEC.md` §10.1 R35):
   OpenReview note endpoints (403) for t8K5QVa4lU, IhsolEaSIb, eAMLpW74rV, mzHYHjcJev and
   Afterglow w2RJU9nP89 (full texts unread); Google Scholar (403); DBLP (bot check); Semantic
-  Scholar (429 on most calls); one arXiv export-API batch (`review/S1_LITERATURE_REPORT.md` §6,
-  which records these as not evidence of absence; `review/S4_COUNCIL_REPORT.md` App. D;
+  Scholar (429 on most calls); one arXiv export-API batch (`paper/review/S1_LITERATURE_REPORT.md` §6,
+  which records these as not evidence of absence; `paper/review/S4_COUNCIL_REPORT.md` App. D;
   `NOVELTY_AUDIT.md` §8). A person with a browser must fetch the five full texts before the
   novelty claims are finalised (§6, items 9 and 13).
 - ICLR 2027 submissions were searched by API title and abstract only. One Stage 1 checker reports
   reading the anchor paper's forum (eU753ZhN5y), including a signed author response; another
-  found it blocked; the lead has not re-read it (`review/raw/S1_gapfill_full.json`;
-  `review/S5_CHANGE_SPEC.md` §10 R17).
+  found it blocked; the lead has not re-read it (`paper/review/raw/S1_gapfill_full.json`;
+  `paper/review/S5_CHANGE_SPEC.md` §10 R17).
 - In the first investigation (2026-11-20), Semantic Scholar forward citations were also
   unavailable for part of the search.
 
@@ -866,7 +866,7 @@ until the owner's answer is recorded here.
 - *Step 0 search procedure.* Unspecified:
   unset (set by the owner in a flagged commit before Phase 0 week 3). The share of an item's
   damage the search must recover is also unset (set by the owner in a flagged commit before
-  Phase 0 week 3, with the search procedure; `review/S5_CHANGE_SPEC.md` §10.1 R24). Its positive
+  Phase 0 week 3, with the search procedure; `paper/review/S5_CHANGE_SPEC.md` §10.1 R24). Its positive
   control is fixed: on the same pool-G items the search must recover at
   least as much as LU-KV + EA's keep-set at the same budget.
 - Whether any anchor cell reproduces on V100 in fp16 with SDPA, and the per-item fp16 noise floor.
@@ -886,10 +886,10 @@ until the owner's answer is recorded here.
 
 **Claims corrected late that still rest on thin evidence**
 - *Novelty of C1.* Stage 1 searched the interpretability literature as well as KV-cache work
-  (an in-project AI reading, not peer review; `review/S1_LITERATURE_REPORT.md` §1, §6). Linking
+  (an in-project AI reading, not peer review; `paper/review/S1_LITERATURE_REPORT.md` §1, §6). Linking
   neurons across positions through specific heads is shown qualitatively outside KV work
   (Goodfire's essay; Neo et al., arXiv:2402.15055), so C1a (a minor-to-moderate extension, per
-  Stage 1) and C1b_i are cited, not claimed (`review/S5_CHANGE_SPEC.md` §1). Searches of arXiv,
+  Stage 1) and C1b_i are cited, not claimed (`paper/review/S5_CHANGE_SPEC.md` §1). Searches of arXiv,
   OpenReview (search API), ACL Anthology, Semantic Scholar/OpenAlex and transformer-circuits
   found no earlier decomposition of KV-eviction damage over causally validated neuron groups;
   four close OpenReview submissions could not be opened (t8K5QVa4lU, IhsolEaSIb, eAMLpW74rV,
@@ -901,7 +901,7 @@ until the owner's answer is recorded here.
 - *Motivation for fork A.* Resolved by withdrawal (2026-11-21). LU-KV's offline head budgets
   remove the needle failure that motivated fork A (`niah_single_3` 11.4 → 100.0 at 75% removed,
   0.0 → 92.6 at 87.5%; lead-recomputed (2026-11-21, Space commit e81fc403a5;
-  `review/checks/recompute_leaderboard_cells.py`), sub-task values read from the run's printed
+  `paper/review/checks/recompute_leaderboard_cells.py`), sub-task values read from the run's printed
   output), and Afterglow (abstract only) gives a span-by-head account of the query-aware needle
   failures. The decode-step-read explanation is untested; the gate written for it was retired
   with fork A (rename note in §4).
@@ -911,14 +911,14 @@ until the owner's answer is recorded here.
 - *Discovery compute.* The source paper reports no cost. On V100s only a targeted variant is
   planned, and only if it is run (step 1.9): ≈ 35–150 V100-hours per model if screening is
   batched and the harvest is prefix-shared (Stage 3 re-estimate,
-  `review/raw/S3_verification_final.md` §5.3), else ≈ 45–180 (the sum of the GPU rows of
+  `paper/review/raw/S3_verification_final.md` §5.3), else ≈ 45–180 (the sum of the GPU rows of
   `EXPERIMENTAL_PLAN.md` §9.4 — finding context-necessary positions, attribution harvest, causal
   tests — unchanged from the pre-edit plan), plus the CPU-only graph build (§5)
-  (`review/S5_CHANGE_SPEC.md` §10.1 R31). All are costed from the code layout, not measured. The
+  (`paper/review/S5_CHANGE_SPEC.md` §10.1 R31). All are costed from the code layout, not measured. The
   earlier ≈ 50–200 is retired: it priced the CPU-only graph build in V100-hours (R31; §5).
 - *Hardware.* Every compute, memory and context-length figure assumes V100 behaviour that has not
   been measured; the week-1 smoke test (§4) replaces these planning estimates with measurements,
-  while the pre-declared prefill bounds stay fixed and are asserted (`review/S5_CHANGE_SPEC.md`
+  while the pre-declared prefill bounds stay fixed and are asserted (`paper/review/S5_CHANGE_SPEC.md`
   §10.1 R32; §5). Whether fp16 is safe for the chosen models, and whether the leaderboard can be
   reproduced in fp16, is unknown.
 - *Repository audit coverage.* The demo app, most planning notes, the tests' source and several

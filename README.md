@@ -146,7 +146,7 @@ STARK/
 ├── eval_all.ps1                     # PowerShell: run all 4 policies x 20 samples
 ├── eval_next_10.ps1                 # PowerShell: second batch (offset=10)
 ├── generate_paper_pdf.py            # Generate research paper PDF
-├── paper.tex                        # LaTeX source for the paper
+├── paper/                           # all paper sources: subkv/ (legacy SubKV paper), p1/ (workshop draft)
 ├── requirements.txt                 # Python dependencies
 └── README.md                        # This file
 ```
@@ -294,8 +294,8 @@ python benchmarks/longbench_runner.py \
 
 The full research paper is available in this repository:
 
-- **LaTeX source:** [`paper.tex`](paper.tex)
-- **PDF (generated):** [`STARK_SubKV_Paper.pdf`](STARK_SubKV_Paper.pdf)
+- **LaTeX source:** [`paper.tex`](paper/subkv/paper.tex)
+- **PDF (generated):** [`STARK_SubKV_Paper.pdf`](paper/subkv/STARK_SubKV_Paper.pdf)
 
 **Citation:**
 ```bibtex

@@ -60,10 +60,8 @@
 \definecolor{midgray}{HTML}{AAAAAA}
 
 % ---- REFERENCES & CITATIONS ----
-\usepackage{natbib}
+\usepackage[numbers,sort&compress]{natbib}
 \usepackage{url}
-% cleveref MUST be loaded after amsmath, hyperref, etc.
-\usepackage[capitalize,noabbrev]{cleveref}
 
 % ---- QUOTATIONS ----
 \usepackage{csquotes}
@@ -79,6 +77,8 @@
     pdftitle    = {SubKV: Structural Graph-Theoretic Token Eviction for Efficient Long-Context LLM Inference},
     pdfkeywords = {LLM, KV Cache, Graph Partitioning, Louvain, Inference},
 }
+% cleveref MUST be loaded after amsmath, hyperref, etc.
+\usepackage[capitalize,noabbrev]{cleveref}
 
 % ---- PARAGRAPH SPACING ----
 \setlength{\parskip}{3pt plus 1pt minus 0.5pt}
@@ -278,7 +278,7 @@ interpretability~\citep{attention_graph}, but not, to our knowledge, for memory-
 policy design.
 
 \paragraph{GraphKV (concurrent work).}
-Concurrently and independently, \citet{graphkv} from Shanghai Jiao Tong University propose
+Concurrently and independently, the authors of~\citep{graphkv}, from Shanghai Jiao Tong University, propose
 modeling KV cache eviction using GNN-based token scoring at EMNLP 2025.  GraphKV differs from
 STARK in two key respects: (i)~it operates at the \emph{individual token level} and scores tokens
 using learned GNN message-passing rather than unsupervised community detection; and (ii)~it does
@@ -333,9 +333,9 @@ constraints defined in \cref{sec:atomic}.
 \paragraph{Notation.}
 We use the following throughout:
 \begin{description}
-  \item[$\mathbf{A} \in [0,1]^{N \times N}$] Symmetrized attention matrix, averaged over heads.
+  \item[{$\mathbf{A} \in [0,1]^{N \times N}$}] Symmetrized attention matrix, averaged over heads.
   \item[$n = \lfloor N/c \rfloor$] Number of chunks.
-  \item[$\mathbf{C} \in [0,1]^{n \times n}$] Chunk-level attention matrix.
+  \item[{$\mathbf{C} \in [0,1]^{n \times n}$}] Chunk-level attention matrix.
   \item[$\mathcal{E} = \{E_1, \ldots, E_K\}$] Set of detected reasoning episodes.
   \item[$\mathcal{R}_{\text{recent}}$] Protected recent-context window.
 \end{description}

@@ -13,3 +13,6 @@ trash/
 # transient server status snapshot and run logs
 STATUS.txt
 logs/
+
+# LaTeX build output
+paper/**/build/

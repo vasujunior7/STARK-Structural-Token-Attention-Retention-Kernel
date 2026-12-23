@@ -3,23 +3,23 @@
 Date: 2026-11-20; updated 2026-11-21 (Stage 5). Three literature searches fed the first version:
 a broad threat search on the original ideas, a targeted search on downstream-aware payload
 metrics, and a targeted search on future-query models. Search logs, including queries that
-returned nothing, are in `NOTES.md`. The 2026-11-21 update applies `review/S5_CHANGE_SPEC.md` §0–§9
+returned nothing, are in `NOTES.md`. The 2026-11-21 update applies `paper/review/S5_CHANGE_SPEC.md` §0–§9
 where they bear on this file, and the lead resolutions of its §10 (R1–R17), §10.1 (R18–R38),
 §10.2 (R39–R50) and §10.3 (R51–R61), all pending owner sign-off. It adds the Stage 1 literature passes (interpretability, head-level
 work, 2026 KV-eviction papers, and a gap-fill workflow with adversarial skeptics;
-`review/S1_LITERATURE_REPORT.md` §1, §6) and the Stage 4 council's novelty re-score
-(`review/S4_COUNCIL_REPORT.md`). The Stage 1–4 reports (S1–S4) are in-project AI readings, not
+`paper/review/S1_LITERATURE_REPORT.md` §1, §6) and the Stage 4 council's novelty re-score
+(`paper/review/S4_COUNCIL_REPORT.md`). The Stage 1–4 reports (S1–S4) are in-project AI readings, not
 peer review; their issue ids (e.g. S2 M14) are cited as sources.
 
 Evidence labels: **[V]** I opened the primary source; **[FT]** an agent read the full text;
 **[ABS]** abstract only; **[SRC]** source code read. Entries added on 2026-11-21 carry the access
 label that S1 or the S4 council judge gives: S1's [full] is written [FT], its [abs] [ABS], and its
 [repository] V. The KVPress leaderboard cells quoted here are lead-recomputed (2026-11-21, Space
-commit e81fc403a5; review/checks/recompute_leaderboard_cells.py) from the Space's raw
+commit e81fc403a5; paper/review/checks/recompute_leaderboard_cells.py) from the Space's raw
 `metrics.json`; the script's `--assert` run checks the means of 13 cells (each the mean of 13
 sub-task scores) against the values stated in the plan and exits 0, and a planted wrong mean is
 caught; the sub-task values it prints are not asserted (S5 §10.1 R36;
-`review/checks/recompute_leaderboard_cells.out.txt`).
+`paper/review/checks/recompute_leaderboard_cells.out.txt`).
 Gate names follow configs/gates.yaml version 2.4.1 (short forms as in S5, e.g. G4-residual for
 `G4_residual`, G1b for `G1b_oracle_equals_harness`); pool names follow configs/data_pools.yaml version 1.4.
 Rename note: G2a → G2-precision; G2b (transfer) retired, replaced by the G2 coverage screen; the G4 routing ceiling retired with fork A, replaced by G4-residual; G5 retired.
@@ -28,8 +28,8 @@ Rename note: G2a → G2-precision; G2b (transfer) retired, replaced by the G2 co
 
 ## 1. Verdict
 
-Rewritten 2026-11-21 from the Stage 1 novelty table (`review/S1_LITERATURE_REPORT.md` §3, §5) and
-the Stage 4 council (`review/S4_COUNCIL_REPORT.md`); S1, S2 and S4 are in-project AI readings, not
+Rewritten 2026-11-21 from the Stage 1 novelty table (`paper/review/S1_LITERATURE_REPORT.md` §3, §5) and
+the Stage 4 council (`paper/review/S4_COUNCIL_REPORT.md`); S1, S2 and S4 are in-project AI readings, not
 peer review.
 "Within reach" means within the searches listed in §4 (and S1 §1, §6), with the blocked sources
 of §8; it is never evidence of absence.
@@ -66,7 +66,7 @@ on most calls); one arXiv export-API batch. Further OpenReview full texts that w
 listed in §8.
 
 **Consequence.** The paper cannot be sold as "a better eviction score" or as "graph communities
-for eviction". Its central claim (`review/S5_CHANGE_SPEC.md` §1; the council's decision, adopted as
+for eviction". Its central claim (`paper/review/S5_CHANGE_SPEC.md` §1; the council's decision, adopted as
 default, owner sign-off pending) is *a two-axis audit of question-hidden KV-eviction damage on
 Llama-3.1-8B-Instruct*:
 - **Axis 1 — why selection fails.** After the strongest training-free repairs (token-level span
@@ -99,7 +99,7 @@ distinctive element and cites C1a and C1b_i.
 ## 2. The closest prior works
 
 Updated 2026-11-21 so that the closest work for the two-axis audit (§1) is covered
-(`review/S5_CHANGE_SPEC.md` §7, §9). Access labels follow S1 and the S4 council judge; S1, S2 and
+(`paper/review/S5_CHANGE_SPEC.md` §7, §9). Access labels follow S1 and the S4 council judge; S1, S2 and
 S4 are in-project AI readings, not peer review. The 2026-11-20 entries that were closest to the withdrawn
 C3 (Expected Attention; BeaconKV and AgentKV; KVzip and EchoPress) now sit under "Also close".
 
@@ -111,7 +111,7 @@ for Expected Attention, under the Llama-3.1-8B-Instruct model id (kvpress main, 
 leaderboard (RULER-4k, question hidden), LU-KV budgets lift Expected Attention's `niah_single_3`
 from 11.4 to 100.0 at 0.75 removed and from 0.0 to 92.6 at 0.875 (means 95.06 and 91.83; full
 cache 95.69). These cells are lead-recomputed (2026-11-21, Space commit e81fc403a5;
-review/checks/recompute_leaderboard_cells.py) from `metrics.json`; the means are asserted, the
+paper/review/checks/recompute_leaderboard_cells.py) from `metrics.json`; the means are asserted, the
 `niah_single_3` values are printed by the same run (S5 §10.1 R36); the council judge also verified
 both (S4 App. D). It is the closest prior work to fork A's head weights and removes the needle
 failure that motivated fork A (S2 M14). Limits: these are masked,
@@ -244,7 +244,7 @@ RULER 8K at 75% evicted: 73.8 vs CAOTE 63.1 vs SnapKV 56.8 (full 80.2).
   first chunk, and claims parity from 50% to 90% removed. In our framing these simulate one
   function — verbatim reconstruction — applied everywhere. KVzip+ (KVPress) divides by ‖h‖ and
   multiplies by ‖W_O v‖; at 0.875 removed it scores cwe 93.94 vs KVzip's 84.34 (lead-recomputed
-  (2026-11-21, Space commit e81fc403a5; review/checks/recompute_leaderboard_cells.py): the cwe
+  (2026-11-21, Space commit e81fc403a5; paper/review/checks/recompute_leaderboard_cells.py): the cwe
   values are printed by the run, the means 93.35 and 92.80 asserted; also verified by the council
   judge, S4 App. D; cross-run: the KVzip+ cells use the model-id string
   `Meta-Llama-3.1-8B-Instruct`; S5 §10.1 R36). KVzip and KVzip+ are baselines and Axis-1 rivals
@@ -284,7 +284,7 @@ RULER 8K at 75% evicted: 73.8 vs CAOTE 63.1 vs SnapKV 56.8 (full 80.2).
 
 ## 3. Direct comparison
 
-Rows changed on 2026-11-21 where the claim changed (`review/S5_CHANGE_SPEC.md` §1, §2.3b, §2.4,
+Rows changed on 2026-11-21 where the claim changed (`paper/review/S5_CHANGE_SPEC.md` §1, §2.3b, §2.4,
 §4, §10 R7, R11, R13, §10.1 R23, R24, R25, R33, §10.2 R40, R41, R44, R49 and §10.3 R51–R56,
 R59): C1a and C1b_i are
 cited, not claimed; Axis 1 and Axis 2 have their own rows; C2 is narrowed; C3 is withdrawn; C4 is
@@ -375,10 +375,10 @@ contribution.
 
 ## 5. Likely reviewer objections
 
-Updated 2026-11-21. Rows 1, 3–6, 8, 11–14 and 16–21 now follow `review/S5_CHANGE_SPEC.md`,
+Updated 2026-11-21. Rows 1, 3–6, 8, 11–14 and 16–21 now follow `paper/review/S5_CHANGE_SPEC.md`,
 including its §10, §10.1, §10.2 and §10.3 lead resolutions; rows 2, 6 and 7 carry the fork B label; row 17 now
 precedes row 18 (S2 M46). Rows 19–21 are the strongest objections raised by the Stage 4 council
-seats, one per adopted change (`review/S4_COUNCIL_REPORT.md`, "Strongest objections"). S2 and S4
+seats, one per adopted change (`paper/review/S4_COUNCIL_REPORT.md`, "Strongest objections"). S2 and S4
 are in-project AI readings, not peer review.
 
 | # | Objection | Answer available now | Evidence still needed |
@@ -399,9 +399,9 @@ are in-project AI readings, not peer review.
 | 14 | "Labels of communities come from an LLM and may be wrong." | No decisive claim depends on label text; the G2 positive control (community 180900) is chosen by its label and coverage is reported by Goodfire class, both stated as such (S5 §2.4b; S4 App. C). | H1. |
 | 15 | "The earlier STARK/SubKV manuscript reports different results." | Those were a retention proxy and are withdrawn (`REPOSITORY_AUDIT.md`). | — |
 | 16 | "Your path attribution is standard circuit tracing in the neuron basis." | Yes, and it is credited: the attribution (C1b_i) is cited, not claimed. The contribution is the two-axis audit of eviction damage (C1). | The C1 findings themselves. |
-| 17 | "Attention methods fail the same needle sub-tasks even when they see the question, so your 'unseen query' story is wrong." | Agreed in part. On the leaderboard the question-hidden needle failure is a head-budget effect (LU-KV + Expected Attention: `niah_single_3` 0.0 → 92.6 at 0.875; lead-recomputed (2026-11-21, Space commit e81fc403a5; review/checks/recompute_leaderboard_cells.py), sub-task values printed by the run, not asserted; also verified by the council judge, S4 App. D) and the query-aware one a span effect (Afterglow, abstract only). Suggestive only (S4 App. B): the leaderboard runs were not V100 fp16, and the contrast also changes the scorer settings (S4 App. C; §2.1). Fork A, which rested on the unseen-query story, is withdrawn; the audit measures what remains after these rivals. | G4-residual pilot and Step 0 (S5 §2.3b). |
+| 17 | "Attention methods fail the same needle sub-tasks even when they see the question, so your 'unseen query' story is wrong." | Agreed in part. On the leaderboard the question-hidden needle failure is a head-budget effect (LU-KV + Expected Attention: `niah_single_3` 0.0 → 92.6 at 0.875; lead-recomputed (2026-11-21, Space commit e81fc403a5; paper/review/checks/recompute_leaderboard_cells.py), sub-task values printed by the run, not asserted; also verified by the council judge, S4 App. D) and the query-aware one a span effect (Afterglow, abstract only). Suggestive only (S4 App. B): the leaderboard runs were not V100 fp16, and the contrast also changes the scorer settings (S4 App. C; §2.1). Fork A, which rested on the unseen-query story, is withdrawn; the audit measures what remains after these rivals. | G4-residual pilot and Step 0 (S5 §2.3b). |
 | 18 | "One 8B model family and ≤ 16k contexts are not enough; where are 70B and 128k?" | Hardware limit (V100 32 GB). The audit is on one model family (S5 §1); a second 7–8B family is added only in the ICLR 2028 fallback (S5 §1, venue). Lead with the analysis, which needs depth more than scale; optional 14B on two cards. | Cannot be fully answered on this hardware. |
-| 19 | "The 'residual after the best rival' is selected on outcome — a winner's curse — and the full ~100-cell factorial does not fit Phase 0." (Change 1) | The best rival is fixed per sub-task × budget on pool G and the residual is measured once on pool P. Selection and reading use different items: the best rival is selected on half A of pool G; the trigger residual and any "rivals suffice" interval at the decision meeting are read on half B (outside the reserved slices); the confirmatory residual is the pool-P table, whose 4k cells come from reserved-seed RULER-4k items that G0 did not run (S5 §10.3 R56, R59; `G4_residual.best_rival_halves`). The selection rule (endpoint: teacher-forced answer-token ΔNLL or task score; tie rule) is unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3; S5 §10.1 R23; `G4_residual.best_rival_selection_rule`). Of the Axis-1 rival work, Phase 0 runs only the 8-cell G4-residual pilot and the Step 0 pilot (S5 §5, week 3). DuoAttention's released gates tie (57 KV groups exactly 1.0; 234 of 256 ≥ 0.5; verified by the council judge), so a small retrieval-head set cannot be taken from them and LU-KV's curve is the head-level rival. DuoAttention still runs as baseline 5, with the released gates and the on-the-fly-gates variant (cell at 0.75: mean 93.71, lead-recomputed (2026-11-21, Space commit e81fc403a5; review/checks/recompute_leaderboard_cells.py), earlier recorded in `S1_citation_check.md`; the released-gates cells are a different configuration, S5 §7; S5 §10.1 R36). Both are reported by the fraction of entries removed, with the nominal head fraction stated alongside: head_compression_ratio is a head fraction, and the leaderboard's nominal-0.75 released-gates cell removes about 0.68 of entries at L = 4,096 (council judge's arithmetic, S4 App. D; S5 §4, §10 R1). | G4-residual pilot (pool G); the residual table in Phase 1. |
+| 19 | "The 'residual after the best rival' is selected on outcome — a winner's curse — and the full ~100-cell factorial does not fit Phase 0." (Change 1) | The best rival is fixed per sub-task × budget on pool G and the residual is measured once on pool P. Selection and reading use different items: the best rival is selected on half A of pool G; the trigger residual and any "rivals suffice" interval at the decision meeting are read on half B (outside the reserved slices); the confirmatory residual is the pool-P table, whose 4k cells come from reserved-seed RULER-4k items that G0 did not run (S5 §10.3 R56, R59; `G4_residual.best_rival_halves`). The selection rule (endpoint: teacher-forced answer-token ΔNLL or task score; tie rule) is unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3; S5 §10.1 R23; `G4_residual.best_rival_selection_rule`). Of the Axis-1 rival work, Phase 0 runs only the 8-cell G4-residual pilot and the Step 0 pilot (S5 §5, week 3). DuoAttention's released gates tie (57 KV groups exactly 1.0; 234 of 256 ≥ 0.5; verified by the council judge), so a small retrieval-head set cannot be taken from them and LU-KV's curve is the head-level rival. DuoAttention still runs as baseline 5, with the released gates and the on-the-fly-gates variant (cell at 0.75: mean 93.71, lead-recomputed (2026-11-21, Space commit e81fc403a5; paper/review/checks/recompute_leaderboard_cells.py), earlier recorded in `S1_citation_check.md`; the released-gates cells are a different configuration, S5 §7; S5 §10.1 R36). Both are reported by the fraction of entries removed, with the nominal head fraction stated alongside: head_compression_ratio is a head fraction, and the leaderboard's nominal-0.75 released-gates cell removes about 0.68 of entries at L = 4,096 (council judge's arithmetic, S4 App. D; S5 §4, §10 R1). | G4-residual pilot (pool G); the residual table in Phase 1. |
 | 20 | "Restored rank is not a unit-neutral currency: neurons sit downstream of heads (fan-in), so a neuron win at matched rank can be convergence, not function; and power is thin after the best rival (LU-KV + EA is 3.86 points below full cache at 0.875)." (Change 2) | A same-space PLS / PCA arm at matched rank is required; "neurons beyond heads" needs the Holm-adjusted 95% CI lower bounds of Rec(neuron arm) − Rec(head arm) and Rec(neuron arm) − Rec(PLS arm) both > 0, the point estimate of Rec(neuron arm) − Rec(head arm) ≥ δ, and the 95% CI lower bound of Rec(neuron arm) ≥ the recovery floor, so it cannot co-occur with "heads suffice"; "diffuse" requires every arm's 95% CI upper bound below the recovery floor, and the all-neurons-in-band ceiling clears the floor (95% CI lower bound; otherwise inconclusive: not recovered in these bands; erratum E3); the four verdicts are mutually exclusive. The headline verdict is read in a primary band, unset (set by the owner in a flagged commit before the G3 pilot runs, week 4, declared with the band-placement rule); other bands are secondary (S5 §10.3 R53; `G3_mediation.phase1_decisive.decision`). n comes from per-item damage on pool G. The power rule (target power, α, effect size), the per-item ΔNLL margin over the fp16 floor that decides which items count toward n, the Axis-2 item set and the rule for cells whose best rival B3 cannot label are trigger rules: unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3; S5 §10.2 R40, which supersedes the week-4 event of §10.1 R21, and §10.3 R52; `G3_mediation.phase0_pilot.power_rule`, `G3_mediation.phase1_decisive.item_margin_over_fp16_floor`, `G4_residual.venue_trigger.axis2_item_set`, `G4_residual.venue_trigger.unlabellable_best_rival_cells`); the margin's form relative to the floor is unset (set by the owner in a flagged commit before the floor is measured in week 2, i.e. in the week-1 gates commit; S5 §10.3 R51; `G4_residual.venue_trigger.residual_endpoint_and_floor`). n_max is the same quantity as the venue trigger's "reachable n" (S5 §10.1 R21): the value computed under those rules from the pilots, unset (set by the owner in a flagged commit before the decision meeting, week 5); pool P's n_max is that signed value (S5 §10.2 R40; `G3_mediation.phase1_decisive.n_max`). If n_max cannot be reached the result is descriptive. | G3 pilot in Phase 0 (organisms O1–O3, power pilot on pool G); the decisive held-out test in Phase 1. |
 | 21 | "The released dictionary is mostly local: 34 of 1,941 communities are 'retrieval and computation', only two are named copy units, and 1,842 of the 1,941 example prompts are cut — the community arm may be untestable." (Change 3) | The G2 coverage screen decides before any community claim; it passes only if coverage clears the coverage floor AND the positive control passes AND both nulls fail (S5 §10.3 R55; `G2_coverage.pass_requires`); if it fails, the community arm is dropped and the unclustered neuron arm stays primary; a failed screen is a reportable finding only if the positive control passes and the nulls fail, otherwise the screen is void and the instrument is fixed in a new flagged commit that records the failed run, then re-read on pool-G items not used in any earlier run of that control (reserved slices `B_reserve_1`, `B_reserve_2` of half B; at most two repairs per control, a lead proposal; when the slices are used up, the last failure stands) (S5 §10.1 R25, §10.2 R49, §10.3 R54; `G2_coverage.void_rule`, `global_rules.rerun_rule`). The coverage floor and the primary coverage statistic are unset (set by the owner, with sign-off, in a flagged commit before any G2 result). Positive control (must pass): community 180900 on planted title-term copies, chat format, increasing distance. Nulls that must fail: Goodfire's shuffled dictionary, matched random neurons (S5 §2.4b; `configs/gates.yaml` G2_coverage). | G2 coverage screen (Phase 0, weeks 1–2). |
 
@@ -418,7 +418,7 @@ are in-project AI readings, not peer review.
 - Any number from the old manuscript.
 
 Added 2026-11-21: priority sentences that S1 §5 withdraws, narrows or marks unverified (S1 is an
-in-project AI reading, not peer review), and the wording rules of `review/S5_CHANGE_SPEC.md` §1.
+in-project AI reading, not peer review), and the wording rules of `paper/review/S5_CHANGE_SPEC.md` §1.
 - "First identification of context-reading neuron communities and their head interfaces" —
   withdrawn: shown qualitatively in Goodfire's essay; neuron→head links in 2402.15055 and
   4aYh43qOZi.
@@ -451,7 +451,7 @@ in-project AI reading, not peer review), and the wording rules of `review/S5_CHA
 
 Updated 2026-11-21: S1 §5's replacement wording is applied verbatim (S1 is an in-project AI
 reading, not peer review), and the list follows the contribution table of §1
-(`review/S5_CHANGE_SPEC.md` §1).
+(`paper/review/S5_CHANGE_SPEC.md` §1).
 
 - C1 (lead), the two-axis audit: the residual after the best rival (Axis 1) and the outcome of the
   two-sided, dimension-matched mediation test (Axis 2) — "heads suffice", "neurons beyond heads and
@@ -527,7 +527,7 @@ reading, not peer review), and the list follows the contribution table of §1
   pilot runs, week 3, with the trigger rules; S5 §10.1 R20; `G4_residual.move_order`). Lead
   proposal: 0.9375 removal, which needs no new data (public 0.9375 cells: KVzip 74.37, KVzip+
   74.16, lead-recomputed (2026-11-21, Space commit e81fc403a5;
-  review/checks/recompute_leaderboard_cells.py); also verified by the council judge, S4 App. D),
+  paper/review/checks/recompute_leaderboard_cells.py); also verified by the council judge, S4 App. D),
   then the 16k branch on pool-G items only if still empty (S5 §10.2 R46). The residual's endpoint
   and unit (per-sub-task task-score points or per-item answer-token ΔNLL), the definition and
   measurement procedure of the noise floor it is compared with, and the form of the per-item

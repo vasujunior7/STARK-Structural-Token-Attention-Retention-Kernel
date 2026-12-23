@@ -7,7 +7,7 @@ issue id) and verification status. Sections marked **[S4]** are filled from the 
 ## 0. Ground rules for editors
 
 - Change only what this spec lists for your file. Do not invent results, citations or numbers.
-- Quote numbers only from: `review/S1_*`, `review/S2_*`, `review/S3_*`, `review/S4_*`, or the
+- Quote numbers only from: `paper/review/S1_*`, `paper/review/S2_*`, `paper/review/S3_*`, `paper/review/S4_*`, or the
   existing plan files. Label estimates as estimates.
 - Wording rules (Research integrity): no "first", "novel", "largest", "no prior work" except in
   the form "Searches of X found no earlier statement; Y could not be opened." Every review is
@@ -396,7 +396,7 @@ construction (b) of the old G2, P3 GPU work; G6 (fork B) deferred; G7, G8 out. P
   pre-declared move to 16k is taken, with its cost re-estimated after the smoke test.
 
 ## 7. Literature and wording fixes (S1)
-- Priority sentences: apply `review/S1_LITERATURE_REPORT.md` §5 table verbatim (withdraw "first
+- Priority sentences: apply `paper/review/S1_LITERATURE_REPORT.md` §5 table verbatim (withdraw "first
   identification…", "largest…", "single-pass interpretable score"; keep "first decomposition…" only
   with the search statement).
 - Closest prior work to add (NOVELTY_AUDIT §2–3, GOODFIRE_ANALYSIS, RESEARCH_HYPOTHESES H1):
@@ -409,7 +409,7 @@ construction (b) of the old G2, P3 GPU work; G6 (fork B) deferred; G7, G8 out. P
   2509.04479 described as neuron-influence and graph-based clustering analyses.
 - `KV_CACHE_SOTA.md`: LU-KV row ✓ with sub-task scores; DuoAttention on-the-fly row; §3
   "Readings" rewritten (needle failure is a head-budget effect); §6 bridge-token sentence replaced
-  (BridgeBench exists, abstract only). Cells (lead-recomputed, `review/S1_citation_check.md`,
+  (BridgeBench exists, abstract only). Cells (lead-recomputed, `paper/review/S1_citation_check.md`,
   niah_single_3 / niah_multikey_3 / cwe / mean): LU-KV + EA 0.75: 100.0 / 99.8 / 98.7 / 95.06;
   0.875: 92.6 / 95.2 / 83.3 / 91.83; DuoAttention on-the-fly gates 0.75: 99.8 / 99.6 / 95.2 /
   93.71. The released-gates DuoAttention cells (0.75 mean 73.20; 0.88 mean 26.50; S4 App. D) are a
@@ -499,7 +499,7 @@ as below. gates.yaml v2.2 and data_pools.yaml v1.2 carry the config parts. Owner
 | R33 | No (b)/(c) rule for non-QA cells | The (b)/(c) split is for QA cells only; non-QA cells report "recovered by the search" vs "not recovered by the search" |
 | R34 | The retrieval-head set R (secondary taxonomy) had three definitions joined by "or" | Its primary definition is unset, declared before the Phase 1 residual table runs |
 | R35 | Blocked-source lists differed | Every file uses one list: OpenReview note endpoints (403) for t8K5QVa4lU, IhsolEaSIb, eAMLpW74rV, mzHYHjcJev and Afterglow w2RJU9nP89 (full texts unread); Google Scholar (403); DBLP (bot check); Semantic Scholar (429 on most calls); one arXiv export-API batch |
-| R36 | Provenance of the anchor cells ("lead-recomputed" vs "agent-recomputed") | **Re-computed by the lead on 2026-11-21** from the Space's raw `metrics.json` at commit e81fc403a5 with `review/checks/recompute_leaderboard_cells.py --assert` (exit 0; a planted wrong value is caught). All reproduce: 95.69; EA 75.94 / 45.13; LU-KV + EA 95.06 / 91.83 (sub-tasks 100.0 / 99.8 / cwe 98.66; 92.6 / 95.2 / 83.26); KVzip 92.80 (0.875) and 74.37 (0.9375); KVzip+ 93.35 (cwe 93.94, qa_1 79.2) and 74.16; DuoAttention 73.20 / 26.50; DuoAttention on-the-fly 0.75 93.71; SnapKV 0.50 hidden 69.66. Label them "lead-recomputed (2026-11-21)". The leaderboard's path label for 0.875 is "0.88"; the KVzip 0.9375 and KVzip+ cells use the model-id string `Meta-Llama-3.1-8B-Instruct` (cross-run) |
+| R36 | Provenance of the anchor cells ("lead-recomputed" vs "agent-recomputed") | **Re-computed by the lead on 2026-11-21** from the Space's raw `metrics.json` at commit e81fc403a5 with `paper/review/checks/recompute_leaderboard_cells.py --assert` (exit 0; a planted wrong value is caught). All reproduce: 95.69; EA 75.94 / 45.13; LU-KV + EA 95.06 / 91.83 (sub-tasks 100.0 / 99.8 / cwe 98.66; 92.6 / 95.2 / 83.26); KVzip 92.80 (0.875) and 74.37 (0.9375); KVzip+ 93.35 (cwe 93.94, qa_1 79.2) and 74.16; DuoAttention 73.20 / 26.50; DuoAttention on-the-fly 0.75 93.71; SnapKV 0.50 hidden 69.66. Label them "lead-recomputed (2026-11-21)". The leaderboard's path label for 0.875 is "0.88"; the KVzip 0.9375 and KVzip+ cells use the model-id string `Meta-Llama-3.1-8B-Instruct` (cross-run) |
 | R37 | gates.yaml used a bare `null:` key (YAML reads it as an empty key) | Renamed `named_null:` |
 | R38 | Nits | RESEARCH_HYPOTHESES has H0–H10 (H3 withdrawn, H4 optional); MASTER's ICML 2027 workshop wording follows PUBLICATION_STRATEGY (deadline not announced); G3-heads runs on held-out contexts of pool G, never P |
 
@@ -530,7 +530,7 @@ The final read-only check after R39–R50 confirmed R1–R50 are applied consist
 remaining ways to choose a rule after seeing the data it judges, plus smaller gaps. Resolved below;
 gates.yaml v2.4 and data_pools.yaml v1.4 carry the config parts. **Stopping rule:** this is the
 last resolution round in Stage 5; anything a later check finds is listed for the owner in NOTES.md
-and `review/FINAL_SUMMARY.md`, not iterated. Owner sign-off pending.
+and `paper/review/FINAL_SUMMARY.md`, not iterated. Owner sign-off pending.
 
 | # | Issue | Resolution |
 |---|---|---|

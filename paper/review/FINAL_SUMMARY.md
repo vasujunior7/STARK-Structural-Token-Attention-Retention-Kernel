@@ -77,7 +77,7 @@ arithmetic, an estimate, or AI judgement.
 
 ## Top 5 fixes
 
-These are specified in `review/S5_CHANGE_SPEC.md` and in the unsigned draft configs
+These are specified in `paper/review/S5_CHANGE_SPEC.md` and in the unsigned draft configs
 (`gates.yaml` v2.4.1, `data_pools.yaml` v1.4.1), and written into the nine plan documents. None has
 run; your sign-off is pending. After each round, read-only AI checkers re-read all nine documents
 against the spec and configs. The last check's five contradictions were corrected as errata

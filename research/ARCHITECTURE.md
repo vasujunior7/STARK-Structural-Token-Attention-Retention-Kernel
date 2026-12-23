@@ -105,7 +105,7 @@ flowchart TB
 | Logging | summary table, logs lost | per-sample outputs, config, seed, commits for every run |
 | v1 code | — | kept unchanged; source of the SubKV and GraphEviction ports (appendix only, run once in the new harness) |
 
-**Stage 5 (2026-11-21).** Revised to `review/S5_CHANGE_SPEC.md` ("the spec", including its lead resolutions R1–R17 in §10, R18–R38 in §10.1, R39–R50 in §10.2 and R51–R61 in §10.3), whose §1 thesis is *a two-axis audit of question-hidden KV-eviction damage on Llama-3.1-8B-Instruct* (owner sign-off pending): fork A withdrawn and fork B optional, deferred (B6); a segment-aware oracle certified against B1-TF by G1b (B1, B3); 8 baselines, the rival-repair runner and Step 0 (B2); the G2 coverage screen (B4); G3b, Rec_h and the two-sided Axis-2 test (B5); gates per `configs/gates.yaml` version 2.4.1 and data pools per `configs/data_pools.yaml` version 1.4.1 (§6, §7). The reviews behind these changes (S1–S4 in `review/`, including the Stage 2 referees and the Stage 4 council and its judge) are each an in-project AI reading, not peer review.
+**Stage 5 (2026-11-21).** Revised to `paper/review/S5_CHANGE_SPEC.md` ("the spec", including its lead resolutions R1–R17 in §10, R18–R38 in §10.1, R39–R50 in §10.2 and R51–R61 in §10.3), whose §1 thesis is *a two-axis audit of question-hidden KV-eviction damage on Llama-3.1-8B-Instruct* (owner sign-off pending): fork A withdrawn and fork B optional, deferred (B6); a segment-aware oracle certified against B1-TF by G1b (B1, B3); 8 baselines, the rival-repair runner and Step 0 (B2); the G2 coverage screen (B4); G3b, Rec_h and the two-sided Axis-2 test (B5); gates per `configs/gates.yaml` version 2.4.1 and data pools per `configs/data_pools.yaml` version 1.4.1 (§6, §7). The reviews behind these changes (S1–S4 in `review/`, including the Stage 2 referees and the Stage 4 council and its judge) are each an in-project AI reading, not peer review.
 
 ---
 
@@ -321,17 +321,17 @@ flowchart LR
 
 DuoAttention anchor cells (RULER-4k leaderboard, at the leaderboard's own nominal ratios, not
 converted to the fraction of entries removed): on-the-fly gates 0.75, mean 93.71 (also in
-`review/S1_citation_check.md`); released gates 0.75, mean 73.20, and 0.88, mean 26.50 (also
+`paper/review/S1_citation_check.md`); released gates 0.75, mean 73.20, and 0.88, mean 26.50 (also
 checked by the council judge, S4 App. D). All three are lead-recomputed (2026-11-21, Space commit
-e81fc403a5; review/checks/recompute_leaderboard_cells.py). Different configurations; both
+e81fc403a5; paper/review/checks/recompute_leaderboard_cells.py). Different configurations; both
 labelled (spec §7, §10 R1, §10.1 R36).
 Rival-repair wrapper, not a standalone baseline: Afterglow, query-aware regime only, configured as
 KVPress's registry entry `critical_adakv_snapkv_afterglow` (the leaderboard snapshot has no
 Afterglow cell; S4 App. D).
 **Owner decision (flagged):** KVzip+ replaces KeyDiff in the 8 on the council's recommendation
 (KVzip+ cwe 93.94 vs KVzip 84.34 at 0.875; lead-recomputed (2026-11-21, Space commit
-e81fc403a5; review/checks/recompute_leaderboard_cells.py), both cwe values as printed in
-`review/checks/recompute_leaderboard_cells.out.txt`; also checked by the council judge, an
+e81fc403a5; paper/review/checks/recompute_leaderboard_cells.py), both cwe values as printed in
+`paper/review/checks/recompute_leaderboard_cells.out.txt`; also checked by the council judge, an
 in-project AI reading; cross-run); KeyDiff moves to the appendix.
 Appendix only: SubKV and GraphEviction (v1 project code, ported and run once in the new harness),
 KeyDiff. Dropped from main tables: EchoPress, KVgrad, KVzap, Compactor, CriticalKV, DropKV,
@@ -387,7 +387,7 @@ plus the appendix entries (SubKV, GraphEviction, KeyDiff); it replaces "≥ 12 p
   owner in a flagged commit before the G4-residual pilot runs, week 3, with the trigger rules of
   B7); lead proposal: 0.9375 removal (no new data; public cells KVzip 74.37 and KVzip+ 74.16,
   cross-run, lead-recomputed (2026-11-21, Space commit e81fc403a5;
-  review/checks/recompute_leaderboard_cells.py)), then the 16k branch on pool G's 16k items only
+  paper/review/checks/recompute_leaderboard_cells.py)), then the 16k branch on pool G's 16k items only
   if still empty. "Rivals suffice" is declared only after the move, and only if at least one task
   family has reachable n: in every such family the 95% CI upper bound of the best-rival residual,
   read on half B of pool G outside the reserved slices (b* is selected on half A; spec §10.3

@@ -1,6 +1,6 @@
 """Check that every numeric threshold in configs/gates.yaml v1 survives in the current version.
 
-Usage: python -I research/review/checks/check_gate_thresholds.py <repo_root> [v1_commit]
+Usage: python -I paper/review/checks/check_gate_thresholds.py <repo_root> [v1_commit]
 Every numeric leaf of v1 must be (a) present unchanged (same leaf name and value; known renames
 allowed) outside `retired:`, or (b) kept in `retired:` with the same value. Anything else is an
 unflagged change and fails. Failure control: the same check is run on a copy of the current file

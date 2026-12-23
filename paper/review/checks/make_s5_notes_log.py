@@ -1,7 +1,7 @@
 """Build the Stage 5 per-edit log (markdown) from the structured agent logs.
 
 Usage: python -I make_notes_log.py <repo_root> <out_md>
-Inputs (committed under research/review/raw/): S5_editor_logs.json, S5_fix_logs.json, S5_propagation_logs.json
+Inputs (committed under paper/review/raw/): S5_editor_logs.json, S5_fix_logs.json, S5_propagation_logs.json
 """
 import json
 import os

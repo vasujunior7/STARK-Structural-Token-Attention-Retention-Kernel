@@ -3,7 +3,7 @@
 Date: 2026-11-20. Implements `RECOMMENDED_DIRECTION.md`. Budgets are stated as fraction
 **removed** $R$; the brief's 50% / 20% / 10% kept correspond to $R$ = 0.50 / 0.80 / 0.90.
 
-**Revised 2026-11-21 (Stage 5)** from `review/S5_CHANGE_SPEC.md` ("spec" below); the lead
+**Revised 2026-11-21 (Stage 5)** from `paper/review/S5_CHANGE_SPEC.md` ("spec" below); the lead
 resolutions of spec §10 (R1–R17), §10.1 (R18–R38), §10.2 (R39–R50) and §10.3 (R51–R61, the last
 Stage 5 round) override earlier spec text.
 Gate names and thresholds are those of `configs/gates.yaml` (version 2.4.1; draft, not yet confirmed
@@ -59,24 +59,24 @@ Llama-3.1-8B-Instruct and each candidate second model in fp16, with the GQA fix 
 **Smoke-test assertions** (S3 §1–§2; spec §6). Each must fail if its problem is present:
 1. *Efficient-only backend:* the prefill runs inside an SDPA backend context that allows only the
    memory-efficient kernel, so a silent fallback to the math kernel raises. Planted: the unpatched
-   model on torch < 2.14 must raise (`review/raw/S3_verification_final.md` §4, S1a).
+   model on torch < 2.14 must raise (`paper/review/raw/S3_verification_final.md` §4, S1a).
 2. *Memory slope:* peak(8k) − peak(4k) < 2 GB (the math kernel's quadratic score tensor makes the
    difference several GB).
 3. *SDPA spy:* a wrapper records `enable_gqa` and the chosen backend on every layer, and fails
    unless every call has equal K and Q head counts and fp16 queries; the head-count part is
-   dropped only if torch ≥ 2.14 and assertion 2 passes (`review/raw/S3_verification_final.md`
+   dropped only if torch ≥ 2.14 and assertion 2 passes (`paper/review/raw/S3_verification_final.md`
    §4, S1c).
 4. *Finite fp16 activations:* every decoder-layer output, every `down_proj` input and output and
    the logits are finite, with max |activation| < 32,752; scorer outputs are finite. (In HF Llama,
    RMSNorm and eager softmax upcast to fp32; SiLU·up, `down_proj` and the residual stream stay in
    fp16 with no guard — S3 §2.) Planted: a forward hook that writes 40,000 into one element of
-   layer 16's output must trip the assertion (`review/raw/S3_verification_final.md` §4, S2a).
+   layer 16's output must trip the assertion (`paper/review/raw/S3_verification_final.md` §4, S2a).
 5. *fp16 attribution gradients:* underflow < 1% vs fp32, with top-5 agreement against fp32 at a
    rate that is unset (set by the owner in a flagged commit before the smoke test;
-   `review/raw/S3_verification_final.md` §4 proposes 0.95, a proposal, not a value). Planted:
+   `paper/review/raw/S3_verification_final.md` §4 proposes 0.95, a proposal, not a value). Planted:
    multiplying the loss by 2^-24 before backward must trip it (same source, its assertion S3).
 6. *Prefill peak memory:* ≤ 18 / 22 / 27 GB at 4k / 16k / 32k with the fix. These bounds are
-   pre-declared from S3's estimates (`review/raw/S3_verification_final.md` §4, its assertion S4,
+   pre-declared from S3's estimates (`paper/review/raw/S3_verification_final.md` §4, its assertion S4,
    writes them as `assert` thresholds). The smoke run asserts these bounds, and a breach fails the
    smoke test; the measurements of item 1 replace only the planning estimates of the compute plan
    (the context limits above, §9.2), not the bounds, so the assertion can fail (spec §10.1 R32, a
@@ -162,7 +162,7 @@ pre-declared bounds of the smoke assertions above, which the measurements test r
 
 ## 2. Phases
 
-**What the phases deliver** (`review/S5_CHANGE_SPEC.md` §1: the council's decision, adopted as
+**What the phases deliver** (`paper/review/S5_CHANGE_SPEC.md` §1: the council's decision, adopted as
 the default; owner sign-off pending). The central claim is *a two-axis audit of question-hidden
 KV-eviction damage on Llama-3.1-8B-Instruct*.
 - **C1** (lead; analysis, publishable on every branch). *Axis 1 — why selection fails:* after the
@@ -411,7 +411,7 @@ No hyperparameter is chosen on any reported benchmark.
 ## 5. Baselines
 
 All run in the same harness. "KVPress" = implementation available in the library. Cut to 8
-(+ references) by `review/S5_CHANGE_SPEC.md` §4.
+(+ references) by `paper/review/S5_CHANGE_SPEC.md` §4.
 
 References (not counted): full cache; random.
 
@@ -432,7 +432,7 @@ Afterglow cell; S4 App. D).
 
 **Owner decision (flagged):** KVzip+ replaces KeyDiff in the 8 on the council's recommendation
 (KVzip+ cwe 93.94 vs KVzip 84.34 at 0.875; lead-recomputed (2026-11-21, Space commit e81fc403a5;
-`review/checks/recompute_leaderboard_cells.py`), also verified by the council judge, S4 App. D;
+`paper/review/checks/recompute_leaderboard_cells.py`), also verified by the council judge, S4 App. D;
 cross-run: the two cells use different model-id strings and config schemas, S4 App. D); KeyDiff
 moves to the appendix.
 
@@ -454,8 +454,8 @@ DuoAttention runs in two configurations, labelled separately (spec §4, spec §7
 released gates (leaderboard cells 0.75: mean 73.20; 0.88: mean 26.50; also verified by the
 council judge, S4 App. D) and on-the-fly gates (leaderboard cell 0.75: niah_single_3 99.8 /
 niah_multikey_3 99.6 / cwe 95.2 / mean 93.71; also recomputed earlier by the lead,
-`review/S1_citation_check.md`); all these cells are lead-recomputed (2026-11-21, Space commit
-e81fc403a5; `review/checks/recompute_leaderboard_cells.py`). The 0.75 / 0.88 labels are the
+`paper/review/S1_citation_check.md`); all these cells are lead-recomputed (2026-11-21, Space commit
+e81fc403a5; `paper/review/checks/recompute_leaderboard_cells.py`). The 0.75 / 0.88 labels are the
 leaderboard's; DuoAttention's
 budget parameter `head_compression_ratio` is a head fraction (verified by the council judge on
 KVPress main, S4 App. D). Both configurations are reported and compared by the fraction of
@@ -478,7 +478,7 @@ of §10 applies instead (≥ 4 cells within ±1.0, including its full-cache anch
   order of the branches is unset (set by the owner in a flagged commit before the G4-residual
   pilot runs, week 3; §8.3 item 7); the lead proposes this branch first, spec §10.1 R20).
   Leaderboard cells: KVzip 74.37, KVzip+ 74.16; lead-recomputed (2026-11-21, Space commit
-  e81fc403a5; `review/checks/recompute_leaderboard_cells.py`), also verified by the council judge
+  e81fc403a5; `paper/review/checks/recompute_leaderboard_cells.py`), also verified by the council judge
   (S4 App. D); cross-run: both cells use the model-id string `Meta-Llama-3.1-8B-Instruct`.
 - Fixed-token budgets {128, 512, 1024, 2048 per head} on LongBench, question visible, for
   comparability with CAKE / Ada-KV / LAVa style tables.
@@ -534,7 +534,7 @@ Rename note (v2, v2.1, v2.2): G2a → G2-precision; G2b (transfer) → retired, 
 
 | Gate (key) | Test | Pass | If it fails | Week |
 |---|---|---|---|---|
-| **G0** (`G0_harness`) | fp16-vs-fp32 check on 50 samples; then nine KVPress leaderboard cells (RULER-4k, pool P under the carve-out of §4.2) on V100 in fp16 with SDPA, with sub-task scores. Reference cells: full cache 95.69; SnapKV 0.50 69.66 (question hidden) / 88.90 (visible); Expected Attention 0.75 75.94, 0.875 45.13; LU-KV + EA 0.75 95.06, 0.875 91.83; KVzip 0.875 92.80; KVzip+ 0.875 93.35 (lead-recomputed (2026-11-21, Space commit e81fc403a5; `review/checks/recompute_leaderboard_cells.py`) from the leaderboard `metrics.json`, every cell except SnapKV 0.50 visible 88.90, which the lead recomputed in an earlier pass (`configs/gates.yaml`) and the 2026-11-21 run did not include; KVzip+ 0.875 was also verified by the council judge at the same commit and is cross-run vs KVzip (model-id string `Meta-Llama-3.1-8B-Instruct`); the leaderboard's path label for 0.875 is "0.88"; every leaderboard cell ran with flash_attention_2 and dtype auto) | each cell within ±1.0 point, or within the fp16-vs-fp32 difference plus 1.0 if that is larger, capped at 2.0 points; LU-KV + EA sub-task floors: niah_single_3 and niah_multikey_3 ≥ 95 at 0.75 and ≥ 87 at 0.875; planted fault: one cell run with the question left visible must be flagged out of tolerance (S2 M22; `G0_harness.planted_faults_must_fail`) | fix the harness; nothing else proceeds | 1–2 |
+| **G0** (`G0_harness`) | fp16-vs-fp32 check on 50 samples; then nine KVPress leaderboard cells (RULER-4k, pool P under the carve-out of §4.2) on V100 in fp16 with SDPA, with sub-task scores. Reference cells: full cache 95.69; SnapKV 0.50 69.66 (question hidden) / 88.90 (visible); Expected Attention 0.75 75.94, 0.875 45.13; LU-KV + EA 0.75 95.06, 0.875 91.83; KVzip 0.875 92.80; KVzip+ 0.875 93.35 (lead-recomputed (2026-11-21, Space commit e81fc403a5; `paper/review/checks/recompute_leaderboard_cells.py`) from the leaderboard `metrics.json`, every cell except SnapKV 0.50 visible 88.90, which the lead recomputed in an earlier pass (`configs/gates.yaml`) and the 2026-11-21 run did not include; KVzip+ 0.875 was also verified by the council judge at the same commit and is cross-run vs KVzip (model-id string `Meta-Llama-3.1-8B-Instruct`); the leaderboard's path label for 0.875 is "0.88"; every leaderboard cell ran with flash_attention_2 and dtype auto) | each cell within ±1.0 point, or within the fp16-vs-fp32 difference plus 1.0 if that is larger, capped at 2.0 points; LU-KV + EA sub-task floors: niah_single_3 and niah_multikey_3 ≥ 95 at 0.75 and ≥ 87 at 0.875; planted fault: one cell run with the question left visible must be flagged out of tolerance (S2 M22; `G0_harness.planted_faults_must_fail`) | fix the harness; nothing else proceeds | 1–2 |
 | **G1** (`G1_oracle`) | mask-aware replay vs naive recomputation; first-order map vs sampled exact knockouts; KL in fp32; precision@k and Spearman within the top 1% of entries by exact damage | KL difference ≤ 1e-3; Spearman ≥ 0.7; in the top-1% stratum the map beats attention × ‖W_O v‖ by a margin that is unset (set by the owner in a flagged commit before G1 runs); a sign-flipped map must fail | use sampled exact knockouts only | 2 |
 | **G1b** (`G1b_oracle_equals_harness`) | segment-aware replay (B3) vs the harness's physically pruned, teacher-forced pass (B1-TF). Tier 1: small Llama-architecture model (≥ 10 layers, GQA) in fp64 through the real KVPress path. Tier 2: Llama-3.1-8B-Instruct in fp16, KL in fp32; ≥ 200 context-necessary items, both regimes, both budget modes, keep-sets {sinks-only, EA@0.75, EA@0.875, LU-KV+EA@0.875, KVzip@0.875, one uniform-physical press}; strata chosen with the harness, never with the replay under test | tier 1: max per-row KL ≤ 1e-10; tier 2: 99th-percentile answer-token KL ≤ τ = max(1e-3, 10 × q99.9 of the per-row KL between two B1-TF computations of the same thing); planted faults F1–F6 fail (every item in tier 1; ≥ 90% of needle-lost items in tier 2); the anchor (smoke test, §0) reproduces B1's logits within a tolerance that is unset (set by the owner in a flagged commit before the smoke test; spec §10.2 R45; `anchor.tolerance`) and fails the common-mode faults F7 and F8; the smallest F1 KL on needle-lost items exceeds τ by ≥ 10×, else tier 2 is redone in fp32 | the replay (B3) may not label anything; fix the oracle, under the re-run rule (principle 9; spec §10.2 R49, §10.3 R54) | 3 |
 | **G2-precision** (`G2_precision`) | paired fp16 vs fp32 on the same released (truncated) community prompts, base model, prompts of ≤ 121 tokens | ≥ 0.80 reproduce the source's necessity result; null: Goodfire's shuffled dictionary must fail the necessity test in both precisions (lead addition; `G2_precision.nulls_must_fail`) | fp16 unsafe for attribution and tests: fp32 for the target-position tail | 1 |
@@ -647,7 +647,7 @@ coverage screen 3–13 V100-h (seat estimates, unmeasured); G1b 5–10 V100-h.
 7. *Pre-declared move:* if no 4k residual exceeds the measured fp16 floor (endpoint and floor as
    defined by the trigger rule of item 2), go to 0.9375 removal
    (KVzip 74.37, KVzip+ 74.16; lead-recomputed (2026-11-21, Space commit e81fc403a5;
-   `review/checks/recompute_leaderboard_cells.py`), also verified by the council judge, S4 App. D;
+   `paper/review/checks/recompute_leaderboard_cells.py`), also verified by the council judge, S4 App. D;
    cross-run: both cells use the model-id string `Meta-Llama-3.1-8B-Instruct`) or to 16k
    fresh-seed RULER / LooGLE on pool G; LongBench is pool-P reporting only (spec §10.2 R46;
    `G4_residual.pre_declared_move`). At 4k this triggers the move, not a "rivals suffice" verdict
@@ -942,7 +942,7 @@ Full text in git history before this commit.
 | **Total** (without the optional 14B) | | **≈ 1,750–4,070; ≈ 1,535–3,640 with the RULER-16k cut** |
 
 All figures are estimates (spec §6; S3 §4; the per-phase rows are from
-`review/raw/S3_verification_final.md` §5.3), not measurements. The Phase 0 bracket is S3's
+`paper/review/raw/S3_verification_final.md` §5.3), not measurements. The Phase 0 bracket is S3's
 line-item sum (≈ 62–157) times a 1.5 rerun factor, priced by S3 before the Stage 4 changes
 (which replaced the earlier community transfer tests with the coverage screen and added the
 8-cell pilot) and not re-derived; one Stage 4 proposer estimated ≈ 60–125 V100-h for all five
@@ -953,13 +953,13 @@ proxy controls, and a 30–50 V100-h LU-KV × EA factorial in Phase 1) and have 
 after the cut to 8 baselines and the 8–15 V100-h residual table. Phase 3 is the plan's own
 figure, not re-derived; S3 judges its low end likely optimistic (the six-method full-size
 RULER-16k alone is ≈ 180–360 V100-h if run at 6,500 samples;
-`review/raw/S3_verification_final.md` §5.3). An fp32-tail contingency (+15–35 V100-h in Phase 0)
+`paper/review/raw/S3_verification_final.md` §5.3). An fp32-tail contingency (+15–35 V100-h in Phase 0)
 is listed separately.
 The RULER-16k cut (S3 §3): full-size RULER-16k only for the top ≈ 3 methods. The graph build is
 0 V100-h (§9.4).
 
 Phase 0 uses ≈ 7–19% of the 3-card capacity in weeks 1–5 (≈ 90–240 of 1,260 V100-h at 50%; the
-capacity is S3's, `review/raw/S3_verification_final.md` §5.2; lead arithmetic on S3's capacity,
+capacity is S3's, `paper/review/raw/S3_verification_final.md` §5.2; lead arithmetic on S3's capacity,
 spec §10.2 R50). The programme fits 3 dedicated cards (≈ 4,500); on 3 shared cards (≈ 2,300) it fits only near the low end, and the compute priority list in §2
 applies (S3 §4).
 
@@ -982,7 +982,7 @@ reach. The plan uses a **targeted** variant, run only if targeted discovery beco
 | Graph construction (census) | **0 V100-h** (CPU only); ≈ 45–540 CPU core-hours per run, ≈ 135–1,620 over the ≥ 3 runs needed (200k, 500k, second model); ≈ 70–100 GB host RAM with 10 workers | needs a Linux host with ≥ 128 GB RAM and the fork start method (S3 §2, §4); 465 layer-pair tiles, 20 null replicates |
 | Leiden | < 1 CPU-h | — |
 | Causal tests on flagged communities | 20–100 V100-h | the stage that dominates a full run |
-| **Total per model** | **≈ 35–150 V100-h**, S3's estimate, conditional on batched screening (target-row banded replays, 2–3) and a prefix-shared harvest (11–41), with causal tests at 20–100 (`review/raw/S3_verification_final.md` §5.3); else **≈ 45–180 V100-h** (the sum of the GPU rows above); plus the CPU graph build in both cases. The earlier ≈ 50–200 bracket is retired: it priced the CPU-only graph build in V100-h (spec §10.1 R31) | |
+| **Total per model** | **≈ 35–150 V100-h**, S3's estimate, conditional on batched screening (target-row banded replays, 2–3) and a prefix-shared harvest (11–41), with causal tests at 20–100 (`paper/review/raw/S3_verification_final.md` §5.3); else **≈ 45–180 V100-h** (the sum of the GPU rows above); plus the CPU graph build in both cases. The earlier ≈ 50–200 bracket is retired: it priced the CPU-only graph build in V100-h (spec §10.1 R31) | |
 
 Community-level C1 claims (arm (c), secondary) are therefore scoped to **context-reading**
 communities. Whether the full dictionary would contain further context readers that the targeted
@@ -1083,7 +1083,7 @@ venue follows the trigger in §2. A negative result, with its controls, goes in 
 | Host RAM for the census: a ≥ 128 GB Linux host is not yet confirmed to exist (S3 §5) | unknown | owner decision (`MASTER_RESEARCH_PLAN.md` §6); needed only if targeted discovery becomes necessary (S4) |
 | The fp16 precision test cannot isolate fp16 on the released community prompts, ≈ 95% of which are truncated (S3 §5) | known | redesigned as G2-precision (paired fp16 vs fp32 on the same prompts, ≤ 121 tokens) in the flagged gates commit (§8.1) |
 | Unverified feasibility inputs: sm_70 support in PyTorch ≥ 2.14 wheels; the fp16 noise floor of single-entry KLs; all throughput figures (S3 §5) | unknown | measured on the box (smoke test, §0; fp16 noise floor in week 2, §2) before any gate that depends on them; which floor the best-rival residual is compared with is not chosen here: its definition and measurement procedure are a trigger rule, unset (set by the owner in a flagged commit before the floor is measured in week 2, namely the week-1 gates commit; §2; spec §10.3 R51, which supersedes the event of spec §10.2 R44 for it) |
-| "Rival accounts suffice" at 4k: the stated prior (S4, from verified public cells that were not run on V100 in fp16) is that this is the most likely 4k answer; damage left after the best rival is thin (LU-KV + EA is 3.86 points below full cache at 0.875 removed: 95.69 − 91.83, lead-recomputed (2026-11-21, Space commit e81fc403a5; `review/checks/recompute_leaderboard_cells.py`), §8.1), so n_max may be unreachable | most likely (S4 prior; judgement, not data) | first the pre-declared move to 0.9375 removal (KVzip 74.37, KVzip+ 74.16; lead-recomputed (2026-11-21, Space commit e81fc403a5; `review/checks/recompute_leaderboard_cells.py`), also verified by the council judge) or to 16k fresh-seed RULER / LooGLE on pool G (LongBench as pool-P reporting only; spec §10.2 R46), in an order that is unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3; lead proposal: 0.9375 first; §8.3; spec §10.1 R20); "rivals suffice" is declared only after the move, by the rule of §10, and the verdict is "inconclusive" if no task family has reachable n (spec §10.1 R18, amended by spec §10.2 R43); if n_max stays unreachable, Axis 2 is descriptive only and venue-trigger item (iii) fails; any "rivals suffice" verdict is worded conditionally on which model and data built the LU-KV curves |
+| "Rival accounts suffice" at 4k: the stated prior (S4, from verified public cells that were not run on V100 in fp16) is that this is the most likely 4k answer; damage left after the best rival is thin (LU-KV + EA is 3.86 points below full cache at 0.875 removed: 95.69 − 91.83, lead-recomputed (2026-11-21, Space commit e81fc403a5; `paper/review/checks/recompute_leaderboard_cells.py`), §8.1), so n_max may be unreachable | most likely (S4 prior; judgement, not data) | first the pre-declared move to 0.9375 removal (KVzip 74.37, KVzip+ 74.16; lead-recomputed (2026-11-21, Space commit e81fc403a5; `paper/review/checks/recompute_leaderboard_cells.py`), also verified by the council judge) or to 16k fresh-seed RULER / LooGLE on pool G (LongBench as pool-P reporting only; spec §10.2 R46), in an order that is unset (set by the owner in a flagged commit before the G4-residual pilot runs, week 3; lead proposal: 0.9375 first; §8.3; spec §10.1 R20); "rivals suffice" is declared only after the move, by the rule of §10, and the verdict is "inconclusive" if no task family has reachable n (spec §10.1 R18, amended by spec §10.2 R43); if n_max stays unreachable, Axis 2 is descriptive only and venue-trigger item (iii) fails; any "rivals suffice" verdict is worded conditionally on which model and data built the LU-KV curves |
 | Harness cannot reproduce public numbers | medium; higher on V100: every leaderboard cell ran with flash_attention_2 and dtype auto (verified by the council judge), while the V100 runs SDPA in fp16 | pin commits; start from leaderboard configs; set the G0 tolerance after the fp16-vs-fp32 check, capped at 2.0 points; G0 blocks everything |
 | fp16 overflow or degraded outputs for a model | unknown until the smoke test | per-model fp16-vs-fp32 check; finite-activation assertion (§0); switch the second model to Qwen2.5-7B-Instruct if Qwen3-8B fails; keep KL and score accumulation in fp32 |
 | Attribution backward pass underflows in fp16 | medium | Goodfire loader in fp16 with the crosscheck capped (§0); underflow < 1% vs fp32 asserted in the smoke test; loss scaling; fp32 for the target-position tail |

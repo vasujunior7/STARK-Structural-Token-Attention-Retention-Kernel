@@ -1,9 +1,9 @@
 # Recommended Direction
 
-Date: 2026-11-20; revised 2026-11-21 (Stage 5) from `review/S5_CHANGE_SPEC.md` (S5). Notation
+Date: 2026-11-20; revised 2026-11-21 (Stage 5) from `paper/review/S5_CHANGE_SPEC.md` (S5). Notation
 follows `RESEARCH_HYPOTHESES.md` §0. Everything here is a plan; no experiment has been run.
-Statements about benefit are hypotheses. The Stage 1–4 reviews cited here (`review/S1_*` to
-`review/S4_*`; issue ids such as "S2 M14") are in-project AI readings, not peer review.
+Statements about benefit are hypotheses. The Stage 1–4 reviews cited here (`paper/review/S1_*` to
+`paper/review/S4_*`; issue ids such as "S2 M14") are in-project AI readings, not peer review.
 
 ---
 
@@ -77,7 +77,7 @@ n (S5 §10.3 R57); a trigger that cannot be evaluated has not held (S5 §10.3 R6
 main-track odds ≈ 10–20% overall (judgement of the Stage 4 council, not data).
 
 **Novelty.** Two parts of the old C1 are cited, not claimed (labels from
-`review/S1_LITERATURE_REPORT.md` §3): C1a, context-reading neurons linked across positions to
+`paper/review/S1_LITERATURE_REPORT.md` §3): C1a, context-reading neurons linked across positions to
 heads (Cammarata's *Already Clean* essay; Tigges et al., *Neurons as an Interpretable Basis*; Neo
 et al., arXiv:2402.15055), and C1b_i, exact neuron-level value- and query-side attributions (Arora
 et al., arXiv:2601.22594; *Every Component Is a Lookup*, arXiv:2605.23393; Anthropic's attribution
@@ -161,13 +161,13 @@ thing explained.
 
 **Rival accounts come first.** Head- and token-level accounts are strong rivals for the damage that
 motivated this plan. On the KVPress leaderboard (cells
-lead-recomputed (2026-11-21, Space commit e81fc403a5; `review/checks/recompute_leaderboard_cells.py`)
+lead-recomputed (2026-11-21, Space commit e81fc403a5; `paper/review/checks/recompute_leaderboard_cells.py`)
 from the raw `metrics.json`), LU-KV's offline head budgets lift Expected Attention's `niah_single_3` from 11.4 to 100.0 at 0.75 removed
 and from 0.0 to 92.6 at 0.875; the two rows also differ in scorer settings, so the lift mixes
 allocation with scoring, and the pilot compares them at matched settings (§4.2a). Afterglow
 (OpenReview w2RJU9nP89, abstract only) gives a span-by-head account of needle failures in the
 query-aware regime. KVzip+'s output normalisation lifts cwe from 84.34 (KVzip) to 93.94 at 0.875
-(lead-recomputed (2026-11-21, Space commit e81fc403a5; `review/checks/recompute_leaderboard_cells.py`),
+(lead-recomputed (2026-11-21, Space commit e81fc403a5; `paper/review/checks/recompute_leaderboard_cells.py`),
 also verified by the council judge; the two cells are cross-run). With context K/V frozen, head
 outputs at the tail positions are a complete mediation basis (S2 M13). The audit therefore runs the strongest training-free repairs first (Axis 1,
 §4.2a), and neurons get only the residual left after the best rival, fixed on pool G; the head arm
@@ -394,7 +394,7 @@ pool E) are used only if fork B or a fork-A successor revives them.
   in a flagged commit before the floor is measured, Phase 0 week 2: the week-1 gates commit), §1;
   S5 §10.2 R44, §10.3 R51): 0.9375 removal
   (public cells
-  lead-recomputed (2026-11-21, Space commit e81fc403a5; `review/checks/recompute_leaderboard_cells.py`),
+  lead-recomputed (2026-11-21, Space commit e81fc403a5; `paper/review/checks/recompute_leaderboard_cells.py`),
   also verified by the council judge, S4 App. D:
   KVzip 74.37, KVzip+ 74.16; both cells use the model-id string `Meta-Llama-3.1-8B-Instruct`,
   cross-run) or 16k fresh-seed RULER / LooGLE on pool G (the 16k branch reads pool-G 16k items;
@@ -562,7 +562,7 @@ band (item 6; S5 §10.3 R53); every branch is reportable.
 ### 4.3 Fork A — function-conditioned demand (C3) — withdrawn
 
 Withdrawn (2026-11-21): LU-KV + EA almost entirely removes the needle failure that motivated fork A
-on the public leaderboard (masked non-uniform budgets; `review/S1_citation_check.md`; §2); a
+on the public leaderboard (masked non-uniform budgets; `paper/review/S1_citation_check.md`; §2); a
 successor must beat LU-KV + EA under both budget modes — S2 M14; S5 §1, §3.2. Idea: estimate future
 attention per context-reading function from offline query statistics and combine it with a host
 score when the question is hidden. Full text in git history before this commit.
@@ -620,7 +620,7 @@ and counted inside the budget for every method, including baselines.
 
 | Step | Cost | When |
 |---|---|---|
-| Community discovery (new model; only if it becomes necessary) | targeted variant on context-necessary prompts, causal tests only on flagged context readers: ≈ 35–150 V100-h per model (S3 re-estimate, conditional on batched screening and a prefix-shared harvest, `review/raw/S3_verification_final.md`), else ≈ 45–180 V100-h (the sum of `EXPERIMENTAL_PLAN.md` §9.4's GPU rows); the old ≈ 50–200 is retired: it priced the CPU-only graph build in V100-h, which S3 calls a category error (S5 §10.1 R31); plus the graph build (census), which is CPU-only: ≈ 45–540 CPU core-hours per run on a ≥ 128 GB Linux host (`review/S3_FEASIBILITY_REPORT.md` §2); all estimates. A full replication of the source pipeline is out of reach on this hardware (`EXPERIMENTAL_PLAN.md` §9.4) | offline, once per model |
+| Community discovery (new model; only if it becomes necessary) | targeted variant on context-necessary prompts, causal tests only on flagged context readers: ≈ 35–150 V100-h per model (S3 re-estimate, conditional on batched screening and a prefix-shared harvest, `paper/review/raw/S3_verification_final.md`), else ≈ 45–180 V100-h (the sum of `EXPERIMENTAL_PLAN.md` §9.4's GPU rows); the old ≈ 50–200 is retired: it priced the CPU-only graph build in V100-h, which S3 calls a category error (S5 §10.1 R31); plus the graph build (census), which is CPU-only: ≈ 45–540 CPU core-hours per run on a ≥ 128 GB Linux host (`paper/review/S3_FEASIBILITY_REPORT.md` §2); all estimates. A full replication of the source pipeline is out of reach on this hardware (`EXPERIMENTAL_PLAN.md` §9.4) | offline, once per model |
 | $B$ (only if G2 passes or fork B runs; S5 §10.1 R29) and `top_heads` (pool E); FunctionSet statistics $(\mu_f,\Sigma_f,\pi_f)$ only if fork B or a fork-A successor revives them | one pass over a calibration corpus | offline, once per model |
 | Fork B scoring (optional, deferred) | same per-candidate cost as Behavior-Preserving KV; building $\Gamma$ adds $O(|\mathcal N_t|\cdot K)$ per scoring position | per prompt |
 | Static matrices (4.2) — fork B only (optional, deferred) | $LH$ = 1,024 matrices of 128×128 ≈ 64 MB at fp32 (≈ 2 MB per layer; Llama-3.1-8B; lead arithmetic: 1,024 × 128 × 128 × 4 bytes; S5 §10.2 R50) | offline |
@@ -715,13 +715,13 @@ Rename note (gates v1 → v2): G2a → `G2_precision`; G2b (transfer) → retire
 
 Withdrawn (2026-11-21): the two fork-A gates retired in the rename note go with fork A, whose
 motivating needle failure LU-KV + EA almost entirely removes on the public leaderboard (masked
-non-uniform budgets; §4.3) — S2 M12, M14, M26; `review/S5_CHANGE_SPEC.md` §3.2. Idea: test whether
+non-uniform budgets; §4.3) — S2 M12, M14, M26; `paper/review/S5_CHANGE_SPEC.md` §3.2. Idea: test whether
 decode-step attention closes the gap to KVzip, and whether function-conditioned query statistics
 beat Expected Attention and size-matched proxy controls. Full text in git history before this commit.
 
 | Gate | What it tests | Pass rule | Null / planted fault that must fail | If it fails |
 |---|---|---|---|---|
-| `G0_harness` (G0) | fp16-vs-fp32 check on 50 samples (V100 has no bf16); then nine KVPress leaderboard cells (RULER-4k, fraction removed) reproduced on V100 in fp16 with SDPA, with sub-task scores (cells lead-recomputed (2026-11-21, Space commit e81fc403a5; `review/checks/recompute_leaderboard_cells.py`) from the raw `metrics.json` (the script's `--assert` run exits 0 and catches a planted wrong value); KVzip+ 0.875 also verified by the council judge; SnapKV 0.50 question visible (88.90) is outside that script run: recomputed by the lead per `configs/gates.yaml`, and verified by the council judge, S4; the leaderboard's path label for 0.875 is "0.88"; `configs/gates.yaml`): full cache 95.69; SnapKV 0.50 question hidden 69.66, visible 88.90; Expected Attention as run on the leaderboard (AdaKV-EA, ε 0.01, alpha_safeguard 0.2; S4 App. C — an anchor, not baseline 3's settings) 0.75 75.94, 0.875 45.13; LU-KV + EA 0.75 95.06, 0.875 91.83; KVzip 0.875 (key `kvzip_0.875`) 92.80; KVzip+ 0.875 93.35 (cross-run vs KVzip). Pool P under the carve-out; every leaderboard cell ran with flash_attention_2 and dtype auto. KeyDiff 0.75 left G0 with KeyDiff's move to the appendix | each cell within ±1.0 point, or within the fp16-vs-fp32 difference plus 1.0 if that is larger, capped at 2.0 points; LU-KV + EA sub-task floors `niah_single_3` / `niah_multikey_3` ≥ 95 at 0.75 and ≥ 87 at 0.875. A full-set comparison with published scores, so the CI-bound rule does not apply | planted fault: one cell run with the question left visible must be flagged out of tolerance (S2 M22; `configs/gates.yaml` v2.4; added in v2.1) | fix the harness; nothing else proceeds |
+| `G0_harness` (G0) | fp16-vs-fp32 check on 50 samples (V100 has no bf16); then nine KVPress leaderboard cells (RULER-4k, fraction removed) reproduced on V100 in fp16 with SDPA, with sub-task scores (cells lead-recomputed (2026-11-21, Space commit e81fc403a5; `paper/review/checks/recompute_leaderboard_cells.py`) from the raw `metrics.json` (the script's `--assert` run exits 0 and catches a planted wrong value); KVzip+ 0.875 also verified by the council judge; SnapKV 0.50 question visible (88.90) is outside that script run: recomputed by the lead per `configs/gates.yaml`, and verified by the council judge, S4; the leaderboard's path label for 0.875 is "0.88"; `configs/gates.yaml`): full cache 95.69; SnapKV 0.50 question hidden 69.66, visible 88.90; Expected Attention as run on the leaderboard (AdaKV-EA, ε 0.01, alpha_safeguard 0.2; S4 App. C — an anchor, not baseline 3's settings) 0.75 75.94, 0.875 45.13; LU-KV + EA 0.75 95.06, 0.875 91.83; KVzip 0.875 (key `kvzip_0.875`) 92.80; KVzip+ 0.875 93.35 (cross-run vs KVzip). Pool P under the carve-out; every leaderboard cell ran with flash_attention_2 and dtype auto. KeyDiff 0.75 left G0 with KeyDiff's move to the appendix | each cell within ±1.0 point, or within the fp16-vs-fp32 difference plus 1.0 if that is larger, capped at 2.0 points; LU-KV + EA sub-task floors `niah_single_3` / `niah_multikey_3` ≥ 95 at 0.75 and ≥ 87 at 0.875. A full-set comparison with published scores, so the CI-bound rule does not apply | planted fault: one cell run with the question left visible must be flagged out of tolerance (S2 M22; `configs/gates.yaml` v2.4; added in v2.1) | fix the harness; nothing else proceeds |
 | `G1_oracle` (G1) | mask-aware replay vs naive recomputation; first-order map vs sampled exact knockouts; KL in fp32 | replay KL difference ≤ 1e-3; Spearman ≥ 0.7; in the top 1% of entries by exact damage, precision@k and Spearman reported, and the first-order map beats attention × ‖W_O v‖ there by a margin: unset (set by the owner in a flagged commit before G1 runs) | a sign-flipped first-order map | use sampled exact knockouts only |
 | `G1b_oracle_equals_harness` (G1b) | segment-aware replay B3 vs the harness's physically pruned, teacher-forced pass B1-TF (§4.1, item 6) | tier 1 (fp64 small model): clean max per-row KL ≤ 1e-10; tier 2 (8B, fp16): 99th-percentile answer-token KL ≤ τ on ≥ 200 context-necessary items, both regimes, both budget modes; anchor: B1-TF fed B1's own greedy tokens reproduces B1's generation-time logits row by row within a tolerance: unset (set by the owner in a flagged commit before the smoke test; S5 §10.2 R45; `G1b_oracle_equals_harness.anchor.tolerance`) | F1–F6 fail on every tier-1 item and on ≥ 90% of needle-lost tier-2 items; the anchor fails F7 and F8; the smallest F1 KL must exceed τ by ≥ 10×, else tier 2 is redone in fp32 | B3 may not label anything; fix the oracle, under the re-run rule above (S5 §10.2 R49, §10.3 R54) |
 | `G2_precision` (G2-precision) | paired fp16 vs fp32 on the same released (truncated) community prompts, base model; prompts ≤ 121 tokens; a precision test only | ≥ 0.80 reproduce the source's necessity result | Goodfire's shuffled dictionary must fail the necessity test in both precisions (lead addition; `configs/gates.yaml` v2.4; added in v2.1) | fp16 unsafe for attribution and tests: use fp32 for the target-position tail |
@@ -824,7 +824,7 @@ KVPress's registry entry `critical_adakv_snapkv_afterglow` (the leaderboard snap
 Afterglow cell; S4 App. D).
 **Owner decision (flagged):** KVzip+ replaces KeyDiff in the 8 on the council's recommendation
 (KVzip+ cwe 93.94 vs KVzip 84.34 at 0.875; cross-run cells,
-lead-recomputed (2026-11-21, Space commit e81fc403a5; `review/checks/recompute_leaderboard_cells.py`),
+lead-recomputed (2026-11-21, Space commit e81fc403a5; `paper/review/checks/recompute_leaderboard_cells.py`),
 also verified by the council judge, S4 App. D); KeyDiff moves to the appendix.
 Appendix only: SubKV and GraphEviction (v1 project code, ported and run once in the new harness),
 KeyDiff. Dropped from main tables: EchoPress, KVgrad, KVzap, Compactor, CriticalKV, DropKV,
@@ -832,7 +832,7 @@ PyramidKV, Ada-KV, HeadKV, CAKE, LaProx, TOVA, Knorm, ChunkKV, R-KV, BeaconKV, T
 CAOTE, DefensiveKV, GVote, LookaheadKV / LAQ, AgentKV, TRIM-KV, and Expected Attention with offline
 statistics (a fork-A proxy control, withdrawn with fork A). "Random with the prompt kept" is a
 variant of the random reference. `ObservedAttentionPress` and `KVComposePress` are not used
-(memory, `review/S3_FEASIBILITY_REPORT.md`).
+(memory, `paper/review/S3_FEASIBILITY_REPORT.md`).
 C2's score set (the causal-fidelity benchmark of eviction scores) is the scoring rules of these 8
 plus the appendix entries; it replaces "≥ 12 published scores" (lead decision; the owner may widen
 it).
@@ -843,7 +843,7 @@ Not reused: `benchmarks/*_runner.py`, `benchmarks/perplexity.py`, `kv_cache/`.
 
 ## 8. What is and is not claimed
 
-Claimed only if supported, and only in this wording (from `review/S1_LITERATURE_REPORT.md` §5;
+Claimed only if supported, and only in this wording (from `paper/review/S1_LITERATURE_REPORT.md` §5;
 `NOVELTY_AUDIT.md` §7 keeps the list of available claims):
 - The readings of the two-axis audit on whichever branch the pre-registered tests return (§4.2),
   including "rival accounts suffice" (only after the pre-declared move, and only if at least one
@@ -867,7 +867,7 @@ Claimed only if supported, and only in this wording (from `review/S1_LITERATURE_
   decomposition of KV-eviction damage over causally validated neuron groups; four close OpenReview
   submissions could not be opened (t8K5QVa4lU, IhsolEaSIb, eAMLpW74rV, mzHYHjcJev)." Blocked or
   partial, and therefore not evidence of absence (one list in every plan file, S5 §10.1 R35;
-  `review/S1_LITERATURE_REPORT.md` §6): OpenReview note endpoints (403) for t8K5QVa4lU,
+  `paper/review/S1_LITERATURE_REPORT.md` §6): OpenReview note endpoints (403) for t8K5QVa4lU,
   IhsolEaSIb, eAMLpW74rV, mzHYHjcJev and Afterglow w2RJU9nP89 (full texts unread); Google Scholar
   (403); DBLP (bot check); Semantic Scholar (429 on most calls); one arXiv export-API batch.
   Confidence: moderate. Scope: the quoted

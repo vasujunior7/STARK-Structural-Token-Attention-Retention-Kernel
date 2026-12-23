@@ -1,6 +1,6 @@
 # Goodfire Analysis — Neuron Communities and the Neuron Atlas
 
-Date: 2026-11-20; revised 2026-11-21 (Stage 5: `review/S5_CHANGE_SPEC.md` §0–§3, §5, §7, §8 and
+Date: 2026-11-20; revised 2026-11-21 (Stage 5: `paper/review/S5_CHANGE_SPEC.md` §0–§3, §5, §7, §8 and
 the lead resolutions in §10, §10.1, §10.2 and §10.3; `configs/gates.yaml` version 2.4.1;
 `configs/data_pools.yaml` version 1.4.1). Both works are days old (Atlas
 and its companion post: 10 Nov 2026; Neuron Communities paper: arXiv v1, 17 Nov 2026). The Neuron
@@ -13,7 +13,7 @@ it; **[A]** reported by the research agent, not re-opened by me; **[I]** our inf
 **[N]** not found; **[H]** hypothesis: proposed, not yet tested. Labels quoted from the Stage 1
 report: **[full]** / **[abs]** are Stage 1's access labels for its agents' readings (the relevant
 passage read in full text / abstract or landing page only); agent-read, not re-opened by me unless
-also marked [V]. The Stage 1–4 reports in `research/review/` (cited as S1–S4), including the
+also marked [V]. The Stage 1–4 reports in `paper/review/` (cited as S1–S4), including the
 Stage 4 council and its judge, are in-project AI readings, not peer review; S5 is the Stage 5
 change specification.
 
@@ -21,7 +21,7 @@ Sources:
 
 | Key | Source |
 |---|---|
-| NC-paper | Shilov, Fel, Haklay, Bushnaq, Lewis. *Large-scale Neuron Community Discovery Reveals Neuron-Sparse Behaviors in Language Models.* arXiv:2611.23112, v1, 17 Nov 2026. https://arxiv.org/abs/2611.23112 · https://arxiv.org/html/2611.23112v1 · ICLR 2027 submission eU753ZhN5y (OpenReview: abstract and metadata [abs]; PDF blocked, S1 §6; the forum was blocked for one S1 checker and read by another, agent-read, `review/raw/S1_gapfill_full.json`, S5 §10 R17; see §1 item 7) |
+| NC-paper | Shilov, Fel, Haklay, Bushnaq, Lewis. *Large-scale Neuron Community Discovery Reveals Neuron-Sparse Behaviors in Language Models.* arXiv:2611.23112, v1, 17 Nov 2026. https://arxiv.org/abs/2611.23112 · https://arxiv.org/html/2611.23112v1 · ICLR 2027 submission eU753ZhN5y (OpenReview: abstract and metadata [abs]; PDF blocked, S1 §6; the forum was blocked for one S1 checker and read by another, agent-read, `paper/review/raw/S1_gapfill_full.json`, S5 §10 R17; see §1 item 7) |
 | NC-blog | https://www.goodfire.com/research/neuron-communities |
 | NC-code | https://github.com/goodfire-ai/neuron-communities (MIT) |
 | NC-data | https://static.goodfire.ai/neuron-communities/2026-11-12-4c7e9dd/index.json and `communities/<id>.json` |
@@ -65,13 +65,13 @@ Sources:
    G1b passes, B3 labels only counterfactual masks, and only for presses that keep a subset of
    full-prefill entries at their original positions, prefill in one pass and never compress during
    decoding; method keep-set labels come from the harness's own physically pruned, teacher-forced
-   pass (B1-TF) (`review/S5_CHANGE_SPEC.md` §2.1–2.2; S2 M01).
+   pass (B1-TF) (`paper/review/S5_CHANGE_SPEC.md` §2.1–2.2; S2 M01).
 5. **The statistical recipe is reusable for other entities:** attribution top-k incidence →
    popularity-preserving null z-score → CPM-Leiden at several resolutions → hub removal →
    necessity / sufficiency / layer-necessity tests. [V]
 6. **Models differ and must not be mixed:** Communities = Llama-3.1-8B (base, dense; §2.1 [V:
    `config.py`]; `index.json` field `model`: "Llama-3.1-8B" [A: S3 agent,
-   `review/raw/S3_verification_partial.json`; recorded in `configs/data_pools.yaml`]); the audit
+   `paper/review/raw/S3_verification_partial.json`; recorded in `configs/data_pools.yaml`]); the audit
    runs on Llama-3.1-8B-Instruct. Atlas = Qwen3.6-35B-A3B (mixture-of-experts). The "≈90% of
    poles have one main job" figure is from "preliminary audits of Qwen3-32B". [A]
 7. **The OpenReview abstract still carries pre-correction coverage figures.** The abstract of
@@ -81,7 +81,7 @@ Sources:
    author response (Official_Comment mbE9j8ija6, 2026-11-16): the 13.9% came from "a bug in our
    data processing pipeline" and the corrected headline is 10.3%; the abstract field was not
    updated. Another checker found the forum blocked; the lead has not re-read it [A: agent-read,
-   `review/raw/S1_gapfill_full.json`; S5 §10 R17]. This file uses 10.3 / 8.7 / 3.3% (arXiv v1)
+   `paper/review/raw/S1_gapfill_full.json`; S5 §10 R17]. This file uses 10.3 / 8.7 / 3.3% (arXiv v1)
    and names the version wherever coverage appears (§7).
 8. **The released example prompts are truncated.** About 95% of the released community prompts are
    cut to their last ≈ 44 tokens [S3 §2, from the released data], and 1,842 of the 1,941 example
@@ -382,7 +382,7 @@ importance.
 
 The central claim therefore no longer asks whether communities improve eviction; that question
 survives only as fork B (below). The thesis is *a two-axis audit of question-hidden KV-eviction
-damage on Llama-3.1-8B-Instruct* (`review/S5_CHANGE_SPEC.md` §1; council decision adopted as
+damage on Llama-3.1-8B-Instruct* (`paper/review/S5_CHANGE_SPEC.md` §1; council decision adopted as
 default, owner sign-off pending):
 
 - **Axis 1 — why selection fails** (G4-residual and Step 0; `G4_residual` in `configs/gates.yaml`).
@@ -481,7 +481,7 @@ default, owner sign-off pending):
   gate uses is set, the harness refuses to evaluate it (S5 §2.4; `G3_mediation.phase1_decisive`).
 - Stated prior (a judgement from public cells verified by the council judge, S4 App. D; those of
   them listed in S5 §10.1 R36 were also lead-recomputed (2026-11-21, Space commit e81fc403a5;
-  `review/checks/recompute_leaderboard_cells.py`); not V100 fp16): the most likely 4k answer is
+  `paper/review/checks/recompute_leaderboard_cells.py`); not V100 fp16): the most likely 4k answer is
   "rival accounts suffice"; any neuron result likely needs 0.9375 removal or 16k / LongBench.
   Separately, published head-level evidence makes the head-level account strong: single-head
   approximation damage is predictable from a forward-only per-head score (*Beyond Attention
@@ -588,11 +588,11 @@ Limits on what can be claimed:
 ### 4.5 The deciding test for the community arm: the G2 coverage screen
 
 The released communities were found on the base model (§2.1 [V: `config.py`]; `index.json` field
-`model`: "Llama-3.1-8B" [A: S3 agent, `review/raw/S3_verification_partial.json`; recorded in
+`model`: "Llama-3.1-8B" [A: S3 agent, `paper/review/raw/S3_verification_partial.json`; recorded in
 `configs/data_pools.yaml`]), at the final position of web-text prompts. The audit's damage sits at
 the answer positions of long-context tasks on Llama-3.1-8B-Instruct. Whether any released community
 is a valid unit there is decided by the G2 coverage screen (`G2_coverage` in `configs/gates.yaml`
-version 2.4.1; `review/S5_CHANGE_SPEC.md` §2.4b, §10.1 R25, §10.3 R55) before any community enters an analysis as a
+version 2.4.1; `paper/review/S5_CHANGE_SPEC.md` §2.4b, §10.1 R25, §10.3 R55) before any community enters an analysis as a
 unit (single communities still serve as controls; §4.3 row 3):
 
 | Element | Rule |
@@ -696,7 +696,7 @@ Rename note: G2a → G2-precision; G2b (transfer) → retired, replaced by the G
   search-API abstract [abs]; the council judge did not re-check them (S4 App. D). The authors' bug
   explanation (§1 item 7) rests on one S1 checker's reading of Official_Comment mbE9j8ija6; another
   checker found the forum blocked (S1 §6), and the lead has not re-read it (agent-read,
-  `review/raw/S1_gapfill_full.json`; S5 §10 R17). The OpenReview PDF could not be opened (S1 §6).
+  `paper/review/raw/S1_gapfill_full.json`; S5 §10 R17). The OpenReview PDF could not be opened (S1 §6).
 - The single-neuron result for `L23:6134` (mean KL 0.05 → 7.37, §2.2) was not re-checked by the
   council judge (S4 App. D).
 - Tigges et al.'s "≈15% of top exemplars stop firing" (§3) was not re-checked by the council judge

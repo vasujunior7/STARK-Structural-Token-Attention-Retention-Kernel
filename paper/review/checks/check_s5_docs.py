@@ -1,4 +1,4 @@
-# Stage 5 document checks (lead). Usage: python -I research/review/checks/check_s5_docs.py <repo_root>
+# Stage 5 document checks (lead). Usage: python -I paper/review/checks/check_s5_docs.py <repo_root>
 """Stage 5 document checks. Each check has a planted-fault control that must FAIL.
 
 Run from the repo root:  python -I check_s5.py <repo_root>
@@ -18,7 +18,7 @@ DOCS = ["MASTER_RESEARCH_PLAN", "RECOMMENDED_DIRECTION", "EXPERIMENTAL_PLAN", "A
         "RESEARCH_HYPOTHESES", "NOVELTY_AUDIT", "KV_CACHE_SOTA", "GOODFIRE_ANALYSIS",
         "PUBLICATION_STRATEGY"]
 PHASE0_FILES = ["MASTER_RESEARCH_PLAN", "EXPERIMENTAL_PLAN", "ARCHITECTURE", "RECOMMENDED_DIRECTION"]
-SPEC = "research/review/S5_CHANGE_SPEC.md"
+SPEC = "paper/review/S5_CHANGE_SPEC.md"
 
 
 def sh(*args):
@@ -47,10 +47,10 @@ def record(name, ok, detail=""):
 # BASE pins the pre-Stage-5 version of the documents (all document edits landed in one commit, f48d9ef);
 # the corpus excludes the Stage 5 agents' own logs and the final summary, so a number cannot source itself.
 BASE = sys.argv[2] if len(sys.argv) > 2 else "7ceba72"
-EXCLUDE = ("research/review/raw/S5_", "research/review/FINAL_SUMMARY.md")
+EXCLUDE = ("paper/review/raw/S5_", "paper/review/FINAL_SUMMARY.md")
 corpus_parts = []
-for f in (glob.glob("research/review/*.md") + glob.glob("research/review/raw/*") + glob.glob("configs/*.yaml")
-          + ["research/review/checks/recompute_leaderboard_cells.out.txt"]):
+for f in (glob.glob("paper/review/*.md") + glob.glob("paper/review/raw/*") + glob.glob("configs/*.yaml")
+          + ["paper/review/checks/recompute_leaderboard_cells.out.txt"]):
     if f.replace("\\", "/").startswith(EXCLUDE):
         continue
     corpus_parts.append(read(f))
@@ -283,11 +283,11 @@ record("CONTROL lead-resolutions catches planted violations", len(resolution_hit
 # ---------------------------------------------------------------- 6. scope: only the nine docs changed
 changed = [l[3:] for l in sh("git", "status", "--porcelain").splitlines()]
 allowed_prefix = tuple(f"research/{d}.md" for d in DOCS)
-pre_existing = {"STARK_SubKV_Paper.pdf", "benchmarks/niah_runner.py", "images/stark_architecture_high_res.png", "paper.tex",
+pre_existing = {"paper/subkv/STARK_SubKV_Paper.pdf", "benchmarks/niah_runner.py", "images/stark_architecture_high_res.png", "paper.tex",
                 "MD_FILES/", "generate_paper_pdf.py", "images/fig1_comparison.png", "images/fig2_pipeline.png",
                 "images/fig3_louvain.png", "images/fig4_results_chart.png", "subkv_explained.md", "subkv_research_blog.md"}
-allowed_prefix = allowed_prefix + ("research/review/raw/S5_", "research/NOTES.md", "research/review/FINAL_SUMMARY.md",
-                                   "research/review/checks/", "research/review/S5_CHANGE_SPEC.md")
+allowed_prefix = allowed_prefix + ("paper/review/raw/S5_", "research/NOTES.md", "paper/review/FINAL_SUMMARY.md",
+                                   "paper/review/checks/", "paper/review/S5_CHANGE_SPEC.md")
 unexpected = [c for c in changed if c not in pre_existing and not c.startswith(allowed_prefix)]
 record("scope (only the nine docs changed)", not unexpected, str(unexpected))
 
