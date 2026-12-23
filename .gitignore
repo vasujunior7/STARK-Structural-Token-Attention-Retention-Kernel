@@ -16,3 +16,7 @@ logs/
 
 # LaTeX build output
 paper/**/build/
+
+# Explainer video: large or regenerated files
+explainer/*.mp4
+explainer/audio/
